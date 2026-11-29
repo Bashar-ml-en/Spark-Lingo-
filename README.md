@@ -1,105 +1,69 @@
 # Spark Lingo
 
-Spark Lingo is a Flutter language-practice application with guided curriculum,
-spaced repetition, recoverable-account AI conversation, and optional
-store-managed premium access.
+Spark Lingo is a free, local-first language-learning app for 15 languages. It
+teaches with real sentences from the Tatoeba community, schedules reviews with
+the FSRS memory model, and explains how each language is really spoken
+(formal vs. casual, word families, culture notes).
 
-The repository is for a controlled beta until the production gate in
-[`docs/PRODUCTION_GATE.md`](docs/PRODUCTION_GATE.md) is complete. It must not
-be marketed as a full exam-preparation service, a human-accent audio product,
-or a 10M-user platform until the corresponding content and operational evidence
-exists.
+**Honesty rule:** every number the app shows is computed from the learner's own
+answers, and every page describes only features that ship. `npm test` enforces
+this with an honesty gate (`tests/honesty.test.mjs`). The history of fabricated
+features that were removed is in [`docs/FAKES_REMOVED.md`](docs/FAKES_REMOVED.md).
 
-## Architecture
+## Web app (deployed)
 
-- Flutter/Riverpod client for Android, iOS, and web.
-- Supabase Auth/Postgres for identity, curriculum, learner state, and
-  server-side AI usage accounting.
-- Supabase Edge Functions for authenticated AI and account deletion. Provider
-  secrets live only in Edge Function secrets.
-- RevenueCat for store-verified entitlements; the client has no authority to
-  grant premium access.
-- Firebase Analytics/Crashlytics for mobile telemetry when configured.
+The production web app is a dependency-free ES-module app at the repo root:
+`index.html` + `app/` (engine, UI, design system) + `content/` (curated
+courses). Learner progress is stored locally in the browser.
 
-## Local development
+- `npm run content` regenerates `content/` from the Tatoeba-derived source data
+  with the curation rules in `scripts/build_content.mjs`.
+- `npm test` runs the engine, grading, storage and content-integrity tests.
+- `npm run build` stages everything into `build/web` for Vercel.
 
-1. Install a Flutter SDK compatible with the SDK constraint in `pubspec.yaml`.
-2. Run `flutter pub get` and then `flutter run`.
-3. Start a local Supabase project and apply the versioned migrations. A local
-   reset may be used only for disposable development data; never reset a shared
-   or production project.
-4. Copy `supabase/.env.example` to an ignored local environment file and supply
-   only non-production development values before serving Edge Functions.
+See [`docs/AUDIT_2026-11.md`](docs/AUDIT_2026-11.md) for the audit and the
+reasoning behind this design.
 
-The mobile application uses the public Supabase project key and per-user
-session tokens. Do not add `.env` to Flutter assets or put OpenAI, Supabase
-management/service-role, signing, or RevenueCat secret keys in the app.
+### Android
 
-## Build configuration
+The same app runs on Android in two ways:
 
-Supabase has no source-embedded production URL or client key. Every mobile
-build must explicitly select `development`, `staging`, or `production` and its
-matching Supabase target with `--dart-define`; an incomplete or cross-target
-configuration fails closed at app startup. The exact value contract, local,
-staging, production, and CI command patterns are in
-[`docs/release/MOBILE_BUILD_CONFIGURATION.md`](docs/release/MOBILE_BUILD_CONFIGURATION.md).
+1. **Installable web app (PWA).** Open the site in Chrome on Android and tap
+   *Install app* / *Add to Home screen*. `sw.js` caches the app and the active
+   course, so lessons work offline.
+2. **Native APK (Capacitor), for Google Play.** The Android project lives in
+   `mobile/android` (package `com.sparklingo.spark_lingo`). It bundles a slim
+   copy of the web app (`build/mobile`) and uses Android's own TextToSpeech
+   engine, because the Android WebView has no speech API.
+   - `npm run android:sync` rebuilds the bundle and copies it into the project.
+   - `npm run android:open` opens it in Android Studio (run on an emulator or phone).
+   - `npm run android:apk` builds a debug APK (needs JDK 21 and the Android SDK).
+   - CI: the *Android APK (web app)* workflow builds the debug APK on every
+     relevant PR and uploads it as an artifact.
+   - `python3 scripts/make_icons.py` regenerates the web and Android icons.
 
-RevenueCat public SDK keys and the public legal URLs are provided at build time,
-not from a bundled environment file. They are necessary but **not sufficient**
-for billing: the server-owned billing runtime control starts disabled, and the
-RevenueCat webhook must be deployed, HMAC-authenticated, lifecycle-tested, and
-explicitly approved before any package can be offered. An absent or non-HTTPS
-legal URL, anonymous account, unavailable server control, or incomplete billing
-configuration leaves purchases and restoration unavailable rather than charging
-users against an unconfigured project. Use only live, approved HTTPS endpoints
-in protected release configuration; never copy example or placeholder URLs into
-a distributable build.
+## Legacy Flutter client and backend (archived)
 
-```text
---dart-define=REVENUECAT_APPLE_KEY=appl_...
---dart-define=REVENUECAT_GOOGLE_KEY=goog_...
---dart-define=TERMS_OF_SERVICE_URL=<approved HTTPS Terms URL>
---dart-define=PRIVACY_POLICY_URL=<approved HTTPS Privacy URL>
-```
-
-The public Settings & help screen additionally supports approved HTTPS links
-for support, external account deletion, data export, and subscription help.
-See [`docs/LEGAL_LINK_CONFIGURATION.md`](docs/LEGAL_LINK_CONFIGURATION.md)
-for the full release configuration and verification requirements.
-
-Before testing OAuth on a device, register
-`io.supabase.sparklingo://login-callback` with Supabase and the identity
-provider. Before testing production web OAuth, add each exact deployed HTTPS
-redirect URL in the Supabase project settings. OAuth buttons are hidden by
-default; enable each only after this setup and device testing with
-`--dart-define=ENABLE_GOOGLE_OAUTH=true` and, on iOS where applicable,
-`--dart-define=ENABLE_APPLE_OAUTH=true`.
+The original Flutter client, its Android/iOS projects and its Flutter-only
+tooling were moved to [`archive/flutter-app/`](archive/flutter-app/) on
+2026-11-29. That build displayed fabricated scores and described an AI tutor and
+subscriptions that the shipped product does not have, so it must not be built or
+released. The `supabase/` backend (auth, AI functions, billing webhook) is
+dormant: nothing in the current app calls it. Re-introducing any of it requires
+updating `scripts/build_legal.py` first.
 
 ## Quality gates
 
-GitHub Actions runs secret scanning, Flutter formatting/analysis/tests/builds,
-Edge Function type checks, and a disposable Supabase migration/seed smoke test.
-Run the equivalent checks locally before opening a release pull request:
+GitHub Actions runs secret scanning, the web-app checks, Edge Function type
+checks, a disposable Supabase migration smoke test, and the Android debug APK
+build. Locally:
 
 ```text
-flutter pub get
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-flutter build web --release
-flutter build apk --debug
-deno check supabase/functions/sparky-ai/index.ts
-deno check supabase/functions/delete-account/index.ts
-deno check supabase/functions/revenuecat-webhook/index.ts
-deno check scripts/staging_security_smoke.ts
-supabase start
-supabase db reset --local
+npm ci
+npm test            # engine, grading, storage, content integrity, honesty gate
+npm run build       # stage build/web for Vercel
+npm run android:sync
 ```
 
-See [`docs/PRODUCTION_GATE.md`](docs/PRODUCTION_GATE.md) for the mandatory
-security, legal, billing, data, and scale-release steps that source code alone
-cannot complete. AI runtime-control, safe telemetry, and kill-switch
-procedures are documented in [`docs/AI_OPERATIONS.md`](docs/AI_OPERATIONS.md).
-The accountable release plan and evidence tracker are in
-[`docs/release/GO_LIVE_EXECUTION_PLAN.md`](docs/release/GO_LIVE_EXECUTION_PLAN.md)
-and [`docs/release/RELEASE_TRACKER.md`](docs/release/RELEASE_TRACKER.md).
+Regenerate sources with `npm run content` (courses), `npm run legal` (legal
+pages) and `npm run icons` (app icons).

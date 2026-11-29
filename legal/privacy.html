@@ -3,60 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy — Spark Lingo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Privacy Policy · Spark Lingo</title>
+<meta name="description" content="How Spark Lingo handles your data">
 <style>
-:root{--ink:#312E81;--muted:#475569;--indigo:#4F46E5;--canvas:#EEF2FF;--card:#FFFFFF;--border:#C7D2FE}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--canvas);color:var(--ink);line-height:1.6}
-header{background:var(--indigo);color:#fff;padding:28px 20px}
-header h1{font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:800}
-header p{opacity:.85;font-size:.9rem;margin-top:4px}
-main{max-width:760px;margin:24px auto;padding:0 20px 60px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px}
-h2{font-family:'Nunito',sans-serif;font-size:1.15rem;margin-bottom:10px;color:var(--ink)}
-p,li{color:var(--muted);font-size:.95rem}
-ul{margin:8px 0 8px 20px}
-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0}
-th,td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top;color:var(--muted)}
-th{background:var(--canvas);color:var(--ink)}
-.banner{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:12px;padding:12px 16px;font-size:.85rem;margin-bottom:18px}
-a{color:var(--indigo)}
-footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
+:root{--bg:#faf5ee;--card:#fff;--ink:#1f1610;--ink2:#5a4e45;--line:#e8dacb;--brand:#a9531c}
+@media (prefers-color-scheme:dark){:root{--bg:#17110d;--card:#241b15;--ink:#f6ede4;--ink2:#cdbdaf;--line:#3a2e25;--brand:#ee9a5f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+a{color:var(--brand)}h1{font-size:1.9rem;line-height:1.2;margin:8px 0 4px}h2{font-size:1.15rem;margin:28px 0 6px}
+.meta{color:var(--ink2);font-size:.9rem;margin:0 0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px 14px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;margin-top:28px;color:var(--ink2)}
+.back{font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<header><h1>Privacy Policy</h1><p>Effective 30 August 2026 · Version 1.0.0 — How Spark Lingo handles your data</p></header>
 <main>
+<a class="back" href="../">← Back to Spark Lingo</a>
+<h1>Privacy Policy</h1>
+<p class="meta">How Spark Lingo handles your data · Effective 29 November 2026 · Version 2.0</p>
+<div class="card">
 
-<div class="card"><h2>1. Who we are</h2><p>Spark Lingo ("the App") is a language-learning application. Contact for privacy matters: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a>.</p></div>
-<div class="card"><h2>2. What data we collect and why</h2>
-<table><tr><th>Category</th><th>What</th><th>Purpose</th></tr>
-<tr><td>Account</td><td>Email address and display name (Google sign-in); anonymous guest ID if you explore without signing in</td><td>Authentication, saving progress</td></tr>
-<tr><td>Learning progress</td><td>Lesson completions, card reviews, XP, streaks, practice scores</td><td>Spaced-repetition scheduling, progress display</td></tr>
-<tr><td>AI interactions</td><td>Chat messages with the Sparky AI tutor; chat session history</td><td>AI tutoring, conversation continuity</td></tr>
-<tr><td>Voice input</td><td>When you use voice input, audio is sent to our server only to transcribe it</td><td>Converting speech to practice text</td></tr>
-<tr><td>Purchases</td><td>Purchase entitlements processed by RevenueCat</td><td>Subscription status</td></tr>
-<tr><td>Analytics &amp; crashes</td><td>Firebase Analytics events (lesson completion, card reviews, AI lesson requests) and Crashlytics crash reports — collected only after you opt in</td><td>Product improvement, stability</td></tr>
-</table></div>
-<div class="card"><h2>3. What we do NOT collect</h2><ul><li>No precise location data</li><li>No contacts, calendar, or health data</li><li>No advertising identifiers; no third-party ad SDKs</li><li>Analytics and crash collection starts disabled and stays off until you grant consent recorded on our servers</li></ul></div>
-<div class="card"><h2>4. Consent</h2><p>AI processing requires your consent, recorded server-side, before Sparky AI features operate. Analytics/crash telemetry requires a separate affirmative opt-in. You can withdraw consent at any time; collection stops immediately.</p></div>
-<div class="card"><h2>5. Third parties</h2>
-<table><tr><th>Provider</th><th>Role</th><th>Data</th></tr>
-<tr><td>Supabase</td><td>Backend, database, authentication</td><td>Account + progress data</td></tr>
-<tr><td>Google Sign-In</td><td>Authentication</td><td>Email, name (per your Google permissions)</td></tr>
-<tr><td>Google Gemini (via our server)</td><td>AI tutoring</td><td>Chat text you send</td></tr>
-<tr><td>RevenueCat</td><td>Purchase processing</td><td>Purchase status</td></tr>
-<tr><td>Firebase</td><td>Analytics/crashes (after opt-in only)</td><td>Aggregate events, crash reports — your app account ID is never linked</td></tr>
-</table></div>
-<div class="card"><h2>6. Your rights</h2><ul><li><strong>Access:</strong> your progress and chat history are visible in the app.</li><li><strong>Deletion:</strong> deleting your account permanently removes your account and all associated data.</li><li><strong>Contact:</strong> email us for any privacy request.</li></ul></div>
-<div class="card"><h2>7. Security</h2><p>All data travels over HTTPS/TLS. AI endpoints validate your session token and enforce rate limits. Secrets live server-side only; no service credentials ship in the app.</p></div>
-<div class="card"><h2>8. Children</h2><p>The app does not knowingly collect data from children under 13.</p></div>
-<div class="card"><h2>9. Changes</h2><p>Material changes will be announced in-app before taking effect.</p></div>
+<h2>The short version</h2>
+<p>Spark Lingo has no accounts, no analytics, no advertising and no tracking. Your progress is stored on your device and is never sent to us. We cannot see who you are or how you use the app.</p>
 
+<h2>What is stored, and where</h2>
+<table>
+<tr><th>Data</th><th>Where it lives</th><th>Why</th></tr>
+<tr><td>Chosen language, daily goal, theme, speech speed and other settings</td><td>Your device only (browser storage or the Android app's storage)</td><td>To remember your preferences</td></tr>
+<tr><td>Lesson progress, review schedule for each sentence, XP per day</td><td>Your device only</td><td>Spaced-repetition scheduling, streaks and progress screens</td></tr>
+<tr><td>Sentences you flag with "Report a problem"</td><td>Your device only (included in backups you export)</td><td>So you can send them to us if you choose</td></tr>
+</table>
+<p>We do not receive any of this. If you clear the app's storage or uninstall the app, it is gone unless you exported a backup.</p>
+
+<h2>What happens on the network</h2>
+<ul>
+<li><strong>Loading the website.</strong> When you open Spark Lingo in a browser, your browser downloads the app and course files from our hosting provider (Vercel). Like any web server, the host processes your IP address and browser details to deliver the files and protect the service, and keeps short-lived server logs. We do not use these logs to identify or profile you.</li>
+<li><strong>The Android app</strong> ships with the app and courses inside it and works without a connection.</li>
+<li><strong>Fonts</strong> are served from our own files. We do not load fonts, scripts or images from third parties.</li>
+<li><strong>Links you tap</strong>, such as "View on Tatoeba", open another website, whose own privacy policy applies.</li>
+</ul>
+
+<h2>Voice and speech</h2>
+<p>Audio is read aloud by the voices built into your device or browser. Spark Lingo prefers voices that run on your device. If a language only has an online voice in your browser, the browser vendor generates the audio and receives the text of the sentence. Optional speaking practice is off by default. See the <a href="voice-notice.html">Voice &amp; speech notice</a>.</p>
+
+<h2>Children</h2>
+<p>Spark Lingo is a general-audience app and is not directed at children under 13. It collects no personal information from anyone, children included.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+<li><strong>See and copy your data:</strong> Profile → Your data → Export backup.</li>
+<li><strong>Delete your data:</strong> Profile → Your data → Erase everything, or uninstall the app or clear site data.</li>
+</ul>
+<p>Because we hold no personal data about you, there is nothing for us to export, correct or delete on our side. If you believe otherwise, write to us and we will respond within 30 days.</p>
+
+<h2>Changes</h2>
+<p>If Spark Lingo ever adds accounts, sync, payments or any feature that sends your data to us, we will update this policy before that feature ships and ask for your consent where the law requires it.</p>
+
+</div>
+<nav aria-label="Other legal pages"><a href="terms.html">Terms</a><a href="voice-notice.html">Voice &amp; speech</a><a href="data-export.html">Your data</a><a href="account-deletion.html">Deleting your data</a><a href="credits.html">Credits &amp; licences</a></nav>
+<p class="meta">Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></p>
 </main>
-<footer>Spark Lingo · Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></footer>
 </body>
 </html>

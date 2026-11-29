@@ -13,7 +13,6 @@ permissions:
 env:
   # Versioned toolchains make a green release-candidate run reproducible. Any
   # upgrade is a reviewed source change and is tracked by Dependabot.
-  FLUTTER_VERSION: 3.44.4
   DENO_VERSION: 2.8.1
   SUPABASE_CLI_VERSION: 2.101.0
 
@@ -29,41 +28,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  flutter:
-    name: Flutter quality
+  web-app:
+    name: Web app quality (engine, content, honesty gate)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v4
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
-      - run: flutter analyze
-      # These are synthetic local-only values, not a deployed project. They
-      # make each CI build exercise the explicit configuration path while
-      # preventing this untrusted quality job from compiling production access.
-      - run: >-
-          flutter test --reporter expanded
-          --dart-define=SPARK_LINGO_ENV=development
-          --dart-define=SUPABASE_DEPLOYMENT=local
-          --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-          --dart-define=SUPABASE_PUBLISHABLE_KEY=ci-local-public-key
-      - run: >-
-          flutter build web --release
-          --dart-define=SPARK_LINGO_ENV=development
-          --dart-define=SUPABASE_DEPLOYMENT=local
-          --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-          --dart-define=SUPABASE_PUBLISHABLE_KEY=ci-local-public-key
-      # A debug build catches native compilation/configuration regressions
-      # without making a signing key available to CI.
-      - run: >-
-          flutter build apk --debug
-          --dart-define=SPARK_LINGO_ENV=development
-          --dart-define=SUPABASE_DEPLOYMENT=local
-          --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-          --dart-define=SUPABASE_PUBLISHABLE_KEY=ci-local-public-key
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Includes tests/honesty.test.mjs, which fails on fabricated metrics,
+      # claims about features that do not exist, and third-party resources.
+      - run: npm test
+      - run: npm run build
+      - run: test ! -e build/web/preview.html
 
   edge-functions:
     name: Edge function quality
@@ -87,20 +66,10 @@ jobs:
           node-version: 22
       - run: node --check scripts/generate_seed.js
       - run: node --check scripts/upload_seed.js
-      - run: node --check scripts/generate_release_manifest.js
-      - run: node --check scripts/generate_sbom.js
       - run: node --check scripts/validate_ai_quota_boundary.js
       - run: node --check scripts/validate_staging_deploy_workflow.js
-      - run: node --check scripts/validate_release_android_workflow.js
-      - run: node --check scripts/validate_canonical_learning_flows.js
-      - run: node --check scripts/validate_learning_progress_boundary.js
-      - run: node --check scripts/validate_correction_report_boundary.js
       - run: node scripts/validate_ai_quota_boundary.js
       - run: node scripts/validate_staging_deploy_workflow.js
-      - run: node scripts/validate_release_android_workflow.js
-      - run: node scripts/validate_canonical_learning_flows.js
-      - run: node scripts/validate_learning_progress_boundary.js
-      - run: node scripts/validate_correction_report_boundary.js
 
   database:
     name: Database migration smoke test
@@ -117,34 +86,7 @@ jobs:
       - run: supabase db reset --local
       - run: supabase db lint --local
 
-  release-metadata:
-    name: Tagged release metadata
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [secrets, flutter, edge-functions, database]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: >-
-          node scripts/generate_release_manifest.js
-          --tag "${GITHUB_REF_NAME}"
-          --output release-manifest.json
-      - run: node scripts/generate_sbom.js --output release-sbom.cdx.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-metadata-${{ github.ref_name }}
-          path: |
-            release-sbom.cdx.json
-            release-manifest.json
-          if-no-files-found: error
-
-  android-production-release:
-    name: Protected Android production release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [secrets, flutter, edge-functions, database, release-metadata]
-    uses: ./.github/workflows/release-android.yml
-    secrets: inherit
+  # The tag-triggered Flutter release (release-metadata + release-android.yml)
+  # was retired on 2026-11-29 with the Flutter app (archive/flutter-app/),
+  # because that build displayed fabricated scores. A signed Capacitor release
+  # workflow for mobile/android replaces it; see docs/FAKES_REMOVED.md.

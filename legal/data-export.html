@@ -3,38 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data Export — Spark Lingo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Your data · Spark Lingo</title>
+<meta name="description" content="Export and restore your progress">
 <style>
-:root{--ink:#312E81;--muted:#475569;--indigo:#4F46E5;--canvas:#EEF2FF;--card:#FFFFFF;--border:#C7D2FE}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--canvas);color:var(--ink);line-height:1.6}
-header{background:var(--indigo);color:#fff;padding:28px 20px}
-header h1{font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:800}
-header p{opacity:.85;font-size:.9rem;margin-top:4px}
-main{max-width:760px;margin:24px auto;padding:0 20px 60px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px}
-h2{font-family:'Nunito',sans-serif;font-size:1.15rem;margin-bottom:10px;color:var(--ink)}
-p,li{color:var(--muted);font-size:.95rem}
-ul{margin:8px 0 8px 20px}
-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0}
-th,td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top;color:var(--muted)}
-th{background:var(--canvas);color:var(--ink)}
-.banner{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:12px;padding:12px 16px;font-size:.85rem;margin-bottom:18px}
-a{color:var(--indigo)}
-footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
+:root{--bg:#faf5ee;--card:#fff;--ink:#1f1610;--ink2:#5a4e45;--line:#e8dacb;--brand:#a9531c}
+@media (prefers-color-scheme:dark){:root{--bg:#17110d;--card:#241b15;--ink:#f6ede4;--ink2:#cdbdaf;--line:#3a2e25;--brand:#ee9a5f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+a{color:var(--brand)}h1{font-size:1.9rem;line-height:1.2;margin:8px 0 4px}h2{font-size:1.15rem;margin:28px 0 6px}
+.meta{color:var(--ink2);font-size:.9rem;margin:0 0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px 14px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;margin-top:28px;color:var(--ink2)}
+.back{font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<header><h1>Data Export</h1><p>Effective 30 August 2026 · Version 1.0.0 — Getting a copy of your data</p></header>
 <main>
+<a class="back" href="../">← Back to Spark Lingo</a>
+<h1>Your data</h1>
+<p class="meta">Export and restore your progress · Effective 29 November 2026 · Version 2.0</p>
+<div class="card">
 
-<div class="card"><h2>Your right to a copy</h2><p>You can request a copy of the personal data Spark Lingo stores about you: profile, progress history, chat sessions, and consent records.</p></div>
-<div class="card"><h2>How to request</h2><p>Email <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a> from the address linked to your account. We will respond with a machine-readable export (JSON/CSV) within 30 days.</p></div>
+<h2>Export a backup</h2>
+<p>Open <strong>Profile → Your data → Export backup</strong>. On the web this downloads a file named <code>spark-lingo-backup-DATE.json</code>; in the Android app the backup is copied to your clipboard, so you can paste it into a note or an email.</p>
+<p>The backup contains your settings, course progress, review schedule, daily XP and any sentences you flagged. It is plain JSON you can open in any text editor.</p>
 
+<h2>Restore a backup</h2>
+<p>Open <strong>Profile → Your data → Restore backup</strong> and choose the file, or paste the backup text in the Android app. Restoring replaces the progress on that device.</p>
+
+<h2>What we hold</h2>
+<p>Nothing. Spark Lingo has no accounts and no servers that store learner data, so there is no copy of your data for us to send.</p>
+
+</div>
+<nav aria-label="Other legal pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="voice-notice.html">Voice &amp; speech</a><a href="account-deletion.html">Deleting your data</a><a href="credits.html">Credits &amp; licences</a></nav>
+<p class="meta">Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></p>
 </main>
-<footer>Spark Lingo · Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></footer>
 </body>
 </html>

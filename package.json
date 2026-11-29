@@ -3,8 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "postinstall": "mkdir -p node_modules/.bin && cp scripts/flutter_shim.sh node_modules/.bin/flutter && chmod +x node_modules/.bin/flutter",
-    "build": "bash scripts/flutter_shim.sh build web --release",
-    "vercel-build": "bash scripts/flutter_shim.sh build web --release"
+    "build": "bash scripts/build_web.sh",
+    "vercel-build": "bash scripts/build_web.sh",
+    "test": "node --test tests/*.test.mjs",
+    "content": "node scripts/build_content.mjs",
+    "build:mobile": "bash scripts/build_mobile.sh",
+    "android:sync": "bash scripts/build_mobile.sh && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run android:sync && cd mobile/android && ./gradlew assembleDebug",
+    "legal": "python3 scripts/build_legal.py",
+    "icons": "python3 scripts/make_icons.py"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0"
   }
 }

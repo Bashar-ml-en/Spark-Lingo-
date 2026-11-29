@@ -1,0 +1,93 @@
+// Local-first persistence. All learner data stays on this device.
+
+export const STORAGE_KEY = 'sparklingo:v2';
+const LEGACY_KEYS = ['spark_user_xp', 'spark_active_lang'];
+
+export const defaultState = () => ({
+  v: 2,
+  lang: null,
+  onboarded: false,
+  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true },
+  courses: {},
+  activity: {}, // 'YYYY-MM-DD' -> xp earned that day
+});
+
+export const emptyProgress = () => ({ cards: {}, lessonsDone: [], started: Date.now() });
+
+export function dayKey(ts = Date.now()) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Consecutive days with activity, ending today (or yesterday if today has none yet). */
+export function streak(activity, now = Date.now()) {
+  let n = 0;
+  const d = new Date(now);
+  if (!activity[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (activity[dayKey(d)] > 0) {
+    n += 1;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+export function validate(raw) {
+  if (!raw || typeof raw !== 'object' || raw.v !== 2) return null;
+  const base = defaultState();
+  return {
+    ...base,
+    ...raw,
+    settings: { ...base.settings, ...(raw.settings ?? {}) },
+    courses: typeof raw.courses === 'object' && raw.courses ? raw.courses : {},
+    activity: typeof raw.activity === 'object' && raw.activity ? raw.activity : {},
+  };
+}
+
+export function createStore(storage = globalThis.localStorage) {
+  let state;
+  try {
+    state = validate(JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null')) ?? defaultState();
+  } catch {
+    state = defaultState();
+  }
+  // Old builds seeded fake XP and streaks; never carry those over.
+  LEGACY_KEYS.forEach((k) => storage?.removeItem?.(k));
+
+  const listeners = new Set();
+  const save = () => {
+    try {
+      storage?.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* storage full or blocked: keep working in memory */
+    }
+    listeners.forEach((fn) => fn(state));
+  };
+
+  return {
+    get: () => state,
+    subscribe: (fn) => (listeners.add(fn), () => listeners.delete(fn)),
+    update(fn) {
+      state = fn(structuredClone(state)) ?? state;
+      save();
+    },
+    progress(code) {
+      return state.courses[code] ?? emptyProgress();
+    },
+    addXp(xp, now = Date.now()) {
+      const k = dayKey(now);
+      state.activity[k] = (state.activity[k] ?? 0) + xp;
+      save();
+    },
+    exportJSON: () => JSON.stringify(state, null, 2),
+    importJSON(text) {
+      const next = validate(JSON.parse(text));
+      if (!next) throw new Error('This file is not a Spark Lingo backup.');
+      state = next;
+      save();
+    },
+    reset() {
+      state = defaultState();
+      save();
+    },
+  };
+}
