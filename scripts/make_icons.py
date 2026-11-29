@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Spark Lingo app icons (terracotta tile + white bolt) as PNGs.
+"""Render the Spark Lingo app icons (ink tile + paper bolt) as PNGs.
 
 Pure standard library, so it runs anywhere: python3 scripts/make_icons.py
 Writes web/icons/*.png, web/favicon.png and the Android launcher source icon.
@@ -9,8 +9,8 @@ import struct
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOP = (0xD9, 0x6B, 0x27)
-BOTTOM = (0x9A, 0x48, 0x15)
+TOP = (0x2A, 0x30, 0x4D)
+BOTTOM = (0x17, 0x1B, 0x2E)
 # Bolt from app/ui.js, in a 24x24 box.
 BOLT = [(13, 2), (4, 14), (10, 14), (9, 22), (18, 10), (12, 10)]
 SS = 3  # supersampling per axis

@@ -81,3 +81,11 @@ android/key.properties
 /spark_lingo_pipeline.zip
 .vercel
 ThreatHunter.ps1
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Local agent tooling: commit shared skills, not local state
+.claude/*
+!.claude/skills/
+.playwright-cli/
+build/mobile/

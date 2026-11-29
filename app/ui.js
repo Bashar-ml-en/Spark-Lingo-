@@ -1,3 +1,5 @@
+import { animate, DUR } from './motion.js';
+
 // Tiny DOM helpers. Content is always set with textContent, never innerHTML,
 // so course text can never inject markup.
 
@@ -44,6 +46,26 @@ const PATHS = {
   star: 'M12 17.3 18.2 21l-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3 7.4 14l-1.6 7L12 17.3Z',
   backspace: 'M22 3H7c-.7 0-1.2.4-1.6.9L0 12l5.4 8.1c.4.5.9.9 1.6.9h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-3 12.6L17.6 17 14 13.4 10.4 17 9 15.6l3.6-3.6L9 8.4 10.4 7 14 10.6 17.6 7 19 8.4 15.4 12l3.6 3.6Z',
   info: 'M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z',
+  // Unit icons (one consistent family; replaces emoji)
+  basics: 'm12.9 15.1-2.5-2.5a17.4 17.4 0 0 0 3.7-6.6H17V4h-7V2H8v2H1v2h11.2A15.8 15.8 0 0 1 9 11.4 15.6 15.6 0 0 1 6.7 8h-2a17.6 17.6 0 0 0 2.9 4.5l-5.1 5L4 19l5-5 3.1 3.1.8-2ZM18.5 10h-2L12 22h2l1.1-3h4.8l1.1 3h2l-4.5-12Zm-2.6 7 1.6-4.3 1.6 4.3h-3.2Z',
+  people: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4Zm8 0c-.3 0-.7 0-1.1.1 1.2.9 2.1 2.1 2.1 3.9v3h7v-3c0-2.7-5.3-4-8-4Z',
+  food: 'M20 3H4v10a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-3h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 5h-2V5h2v3ZM4 19h16v2H4v-2Z',
+  home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z',
+  travel: 'M12 2c-4 0-8 .5-8 4v9.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h2.2l2-2h3.6l2 2H18v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-3.6-4-8-4ZM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3.5-7H6V6h5v4Zm2 0V6h5v4h-5Zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z',
+  shopping: 'M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2Zm6 16H6V8h2v2h2V8h4v2h2V8h2v12Z',
+  time: 'M6.8 4.8 5 3 3.6 4.4l1.8 1.8 1.4-1.4ZM4 10.5H1v2h3v-2Zm9-9.9h-2v3h2v-3Zm7.5 3.8L19 3l-1.8 1.8 1.4 1.4 1.9-1.8Zm-3.3 13.8 1.8 1.8 1.4-1.4-1.8-1.8-1.4 1.4ZM20 10.5v2h3v-2h-3Zm-8-5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm-1 16.9h2v-3h-2v3Zm-7.5-3.8L5 20l1.8-1.8-1.4-1.4-1.9 1.8Z',
+  work: 'M20 6h-4V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm-6 0h-4V4h4v2Z',
+  health: 'M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z',
+  feelings: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm-7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 17.5a5.5 5.5 0 0 1-5.1-3.5h10.2a5.5 5.5 0 0 1-5.1 3.5Z',
+  conversation: 'M21 6h-2v9H6v2a1 1 0 0 0 1 1h11l4 4V7a1 1 0 0 0-1-1Zm-4 6V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v14l4-4h10a1 1 0 0 0 1-1Z',
+  memory: 'M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.1 5l-1.4 1.4A9 9 0 1 0 13 3Zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8H12Z',
+  lockclosed: 'M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4V7Z',
+};
+
+/** Icon name for a course unit id like "es_food". */
+export const unitIcon = (unitId) => {
+  const key = String(unitId).split('_').slice(1).join('_');
+  return key in PATHS ? key : 'conversation';
 };
 
 export function icon(name, size = 22, label) {
@@ -117,8 +139,19 @@ export function modal(build, { label = 'Dialog', className = '' } = {}) {
   return new Promise((resolve) => {
     const dlg = h('dialog.sheet', { 'aria-label': label, class: className });
     let release = () => {};
-    const close = (v) => {
+    let closing = false;
+    const sheetMode = () => matchMedia('(max-width: 600px)').matches;
+    const close = async (v) => {
+      if (closing) return;
+      closing = true;
       release();
+      // Exits are quicker and subtler than entrances.
+      await Promise.all([
+        animate(dlg, sheetMode()
+          ? [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(24px)', opacity: 0 }]
+          : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.98)', opacity: 0 }], { duration: 150 }),
+        animate(dlg, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, pseudoElement: '::backdrop' }),
+      ]);
       dlg.close();
       dlg.remove();
       resolve(v);
@@ -129,6 +162,10 @@ export function modal(build, { label = 'Dialog', className = '' } = {}) {
     document.body.append(dlg);
     dlg.showModal();
     release = onBack(() => close(undefined));
+    animate(dlg, sheetMode()
+      ? [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }]
+      : [{ transform: 'scale(0.96)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: DUR.panel });
+    animate(dlg, [{ opacity: 0 }, { opacity: 1 }], { duration: DUR.panel, pseudoElement: '::backdrop' });
   });
 }
 

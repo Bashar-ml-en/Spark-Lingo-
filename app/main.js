@@ -1,4 +1,6 @@
-import { h, icon, announce, toast, modal, confirmDialog, ring, onBack } from './ui.js';
+import { h, icon, unitIcon, announce, toast, modal, confirmDialog, ring, onBack } from './ui.js';
+import { accentFor, tint, SCRIPT_NAME } from './theme.js';
+import { animate, flipDelta, swap, countUp, prefersReducedMotion, DUR, EASE_OUT } from './motion.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
 import { indexCourse, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
 import { tokenize, joinTokens, gradeTyped, spokenMatch, UNSPACED } from './text.js';
@@ -72,13 +74,21 @@ function applyTheme() {
   const pref = store.get().settings.theme;
   const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#17110d' : '#faf5ee');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0f1220' : '#f3f5f8');
+  applyLanguage(store.get().lang);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 function applyLanguage(code) {
-  const fam = SCRIPT_FONTS[code];
-  document.documentElement.style.setProperty('--target-font', fam ? `${fam}, var(--font)` : 'var(--font)');
+  const root = document.documentElement.style;
+  const fam = code ? SCRIPT_FONTS[code] : null;
+  root.setProperty('--target-font', fam ? `${fam}, var(--font)` : 'var(--font)');
+  // Each course carries its own accent (app/theme.js), AA-checked in both themes.
+  // Before a course is chosen, the neutral French blue is used.
+  const accent = accentFor(code ?? 'fr', document.documentElement.dataset.theme === 'dark');
+  root.setProperty('--accent', accent);
+  root.setProperty('--accent-soft', tint(accent, 0.12));
+  root.setProperty('--accent-line', tint(accent, 0.3));
 }
 
 // ---------- Small pieces ----------
@@ -155,8 +165,9 @@ function shell(active, content) {
       h('div.grow'),
       h('button.pill', { type: 'button', onclick: () => langSheet(switchLanguage), 'aria-label': `Language: ${meta.name}. Change language` },
         h('span', { 'aria-hidden': 'true' }, meta.flag), h('span', {}, meta.code.toUpperCase())),
-      h(`span.pill${xp ? '' : '.cold'}`, { title: 'Day streak', 'aria-label': `${st} day streak` }, h('span.flame', {}, icon('flame', 18)), String(st)),
-      h('span.pill', { title: "Today's goal", 'aria-label': `${xp} of ${goal} XP today` }, ring(xp / goal, 22, 4, ''), `${xp}`),
+      h(`span.pill.island${xp ? '' : '.cold'}`, { id: 'streak-pill', title: 'Day streak', 'aria-label': `${st} day streak` },
+        h('span.flame', {}, icon('flame', 18)), h('span.num', {}, String(st)), h('span.island-note', { 'aria-hidden': 'true' })),
+      h('span.pill', { title: "Today's goal", 'aria-label': `${xp} of ${goal} XP today` }, ring(xp / goal, 22, 4, ''), h('span.num', {}, `${xp}`)),
     ),
     h('main.view', { id: 'main', tabindex: '-1' }, content),
     h('nav.tabbar', { 'aria-label': 'Main' },
@@ -181,24 +192,28 @@ function learnView() {
   const xp = todayXp();
 
   const nextUnit = next ? course.units[next.unitIndex] : null;
+  const preview = next ? index.cards.get(next.cards[0]) : null;
   const hero = h('section.hero.stack', { 'aria-labelledby': 'hero-title' },
-    h('div.row.between', {},
-      h('div.stack-sm', {},
-        h('span.eyebrow', {}, meta.gloss === 'en' ? 'Your course' : `For ${GLOSS_NAME[meta.gloss]} speakers`),
-        h('h1', { id: 'hero-title' }, `${meta.name} `, h('span.faint', { lang: meta.locale, style: { fontWeight: 400 } }, meta.nativeName !== meta.name ? meta.nativeName : '')),
-      ),
-      h('span.flag', { 'aria-hidden': 'true' }, meta.flag),
+    h('div.hero-script', { 'aria-hidden': 'true', lang: meta.locale, dir: meta.dir }, SCRIPT_NAME[meta.code] ?? meta.nativeName),
+    h('div.stack-sm', {},
+      h('h1', { id: 'hero-title' }, meta.name),
+      h('p.lede', { style: { margin: 0 } }, meta.gloss === 'en'
+        ? (next ? `${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}` : 'Every lesson finished. Reviews keep it fresh.')
+        : `For ${GLOSS_NAME[meta.gloss]} speakers · ${next ? `${nextUnit.title}, lesson ${next.index + 1}` : 'every lesson finished'}`),
     ),
+    preview
+      ? h('div.next-up', {},
+          h('span.eyebrow', {}, 'Your next sentence'),
+          targetText(preview.t, course),
+          h('span.gloss', {}, preview.g),
+        )
+      : null,
     next
       ? h('div.stack-sm', {},
-          h('div.muted', {}, `Next up · ${nextUnit.icon} ${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}`),
           h('button.btn.primary.big.block', { type: 'button', onclick: () => startLesson() }, progress.lessonsDone.length ? 'Continue learning' : 'Start your first lesson'),
           due ? h('button.btn.ghost.block', { type: 'button', onclick: () => startReview() }, `Review ${due} due ${due === 1 ? 'sentence' : 'sentences'} first`) : null,
         )
-      : h('div.stack-sm', {},
-          h('div.muted', {}, 'You have finished every lesson in this course. Keep your memory fresh with reviews.'),
-          h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? `Review ${due} sentences` : 'Nothing due right now'),
-        ),
+      : h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? `Review ${due} sentences` : 'Nothing due right now'),
   );
 
   const stats = h('section.stats', { 'aria-label': 'Your progress' },
@@ -212,13 +227,13 @@ function learnView() {
     const doneN = lessons.filter((l) => done.has(l.id)).length;
     return h('section.card.unit', { 'aria-labelledby': `u-${u.id}` },
       h('div.unit-head', {},
-        h('div.unit-icon', { 'aria-hidden': 'true' }, u.icon),
+        h('div.unit-icon', { 'aria-hidden': 'true' }, icon(unitIcon(u.id), 24)),
         h('div.grow.stack-sm', {},
-          h('h2.card-title', { id: `u-${u.id}` }, `Unit ${ui + 1} · ${u.title}`),
+          h('h2.card-title', { id: `u-${u.id}` }, u.title),
           h('div.unit-bar', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': lessons.length, 'aria-valuenow': doneN, 'aria-label': `${doneN} of ${lessons.length} lessons done` },
-            h('i', { style: { width: `${(doneN / lessons.length) * 100}%` } })),
+            h('i', { style: { transform: `scaleX(${doneN / lessons.length})` } })),
         ),
-        h('span.tiny.faint', {}, `${doneN}/${lessons.length}`),
+        h('span.tiny.faint.num', {}, `${doneN}/${lessons.length}`),
       ),
       h('div.lessons', {},
         lessons.map((l) => {
@@ -230,7 +245,7 @@ function learnView() {
             'aria-label': label,
             'aria-disabled': !isDone && !isCur ? 'true' : null,
             onclick: () => (isCur ? startLesson() : isDone ? startPractice(l) : toast('Finish the lessons before this one first.')),
-          }, isDone ? icon('check', 22) : isCur ? icon('star', 22) : String(l.index + 1));
+          }, isDone ? icon('check', 22) : isCur ? icon('star', 22) : icon('lockclosed', 16));
         }),
       ),
     );
@@ -262,7 +277,6 @@ function reviewView() {
   });
   return h('div.stack', {},
     h('section.hero.stack', {},
-      h('span.eyebrow', {}, 'Spaced review'),
       h('h1', {}, due ? `${due} ${due === 1 ? 'sentence is' : 'sentences are'} ready` : 'All caught up'),
       h('p.muted', {}, due
         ? 'These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.'
@@ -304,17 +318,16 @@ function exploreView() {
   );
   return h('div.stack', {},
     h('section.hero.stack', {},
-      h('span.eyebrow', {}, 'Explore'),
       h('h1', {}, `How ${meta.name} really works`),
       h('p.muted', {}, 'Short, hand-written guides to the parts textbooks skip: how people actually talk, how words are built, and the habits behind the language.'),
     ),
     h('section.card.stack', { 'aria-labelledby': 'reg-title' },
-      h('div.stack-sm', {}, h('span.eyebrow', {}, 'Two ways to say it'), h('h2.card-title', { id: 'reg-title' }, 'Textbook vs. the street')),
+      h('h2.card-title', { id: 'reg-title' }, 'Two ways to say it'),
       reg(data.registers.formal), reg(data.registers.casual),
       h('p.muted', {}, data.registers.note),
     ),
     h('section.card.stack', { 'aria-labelledby': 'fam-title' },
-      h('div.stack-sm', {}, h('span.eyebrow', {}, 'Word family'), h('h2.card-title', { id: 'fam-title' }, `One root, many words: “${data.family.gloss}”`)),
+      h('h2.card-title', { id: 'fam-title' }, `One root, many words: “${data.family.gloss}”`),
       h('div', {}, h('span.root-chip.target', { lang: course.locale, dir: course.dir }, data.family.root, data.family.roman ? h('small', { style: { fontSize: '0.9rem', fontWeight: 600 } }, data.family.roman) : null)),
       h('div.family', {},
         data.family.words.map((w) => h('button.w', { type: 'button', onclick: () => speak(w.w, course.locale, { rate: store.get().settings.rate }), 'aria-label': `${w.w}, ${w.m}. Play` },
@@ -322,7 +335,7 @@ function exploreView() {
       h('p.muted', {}, data.family.note),
     ),
     h('section.card.stack', { 'aria-labelledby': 'cul-title' },
-      h('div.stack-sm', {}, h('span.eyebrow', {}, 'Good to know'), h('h2.card-title', { id: 'cul-title' }, 'Culture & habits')),
+      h('h2.card-title', { id: 'cul-title' }, 'Good to know'),
       h('ul.stack-sm', { style: { margin: 0, paddingLeft: '20px' } }, data.culture.map((c) => h('li', {}, c))),
     ),
     h('section.notice', {}, icon('info', 18), h('span', {}, state.insights.statusNote)),
@@ -359,7 +372,6 @@ function meView() {
 
   return h('div.stack', {},
     h('section.hero.stack', {},
-      h('span.eyebrow', {}, 'Profile'),
       h('h1', {}, 'Your learning'),
       h('div.stats', {},
         h('div.stat', {}, h('b', {}, String(totalXp)), h('span', {}, 'total XP')),
@@ -465,14 +477,15 @@ function onboarding(step = 0, picked = { lang: null, goal: 50 }) {
   if (step === 0) {
     body = [
       h('div.brand', {}, h('span.brand-mark', {}, icon('bolt', 18)), 'Spark Lingo'),
+      h('div.script-strip', { 'aria-hidden': 'true' }, state.catalog.languages.map((l) => h('span', { lang: l.locale }, SCRIPT_NAME[l.code] ?? l.nativeName))),
       h('h1', {}, 'Learn a language from the way people really speak.'),
-      h('p.lead', {}, 'Short daily lessons built from real sentences, and a memory engine that brings each one back just before you forget it.'),
+      h('p.lead', {}, 'Short daily lessons built from real sentences, and a memory model that brings each one back just before you forget it.'),
       h('div.promise', {},
-        [['🗣️', 'Real sentences, not robot phrases', 'Thousands of everyday sentences from the Tatoeba community, filtered and ordered for beginners.'],
-          ['🧠', 'Remember what you learn', 'Spark uses FSRS, the modern spaced-repetition model, to time every review.'],
-          ['🔍', 'See how it really works', 'Formal vs. casual speech, word families and culture notes for each language.'],
-          ['🔒', 'Private by default', 'No sign-up. Your progress stays on your device.']].map(([e, t, d]) =>
-          h('div', {}, h('span.dot', { 'aria-hidden': 'true' }, e), h('span', {}, h('b', {}, t), h('br'), h('span.muted.small', {}, d))))),
+        [['conversation', 'Real sentences, not robot phrases', 'Thousands of everyday sentences from the Tatoeba community, filtered and ordered for beginners.'],
+          ['memory', 'Remember what you learn', 'Spark uses FSRS, the modern spaced-repetition model, to time every review.'],
+          ['explore', 'See how it really works', 'Formal vs. casual speech, word families and culture notes for each language.'],
+          ['lockclosed', 'Private by default', 'No sign-up. Your progress stays on your device.']].map(([ic, t, d]) =>
+          h('div', {}, h('span.dot', { 'aria-hidden': 'true' }, icon(ic, 20)), h('span', {}, h('b', {}, t), h('br'), h('span.muted.small', {}, d))))),
       h('div.sticky-cta', {}, h('button.btn.primary.big.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, 'Get started')),
     ];
   } else if (step === 1) {
@@ -594,27 +607,56 @@ function runSession(session, course, index) {
     if (ok) close();
   }
 
-  const put = (...nodes) => body.append(...nodes.filter((n) => n != null && n !== false));
+  // Each exercise renders into a fresh "stage" that swaps in with a short
+  // transition (instant on first render and for keyboard-driven changes).
+  let stage = null;
+  let mounted = [];
+  const put = (...nodes) => stage.append(...nodes.filter((n) => n != null && n !== false));
+  const afterMount = (fn) => mounted.push(fn);
+  // Guards against double taps: each button action runs once, and if two
+  // transitions overlap the screen always settles on the newest exercise.
+  const once = (fn) => { let used = false; return (...args) => { if (used) return; used = true; fn(...args); }; };
+  let latest = null;
+  // Transitions run one at a time; each shows whatever exercise is newest.
+  let queue = Promise.resolve();
+  const transition = (instant) => (queue = queue.then(() => (body.firstElementChild === latest ? null : swap(body, () => latest, { instant }))));
   const setFoot = (cls, ...children) => {
     foot.className = `session-foot ${cls}`;
     foot.replaceChildren(h('div.inner', {}, ...children));
   };
 
-  function next() {
-    const p = runner.progress;
-    bar.style.width = `${p * 100}%`;
+  function setProgress(p) {
+    bar.style.transform = `scaleX(${p})`;
     progressEl.setAttribute('aria-valuenow', String(Math.round(p * 100)));
-    if (runner.done) return finish();
+  }
+
+  async function next(viaKey = false) {
+    setProgress(runner.progress);
+    if (runner.done) return finish(viaKey);
     const item = runner.current;
     const card = index.cards.get(item.id);
-    body.replaceChildren();
-    body.scrollTop = 0;
     const renderers = { intro, meaning, recall, listen: listenEx, build, type: typeEx };
     let type = item.type;
     if (type === 'listen' && !session.caps.tts) type = 'meaning';
     if (type === 'build' && tokenize(card.t, course.locale, course.code).length < 2) type = 'recall';
+    stage = h('div.stage');
+    mounted = [];
+    const run = mounted;
     renderers[type](item, card);
+    latest = stage;
+    const mine = stage;
+    await transition(viaKey);
+    body.scrollTop = 0;
+    if (latest === mine) run.forEach((fn) => fn());
   }
+
+  // Slide the footer up when it changes into a verdict (not for keyboard input).
+  const revealFoot = (viaKey) => {
+    if (viaKey) return;
+    animate(foot, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: DUR.panel });
+    const mark = foot.querySelector('.mark');
+    if (mark) animate(mark, [{ transform: 'scale(0.9)' }, { transform: 'scale(1)' }], { duration: DUR.panel });
+  };
 
   function speakTry(card) {
     if (!(settings.speaking && canListen())) return null;
@@ -639,7 +681,7 @@ function runSession(session, course, index) {
     put(
       h('span.kind', {}, 'New sentence'),
       h('div.intro-card', {},
-        h('span.new-tag', {}, 'NEW'),
+        h('span.new-tag', {}, 'New'),
         targetText(card.t, course),
         h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })),
         h('div.gloss', {}, card.g),
@@ -647,10 +689,10 @@ function runSession(session, course, index) {
       speakTry(card),
     );
     play(card.t);
-    const go = () => (runner.answer('seen'), next());
-    setFoot('', h('button.btn.primary.big.block', { type: 'button', onclick: go }, 'Continue'));
+    const go = once((viaKey) => (runner.answer('seen'), next(viaKey)));
+    setFoot('', h('button.btn.primary.big.block', { type: 'button', onclick: () => go(false) }, 'Continue'));
     foot.querySelector('button').focus({ preventScroll: true });
-    onKey = (e) => e.key === 'Enter' && (e.preventDefault(), go());
+    onKey = (e) => e.key === 'Enter' && (e.preventDefault(), go(true));
   }
 
   // --- Multiple choice (shared) ---
@@ -660,27 +702,28 @@ function runSession(session, course, index) {
       h('button.option', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) },
         h('span.key', { 'aria-hidden': 'true' }, String(i + 1)),
         h('span.grow', optionLang ? { lang: course.locale, dir: course.dir, class: 'target' } : {}, text)));
-    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade() }, 'Check');
+    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
     function pick(i) {
       picked = i;
       buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
       check.disabled = false;
     }
-    function grade() {
-      if (picked == null) return;
+    function grade(viaKey) {
+      if (picked == null || check.disabled) return;
+      check.disabled = true;
       const ok = options[picked] === answer;
       buttons.forEach((b, j) => {
         b.disabled = true;
         if (options[j] === answer) b.classList.add('right');
         else if (j === picked) b.classList.add('wrong');
       });
-      feedback(item, card, ok ? 'correct' : 'wrong');
+      feedback(item, card, ok ? 'correct' : 'wrong', null, null, viaKey);
     }
     put(h('span.kind', {}, kind), h('h2.instruction', {}, instruction), prompt, h('div.options', { role: 'group', 'aria-label': 'Answers' }, buttons));
     setFoot('', check);
     onKey = (e) => {
       if (/^[1-4]$/.test(e.key) && options[Number(e.key) - 1] != null) pick(Number(e.key) - 1);
-      else if (e.key === 'Enter') (e.preventDefault(), grade());
+      else if (e.key === 'Enter') (e.preventDefault(), grade(true));
     };
   }
 
@@ -733,25 +776,48 @@ function runSession(session, course, index) {
     const rtl = course.dir === 'rtl' ? '.rtl' : '';
     const line = h(`div.answer-line${rtl}`, { 'aria-label': 'Your answer', role: 'list' });
     const bank = h(`div.tiles${rtl}`, { role: 'group', 'aria-label': 'Word tiles' });
-    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade() }, 'Check');
+    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
     const tileBtns = tiles.map((t) => h('button.tile', { type: 'button', lang: course.locale, onclick: () => add(t) }, t.text));
     function draw() {
       line.replaceChildren(...chosen.map((t, i) => h('button.tile', { type: 'button', role: 'listitem', lang: course.locale, 'aria-label': `${t.text}, remove`, onclick: () => remove(i) }, t.text)));
       tileBtns.forEach((b, i) => b.classList.toggle('used', chosen.includes(tiles[i])));
       check.disabled = !chosen.length;
     }
-    const add = (t) => !chosen.includes(t) && (chosen.push(t), draw());
-    const remove = (i) => (chosen.splice(i, 1), draw());
-    function grade() {
+    // FLIP: a tile travels from where it was to where it lands; tiles already in
+    // the answer line glide to their new places.
+    const glide = (el, from) => {
+      if (!el || !from) return;
+      const { dx, dy } = flipDelta(from, el.getBoundingClientRect());
+      if (dx || dy) animate(el, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], { duration: 220 });
+    };
+    const lineRects = () => new Map(chosen.map((t, i) => [t, line.children[i]?.getBoundingClientRect()]));
+    function add(t) {
+      if (chosen.includes(t)) return;
+      const from = tileBtns[tiles.indexOf(t)].getBoundingClientRect();
+      chosen.push(t);
+      draw();
+      glide(line.lastElementChild, from);
+    }
+    function remove(i) {
+      const before = lineRects();
+      const t = chosen[i];
+      chosen.splice(i, 1);
+      draw();
+      glide(tileBtns[tiles.indexOf(t)], before.get(t));
+      chosen.forEach((c, j) => glide(line.children[j], before.get(c)));
+    }
+    function grade(viaKey) {
+      if (check.disabled) return;
+      check.disabled = true;
       const ok = chosen.map((t) => t.text).join('\u0000') === tokens.join('\u0000');
       [...line.children, ...tileBtns].forEach((b) => (b.disabled = true));
-      feedback(item, card, ok ? 'correct' : 'wrong', ok ? null : joinTokens(chosen.map((t) => t.text), course.code));
+      feedback(item, card, ok ? 'correct' : 'wrong', ok ? null : joinTokens(chosen.map((t) => t.text), course.code), null, viaKey);
     }
     bank.append(...tileBtns);
     put(h('span.kind', {}, 'Build it'), h('h2.instruction', {}, 'Put the words in order'), h('div.prompt', {}, h('div.gloss', {}, card.g)), line, bank);
     setFoot('', check);
     onKey = (e) => {
-      if (e.key === 'Enter' && chosen.length) (e.preventDefault(), grade());
+      if (e.key === 'Enter' && chosen.length) (e.preventDefault(), grade(true));
       else if (e.key === 'Backspace' && chosen.length) remove(chosen.length - 1);
     };
   }
@@ -759,7 +825,7 @@ function runSession(session, course, index) {
   // --- Type the sentence (Latin scripts) ---
   function typeEx(item, card) {
     const input = h('textarea.type-input', { 'aria-label': `Type in ${course.name}`, lang: course.locale, dir: course.dir, autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', placeholder: `Type in ${course.name}…` });
-    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade() }, 'Check');
+    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
     input.addEventListener('input', () => (check.disabled = !input.value.trim()));
     const keys = SPECIAL_KEYS[course.code];
     const special = keys ? h('div.special-keys', { 'aria-label': 'Special characters' }, keys.map((k) => h('button', { type: 'button', onclick: () => {
@@ -769,25 +835,27 @@ function runSession(session, course, index) {
       input.focus();
       input.dispatchEvent(new Event('input'));
     } }, k))) : null;
-    function grade() {
+    function grade(viaKey) {
+      if (input.disabled) return;
       const g = gradeTyped(input.value, card.t, course.code);
       input.disabled = true;
+      check.disabled = true;
       const note = g === 'accent' ? 'Watch the accents.' : g === 'typo' ? 'Check the spelling.' : null;
-      feedback(item, card, g === 'exact' ? 'correct' : g === 'wrong' ? 'wrong' : 'almost', g === 'wrong' ? input.value : null, note);
+      feedback(item, card, g === 'exact' ? 'correct' : g === 'wrong' ? 'wrong' : 'almost', g === 'wrong' ? input.value : null, note, viaKey);
     }
     put(h('span.kind', {}, 'Write it'), h('h2.instruction', {}, `Write this in ${course.name}`), h('div.prompt', {}, h('div.gloss', {}, card.g)), input, special);
     setFoot('', check);
-    setTimeout(() => input.focus(), 50);
+    afterMount(() => input.focus());
     onKey = (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && input.value.trim() && !input.disabled) (e.preventDefault(), grade());
+      if (e.key === 'Enter' && !e.shiftKey && input.value.trim() && !input.disabled) (e.preventDefault(), grade(true));
     };
   }
 
   // --- Feedback after an answer ---
-  function feedback(item, card, result, yours = null, note = null) {
+  function feedback(item, card, result, yours = null, note = null, viaKey = false) {
     const good = result !== 'wrong';
     sfx(good ? 'good' : 'bad');
-    if (!good) body.querySelector('.options, .answer-line, .type-input')?.classList.add('shake');
+    if (!good && !prefersReducedMotion()) body.querySelector('.options, .answer-line, .type-input')?.classList.add('shake');
     const title = result === 'correct' ? pick(['Nice!', 'Correct!', 'Great job!', 'Spot on!']) : result === 'almost' ? 'Almost!' : 'Not quite';
     announce(`${title}. ${good ? '' : `Correct answer: ${card.t}, ${card.g}`}`);
     const flag = h('button.link-btn.tiny', { type: 'button', onclick: () => {
@@ -795,7 +863,8 @@ function runSession(session, course, index) {
       flag.replaceWith(h('span.tiny.faint', {}, 'Thanks, flagged for review.'));
     } }, 'Report a problem with this sentence');
     const source = h('a.tiny', { href: tatoebaUrl(card.t, course.code), target: '_blank', rel: 'noopener noreferrer' }, 'View on Tatoeba');
-    const cont = h(`button.btn.big.block${good ? '.primary' : '.danger'}`, { type: 'button', onclick: () => (runner.answer(result), next()) }, 'Continue');
+    const advance = once((key) => (runner.answer(result), next(key)));
+    const cont = h(`button.btn.big.block${good ? '.primary' : '.danger'}`, { type: 'button', onclick: () => advance(false) }, 'Continue');
     setFoot(good ? 'good' : 'bad',
       h('div.verdict', {},
         h('span.mark', { 'aria-hidden': 'true' }, icon(good ? 'check' : 'cross', 22)),
@@ -810,48 +879,89 @@ function runSession(session, course, index) {
       ),
       cont,
     );
+    revealFoot(viaKey);
     cont.focus({ preventScroll: true });
     if (session.caps.tts) play(card.t);
-    onKey = (e) => e.key === 'Enter' && (e.preventDefault(), cont.click());
+    // Ignore the same Enter press that submitted the answer.
+    let armed = false;
+    setTimeout(() => (armed = true), 0);
+    onKey = (e) => armed && e.key === 'Enter' && (e.preventDefault(), advance(true));
   }
 
-  function finish() {
+  function finish(viaKey = false) {
     onKey = null;
     const now = Date.now();
     const before = streak(store.get().activity, now);
-    store.update((s) => {
-      s.courses[course.code] = runner.commit(s.courses[course.code] ?? emptyProgress(), now);
-      return s;
+    store.update((st) => {
+      st.courses[course.code] = runner.commit(st.courses[course.code] ?? emptyProgress(), now);
+      return st;
     });
     store.addXp(runner.xp, now);
     const after = streak(store.get().activity, now);
     sfx('done');
     const acc = Math.round(runner.accuracy * 100);
-    body.replaceChildren(
-      h('div.complete', {},
-        h('div.big-emoji', { 'aria-hidden': 'true' }, acc >= 90 ? '🌟' : acc >= 70 ? '🔥' : '💪'),
-        h('h1.display', {}, session.mode === 'lesson' ? 'Lesson complete!' : 'Review complete!'),
-        h('p.muted', {}, session.mode === 'lesson'
-          ? `You learned ${session.newIds.length} new sentences. Spark will bring them back for review when you're about to forget them.`
-          : 'Each sentence has been rescheduled based on how well you remembered it.'),
-        h('div.stats', {},
-          h('div.stat', {}, h('b', {}, `+${runner.xp}`), h('span', {}, 'XP')),
-          h('div.stat', {}, h('b', {}, `${acc}%`), h('span', {}, 'accuracy')),
-          h('div.stat', {}, h('b', {}, String(after)), h('span', {}, after > before ? 'streak +1!' : 'day streak')),
-        ),
+    const learnedIds = (session.newIds.length ? session.newIds : session.reviewIds).slice(0, 3);
+    const deck = h('div.deck', { 'aria-hidden': 'true' },
+      learnedIds.map((id, i) => {
+        const c = index.cards.get(id);
+        return h('div.deck-card', { style: { transform: `translateY(${-i * 18}px) translateZ(${-i * 70}px)`, zIndex: String(10 - i), opacity: String(1 - i * 0.18) } },
+          targetText(c.t, course), h('span.gloss', {}, c.g));
+      }).reverse(),
+    );
+    const xpEl = h('b.num', {}, '+0');
+    const accEl = h('b.num', {}, '0%');
+    stage = h('div.complete', {},
+      deck,
+      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : 'Review complete'),
+      h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
+        ? `You learned ${session.newIds.length} new sentences. Spark will bring them back just before you're likely to forget them.`
+        : 'Each sentence was rescheduled from how well you remembered it.'),
+      h('div.stats', {},
+        h('div.stat', {}, xpEl, h('span', {}, 'XP earned')),
+        h('div.stat', {}, accEl, h('span', {}, 'accuracy')),
+        h('div.stat', {}, h('b.num', {}, String(after)), h('span', {}, 'day streak')),
       ),
     );
-    bar.style.width = '100%';
-    const done = h('button.btn.primary.big.block', { type: 'button', onclick: close }, 'Continue');
+    latest = stage;
+    transition(viaKey).then(() => {
+      // One orchestrated moment: the session's sentences settle into a deck.
+      [...deck.children].reverse().forEach((card, i) => {
+        const rest = card.style.transform;
+        animate(card, [
+          { opacity: 0, transform: `translateY(48px) rotateX(-14deg) ${rest}` },
+          { opacity: 1, transform: rest },
+        ], { duration: 420, delay: i * 60, easing: EASE_OUT, fill: 'backwards' });
+      });
+      countUp(xpEl, runner.xp, { format: (n) => `+${n}` });
+      countUp(accEl, acc, { format: (n) => `${n}%` });
+    });
+    setProgress(1);
+    const note = after > before ? '+1 day' : `+${runner.xp} XP`;
+    const leave = once(() => (close(), showIsland(note)));
+    const done = h('button.btn.primary.big.block', { type: 'button', onclick: leave }, 'Continue');
     setFoot('', done);
     done.focus();
-    onKey = (e) => e.key === 'Enter' && (e.preventDefault(), close());
+    let armed = false;
+    setTimeout(() => (armed = true), 0);
+    onKey = (e) => armed && e.key === 'Enter' && (e.preventDefault(), leave());
   }
 
   next();
 }
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/** The streak pill briefly expands to say what just changed, then settles. */
+function showIsland(note) {
+  const pill = document.getElementById('streak-pill');
+  const label = pill?.querySelector('.island-note');
+  if (!pill || !label) return;
+  label.textContent = note;
+  pill.setAttribute('aria-label', `${pill.getAttribute('aria-label')}. ${note}`);
+  announce(note);
+  requestAnimationFrame(() => pill.classList.add('open'));
+  setTimeout(() => pill.classList.remove('open'), 2200);
+}
 
 // ---------- Render ----------
 function mount(node) {

@@ -4,7 +4,7 @@
 //  - Course content: stale-while-revalidate (instant, refreshed in the background).
 // Bump VERSION when the list of shell files changes.
 
-const VERSION = 'v3-2026-11-29';
+const VERSION = 'v4-2026-11-29';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v2';
 const SHELL_FILES = [
@@ -16,7 +16,7 @@ const SHELL_FILES = [
   'icons/Icon-512.png',
   'app/styles.css',
   'app/fonts/fonts.css',
-  'app/fonts/fraunces-latin-wght-normal.woff2',
+  'app/fonts/bricolage-grotesque-latin-wght-normal.woff2',
   'app/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   'app/main.js',
   'app/theme-boot.js',
@@ -26,6 +26,8 @@ const SHELL_FILES = [
   'app/fsrs.js',
   'app/text.js',
   'app/speech.js',
+  'app/motion.js',
+  'app/theme.js',
   'content/catalog.json',
   'content/insights.json',
 ];

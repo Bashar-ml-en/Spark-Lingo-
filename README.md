@@ -65,5 +65,16 @@ npm run build       # stage build/web for Vercel
 npm run android:sync
 ```
 
+Browser QA uses Microsoft's Playwright CLI (`npx playwright-cli`, installed as a
+dev dependency). Two agent skills live in `.claude/skills/`: `playwright-cli`
+(the CLI reference) and `spark-lingo-qa` (this app's checklist: phone/desktop,
+light/dark, RTL, reduced motion, double-tap stress run, network and offline).
+Snippets are in [`docs/QA_PLAYWRIGHT.md`](docs/QA_PLAYWRIGHT.md).
+
+The design system is mirrored in Figma ("Spark Lingo — Script-first design
+system"): colour and accent variables, text styles, Button / Answer option /
+Word tile / Stat / Lesson node components, and Learn, exercise and
+lesson-complete screens.
+
 Regenerate sources with `npm run content` (courses), `npm run legal` (legal
 pages) and `npm run icons` (app icons).
