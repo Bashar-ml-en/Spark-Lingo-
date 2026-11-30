@@ -62,11 +62,11 @@ jobs:
       - run: deno check scripts/verify_retention_purge.ts
       - run: deno check scripts/simulate_1k_beta_load.ts
       - run: deno test scripts/staging_target_guard_test.ts
-      - run: deno test --allow-env supabase/functions/sparky-ai/providers_test.ts
-      - run: deno test supabase/functions/sparky-ai/error_patterns_test.ts
-      - run: deno test supabase/functions/sparky-ai/correction_items_test.ts
+      - run: deno test --node-modules-dir=none --allow-env supabase/functions/sparky-ai/providers_test.ts
+      - run: deno test --node-modules-dir=none supabase/functions/sparky-ai/error_patterns_test.ts
+      - run: deno test --node-modules-dir=none supabase/functions/sparky-ai/correction_items_test.ts
       - run: deno test --node-modules-dir=none --allow-env --allow-read supabase/functions/sparky-ai/anthropic_test.ts
-      - run: deno test supabase/functions/sparky-ai/azure_speech_test.ts
+      - run: deno test --node-modules-dir=none supabase/functions/sparky-ai/azure_speech_test.ts
       - uses: actions/setup-node@v4
         with:
           node-version: 22
