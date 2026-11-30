@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { schedule, newCard } from '../app/fsrs.js';
 import { indexCourse, nextLesson, buildSession, SessionRunner, deckStats, dueIds } from '../app/session.js';
-import { skillOf, mergeSkills, skillSummary, buildPractice, gapIndex, gapParts, wordOptions, spellTiles, typesFor, mistakeIds, unavailable, SKILLS, MIN_TRIES, CHARACTER_TILES } from '../app/practice.js';
+import { skillOf, mergeSkills, skillSummary, buildPractice, gapIndex, gapParts, wordOptions, spellTiles, swapWord, splitHalf, activitiesFor, ACTIVITIES, mistakeIds, unavailable, SKILLS, MIN_TRIES, CHARACTER_TILES } from '../app/practice.js';
 import { addJamo, backspace, keysFor, press } from '../app/keyboard.js';
 import { createStore, emptyProgress, STORAGE_KEY, validate } from '../app/store.js';
 import { gradeTyped, tokenize, normalize } from '../app/text.js';
@@ -16,11 +16,12 @@ const caps = { tts: true, recorder: true };
 const met = (index, n = 30) => ({ ...emptyProgress(), cards: Object.fromEntries([...index.cards.keys()].slice(0, n).map((id) => [id, schedule(newCard(), 3, T0)])) });
 
 test('recognising or ordering given words is never recorded as writing or speaking', () => {
-  for (const t of ['meaning', 'recall', 'build', 'gap']) assert.equal(skillOf(t), 'read');
-  for (const t of ['listen', 'hearGap', 'dictate']) assert.equal(skillOf(t), 'listen');
-  for (const t of ['type', 'spell']) assert.equal(skillOf(t), 'write');
+  for (const t of ['meaning', 'match', 'flash', 'spot']) assert.equal(skillOf(t), 'read');
+  for (const t of ['soundMatch', 'order', 'trueFalse', 'dictate']) assert.equal(skillOf(t), 'listen');
+  for (const t of ['type', 'spell', 'finishIt', 'fixIt']) assert.equal(skillOf(t), 'write');
   assert.equal(skillOf('speak'), 'speak');
-  assert.equal(skillOf('intro'), null);
+  for (const t of ['speak', 'sayIt', 'sayThree']) assert.equal(skillOf(t), 'speak');
+  for (const t of ['intro', 'preview', 'wordIntro']) assert.equal(skillOf(t), null);
   assert.equal(skillOf('compose'), null, 'a self-checked sentence is never scored');
 });
 
@@ -40,7 +41,7 @@ test('every skill builds a session in all 15 courses', () => {
     for (const skill of SKILLS) {
       const s = buildPractice({ course, index, progress: met(index), skill, caps, seed: 5 });
       assert.ok(s && s.items.length >= 4, `${code} ${skill}`);
-      for (const it of s.items) if (it.type !== 'compose') assert.equal(skillOf(it.type), skill, `${code} ${skill} ${it.type}`);
+      for (const it of s.items) if (it.type !== 'compose' && it.type !== 'preview') assert.equal(skillOf(it.type), skill, `${code} ${skill} ${it.type}`);
       assert.equal(s.items.filter((it) => it.type === 'compose').length, skill === 'write' ? 1 : 0);
     }
   }
@@ -50,7 +51,7 @@ test('practice never changes review dates and only counts first tries', () => {
   const course = courses.es;
   const index = indexCourse(course);
   const progress = met(index);
-  const s = buildPractice({ course, index, progress, skill: 'read', caps, seed: 9 });
+  const s = buildPractice({ course, index, progress, skill: 'read', activity: 'spot', caps, seed: 9 });
   const run = new SessionRunner(s);
   let first = true;
   while (!run.done) (run.answer(first ? 'wrong' : 'correct'), (first = false));
@@ -69,7 +70,7 @@ test('a "not yet" speaking rating is no mistake, and skipping records nothing or
   const course = courses.ko;
   const index = indexCourse(course);
   const progress = met(index);
-  const run = new SessionRunner(buildPractice({ course, index, progress, skill: 'speak', caps }));
+  const run = new SessionRunner(buildPractice({ course, index, progress, skill: 'speak', activity: 'sayIt', caps }));
   run.answer('wrong');
   const afterNotYet = run.xp;
   run.answer('correct');
@@ -84,13 +85,13 @@ test('a "not yet" speaking rating is no mistake, and skipping records nothing or
   assert.equal(skipped.xp, 0);
 });
 
-test('lessons also record skills, and words or letters never count as sentences', () => {
+test('lessons never move the skill numbers, and words or letters never count as sentences', () => {
   const course = courses.es;
   const index = indexCourse(course);
   const run = new SessionRunner(buildSession({ course, index, progress: emptyProgress(), now: T0, caps: { tts: true }, seed: 7 }));
   while (!run.done) run.answer(run.current.type === 'intro' ? 'seen' : 'correct');
   const out = run.commit(emptyProgress(), T0);
-  assert.ok(out.skills.read.n > 0 && out.skills.write.n > 0);
+  for (const k of SKILLS) assert.equal(out.skills?.[k]?.n ?? 0, 0, k);
   const withWords = { ...out, words: { hola: schedule(newCard(), 1, T0) }, letters: { a: schedule(newCard(), 1, T0) } };
   assert.deepEqual(deckStats(withWords, T0), deckStats(out, T0));
   assert.deepEqual(dueIds(withWords, T0 + 1e12), dueIds(out, T0 + 1e12));
@@ -189,7 +190,6 @@ test('skills that need a voice or microphone say so', () => {
   assert.ok(unavailable('listen', { tts: false, recorder: true }));
   assert.ok(unavailable('speak', { tts: true, recorder: false }));
   assert.equal(unavailable('read', { tts: false, recorder: false }), null);
-  assert.deepEqual(typesFor('listen', { code: 'es', tts: false, words: 4 }), []);
 });
 
 test('a finished lesson with unseen sentences is offered again', () => {
@@ -212,4 +212,72 @@ test('free writing stays last even when answers are missed', () => {
   }
   assert.equal(order.at(-1), 'compose');
   assert.equal(order.filter((t) => t === 'compose').length, 1);
+});
+
+test('practice needs no lesson: a new learner meets each sentence before being asked about it', () => {
+  for (const code of CODES) {
+    const course = courses[code];
+    const index = indexCourse(course);
+    for (const skill of SKILLS) {
+      for (const a of ['mix', ...activitiesFor(skill, code).map((x) => x.id)]) {
+        const progress = emptyProgress();
+        const s = buildPractice({ course, index, progress, skill, activity: a, caps, seed: 3 });
+        assert.ok(s?.items.length, `${code} ${skill} ${a}`);
+        const shown = new Set();
+        for (const it of s.items) {
+          if (it.type === 'preview') shown.add(it.id);
+          else for (const id of it.ids ?? [it.id]) assert.ok(shown.has(id), `${code} ${skill} ${a} ${it.type}`);
+        }
+        assert.ok(shown.size <= 6);
+        const run = new SessionRunner(s);
+        while (!run.done) run.current.type === 'preview' ? run.skip() : run.answer('correct');
+        const out = run.commit(progress, T0);
+        assert.deepEqual(out.cards, {}, 'practice never adds learned sentences');
+        assert.equal(out.lessonsDone.length, 0);
+      }
+    }
+  }
+});
+
+test('practice activities are not lesson exercises', () => {
+  const index = indexCourse(courses.es);
+  const lesson = new Set(buildSession({ course: courses.es, index, progress: emptyProgress(), now: T0, caps: { tts: true }, seed: 7 }).items.map((i) => i.type));
+  for (const list of Object.values(ACTIVITIES)) for (const a of list) assert.ok(!lesson.has(a.id), a.id);
+  for (const code of CODES) for (const k of SKILLS) assert.ok(activitiesFor(k, code).length <= 4);
+});
+
+test('rounds use different sentences, count each one, and are not repeated', () => {
+  const course = courses.fr;
+  const index = indexCourse(course);
+  const s = buildPractice({ course, index, progress: met(index), skill: 'read', activity: 'match', caps, seed: 2 });
+  for (const it of s.items) {
+    const cards = it.ids.map((id) => index.cards.get(id));
+    assert.equal(new Set(cards.map((c) => c.t)).size, 4);
+    assert.equal(new Set(cards.map((c) => c.g)).size, 4);
+  }
+  const run = new SessionRunner(s);
+  const rounds = s.items.length;
+  while (!run.done) run.answer('wrong', { n: 4, ok: 1 });
+  const out = run.commit(met(index), T0);
+  assert.deepEqual({ n: out.skills.read.n, ok: out.skills.read.ok }, { n: rounds * 4, ok: rounds });
+  assert.deepEqual(out.mistakes, {});
+});
+
+test('a swapped word is wrong, and a split sentence joins back', () => {
+  for (const code of CODES) {
+    const course = courses[code];
+    const pool = [...indexCourse(course).cards.values()];
+    let swaps = 0;
+    for (const c of pool.slice(0, 80)) {
+      const s = swapWord(c, pool, course);
+      if (s) {
+        swaps++;
+        assert.notEqual(normalize(s.text, code), normalize(c.t, code));
+        assert.notEqual(s.tokens[s.at], s.original);
+      }
+      const half = splitHalf(c.t, course);
+      if (half) assert.equal((half.start + half.rest).replace(/\s/g, ''), c.t.replace(/\s/g, ''));
+    }
+    assert.ok(swaps > 10, `${code} ${swaps}`);
+  }
 });

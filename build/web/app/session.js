@@ -11,6 +11,9 @@ export const MAX_REVIEWS_IN_REVIEW = 20;
 export const MAX_RETRIES = 2;
 // Same reward whatever you say about your own speaking, so rating is honest.
 const SPEAK_XP = 8;
+const SELF_RATED = new Set(['speak', 'sayIt', 'sayThree', 'writeLetter']);
+// Rounds of several sentences: scored together, never repeated.
+const ROUNDS = new Set(['match', 'soundMatch', 'order']);
 
 /** Seedable RNG so tests and sessions are reproducible. */
 export function rng(seed = Date.now()) {
@@ -162,36 +165,39 @@ export class SessionRunner {
   }
 
   /** result: 'seen' (intro), 'correct', 'almost', 'wrong' */
-  answer(result) {
+  answer(result, tally = null) {
     const item = this.current;
     if (!item) return;
-    if (item.type !== 'intro') {
+    if (item.type !== 'intro' && item.type !== 'letterIntro' && item.type !== 'wordIntro') {
       this.answered += 1;
-      const skill = skillOf(item.type);
+      // Skills are measured in Practice only; lessons teach.
+      const skill = this.session.mode === 'skill' ? skillOf(item.type) : null;
       if (skill && !item.retry) {
         const t = (this.tries[skill] ??= { n: 0, ok: 0 });
-        t.n += 1;
-        if (result !== 'wrong') t.ok += 1;
-        if (result !== 'wrong' && item.type !== 'speak') this.cleared.add(item.id);
+        t.n += tally?.n ?? 1;
+        t.ok += tally?.ok ?? (result !== 'wrong' ? 1 : 0);
+        if (result !== 'wrong' && !SELF_RATED.has(item.type) && !ROUNDS.has(item.type)) this.cleared.add(item.id);
       }
       if (item.review && !item.retry && !this.firstTry.has(item.id)) this.firstTry.set(item.id, result);
       // A speaking self-rating of "not yet" is not a mistake to drill elsewhere.
-      if (result === 'wrong' && item.type === 'speak') {
+      if (result === 'wrong' && SELF_RATED.has(item.type)) {
         this.xp += SPEAK_XP;
+      } else if (result === 'wrong' && ROUNDS.has(item.type)) {
+        // Nothing to repeat.
       } else if (result === 'wrong') {
         const m = (this.mistakes.get(item.id) ?? 0) + 1;
         this.mistakes.set(item.id, m);
         // Try again a few steps later as an easier recognition exercise (at most twice,
         // so a hard sentence never traps the learner in a loop; FSRS brings it back soon).
         if (m <= MAX_RETRIES) {
-          const retry = { type: 'meaning', id: item.id, review: item.review, retry: true, key: `r${this.answered}` };
+          const retry = { type: item.retryType ?? 'meaning', retryType: item.retryType, id: item.id, review: item.review, retry: true, key: `r${this.answered}` };
           // A closing free-writing step stays last.
-          const end = this.queue.length - (this.queue.at(-1).type === 'compose' ? 1 : 0);
+          const end = this.queue.length - (this.queue[this.queue.length - 1].type === 'compose' ? 1 : 0);
           this.queue.splice(Math.min(end, this.pos + 3), 0, retry);
         }
       } else {
         this.correct += 1;
-        this.xp += item.type === 'speak' ? SPEAK_XP : result === 'correct' ? 10 : 6;
+        this.xp += SELF_RATED.has(item.type) ? SPEAK_XP : result === 'correct' ? 10 : 6;
       }
     }
     this.pos += 1;
