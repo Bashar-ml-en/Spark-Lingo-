@@ -1,6 +1,6 @@
 # Spark Lingo audit (code and content, 30 Nov 2026)
 
-Measured directly in the working tree on branch `refactor/honest-web-app` (commit d4aac89 plus uncommitted work). Not external research.
+Measured directly in the working tree on branch `refactor/honest-web-app` (measured on commit d4aac89 plus then-uncommitted work; since committed as acd652f). Not external research.
 
 ## Architecture constraints
 - Vanilla JS ES modules in `app/` (about 3,200 lines), no framework. Static JSON content in `content/` (1.5 MB for 15 courses). Built by `scripts/build_content.mjs` from `assets/curriculum/language_pack.json`. Capacitor Android wrapper. Service worker for offline use.
