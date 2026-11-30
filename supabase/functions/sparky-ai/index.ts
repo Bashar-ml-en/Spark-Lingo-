@@ -5,13 +5,14 @@ import { persistChatTurn, recentChatMessages } from "./chat_sessions.ts";
 import {
   configuredValue,
   providerHeaders,
-  resolveAnthropicChatProvider,
+  resolveConverseProvider,
   resolveAzureSpeechConfig,
   resolveFallbackChatProvider,
   resolveProviderForAction,
   type ProviderConfig,
 } from "./providers.ts";
 import { claudeTurn, type LearnerContext, type TutorTurn } from "./anthropic.ts";
+import { openAiTutorTurn } from "./openai_tutor.ts";
 import {
   assertAssessableWav,
   assessPronunciation,
@@ -1753,7 +1754,7 @@ async function handleConverse(
   const dialect = optionalDialect(body.dialect);
   const sentences = knownSentences(body);
 
-  const provider = resolveAnthropicChatProvider();
+  const provider = resolveConverseProvider();
   const quotaClient = createServerQuotaClient();
   // Best-effort personalisation; both degrade to empty/null, never block.
   const [focusPatterns, level] = await Promise.all([
@@ -1777,15 +1778,19 @@ async function handleConverse(
     "converse",
     requestId,
     async (markProviderSubmission) => {
-      // Keep the marker immediately before the SDK call (same boundary as
+      // Keep the marker immediately before the provider call (same boundary as
       // providerFetch): anything after this point consumes allowance.
       await markProviderSubmission();
+      const onFailure = providerFailureEmitter(requestId, "converse");
+      if (provider.kind !== "anthropic") {
+        return await openAiTutorTurn({ context, messages: history, provider, onFailure });
+      }
       return await claudeTurn({
         context,
         messages: history,
         model: provider.model,
         apiKey: provider.apiKey,
-        onFailure: providerFailureEmitter(requestId, "converse"),
+        onFailure,
       });
     },
   );

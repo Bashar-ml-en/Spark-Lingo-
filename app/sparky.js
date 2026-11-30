@@ -1,4 +1,4 @@
-// Sparky: an AI conversation partner (Claude on the server, via the sparky-ai
+// Sparky: an AI conversation partner (the AI runs on the server, via the sparky-ai
 // Supabase function). Honest by construction: it says it is an AI, asks for
 // consent before any chat or audio is sent, shows the real daily allowance,
 // and labels pronunciation scores as Azure Speech estimates.
@@ -11,6 +11,8 @@ import { createSparkyApi, explainError, knownSentences, toServerMessages, REPORT
 import { canRecord, startRecording } from './recorder.js';
 
 export const AI_DISCLOSURE = 'Sparky is an AI, not a person. It can make mistakes; its corrections are suggestions.';
+// Who writes the replies. Set at build time; must match the legal pages and the server.
+const AI_COMPANY = { anthropic: 'Anthropic (Claude)', groq: 'Groq (an open AI model)' };
 const VOICE_CONSENT_TEXT = 'Your recordings are sent to our server, then to a speech-to-text provider to transcribe them, or to Microsoft Azure Speech to assess pronunciation. We do not store the audio.';
 export const PRONUNCIATION_LABEL = 'Estimated by Azure Speech, not an exam score.';
 
@@ -254,7 +256,7 @@ function consentScreen(api, auth, rerender) {
     h('div.card.flat.stack-sm', {},
       h('b', {}, 'Before you start'),
       h('ul.small.muted.stack-sm', { style: { margin: 0, paddingLeft: '18px' } },
-        h('li', {}, 'Your messages are sent to our server and to Anthropic (Claude) to write Sparky\'s replies.'),
+        h('li', {}, `Your messages are sent to our server and to ${AI_COMPANY[SPARKY.ai] ?? 'an AI company'} to write Sparky's replies.`),
         h('li', {}, 'Your conversations and the mistakes Sparky spots are saved to your account so it can help you improve. Deleting your Sparky account deletes them.'),
         h('li', {}, 'You can withdraw this permission in Profile.'),
       ),

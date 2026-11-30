@@ -392,3 +392,16 @@ test('the sign-in code is removed from the address and never cached; Android hid
   assert.match(read('../sw.js'), /!new URL\(request\.url\)\.search\) cache\.put/);
   assert.match(read('../legal/privacy.html'), /sign in with Google/);
 });
+
+test('the consent text and legal pages name the same AI company', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const ai = /ai: '(\w+)'/.exec(read('../app/config.js'))[1];
+  const company = { groq: 'Groq', anthropic: 'Anthropic' }[ai];
+  const other = ai === 'groq' ? 'Anthropic' : 'Groq';
+  for (const page of ['privacy', 'ai-notice']) {
+    assert.match(read(`../legal/${page}.html`), new RegExp(company), page);
+    assert.doesNotMatch(read(`../legal/${page}.html`), new RegExp(`(to|sends|by) ${other}`), page);
+  }
+  assert.match(read('../app/sparky.js'), new RegExp(`${ai}: '${company}`));
+  assert.match(read('../scripts/build_web.sh'), /does not name/);
+});

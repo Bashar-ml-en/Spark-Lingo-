@@ -263,6 +263,19 @@ export function resolveAnthropicChatProvider(): AnthropicProviderConfig {
 }
 
 /**
+ * Provider for the `converse` action. Explicit on purpose: the notices learners
+ * agree to name the AI company, so a stray key must never switch it.
+ * SPARKY_CHAT_PROVIDER unset or "anthropic" means Claude; "openai_compatible"
+ * uses the AI_PROVIDER chat configuration (see openai_tutor.ts).
+ */
+export function resolveConverseProvider(): AnthropicProviderConfig | ProviderConfig {
+  const choice = optionalValue("SPARKY_CHAT_PROVIDER").toLowerCase();
+  if (choice === "" || choice === "anthropic") return resolveAnthropicChatProvider();
+  if (choice === "openai_compatible") return resolveProviderForAction("chat");
+  throw configurationError();
+}
+
+/**
  * Azure Speech configuration for `speak` (neural TTS) and `assess`
  * (pronunciation assessment). The region is interpolated into a hostname,
  * so it is restricted to Azure's lowercase region token shape (for example

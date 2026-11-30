@@ -28,7 +28,8 @@ reasoning behind this design.
 
 Sparky is optional and needs a server: the client (`app/sparky.js`,
 `app/sparky-api.js`, `app/auth.js`, `app/recorder.js`) talks to the
-`sparky-ai` Supabase Edge Function, which calls Claude for replies and Azure
+`sparky-ai` Supabase Edge Function, which calls the configured AI (Claude, or an
+OpenAI-compatible provider such as Groq) for replies and Azure
 Speech for voice and pronunciation. Provider keys live only in Edge Function
 secrets. Build the web app with the public project values to enable it:
 
