@@ -2,12 +2,15 @@
 
 import { schedule, isDue, Rating, newCard, maturity } from './fsrs.js';
 import { normalize, UNSPACED } from './text.js';
+import { skillOf, mergeSkills } from './practice.js';
 
 export const LATIN_TYPING = new Set(['es', 'fr', 'de', 'it', 'pt', 'ms', 'tl', 'en']);
 export const NEW_PER_LESSON = 8;
 export const MAX_REVIEWS_IN_LESSON = 4;
 export const MAX_REVIEWS_IN_REVIEW = 20;
 export const MAX_RETRIES = 2;
+// Same reward whatever you say about your own speaking, so rating is honest.
+const SPEAK_XP = 8;
 
 /** Seedable RNG so tests and sessions are reproducible. */
 export function rng(seed = Date.now()) {
@@ -45,7 +48,9 @@ export function indexCourse(course) {
 
 export function nextLesson(index, progress) {
   const done = new Set(progress.lessonsDone);
-  return index.lessons.find((l) => !done.has(l.id)) ?? null;
+  // A finished lesson whose contents were re-ordered may hold sentences the
+  // learner has never seen; those are taught rather than silently skipped.
+  return index.lessons.find((l) => !done.has(l.id) || l.cards.some((id) => !progress.cards[id])) ?? null;
 }
 
 export function dueIds(progress, now = Date.now()) {
@@ -136,6 +141,8 @@ export class SessionRunner {
     this.total = this.queue.length;
     this.mistakes = new Map(); // id -> count
     this.firstTry = new Map(); // review id -> 'correct' | 'almost' | 'wrong'
+    this.tries = {}; // skill -> { n, ok } first tries in this session
+    this.cleared = new Set(); // sentences answered right first time
     this.correct = 0;
     this.answered = 0;
     this.xp = 0;
@@ -160,22 +167,39 @@ export class SessionRunner {
     if (!item) return;
     if (item.type !== 'intro') {
       this.answered += 1;
+      const skill = skillOf(item.type);
+      if (skill && !item.retry) {
+        const t = (this.tries[skill] ??= { n: 0, ok: 0 });
+        t.n += 1;
+        if (result !== 'wrong') t.ok += 1;
+        if (result !== 'wrong' && item.type !== 'speak') this.cleared.add(item.id);
+      }
       if (item.review && !item.retry && !this.firstTry.has(item.id)) this.firstTry.set(item.id, result);
-      if (result === 'wrong') {
+      // A speaking self-rating of "not yet" is not a mistake to drill elsewhere.
+      if (result === 'wrong' && item.type === 'speak') {
+        this.xp += SPEAK_XP;
+      } else if (result === 'wrong') {
         const m = (this.mistakes.get(item.id) ?? 0) + 1;
         this.mistakes.set(item.id, m);
         // Try again a few steps later as an easier recognition exercise (at most twice,
         // so a hard sentence never traps the learner in a loop; FSRS brings it back soon).
         if (m <= MAX_RETRIES) {
           const retry = { type: 'meaning', id: item.id, review: item.review, retry: true, key: `r${this.answered}` };
-          this.queue.splice(Math.min(this.queue.length, this.pos + 3), 0, retry);
+          // A closing free-writing step stays last.
+          const end = this.queue.length - (this.queue.at(-1).type === 'compose' ? 1 : 0);
+          this.queue.splice(Math.min(end, this.pos + 3), 0, retry);
         }
       } else {
         this.correct += 1;
-        this.xp += result === 'correct' ? 10 : 6;
+        this.xp += item.type === 'speak' ? SPEAK_XP : result === 'correct' ? 10 : 6;
       }
     }
     this.pos += 1;
+  }
+
+  /** Move on without recording anything. */
+  skip() {
+    if (this.current) this.pos += 1;
   }
 
   /** FSRS rating per card id. */
@@ -201,9 +225,13 @@ export class SessionRunner {
     }
     const lessonsDone = [...progress.lessonsDone];
     if (this.session.lessonId && !lessonsDone.includes(this.session.lessonId)) lessonsDone.push(this.session.lessonId);
-    const bonus = this.session.mode === 'lesson' ? 20 : 10;
+    const bonus = !this.answered ? 0 : this.session.mode === 'lesson' ? 20 : 10;
     this.xp += bonus;
-    return { ...progress, cards, lessonsDone };
+    // Sentences to try again: added on a miss, removed once right first time.
+    const mistakes = { ...(progress.mistakes ?? {}) };
+    for (const id of this.cleared) if (!this.mistakes.has(id)) delete mistakes[id];
+    for (const id of this.mistakes.keys()) mistakes[id] = now;
+    return { ...progress, cards, lessonsDone, mistakes, skills: mergeSkills(progress.skills, this.tries, now) };
   }
 
   get accuracy() {

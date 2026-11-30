@@ -12,7 +12,20 @@ export const defaultState = () => ({
   activity: {}, // 'YYYY-MM-DD' -> xp earned that day
 });
 
-export const emptyProgress = () => ({ cards: {}, customCards: {}, lessonsDone: [], started: Date.now() });
+// Words and letters have their own maps so they can never inflate the number
+// of sentences a learner is said to know.
+export const emptyProgress = () => ({ cards: {}, customCards: {}, words: {}, letters: {}, skills: {}, mistakes: {}, lessonsDone: [], started: Date.now() });
+
+const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** Fill in parts that saves from older versions do not have. */
+function upgradeProgress(p) {
+  const base = emptyProgress();
+  const out = { ...base, ...p };
+  for (const k of ['cards', 'customCards', 'words', 'letters', 'skills', 'mistakes']) if (!isMap(out[k])) out[k] = {};
+  if (!Array.isArray(out.lessonsDone)) out.lessonsDone = [];
+  return out;
+}
 
 export function dayKey(ts = Date.now()) {
   const d = new Date(ts);
@@ -38,7 +51,7 @@ export function validate(raw) {
     ...base,
     ...raw,
     settings: { ...base.settings, ...(raw.settings ?? {}) },
-    courses: typeof raw.courses === 'object' && raw.courses ? raw.courses : {},
+    courses: isMap(raw.courses) ? Object.fromEntries(Object.entries(raw.courses).filter(([, p]) => isMap(p)).map(([code, p]) => [code, upgradeProgress(p)])) : {},
     activity: typeof raw.activity === 'object' && raw.activity ? raw.activity : {},
   };
 }

@@ -3,9 +3,12 @@ import { accentFor, tint, SCRIPT_NAME } from './theme.js';
 import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, DUR, EASE_OUT } from './motion.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
 import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
-import { tokenize, joinTokens, gradeTyped, spokenMatch, UNSPACED } from './text.js';
+import { tokenize, joinTokens, spokenMatch, UNSPACED } from './text.js';
 import { speak, canSpeak, voicesReady, canListen, listen, chime, stopSpeaking } from './speech.js';
 import { maturity } from './fsrs.js';
+import { buildPractice, metIds, mistakeIds, skillSummary, unavailable, SKILLS, SKILL_LABEL, MIN_TRIES, CHARACTER_TILES } from './practice.js';
+import { typed, dictate, gap, spell, speakEx, compose, micReason } from './exercises.js';
+import { canRecord } from './recorder.js';
 import { sparkyView, sparkySettings } from './sparky.js';
 
 const store = createStore();
@@ -153,7 +156,7 @@ async function switchLanguage(code) {
 // ---------- Shell ----------
 const TABS = [
   { id: 'learn', label: 'Learn', icon: 'learn' },
-  { id: 'review', label: 'Review', icon: 'review' },
+  { id: 'review', label: 'Practice', icon: 'review' },
   { id: 'sparky', label: 'Sparky', icon: 'bolt' },
   { id: 'explore', label: 'Explore', icon: 'explore' },
   { id: 'me', label: 'Profile', icon: 'me' },
@@ -248,8 +251,8 @@ function learnView() {
       ),
       h('div.lessons', {},
         lessons.map((l) => {
-          const isDone = done.has(l.id);
           const isCur = next && next.id === l.id;
+          const isDone = done.has(l.id) && !isCur;
           const label = `Lesson ${l.index + 1}${isDone ? ', completed. Practise again' : isCur ? ', start' : ', locked'}`;
           return h(`button.node${isDone ? '.done' : isCur ? '.current' : '.locked'}`, {
             type: 'button',
@@ -366,6 +369,7 @@ function reviewView() {
           : 'Finish a lesson and the sentences you learn will show up here when it is time to review them.'),
       h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? 'Start review' : 'Nothing due'),
     ),
+    practiceCard(progress),
     h('section.card.stack', { 'aria-labelledby': 'mem-title' },
       h('h2.card-title', { id: 'mem-title' }, 'Your memory'),
       h('div.legend', {},
@@ -382,6 +386,61 @@ function reviewView() {
     ),
     h('section.notice', {}, icon('info', 18),
       h('span', {}, 'Spark schedules reviews with FSRS, an open-source memory model. It aims for a 90% chance you still remember each sentence when it comes back. Every number here comes from your own answers on this device.')),
+  );
+}
+
+const SKILL_ICON = { read: 'book', listen: 'sound', write: 'pencil', speak: 'mic' };
+const deviceCaps = (course) => ({ tts: canSpeak(course.locale), recorder: canRecord() });
+
+/** Practise one skill, or the sentences missed before. */
+function practiceCard(progress) {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  const index = indexFor(s.lang);
+  const met = metIds(progress, index).length;
+  const missed = mistakeIds(progress, index).length;
+  const dev = deviceCaps(course);
+  return h('section.card.stack', { 'aria-labelledby': 'skill-title' },
+    h('h2.card-title', { id: 'skill-title' }, 'Practise a skill'),
+    met ? null : h('p.muted', { style: { margin: 0 } }, 'Finish your first lesson, then practise its sentences here.'),
+    h('div.skill-grid', {},
+      SKILLS.map((k) => {
+        const why = unavailable(k, dev);
+        return h('button.lang.skill', { type: 'button', disabled: !met || !!why, onclick: () => startSkill(k) },
+          h('span.skill-icon', {}, icon(SKILL_ICON[k], 24)),
+          h('span', {}, h('b', {}, SKILL_LABEL[k]), why ? h('small', {}, why) : null));
+      })),
+    missed ? h('button.btn.ghost.block', { type: 'button', onclick: () => startSkill('mistakes') }, `Try ${missed} missed ${missed === 1 ? 'sentence' : 'sentences'} again`) : null,
+    h('div.setting', {}, h('span.lbl', {}, 'Session length'),
+      seg([{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }], s.settings.practiceLength ?? 'short', (v) => setSetting('practiceLength', v), 'Session length')),
+    h('p.tiny.faint', { style: { margin: 0 } }, 'Practice uses sentences you have met. It never changes your review dates.'),
+  );
+}
+
+function startSkill(skill) {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  const index = indexFor(s.lang);
+  const session = buildPractice({ course, index, progress: progressOf(s.lang), skill, length: s.settings.practiceLength ?? 'short', caps: { ...caps(course), ...deviceCaps(course) } });
+  if (!session) return toast('Nothing to practise here yet.');
+  runSession(session, course, index);
+}
+
+/** First tries per skill for the current course: counts first, no invented level. */
+function skillCard(progress, course) {
+  return h('section.card.stack', { 'aria-labelledby': 'skills-title' },
+    h('h2.card-title', { id: 'skills-title' }, `Your skills in ${course.name}`),
+    h('div.stack-sm', {},
+      SKILLS.map((k) => {
+        const { n, ok, last, percent } = skillSummary(progress.skills?.[k]);
+        const tries = `${n} first ${n === 1 ? 'try' : 'tries'}`;
+        const right = k === 'speak' ? 'you rated close' : 'right';
+        return h('div.skill-row', {},
+          h('b', {}, SKILL_LABEL[k]),
+          h('span.small.muted.num', {}, !n ? 'Not practised yet' : percent == null ? `${tries} so far` : `${ok} of ${tries} ${right} (${percent}%)`),
+          last ? h('span.tiny.faint', {}, `Last: ${new Date(last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`) : null);
+      })),
+    h('p.tiny.faint', { style: { margin: 0 } }, `Counts only your first answer to each question. Percentages appear after ${MIN_TRIES} tries. Choosing or ordering words counts as reading, and speaking is your own rating.`),
   );
 }
 
@@ -461,6 +520,7 @@ function meView() {
       ),
       h('p.tiny.faint', {}, 'Lessons need no account: your progress is stored only on this device. Export a backup to move it. Only Sparky, the optional AI partner, uses an account.'),
     ),
+    skillCard(progressOf(s.lang), state.courses.get(s.lang)),
     started.length > 1 ? h('section.card.stack', {},
       h('h2.card-title', {}, 'Your courses'),
       h('div.lang-grid', {}, started.map((l) => h('button.lang', { type: 'button', 'aria-pressed': String(l.code === s.lang), onclick: () => switchLanguage(l.code) },
@@ -678,7 +738,7 @@ function runSession(session, course, index) {
     kindEl.classList.toggle('retry', el.dataset.retry === '1');
   };
   const foot = h('div.session-foot');
-  const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? 'Lesson' : 'Review' },
+  const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? 'Lesson' : session.mode === 'review' ? 'Review' : 'Practice' },
     h('div.session-top', {},
       h('button.icon-btn.plain', { type: 'button', 'aria-label': 'Quit', onclick: quit }, icon('close', 24)),
       progressEl,
@@ -694,7 +754,15 @@ function runSession(session, course, index) {
   let quitting = false;
   const releaseBack = onBack(() => quit());
 
+  // Things the current exercise must stop when it goes away (recordings, timers).
+  let leaving = [];
+  const leaveStage = () => {
+    leaving.forEach((fn) => fn());
+    leaving = [];
+  };
+
   function close() {
+    leaveStage();
     releaseBack();
     stopSpeaking();
     window.removeEventListener('keydown', keyHandler);
@@ -736,18 +804,49 @@ function runSession(session, course, index) {
   }
 
   async function next(viaKey = false) {
+    leaveStage();
     setProgress(runner.progress);
     if (runner.done) return finish(viaKey);
     const item = runner.current;
     const card = index.cards.get(item.id);
-    const renderers = { intro, meaning, recall, listen: listenEx, build, type: typeEx };
-    let type = item.type;
-    if (type === 'listen' && !session.caps.tts) type = 'meaning';
-    if (type === 'build' && tokenize(card.t, course.locale, course.code).length < 2) type = 'recall';
+    const renderers = {
+      intro, meaning, recall, listen: listenEx, build,
+      type: (i, c) => typeEx(ctx, i, c),
+      gap: (i, c) => gap(ctx, i, c),
+      hearGap: (i, c) => gap(ctx, i, c, { heard: true }),
+      dictate: (i, c) => dictate(ctx, i, c),
+      spell: (i, c) => spell(ctx, i, c),
+      speak: (i, c) => speakEx(ctx, i, c),
+      compose: (i, c) => compose(ctx, i, c),
+    };
+    // The item remembers what was really shown, so the right skill is recorded.
+    if (item.type === 'listen' && !session.caps.tts) item.type = 'meaning';
+    if (item.type === 'build' && tokenize(card.t, course.locale, course.code).length < 2) item.type = 'recall';
+    const ctx = {
+      course, pool, put, setKind, setFoot, afterMount, feedback, choice, speakerBtn, targetText,
+      specialKeys: SPECIAL_KEYS[course.code],
+      spellCourse: CHARACTER_TILES.has(course.code),
+      setKey: (fn) => (onKey = fn),
+      onLeave: (fn) => leaving.push(fn),
+      stopAudio: stopSpeaking,
+      playLater: (text) => {
+        const t = setTimeout(() => play(text), 250);
+        leaving.push(() => clearTimeout(t));
+      },
+      fallback: (type, i, c) => ((i.type = type), renderers[type](i, c)),
+      advance: once((result) => (runner.answer(result), next())),
+      skip: once(() => (runner.skip(), next())),
+      askMic: async () => {
+        if (store.get().settings.micExplained) return true;
+        const ok = await micReason();
+        if (ok) store.update((st) => ((st.settings.micExplained = true), st));
+        return ok;
+      },
+    };
     stage = h('div.stage');
     mounted = [];
     const run = mounted;
-    renderers[type](item, card);
+    renderers[item.type](item, card);
     latest = stage;
     const mine = stage;
     await transition(viaKey);
@@ -842,11 +941,11 @@ function runSession(session, course, index) {
     choice(item, card, {
       kind: item.retry ? 'Try again' : 'Meaning',
       instruction: 'What does this mean?',
-      prompt: h('div.prompt', {}, speakerBtn(card.t, course.locale, { small: true }), targetText(card.t, course)),
+      prompt: h('div.prompt', {}, item.silent ? null : speakerBtn(card.t, course.locale, { small: true }), targetText(card.t, course)),
       answer: card.g,
       options: optionSet(card, 'g'),
     });
-    if (session.caps.tts) play(card.t);
+    if (session.caps.tts && !item.silent) play(card.t);
   }
 
   function recall(item, card) {
@@ -929,33 +1028,13 @@ function runSession(session, course, index) {
   }
 
   // --- Type the sentence (Latin scripts) ---
-  function typeEx(item, card) {
-    const input = h('textarea.type-input', { 'aria-label': `Type in ${course.name}`, lang: course.locale, dir: course.dir, autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', placeholder: `Type in ${course.name}…` });
-    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
-    input.addEventListener('input', () => (check.disabled = !input.value.trim()));
-    const keys = SPECIAL_KEYS[course.code];
-    const special = keys ? h('div.special-keys', { 'aria-label': 'Special characters' }, keys.map((k) => h('button', { type: 'button', onclick: () => {
-      const { selectionStart: a, selectionEnd: b, value } = input;
-      input.value = value.slice(0, a) + k + value.slice(b);
-      input.selectionStart = input.selectionEnd = a + k.length;
-      input.focus();
-      input.dispatchEvent(new Event('input'));
-    } }, k))) : null;
-    function grade(viaKey) {
-      if (input.disabled) return;
-      const g = gradeTyped(input.value, card.t, course.code);
-      input.disabled = true;
-      check.disabled = true;
-      const note = g === 'accent' ? 'Watch the accents.' : g === 'typo' ? 'Check the spelling.' : null;
-      feedback(item, card, g === 'exact' ? 'correct' : g === 'wrong' ? 'wrong' : 'almost', g === 'wrong' ? input.value : null, note, viaKey);
-    }
-    setKind(item.retry ? 'Try again' : 'Write it', !!item.retry);
-    put(h('h2.instruction', {}, `Write this in ${course.name}`), h('div.prompt', {}, h('div.gloss', {}, card.g)), input, special);
-    setFoot('', check);
-    afterMount(() => input.focus());
-    onKey = (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && input.value.trim() && !input.disabled) (e.preventDefault(), grade(true));
-    };
+  function typeEx(ctx, item, card) {
+    typed(ctx, item, card, {
+      kind: item.retry ? 'Try again' : 'Write it',
+      instruction: `Write this in ${course.name}`,
+      prompt: h('div.prompt', {}, h('div.gloss', {}, card.g)),
+      specialKeys: SPECIAL_KEYS[course.code],
+    });
   }
 
   // --- Feedback after an answer ---
@@ -1008,7 +1087,7 @@ function runSession(session, course, index) {
     const after = streak(store.get().activity, now);
     sfx('done');
     const acc = Math.round(runner.accuracy * 100);
-    const learnedIds = (session.newIds.length ? session.newIds : session.reviewIds).slice(0, 3);
+    const learnedIds = (session.newIds.length ? session.newIds : session.reviewIds.length ? session.reviewIds : [...new Set(session.items.map((i) => i.id))]).slice(0, 3);
     const deck = h('div.deck', { 'aria-hidden': 'true' },
       learnedIds.map((id, i) => {
         const c = index.cards.get(id);
@@ -1017,20 +1096,22 @@ function runSession(session, course, index) {
       }).reverse(),
     );
     const xpEl = h('b.num', {}, `+${runner.xp}`);
-    const accEl = h('b.num', {}, `${acc}%`);
+    const accEl = h('b.num', {}, session.skill === 'speak' ? `${runner.correct} of ${runner.answered}` : `${acc}%`);
     const met = session.newIds.length;
     const lessonNote = `You met ${met} new ${met === 1 ? 'sentence' : 'sentences'}. ${acc >= 60
       ? "Spark will bring each one back just before you're likely to forget it."
       : 'The ones you missed come back sooner, so they stick.'}`;
     stage = h('div.complete', {},
       deck,
-      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : 'Review complete'),
+      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : session.mode === 'skill' ? 'Practice complete' : 'Review complete'),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
         ? lessonNote
-        : 'Each sentence was rescheduled from how well you remembered it.'),
+        : session.mode === 'skill'
+          ? 'Your review dates stay as they were.'
+          : 'Each sentence was rescheduled from how well you remembered it.'),
       h('div.stats', {},
         h('div.stat', {}, xpEl, h('span', {}, 'XP earned')),
-        h('div.stat', {}, accEl, h('span', {}, 'accuracy')),
+        h('div.stat', {}, accEl, h('span', {}, session.skill === 'speak' ? 'you rated close' : 'accuracy')),
         h('div.stat', {}, h('b.num', {}, String(after)), h('span', {}, 'day streak')),
       ),
     );
@@ -1088,7 +1169,7 @@ function render() {
   const views = { learn: learnView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
   const view = views[r] ?? learnView;
   mount(shell(views[r] ? r : 'learn', view()));
-  document.title = `${{ learn: 'Learn', review: 'Review', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
+  document.title = `${{ learn: 'Learn', review: 'Practice', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
 }
 
 window.addEventListener('hashchange', () => {

@@ -22,7 +22,7 @@ Does the app collect any of the required user data types? **Yes.**
 
 ## Data safety: builds without Sparky configured
 
-Does the app collect any of the required user data types? **No.** The CSP is `connect-src 'self'`, every file is bundled, and progress stays in app storage. `android:allowBackup` is `false`, so Android does not copy it to a cloud backup.
+Does the app collect any of the required user data types? **No.** The CSP is `connect-src 'self'`, every file is bundled, and progress stays in app storage. Practice → Speaking records with the microphone but keeps the audio in memory on the device, so it is not collected. `android:allowBackup` is `false`, so Android does not copy it to a cloud backup.
 
 ## Verify before submitting
 

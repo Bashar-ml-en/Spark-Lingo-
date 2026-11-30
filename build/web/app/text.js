@@ -32,9 +32,16 @@ export function normalize(text, code = 'en') {
   return s.replace(/\s+/g, ' ').trim();
 }
 
-/** Same as normalize but also removes accents (é→e, ß→ss, ñ→n). */
+// In these scripts a mark is part of the letter (Hindi vowel signs, Thai vowels
+// and tones, Japanese voicing), so removing it would change the word.
+const MARKS_ARE_LETTERS = new Set(['hi', 'th', 'ja', 'ko', 'zh']);
+
+/** Same as normalize but also removes accents (é→e, ß→ss, ñ→n, ё→е). */
 export function fold(text, code = 'en') {
-  return normalize(text, code).normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss');
+  const s = normalize(text, code);
+  if (MARKS_ARE_LETTERS.has(code)) return s;
+  if (code === 'ru') return s.replace(/ё/g, 'е'); // й stays й
+  return s.normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss');
 }
 
 /** Edit distance where swapping two neighbouring letters counts as one slip. */

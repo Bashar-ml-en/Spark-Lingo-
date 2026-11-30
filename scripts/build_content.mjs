@@ -122,6 +122,26 @@ export function difficulty(code, target) {
   return UNSPACED.has(code) ? chars : toks.length * 2 + chars / Math.max(1, toks.length) / 3;
 }
 
+/** How often each word form appears in a course's own sentences. */
+export function wordCounts(code, targets) {
+  const counts = new Map();
+  for (const t of targets) for (const w of tokenize(t.toLowerCase(), code)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * Order for "First words": short everyday phrases first. Uses the length of
+ * the meaning, how common the words are within the course, and difficulty.
+ * This is frequency in our sentences, not in the language as a whole.
+ */
+export function firstWordsRank(code, pair, counts) {
+  const meaning = code === 'en' ? pair.target : pair.gloss;
+  const words = meaning.split(/\s+/).length;
+  const toks = tokenize(pair.target.toLowerCase(), code);
+  const rarity = toks.reduce((n, w) => n + 1 / (counts.get(w) ?? 1), 0) / Math.max(1, toks.length);
+  return words * 2 + rarity * 3 + difficulty(code, pair.target) / 4;
+}
+
 export function themeOf(meaning) {
   return THEME_RES.find((t) => t.re.test(meaning)) ?? REST_THEME;
 }
@@ -157,12 +177,18 @@ export function curate(code, rawCards) {
     grouped.get(theme.id).items.push({ ...p, d: difficulty(code, p.target) });
   }
 
+  const counts = wordCounts(code, [...byTarget.keys()]);
   const order = [...THEMES, REST_THEME].map((t) => t.id);
   const units = [];
   for (const id of order) {
     const g = grouped.get(id);
     if (!g || g.items.length < LESSON_SIZE) continue;
     g.items.sort((a, b) => a.d - b.d || a.target.localeCompare(b.target));
+    if (id === 'basics') {
+      // Same sentences as before, in a friendlier order (ids do not change).
+      g.items = g.items.slice(0, g.items.length - (g.items.length % LESSON_SIZE));
+      g.items.sort((a, b) => firstWordsRank(code, a, counts) - firstWordsRank(code, b, counts) || a.target.localeCompare(b.target));
+    }
     const usable = g.items.slice(0, g.items.length - (g.items.length % LESSON_SIZE));
     const lessons = [];
     for (let i = 0; i < usable.length; i += LESSON_SIZE) {
