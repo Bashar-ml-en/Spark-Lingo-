@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
   "outputDirectory": "build/web",
   "rewrites": [
     { "source": "/((?!app/|content/|legal/|assets/|icons/|sw.js|manifest.json|favicon.png).*)", "destination": "/index.html" }
