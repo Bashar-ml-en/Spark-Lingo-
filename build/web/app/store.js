@@ -16,6 +16,9 @@ export const defaultState = () => ({
 // of sentences a learner is said to know.
 export const emptyProgress = () => ({ cards: {}, customCards: {}, words: {}, letters: {}, skills: {}, mistakes: {}, lessonsDone: [], started: Date.now() });
 
+// structuredClone is missing in Android browsers older than version 98.
+const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
+
 const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Fill in parts that saves from older versions do not have. */
@@ -80,7 +83,7 @@ export function createStore(storage = globalThis.localStorage) {
     get: () => state,
     subscribe: (fn) => (listeners.add(fn), () => listeners.delete(fn)),
     update(fn) {
-      state = fn(structuredClone(state)) ?? state;
+      state = fn(clone(state)) ?? state;
       save();
     },
     progress(code) {

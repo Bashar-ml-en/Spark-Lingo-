@@ -6,15 +6,18 @@ import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, build
 import { tokenize, joinTokens, spokenMatch, UNSPACED } from './text.js';
 import { speak, canSpeak, voicesReady, canListen, listen, chime, stopSpeaking } from './speech.js';
 import { maturity } from './fsrs.js';
-import { buildPractice, metIds, mistakeIds, skillSummary, unavailable, SKILLS, SKILL_LABEL, MIN_TRIES, CHARACTER_TILES } from './practice.js';
+import { buildPractice, activitiesFor, mistakeIds, skillSummary, unavailable, SKILLS, SKILL_LABEL, MIN_TRIES, CHARACTER_TILES } from './practice.js';
 import { typed, dictate, gap, spell, speakEx, compose, micReason } from './exercises.js';
 import { canRecord } from './recorder.js';
+import { preview, match, soundMatch, flash, spot, order, trueFalse, finishIt, fixIt, sayIt, sayThree } from './activities.js';
+import { buildWordSession, wordIndex, WordRunner } from './words.js';
+import { wordsSummary, wordsPage, wordIntro, wordMeaning, wordHear, wordGap, wordType } from './words-view.js';
 import { buildLetterSession, letterIndex, LetterRunner } from './letters.js';
 import { lettersSummary, lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
 import { sparkyView, sparkySettings } from './sparky.js';
 
 const store = createStore();
-const state = { catalog: null, letters: new Map(), courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
+const state = { catalog: null, letters: new Map(), words: new Map(), courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
 const $root = document.getElementById('app');
 
 // Fonts for non-Latin scripts come from the device (every current OS ships
@@ -77,6 +80,16 @@ async function loadLetters(code) {
   if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
   return state.letters.get(code);
 }
+/** Course and letters together, so Learn is drawn once (a later redraw would
+ * cut off the script-writing moment). Letters never block the course. */
+const loadAll = (code) => Promise.all([loadCourse(code), loadLetters(code).catch(() => null), loadWords(code).catch(() => null)]);
+async function loadWords(code) {
+  if (state.words.has(code)) return state.words.get(code);
+  const url = `content/words/${code}.json`;
+  state.words.set(code, await getJSON(url));
+  if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
+  return state.words.get(code);
+}
 /** Load letters in the background and show them when they arrive. */
 function wantLetters(code) {
   if (!state.letters.has(code)) loadLetters(code).then((d) => (d || route() === 'letters') && !document.querySelector('.session') && store.get().lang === code && ['learn', 'letters'].includes(route()) && render()).catch(() => {});
@@ -99,6 +112,10 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0f1220' : '#f3f5f8');
   applyLanguage(store.get().lang);
+  // Android: icons in the status bar must contrast with the app's theme, which
+  // can differ from the phone's. 'DARK' means light icons for a dark screen.
+  const cap = globalThis.Capacitor;
+  if (cap?.isNativePlatform?.()) (cap.Plugins?.SystemBars ?? cap.registerPlugin?.('SystemBars'))?.setStyle?.({ style: dark ? 'DARK' : 'LIGHT' })?.catch?.(() => {});
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -165,7 +182,7 @@ async function switchLanguage(code) {
     return s;
   });
   applyLanguage(code);
-  await loadCourse(code);
+  await loadAll(code);
   state.writeHero = code;
   render();
 }
@@ -231,9 +248,8 @@ function learnView() {
   }
   const preview = next ? index.cards.get(next.cards[0]) : null;
   const hero = h('section.hero.stack', { 'aria-labelledby': 'hero-title' },
-    heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing),
     h('div.stack-sm', {},
-      h('h1', { id: 'hero-title' }, meta.name),
+      h('div.hero-head', {}, heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing), h('h1', { id: 'hero-title' }, meta.name)),
       h('p.lede', { style: { margin: 0 } }, meta.gloss === 'en'
         ? (next ? `Next up in ${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}:` : 'Every lesson finished. Reviews keep it fresh.')
         : `For ${GLOSS_NAME[meta.gloss]} speakers · ${next ? `next up in ${nextUnit.title}, lesson ${next.index + 1}:` : 'every lesson finished'}`),
@@ -283,8 +299,33 @@ function learnView() {
   });
 
   return [
-    h('div.stack', {}, hero, lettersCard(), h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
+    h('div.stack', {}, hero, wordsCard(), lettersCard(), h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
   ];
+}
+
+// ---------- Vocabulary ----------
+function wordsCard() {
+  const s = store.get();
+  const words = state.words.get(s.lang);
+  if (!words) return null;
+  return wordsSummary({ words, progress: progressOf(s.lang), onOpen: () => (location.hash = '#/words'), onContinue: startWords, onReview: () => startWords(null) });
+}
+
+function wordsView() {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  const words = state.words.get(s.lang);
+  if (!words) return h('section.card.stack', {}, h('h1.card-title', {}, 'Vocabulary'), h('p.muted', {}, 'The word list could not be loaded. Connect once and try again.'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
+  return wordsPage({ words, course, progress: progressOf(s.lang), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startWords, onReview: () => startWords(null) });
+}
+
+function startWords(group) {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  const words = state.words.get(s.lang);
+  const session = buildWordSession({ words, progress: progressOf(s.lang), group, caps: caps(course) });
+  if (!session) return toast('No words are due.');
+  runSession({ ...session, words }, course, wordIndex(words));
 }
 
 // ---------- Letters ----------
@@ -312,6 +353,32 @@ function startLetters(group) {
   runSession({ ...session, letters, newLetters: group ? group.items.map((i) => i.l) : [] }, course, letterIndex(letters));
 }
 
+// Generous size of a script's letters, in em, until the real font is measured.
+const INK = { asc: 1, desc: 0.25, width: 5 };
+
+/**
+ * Place the script by its real letters. Scripts differ a lot (Thai and Hindi
+ * stack marks above), and so do device fonts, so this measures instead of
+ * guessing. It sets em values, so they hold at any size.
+ */
+function fitInk(svg) {
+  requestAnimationFrame(() => (document.fonts?.ready ?? Promise.resolve()).then(() => {
+    const head = svg.closest('.hero-head');
+    const texts = [...svg.querySelectorAll('text')];
+    const cs = head && getComputedStyle(texts[0]);
+    const c = cs && document.createElement('canvas').getContext('2d');
+    if (!c) return;
+    c.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+    c.direction = texts[0].getAttribute('direction');
+    const m = c.measureText(texts[0].textContent);
+    if (!m.width || m.actualBoundingBoxAscent == null) return;
+    const asc = m.actualBoundingBoxAscent / 100 + 0.02;
+    texts.forEach((t) => t.setAttribute('y', `${asc}em`));
+    head.style.setProperty('--ink-h', String(asc + Math.max(0, m.actualBoundingBoxDescent / 100) + 0.02));
+    head.style.setProperty('--ink-w', String(m.width / 100 + 0.1));
+  }));
+}
+
 /** The course name in its own script, drawn as SVG so it can write itself. */
 function heroInk(text, meta, writing) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -325,7 +392,7 @@ function heroInk(text, meta, writing) {
     const t = document.createElementNS(NS, 'text');
     t.setAttribute('class', cls);
     t.setAttribute('x', '1');
-    t.setAttribute('y', '0.98em');
+    t.setAttribute('y', `${INK.asc}em`);
     // Anchor at the hero's right edge in either reading direction.
     t.setAttribute('text-anchor', meta.dir === 'rtl' ? 'start' : 'end');
     t.setAttribute('direction', meta.dir === 'rtl' ? 'rtl' : 'ltr');
@@ -333,6 +400,7 @@ function heroInk(text, meta, writing) {
     t.textContent = text;
     svg.append(t);
   }
+  fitInk(svg);
   return h('div.hero-script', {}, svg);
 }
 
@@ -399,19 +467,17 @@ function reviewView() {
   const days = forecast.map((n, i) => {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    return { n, label: i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' }) };
+    return { n, today: i === 0, label: d.toLocaleDateString('en', { weekday: 'short' }), date: d.getDate(), full: d.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) };
   });
   return h('div.stack', {},
-    h('section.hero.stack', {},
-      h('h1', {}, due ? `${due} ${due === 1 ? 'sentence is' : 'sentences are'} ready` : 'All caught up'),
-      h('p.muted', {}, due
-        ? 'These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.'
-        : counts.learning + counts.young + counts.mature
-          ? 'Nothing is due. Come back later, or learn something new.'
-          : 'Finish a lesson and the sentences you learn will show up here when it is time to review them.'),
-      h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? 'Start review' : 'Nothing due'),
-    ),
+    due
+      ? h('section.hero.stack', {},
+        h('h1', {}, `${due} ${due === 1 ? 'sentence is' : 'sentences are'} ready`),
+        h('p.muted', {}, 'These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.'),
+        h('button.btn.primary.big.block', { type: 'button', onclick: () => startReview() }, 'Start review'))
+      : h('h1.sr-only', {}, 'Practice'),
     practiceCard(progress),
+    due ? null : h('p.small.muted', { style: { margin: 0 } }, counts.learning + counts.young + counts.mature ? 'No reviews are due today.' : 'Reviews of sentences from your lessons will appear here when they are due.'),
     h('section.card.stack', { 'aria-labelledby': 'mem-title' },
       h('h2.card-title', { id: 'mem-title' }, 'Your memory'),
       h('div.legend', {},
@@ -421,10 +487,11 @@ function reviewView() {
       h('p.tiny.faint', {}, 'Young: remembered for under 3 weeks. Mature: stable for 3 weeks or more.'),
     ),
     h('section.card.stack', { 'aria-labelledby': 'fc-title' },
-      h('h2.card-title', { id: 'fc-title' }, 'Coming up this week'),
+      h('h2.card-title', { id: 'fc-title' }, 'Reviews in the next 7 days'),
+      h('p.small.muted', { style: { margin: 0 } }, `Today is ${days[0].full}.`),
       h('div.bars', { role: 'list' },
-        days.map((d) => h('div.bar', { role: 'listitem', 'aria-label': `${d.label}: ${d.n} reviews` },
-          h('b', {}, String(d.n)), h('i', { style: { height: `${(d.n / max) * 80}px` } }), h('small', {}, d.label)))),
+        days.map((d) => h(`div.bar${d.today ? '.today' : ''}`, { role: 'listitem', 'aria-label': `${d.today ? 'Today, ' : ''}${d.full}: ${d.n} reviews` },
+          h('b', {}, String(d.n)), h('i', { style: { height: `${(d.n / max) * 80}px` } }), h('small', {}, d.label, h('br'), h('span.num', {}, String(d.date)))))),
     ),
     h('section.notice', {}, icon('info', 18),
       h('span', {}, 'Spark schedules reviews with FSRS, an open-source memory model. It aims for a 90% chance you still remember each sentence when it comes back. Every number here comes from your own answers on this device.')),
@@ -439,31 +506,40 @@ function practiceCard(progress) {
   const s = store.get();
   const course = state.courses.get(s.lang);
   const index = indexFor(s.lang);
-  const met = metIds(progress, index).length;
   const missed = mistakeIds(progress, index).length;
   const dev = deviceCaps(course);
   return h('section.card.stack', { 'aria-labelledby': 'skill-title' },
     h('h2.card-title', { id: 'skill-title' }, 'Practise a skill'),
-    met ? null : h('p.muted', { style: { margin: 0 } }, 'Finish your first lesson, then practise its sentences here.'),
+    h('p.muted', { style: { margin: 0 } }, 'Separate from lessons. Start any skill whenever you like.'),
     h('div.skill-grid', {},
       SKILLS.map((k) => {
         const why = unavailable(k, dev);
-        return h('button.lang.skill', { type: 'button', disabled: !met || !!why, onclick: () => startSkill(k) },
+        return h('button.lang.skill', { type: 'button', disabled: !!why, onclick: () => pickActivity(k) },
           h('span.skill-icon', {}, icon(SKILL_ICON[k], 24)),
-          h('span', {}, h('b', {}, SKILL_LABEL[k]), why ? h('small', {}, why) : null));
+          h('span', {}, h('b', {}, SKILL_LABEL[k]), h('small', {}, why ?? activitiesFor(k, course.code).map((a) => a.title).join(', '))));
       })),
     missed ? h('button.btn.ghost.block', { type: 'button', onclick: () => startSkill('mistakes') }, `Try ${missed} missed ${missed === 1 ? 'sentence' : 'sentences'} again`) : null,
     h('div.setting', {}, h('span.lbl', {}, 'Session length'),
       seg([{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }], s.settings.practiceLength ?? 'short', (v) => setSetting('practiceLength', v), 'Session length')),
-    h('p.tiny.faint', { style: { margin: 0 } }, 'Practice uses sentences you have met. It never changes your review dates.'),
+    h('p.tiny.faint', { style: { margin: 0 } }, 'Uses your weakest sentences first, and new ones when you have few. Review dates and learned sentences never change.'),
   );
 }
 
-function startSkill(skill) {
+/** Choose what to do in a skill. */
+function pickActivity(skill) {
+  const code = store.get().lang;
+  modal((close) => h('div.sheet-body', {},
+    h('h2.sheet-title', {}, SKILL_LABEL[skill]),
+    h('div.stack-sm', {}, activitiesFor(skill, code).map((a) => h('button.choice', { type: 'button', onclick: () => close(a.id) }, h('span.skill-icon', {}, icon(SKILL_ICON[skill], 22)), h('span', {}, h('b', {}, a.title), h('span.small.muted', {}, a.note))))),
+    h('button.btn.primary.big.block', { type: 'button', onclick: () => close('mix') }, 'Mix them all')), { label: `${SKILL_LABEL[skill]} practice` })
+    .then((a) => a && startSkill(skill, a));
+}
+
+function startSkill(skill, activity = 'mix') {
   const s = store.get();
   const course = state.courses.get(s.lang);
   const index = indexFor(s.lang);
-  const session = buildPractice({ course, index, progress: progressOf(s.lang), skill, length: s.settings.practiceLength ?? 'short', caps: { ...caps(course), ...deviceCaps(course) } });
+  const session = buildPractice({ course, index, progress: progressOf(s.lang), skill, activity, length: s.settings.practiceLength ?? 'short', caps: { ...caps(course), ...deviceCaps(course) } });
   if (!session) return toast('Nothing to practise here yet.');
   runSession(session, course, index);
 }
@@ -482,7 +558,7 @@ function skillCard(progress, course) {
           h('span.small.muted.num', {}, !n ? 'Not practised yet' : percent == null ? `${tries} so far` : `${ok} of ${tries} ${right} (${percent}%)`),
           last ? h('span.tiny.faint', {}, `Last: ${new Date(last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`) : null);
       })),
-    h('p.tiny.faint', { style: { margin: 0 } }, `Counts only your first answer to each question. Percentages appear after ${MIN_TRIES} tries. Choosing or ordering words counts as reading, and speaking is your own rating.`),
+    h('p.tiny.faint', { style: { margin: 0 } }, `Counts first tries in Practice. Lessons no longer add to these numbers. Percentages appear after ${MIN_TRIES} tries. Speaking is your own rating.`),
   );
 }
 
@@ -712,7 +788,7 @@ async function finishOnboarding({ lang, goal }) {
     return s;
   });
   applyLanguage(lang);
-  await loadCourse(lang);
+  await loadAll(lang);
   location.hash = '#/learn';
   render();
   startLesson();
@@ -756,11 +832,11 @@ function startPractice(lesson) {
 }
 
 function runSession(session, course, index) {
-  const runner = session.letters ? new LetterRunner(session) : new SessionRunner(session);
+  const runner = session.letters ? new LetterRunner(session) : session.words ? new WordRunner(session) : new SessionRunner(session);
   const pool = [...index.cards.values()];
   const settings = store.get().settings;
   const rate = settings.rate;
-  const play = (text, slow) => speak(text, course.locale, { rate: slow ? 0.6 : rate });
+  const play = (text, slow, onend) => speak(text, course.locale, { rate: slow ? 0.6 : rate, onend });
   const sfx = (k) => settings.sfx && chime(k);
 
   const bar = h('i');
@@ -860,6 +936,7 @@ function runSession(session, course, index) {
       spell: (i, c) => spell(ctx, i, c),
       speak: (i, c) => speakEx(ctx, i, c),
       compose: (i, c) => compose(ctx, i, c),
+      ...Object.fromEntries(Object.entries({ preview, match, soundMatch, flash, spot, order, trueFalse, finishIt, fixIt, sayIt, sayThree, wordIntro, wordMeaning, wordHear, wordGap, wordType }).map(([k, fn]) => [k, (i, c) => fn(ctx, i, c)])),
       letterIntro: (i, c) => letterIntro(ctx, i, c),
       hearTap: (i, c) => hearTap(ctx, i, c),
       seeSound: (i, c) => seeSound(ctx, i, c),
@@ -872,6 +949,9 @@ function runSession(session, course, index) {
     if (item.type === 'build' && tokenize(card.t, course.locale, course.code).length < 2) item.type = 'recall';
     const ctx = {
       course, pool, put, setKind, setFoot, afterMount, feedback, choice, speakerBtn, targetText,
+      words: session.words, tts: session.caps.tts, play, optionSet, stage: () => stage, foot: () => foot,
+      card: (id) => index.cards.get(id),
+      typed: (i, c, o) => typed(ctx, i, c, o), spell: (i, c) => spell(ctx, i, c),
       letters: session.letters, newLetters: session.newLetters, progress: progressOf(course.code),
       specialKeys: SPECIAL_KEYS[course.code],
       spellCourse: CHARACTER_TILES.has(course.code),
@@ -883,8 +963,8 @@ function runSession(session, course, index) {
         leaving.push(() => clearTimeout(t));
       },
       fallback: (type, i, c) => ((i.type = type), renderers[type](i, c)),
-      advance: once((result, viaKey) => (runner.answer(result), next(viaKey === true))),
-      skip: once(() => (runner.skip(), next())),
+      advance: once((result, viaKey, tally) => (runner.answer(result, tally), next(viaKey === true))),
+      skip: once((viaKey) => (runner.skip(), next(viaKey === true))),
       askMic: async () => {
         if (store.get().settings.micExplained) return true;
         const ok = await micReason();
@@ -1109,14 +1189,16 @@ function runSession(session, course, index) {
           note ? h('span.small', {}, note) : null,
           h('div.row', {}, h('div.grow', {}, targetText(card.letter?.show ?? card.t, course, 'answer'), h('div.small.muted', {}, card.g)), session.letters && !card.say ? null : speakerBtn(card.say ?? card.t, course.locale, { small: true, soft: true })),
           yours && !good ? h('div.small.muted', {}, 'You wrote: ', h('span', { lang: course.locale, dir: course.dir }, yours)) : null,
-          session.letters ? null : speakTry(card),
-          session.letters ? null : h('div.row.wrap', {}, flag, source),
+          session.letters || session.words ? null : speakTry(card),
+          session.letters || session.words ? null : h('details.more', {}, h('summary.tiny', {}, 'More about this sentence'), h('div.row.wrap', {}, flag, source)),
         ),
       ),
       cont,
     );
     revealFoot(viaKey);
     cont.focus({ preventScroll: true });
+    // Keep what you answered and the right answer in view above the panel.
+    requestAnimationFrame(() => (body.querySelector('.option.right, .tile.right') ?? body.querySelector('.answer-line, .type-input, .build-word'))?.scrollIntoView({ block: 'nearest' }));
     if (session.caps.tts && !(session.letters && !card.say)) play(card.say ?? card.t);
     // Ignore the same Enter press that submitted the answer.
     let armed = false;
@@ -1152,9 +1234,11 @@ function runSession(session, course, index) {
       : 'The ones you missed come back sooner, so they stick.'}`;
     stage = h('div.complete', {},
       deck,
-      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : session.letters ? 'Letters practised' : session.mode === 'skill' ? 'Practice complete' : 'Review complete'),
+      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : session.letters ? 'Letters practised' : session.words ? 'Words practised' : session.mode === 'skill' ? 'Practice complete' : 'Review complete'),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
         ? lessonNote
+        : session.words
+          ? 'Words you met come back for review on the Learn page.'
         : session.letters
           ? 'Letters you met come back for review on the Learn page.'
           : session.mode === 'skill'
@@ -1217,10 +1301,10 @@ function render() {
     return;
   }
   const r = route();
-  const views = { learn: learnView, letters: lettersView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
+  const views = { learn: learnView, letters: lettersView, words: wordsView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
   const view = views[r] ?? learnView;
-  mount(shell(views[r] && r !== 'letters' ? r : 'learn', view()));
-  document.title = `${{ learn: 'Learn', letters: 'Letters', review: 'Practice', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
+  mount(shell(views[r] && r !== 'letters' && r !== 'words' ? r : 'learn', view()));
+  document.title = `${{ learn: 'Learn', letters: 'Letters', words: 'Vocabulary', review: 'Practice', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
 }
 
 window.addEventListener('hashchange', () => {
@@ -1236,7 +1320,7 @@ async function boot() {
     const s = store.get();
     if (s.lang && langMeta(s.lang)) {
       applyLanguage(s.lang);
-      await loadCourse(s.lang);
+      await loadAll(s.lang);
     }
     render();
     loadInsights().then(() => route() === 'explore' && render()).catch(() => {});

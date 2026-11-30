@@ -26,9 +26,10 @@ function letterKeys(course, pool, input) {
 }
 
 /** Type the whole sentence, from its meaning or from sound. */
-export function typed(ctx, item, card, { kind, instruction, prompt, specialKeys }) {
+export function typed(ctx, item, card, { kind, instruction, prompt, specialKeys, grade: grader, value = '' }) {
   const { course, pool } = ctx;
   const input = h('textarea.type-input', { 'aria-label': `Type in ${course.name}`, lang: course.locale, dir: course.dir, autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', placeholder: `Type in ${course.name}…` });
+  input.value = value;
   const check = button('Check', () => grade(false), { disabled: true });
   input.addEventListener('input', () => (check.disabled = !input.value.trim()));
   const special = specialKeys
@@ -45,10 +46,10 @@ export function typed(ctx, item, card, { kind, instruction, prompt, specialKeys 
   if (keys) input.classList.add('compact');
   function grade(viaKey) {
     if (input.disabled || !input.value.trim()) return;
-    const g = gradeTyped(input.value, card.t, course.code);
+    const g = grader ? grader(input.value) : gradeTyped(input.value, card.t, course.code);
     input.disabled = true;
     check.disabled = true;
-    const note = g === 'accent' ? 'Watch the accents.' : g === 'typo' ? 'Check the spelling.' : null;
+    const note = g === 'accent' ? 'Watch the accents.' : g === 'typo' ? 'Check the spelling.' : g === 'article' ? 'Check the article.' : null;
     ctx.feedback(item, card, g === 'exact' ? 'correct' : g === 'wrong' ? 'wrong' : 'almost', g === 'wrong' ? input.value : null, note, viaKey);
   }
   ctx.setKind(kind, !!item.retry);
@@ -124,18 +125,17 @@ export function spell(ctx, item, card, heard = false) {
 }
 
 /**
- * Hear it, record yourself, play both back, and judge for yourself. Nothing is
- * scored or uploaded, and the recording is dropped when you move on.
+ * Record, play back and judge for yourself. Nothing is scored or uploaded, and
+ * the recording is dropped when you move on. Returns the parts to place.
  */
-export function speakEx(ctx, item, card) {
-  const { course } = ctx;
+export function recorderBox(ctx, { onRecorded, recordLabel = 'Record', hint = 'Say it, then compare.' } = {}) {
   let rec = null;
   let url = null;
   let audio = null;
   let gone = false;
-  const status = h('p.small.muted', { role: 'status', style: { margin: 0 } }, 'Listen first, then record yourself.');
-  const mine = h('button.btn.ghost', { type: 'button', hidden: true, onclick: () => { audio?.pause(); audio = new Audio(url); audio.play().catch(() => {}); } }, icon('sound', 20), 'Play mine');
-  const recBtn = h('button.btn.ghost', { type: 'button', onclick: toggle }, icon('mic', 20), 'Record');
+  const status = h('p.small.muted', { role: 'status', style: { margin: 0 } }, hint);
+  const mine = h('button.btn.ghost', { type: 'button', hidden: true, onclick: () => { ctx.stopAudio(); audio?.pause(); audio = new Audio(url); audio.play().catch(() => {}); } }, icon('sound', 20), 'Play mine');
+  const recBtn = h('button.btn.ghost', { type: 'button', onclick: toggle }, icon('mic', 20), recordLabel);
   const label = (t) => recBtn.replaceChildren(icon('mic', 20), t);
   const rate = (text, result, primary) => h(`button.btn.big.grow${primary ? '.primary' : '.ghost'}`, { type: 'button', disabled: true, onclick: () => ctx.advance(result) }, text);
   const notYet = rate('Not yet', 'wrong', false);
@@ -153,7 +153,7 @@ export function speakEx(ctx, item, card) {
       if (gone) return started.cancel();
       rec = started;
       label('Stop');
-      status.textContent = 'Recording… say the sentence, then stop.';
+      status.textContent = 'Recording… stop when you have finished.';
     } catch (e) {
       status.textContent = e?.name === 'NotAllowedError' ? 'Microphone permission was denied. You can still listen and skip.' : 'The microphone could not be started.';
     }
@@ -171,6 +171,7 @@ export function speakEx(ctx, item, card) {
     label('Record again');
     status.textContent = 'Compare the two, then judge for yourself.';
     notYet.disabled = close.disabled = false;
+    onRecorded?.();
   }
   ctx.onLeave(() => {
     gone = true;
@@ -178,16 +179,23 @@ export function speakEx(ctx, item, card) {
     audio?.pause();
     if (url) URL.revokeObjectURL(url);
   });
+  return {
+    el: h('div.stack-sm', {}, h('div.row.wrap', {}, recBtn, mine), status, h('p.tiny.faint', { style: { margin: 0 } }, 'Your recording stays on this device and is deleted when you continue. You are the judge: nothing is scored.')),
+    rate: h('div.row', {}, notYet, close),
+    skip: h('button.link-btn.small', { type: 'button', onclick: () => ctx.skip() }, 'Skip this one'),
+  };
+}
 
-  ctx.setKind('Say it');
+/** Echo: hear it, then say it the same way. */
+export function speakEx(ctx, item, card) {
+  const { course } = ctx;
+  const box = recorderBox(ctx, { hint: 'Listen first, then record yourself.' });
+  ctx.setKind('Echo');
   ctx.put(
-    h('h2.instruction', {}, 'Say this out loud'),
+    h('h2.instruction', {}, 'Say it like the model'),
     h('div.prompt', {}, ctx.speakerBtn(card.t, course.locale, { small: true }), h('div.grow.stack-sm', {}, ctx.targetText(card.t, course), h('div.small.muted', {}, card.g))),
-    h('div.row.wrap', {}, recBtn, mine),
-    status,
-    h('p.tiny.faint', { style: { margin: 0 } }, 'Your recording stays on this device and is deleted when you continue. You are the judge: nothing is scored.'),
-  );
-  ctx.setFoot('', h('div.row', {}, notYet, close), h('button.link-btn.small', { type: 'button', onclick: () => ctx.skip() }, 'Skip this one'));
+    box.el);
+  ctx.setFoot('', box.rate, box.skip);
   ctx.setKey(null);
   ctx.playLater(card.t);
 }

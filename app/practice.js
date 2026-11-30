@@ -18,11 +18,44 @@ export const MIN_TRIES = 10;
 export const CHARACTER_TILES = new Set(['ja', 'zh']);
 
 const SKILL_OF = {
-  meaning: 'read', recall: 'read', build: 'read', gap: 'read',
-  listen: 'listen', hearGap: 'listen', dictate: 'listen',
-  type: 'write', spell: 'write',
-  speak: 'speak',
+  meaning: 'read', match: 'read', flash: 'read', spot: 'read',
+  soundMatch: 'listen', order: 'listen', trueFalse: 'listen', dictate: 'listen',
+  finishIt: 'write', fixIt: 'write', type: 'write', spell: 'write',
+  speak: 'speak', sayIt: 'speak', sayThree: 'speak',
 };
+
+/** What you can do in each skill. None of these is a lesson exercise. */
+export const ACTIVITIES = {
+  read: [
+    { id: 'match', title: 'Match', note: 'Sentences and meanings' },
+    { id: 'flash', title: 'Quick read', note: 'Catch it before it hides' },
+    { id: 'spot', title: 'Spot the mistake', note: 'Find the wrong word' },
+  ],
+  listen: [
+    { id: 'soundMatch', title: 'Sound match', note: 'Sounds and sentences' },
+    { id: 'order', title: 'Order by ear', note: 'Three in a row' },
+    { id: 'trueFalse', title: 'True or false', note: 'Does the meaning fit?' },
+    { id: 'dictate', title: 'Dictation', note: 'Write what you hear' },
+  ],
+  write: [
+    { id: 'finishIt', title: 'Finish it', note: 'Write the second half' },
+    { id: 'fixIt', title: 'Fix it', note: 'Correct a wrong word' },
+    { id: 'compose', title: 'Your own sentence', note: 'Checked by you' },
+  ],
+  speak: [
+    { id: 'speak', title: 'Echo', note: 'Say it like the model' },
+    { id: 'sayIt', title: 'From memory', note: 'Say it, then compare' },
+    { id: 'sayThree', title: 'Keep talking', note: 'Three without stopping' },
+  ],
+};
+const MIN_POOL = 6;
+const GROUP_SIZE = { match: 4, soundMatch: 4, order: 3, sayThree: 3 };
+
+/** Activities this course can offer in a skill. */
+export function activitiesFor(skill, code) {
+  if (skill === 'write' && CHARACTER_TILES.has(code)) return [{ id: 'spell', title: 'Build it', note: 'Put the characters in order' }, ACTIVITIES.write[2]];
+  return ACTIVITIES[skill];
+}
 export const skillOf = (type) => SKILL_OF[type] ?? null;
 
 export const emptySkills = () => Object.fromEntries(SKILLS.map((k) => [k, { n: 0, ok: 0, last: null }]));
@@ -101,14 +134,29 @@ export function spellTiles(text, pool, rand = Math.random) {
   return { answer: chars, tiles: buildTiles(chars, others, rand, 4) };
 }
 
-/** Exercise types for a skill, given what this course and device can do. */
-export function typesFor(skill, { code, tts, recorder, words }) {
-  const long = words >= 2;
-  if (skill === 'read') return long ? ['gap', 'build', 'meaning'] : ['meaning', 'recall'];
-  if (skill === 'listen') return !tts ? [] : long ? ['listen', 'hearGap', 'dictate'] : ['listen', 'dictate'];
-  if (skill === 'write') return [CHARACTER_TILES.has(code) ? 'spell' : 'type'];
-  if (skill === 'speak') return tts && recorder ? ['speak'] : [];
-  return [];
+/** A sentence with one word swapped for another of similar length. */
+export function swapWord(card, pool, course, rand = Math.random) {
+  const tokens = tokenize(card.t, course.locale, course.code);
+  if (tokens.length < 3) return null;
+  const at = gapIndex(tokens, rand);
+  const parts = gapParts(card.t, tokens, at);
+  if (!parts) return null;
+  const wrong = wordOptions(parts.word, pool, course, rand).find((w) => normalize(w, course.code) !== normalize(parts.word, course.code) && !tokens.some((t) => normalize(t, course.code) === normalize(w, course.code)));
+  if (!wrong) return null;
+  // Same capital as the word it replaces, so the capital gives nothing away.
+  const first = [...parts.word][0];
+  const upper = first !== first.toLocaleLowerCase(course.code);
+  const [h, ...tail] = [...wrong];
+  const shown = course.code === 'de' ? wrong : (upper ? h.toLocaleUpperCase(course.code) : h.toLocaleLowerCase(course.code)) + tail.join('');
+  return { at, original: parts.word, tokens: tokens.map((t, i) => (i === at ? shown : t)), text: parts.before + shown + parts.after };
+}
+
+/** Beginning and rest of a sentence, or null when it is too short. */
+export function splitHalf(text, course) {
+  const tokens = tokenize(text, course.locale, course.code);
+  if (tokens.length < 4) return null;
+  const p = gapParts(text, tokens, Math.floor(tokens.length / 2));
+  return p ? { start: p.before.trim(), rest: (p.word + p.after).trim() } : null;
 }
 
 /** Why a skill cannot be practised here, or null when it can. */
@@ -119,27 +167,78 @@ export function unavailable(skill, { tts, recorder }) {
 }
 
 /**
- * Build a practice session for one skill, or for past mistakes.
- * Returns null when there is nothing to practise.
+ * Sentences to practise with: the ones you have met (weakest first), topped up
+ * to six with the next ones in the course so practice never waits for a lesson.
  */
-export function buildPractice({ course, index, progress, skill, length = 'short', caps, seed = Date.now() }) {
+export function practicePool(progress, index, size, rand = Math.random, fits = () => true) {
+  const met = metIds(progress, index, rand).slice(0, size);
+  const fresh = [];
+  const want = MIN_POOL - met.length;
+  if (want > 0) {
+    const unmet = index.lessons.flatMap((l) => l.cards).filter((id) => !progress.cards[id]).slice(0, 24);
+    fresh.push(...[...unmet.filter(fits), ...unmet.filter((id) => !fits(id))].slice(0, want));
+  }
+  return { ids: [...met, ...fresh], fresh: new Set(fresh) };
+}
+
+/**
+ * Build a practice session for one skill (one activity, or 'mix'), or for past
+ * mistakes. Returns null when there is nothing to practise.
+ */
+export function buildPractice({ course, index, progress, skill, activity = 'mix', length = 'short', caps, seed = Date.now() }) {
   const rand = rng(seed);
   const size = LENGTHS[length] ?? LENGTHS.short;
-  const ids = (skill === 'mistakes' ? mistakeIds(progress, index) : metIds(progress, index, rand)).slice(0, size);
+  const base = { mode: 'skill', skill, lessonId: null, code: course.code, newIds: [], reviewIds: [], caps, seed };
+  const words = (id) => tokenize(index.cards.get(id).t, course.locale, course.code).length;
+
+  if (skill === 'mistakes') {
+    const items = mistakeIds(progress, index).slice(0, size).map((id) => ({ type: words(id) >= 3 ? 'spot' : 'meaning', id, retryType: 'meaning' }));
+    return items.length ? { ...base, items } : null;
+  }
+  if (unavailable(skill, caps)) return null;
+  const all = activitiesFor(skill, course.code).map((a) => a.id);
+  const mixed = activity === 'mix' || !all.includes(activity);
+  // Free writing is asked once, at the end, when mixed with the rest.
+  const types = mixed ? all.filter((t) => t !== 'compose') : [activity];
+  const rounds = types.some((t) => GROUP_SIZE[t]);
+  const { ids, fresh } = practicePool(progress, index, rounds ? size * 2 : size, rand, (id) => words(id) >= 4 && words(id) <= 7);
   if (!ids.length) return null;
   const items = [];
-  ids.forEach((id, i) => {
-    const words = tokenize(index.cards.get(id).t, course.locale, course.code).length;
-    const env = { code: course.code, words, ...caps };
-    // Listening climbs: choose, then one missing word, then the whole sentence.
-    const types = skill === 'mistakes' ? ['meaning', ...(words >= 2 ? ['build'] : ['recall'])] : typesFor(skill, env);
-    if (!types.length) return;
-    const step = skill === 'listen' ? Math.min(types.length - 1, Math.floor((i / ids.length) * types.length)) : Math.floor(rand() * types.length);
-    items.push({ type: types[step], id, silent: skill === 'read' });
-  });
-  if (!items.length) return null;
-  // Writing ends with one sentence of the learner's own. Nothing can grade it
-  // offline, so it is self-checked and never recorded as right or wrong.
-  if (skill === 'write') items.push({ type: 'compose', id: ids[ids.length - 1] });
-  return { mode: 'skill', skill, lessonId: null, code: course.code, items, newIds: [], reviewIds: [], caps, seed };
+  const seen = new Set();
+  // Meet a new sentence once before being asked anything about it.
+  const meet = (list) => list.forEach((id) => fresh.has(id) && !seen.has(id) && (seen.add(id), items.push({ type: 'preview', id })));
+  const queue = shuffle(ids, rand);
+  let at = 0;
+  // Sentences in one round must differ in text and meaning.
+  // Activities about words inside a sentence get sentences long enough for them.
+  const take = (n, min = 1) => {
+    const out = [];
+    if (min > 1) {
+      const k = queue.findIndex((id, i) => words(queue[(at + i) % queue.length]) >= min);
+      if (k > 0) {
+        const j = (at + k) % queue.length;
+        [queue[at % queue.length], queue[j]] = [queue[j], queue[at % queue.length]];
+      }
+    }
+    for (let k = 0; k < queue.length && out.length < n; k++) {
+      const c = index.cards.get(queue[(at + k) % queue.length]);
+      if (!out.some((o) => o.id === c.id || o.t === c.t || o.g === c.g)) out.push(c);
+    }
+    at += n;
+    return out.map((c) => c.id);
+  };
+  const target = types.length === 1 && (rounds || types[0] === 'compose') ? Math.max(2, Math.round(size / 3)) : size;
+  for (let i = 0; i < target; i++) {
+    const type = types[i % types.length];
+    const n = GROUP_SIZE[type] ?? 1;
+    const picked = take(n, { finishIt: 4, fixIt: 3, spot: 3 }[type]);
+    if (picked.length < n) continue;
+    meet(picked);
+    items.push(n > 1 ? { type, id: picked[0], ids: picked } : { type, id: picked[0], retryType: type });
+  }
+  if (mixed && all.includes('compose')) {
+    meet([queue[0]]);
+    items.push({ type: 'compose', id: queue[0] });
+  }
+  return items.length ? { ...base, activity, items } : null;
 }
