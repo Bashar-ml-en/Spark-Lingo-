@@ -1,8 +1,18 @@
-// Email one-time-code sign-in against Supabase Auth (GoTrue REST), with no
-// dependencies. Only Sparky needs an account; lessons stay local and keep
+// Sign-in against Supabase Auth (GoTrue REST), with no dependencies: Google
+// (OAuth with PKCE, website only) or an emailed one-time code. Only Sparky needs an account; lessons stay local and keep
 // working when signed out.
 
 const KEY = 'sparklingo:auth';
+const PKCE_KEY = 'sparklingo:pkce';
+const PKCE_MAX_AGE = 10 * 60_000;
+
+const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** True when this address is a return from an OAuth sign-in. */
+export const isOAuthReturn = (search) => {
+  const q = new URLSearchParams(search);
+  return q.has('code') || q.has('error');
+};
 
 export function createAuth({ url, anonKey, storage = globalThis.localStorage, fetchImpl = globalThis.fetch, now = () => Date.now() }) {
   const base = url.replace(/\/+$/, '');
@@ -63,6 +73,44 @@ export function createAuth({ url, anonKey, storage = globalThis.localStorage, fe
       return session?.email ?? null;
     },
     signedIn: () => !!session?.refresh_token,
+
+    /**
+     * Address to open for Google sign-in. Keeps a one-time secret (PKCE) on this
+     * device, so a code that comes back is useless to anyone else.
+     */
+    async googleUrl(redirectTo) {
+      const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)));
+      const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+      storage?.setItem(PKCE_KEY, JSON.stringify({ verifier, at: now() }));
+      return `${base}/auth/v1/authorize?${new URLSearchParams({ provider: 'google', redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: 's256' })}`;
+    },
+
+    /**
+     * Finish a Google sign-in from the returned query string. Resolves to
+     * 'ok', 'cancelled' or 'failed'; a code this device did not ask for is refused.
+     */
+    async finishOAuth(search) {
+      const q = new URLSearchParams(search);
+      let saved = null;
+      try {
+        saved = JSON.parse(storage?.getItem(PKCE_KEY) ?? 'null');
+      } catch {
+        saved = null;
+      }
+      storage?.removeItem(PKCE_KEY); // single use
+      if (q.get('error') === 'access_denied') return 'cancelled';
+      const code = q.get('code');
+      const age = now() - (saved?.at ?? 0);
+      if (!code || !saved?.verifier || age < 0 || age > PKCE_MAX_AGE) return 'failed';
+      try {
+        const d = await call('/auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: saved.verifier });
+        if (!d.access_token || !d.refresh_token) return 'failed';
+        save(fromTokenResponse(d));
+        return 'ok';
+      } catch {
+        return 'failed';
+      }
+    },
 
     /** Send a 6-digit code to the email address. */
     requestCode: (email) => call('/auth/v1/otp', { email: String(email).trim(), create_user: true }),

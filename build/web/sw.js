@@ -4,7 +4,7 @@
 //  - Course content: stale-while-revalidate (instant, refreshed in the background).
 // Bump VERSION when the list of shell files changes.
 
-const VERSION = 'v8-2026-11-30';
+const VERSION = 'v9-2026-11-30';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v2';
 const SHELL_FILES = [
@@ -63,7 +63,8 @@ async function networkFirst(request) {
   const cache = await caches.open(SHELL);
   try {
     const res = await fetch(request);
-    if (res.ok) cache.put(request, res.clone());
+    // Addresses with a query can carry a one-time sign-in code: never store them.
+    if (res.ok && !new URL(request.url).search) cache.put(request, res.clone());
     return res;
   } catch {
     return (await cache.match(request, { ignoreSearch: true })) ?? (request.mode === 'navigate' ? cache.match('index.html') : Response.error());

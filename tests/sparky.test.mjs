@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { indexCourse, mergeCustomCards, addCustomCard, buildSession, dueIds } from '../app/session.js';
 import { knownSentences, toServerMessages, explainError, createSparkyApi, REPORT_REASONS, reportContent, MAX_HISTORY_CHARS } from '../app/sparky-api.js';
-import { createAuth } from '../app/auth.js';
+import { createAuth, isOAuthReturn } from '../app/auth.js';
 import { encodeWav, resample } from '../app/recorder.js';
 import { schedule, newCard } from '../app/fsrs.js';
 
@@ -330,4 +330,78 @@ test('database error wording never reaches the learner', async () => {
   const fetchImpl = fakeFetch([[/./, () => [500, { code: '22023', message: 'Consent document is not active', details: 'SQL' }]]]);
   const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => 'tok', fetchImpl });
   await assert.rejects(api.recordConsent('voice_processing', '1'), (e) => explainError(e) === 'Something went wrong. Please try again.');
+});
+
+// ---------- Google sign-in ----------
+function googleAuth({ status = 200, clock = { t: 1_000_000 } } = {}) {
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const fetchImpl = fakeFetch([[/grant_type=pkce$/, () => [status, status === 200 ? { access_token: 'g1', refresh_token: 'gr', expires_in: 3600, user: { id: 'u9', email: 'g@b.co' } } : { error_description: 'SERVER DETAIL' }]]]);
+  return { mem, fetchImpl, clock, auth: createAuth({ url: 'https://x.supabase.co', anonKey: 'anon', storage, fetchImpl, now: () => clock.t }) };
+}
+
+test('Google sign-in uses PKCE and the secret never leaves in the address', async () => {
+  const { auth, mem, fetchImpl } = googleAuth();
+  const u = new URL(await auth.googleUrl('https://spark-lingo.vercel.app/'));
+  assert.equal(u.pathname, '/auth/v1/authorize');
+  assert.equal(u.searchParams.get('provider'), 'google');
+  assert.equal(u.searchParams.get('redirect_to'), 'https://spark-lingo.vercel.app/');
+  assert.equal(u.searchParams.get('code_challenge_method'), 's256');
+  const { verifier } = JSON.parse(mem.get('sparklingo:pkce'));
+  assert.ok(verifier.length >= 43 && /^[\w-]+$/.test(verifier));
+  assert.ok(!u.href.includes(verifier));
+  const { createHash } = await import('node:crypto');
+  assert.equal(u.searchParams.get('code_challenge'), createHash('sha256').update(verifier).digest('base64url'));
+
+  assert.equal(await auth.finishOAuth('?code=abc'), 'ok');
+  assert.deepEqual(JSON.parse(fetchImpl.calls[0].init.body), { auth_code: 'abc', code_verifier: verifier });
+  assert.equal(auth.email, 'g@b.co');
+  assert.equal(mem.has('sparklingo:pkce'), false, 'single use');
+  assert.equal(await auth.finishOAuth('?code=abc'), 'failed', 'a replayed code is refused');
+  assert.equal(fetchImpl.calls.length, 1);
+});
+
+test('a Google code this device did not ask for, or an old one, is refused unsent', async () => {
+  const a = googleAuth();
+  assert.equal(await a.auth.finishOAuth('?code=stranger'), 'failed');
+  const b = googleAuth();
+  await b.auth.googleUrl('https://x/');
+  b.clock.t += 11 * 60_000;
+  assert.equal(await b.auth.finishOAuth('?code=late'), 'failed');
+  assert.equal(a.fetchImpl.calls.length + b.fetchImpl.calls.length, 0);
+  assert.equal(a.auth.signedIn() || b.auth.signedIn(), false);
+});
+
+test('cancelled and failed Google sign-ins leave you signed out, with no server wording', async () => {
+  const a = googleAuth();
+  await a.auth.googleUrl('https://x/');
+  assert.equal(await a.auth.finishOAuth('?error=access_denied&error_description=x'), 'cancelled');
+  const b = googleAuth({ status: 400 });
+  await b.auth.googleUrl('https://x/');
+  assert.equal(await b.auth.finishOAuth('?code=abc'), 'failed');
+  assert.equal(a.auth.signedIn() || b.auth.signedIn(), false);
+  assert.equal(isOAuthReturn('?code=1') && isOAuthReturn('?error=x') && !isOAuthReturn('?utm=1') && !isOAuthReturn(''), true);
+});
+
+test('the sign-in code is removed from the address and never cached; Android hides Google', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const src = read('../app/sparky.js');
+  const fin = src.slice(src.indexOf('export async function finishSignIn'));
+  assert.ok(fin.indexOf('history.replaceState') > 0 && fin.indexOf('history.replaceState') < fin.indexOf('finishOAuth'));
+  assert.match(src, /m !== 'google' \|\| !isNative\(\)/);
+  assert.match(read('../sw.js'), /!new URL\(request\.url\)\.search\) cache\.put/);
+  assert.match(read('../legal/privacy.html'), /sign in with Google/);
+});
+
+test('the consent text and legal pages name the same AI company', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const ai = /ai: '(\w+)'/.exec(read('../app/config.js'))[1];
+  const company = { groq: 'Groq', anthropic: 'Anthropic' }[ai];
+  const other = ai === 'groq' ? 'Anthropic' : 'Groq';
+  for (const page of ['privacy', 'ai-notice']) {
+    assert.match(read(`../legal/${page}.html`), new RegExp(company), page);
+    assert.doesNotMatch(read(`../legal/${page}.html`), new RegExp(`(to|sends|by) ${other}`), page);
+  }
+  assert.match(read('../app/sparky.js'), new RegExp(`${ai}: '${company}`));
+  assert.match(read('../scripts/build_web.sh'), /does not name/);
 });

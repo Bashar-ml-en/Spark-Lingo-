@@ -28,13 +28,19 @@ reasoning behind this design.
 
 Sparky is optional and needs a server: the client (`app/sparky.js`,
 `app/sparky-api.js`, `app/auth.js`, `app/recorder.js`) talks to the
-`sparky-ai` Supabase Edge Function, which calls Claude for replies and Azure
+`sparky-ai` Supabase Edge Function, which calls the configured AI (Claude, or an
+OpenAI-compatible provider such as Groq) for replies and Azure
 Speech for voice and pronunciation. Provider keys live only in Edge Function
 secrets. Build the web app with the public project values to enable it:
 
 ```text
 SPARKY_SUPABASE_URL=https://<project>.supabase.co SPARKY_SUPABASE_ANON_KEY=<anon key> npm run build
 ```
+
+People sign in with an emailed code by default. `SPARKY_SIGN_IN=google` (or
+`google,email`) shows Google instead; Supabase must have Google enabled and the
+site in its redirect list. Google is hidden in the Android app, because Google
+refuses sign-in inside an app's web view.
 
 Without them the Sparky tab says it is not available and the app makes no
 requests outside its own origin. For local UI work, `node scripts/mock_sparky.mjs`

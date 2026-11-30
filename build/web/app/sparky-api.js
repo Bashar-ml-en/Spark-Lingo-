@@ -95,7 +95,7 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
   const fn = (action) => `/functions/v1/sparky-ai?action=${action}`;
 
   return {
-    /** One conversation turn: Claude's structured reply. */
+    /** One conversation turn: Sparky's structured reply. */
     async converse(payload) {
       const res = await request(fn('converse'), { body: payload });
       return res.json();

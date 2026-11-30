@@ -5,6 +5,8 @@
 export const SPARKY = Object.freeze({
   url: '',
   anonKey: '',
+  signIn: ['email'],
+  ai: 'groq',
 });
 
 // Letters no native speaker has checked yet (content/letters, "testing": true).

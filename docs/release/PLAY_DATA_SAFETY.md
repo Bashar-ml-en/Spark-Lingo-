@@ -12,11 +12,11 @@ Does the app collect any of the required user data types? **Yes.**
 |---|---|---|---|---|
 | Email address | Sparky sign-in | Account management | Optional | Supabase |
 | User IDs | Sparky sign-in | Account management | Optional | Supabase user ID |
-| Other in-app messages | Sparky conversation | App functionality | Optional | Supabase and Anthropic. Includes up to 40 learned sentences per turn. If the user reports a reply, Supabase also stores that reply and the chosen reason |
+| Other in-app messages | Sparky conversation | App functionality | Optional | Supabase and the AI provider (Groq). Includes up to 40 learned sentences per turn. If the user reports a reply, Supabase also stores that reply and the chosen reason |
 | Voice or sound recordings | Holding the microphone | App functionality | Optional | Not stored by us. Sent to the speech-to-text provider or Azure Speech |
 | App interactions | Each Sparky turn | Fraud prevention, app functionality | Optional | Usage counters for the daily allowance |
 
-- **Shared with third parties?** Anthropic, Microsoft and the speech-to-text provider act for us. Check that each one meets Google's service-provider definition before answering No.
+- **Shared with third parties?** Groq (replies and speech-to-text) and Microsoft act for us. Check that each one meets Google's service-provider definition before answering No.
 - **Encrypted in transit?** Yes. `scripts/build_web.sh` accepts only https origins, apart from localhost for QA.
 - **Deletion:** in-app (Profile → Sparky account → Delete Sparky account) and `/legal/account-deletion.html`.
 
@@ -30,7 +30,7 @@ Does the app collect any of the required user data types? **No.** The CSP is `co
 2. Inspect the merged manifest. Expected permissions: `INTERNET`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`.
 3. On a device, allow and then deny the microphone prompt. **Not tested yet.**
 4. Name the transcription provider (`LEGAL_STT_PROVIDER=... npm run legal`) before activating the `voice_processing` notice.
-5. Align the notice version in `legal_document_versions` (migration 019 registers `2.0.0`, inactive) with the version printed on the pages (3.1).
+5. Align the notice version in `legal_document_versions` (migration 019 registers `2.0.0`, inactive) with the version printed on the pages (3.3).
 6. Deploy migration `020_sparky_reply_reports.sql`, then send a report from a real build and find it in `sparky_reply_reports`. **Not deployed yet**; tested only against the local stub.
 7. Text-to-speech in lessons uses Android's engine. If the user picked an online engine, its provider's terms apply.
 

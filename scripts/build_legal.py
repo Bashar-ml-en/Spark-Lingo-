@@ -13,10 +13,25 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTACT = "abulithbisha@gmail.com"
 EFFECTIVE = "30 November 2026"
-VERSION = "3.1"
+VERSION = "3.3"
+# The company whose AI writes Sparky's replies (server: SPARKY_CHAT_PROVIDER).
+# Must match SPARKY_AI in scripts/build_web.sh; that build refuses a mismatch.
+AI_PROVIDER = os.environ.get("LEGAL_AI_PROVIDER", "groq")
+AI_INFO = {
+    "groq": {
+        "name": "Groq",
+        "model": "an open AI model (gpt-oss-120b) run by Groq",
+        "terms": 'Groq says that <a href="https://console.groq.com/docs/your-data">by default it does not keep them</a>. It may log them for up to 30 days to fix reliability problems or investigate abuse.',
+    },
+    "anthropic": {
+        "name": "Anthropic (Claude)",
+        "model": "Anthropic's Claude model",
+        "terms": 'Under its <a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a> Anthropic does not train its models on them. By default it <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">deletes them within 30 days</a>, with exceptions such as suspected misuse.',
+    },
+}[AI_PROVIDER]
 # Name the transcription provider actually configured on the server (AI_STT_*)
 # before activating the voice_processing notice in legal_document_versions.
-STT_PROVIDER = os.environ.get("LEGAL_STT_PROVIDER", "").strip()
+STT_PROVIDER = os.environ.get("LEGAL_STT_PROVIDER", "Groq (Whisper)").strip()
 STT_TEXT = html.escape(STT_PROVIDER) if STT_PROVIDER else "a speech-to-text provider (not chosen yet; it will be named here before voice practice opens)"
 
 STYLE = """
@@ -87,15 +102,15 @@ PRIVACY = f"""
 <h2>With a Sparky account</h2>
 <table>
 <tr><th>Data</th><th>Who processes it</th><th>Why and how long</th></tr>
-<tr><td>Email address and sign-in tokens</td><td>Supabase (our database and authentication provider)</td><td>To sign you in. Kept until you delete your Sparky account.</td></tr>
-<tr><td>Your Sparky messages and Sparky's replies, and short notes of the mistakes Sparky spotted</td><td>Supabase. Messages are also sent to Anthropic (Claude) to write each reply.</td><td>So Sparky can continue the conversation and focus on what you find hard. Kept until you delete your Sparky account. Under its <a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a> Anthropic does not train its models on them. By default it <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">deletes them within 30 days</a>, with exceptions such as suspected misuse.</td></tr>
+<tr><td>Email address and sign-in tokens. If you sign in with Google: also the name, profile picture address and Google account ID that Google shares</td><td>Supabase (our database and authentication provider). Google handles its own sign-in page and learns that you signed in to Spark Lingo.</td><td>To sign you in. Kept until you delete your Sparky account.</td></tr>
+<tr><td>Your Sparky messages and Sparky's replies, and short notes of the mistakes Sparky spotted</td><td>Supabase. Messages are also sent to {AI_INFO['name']} to write each reply.</td><td>So Sparky can continue the conversation and focus on what you find hard. Kept until you delete your Sparky account. {AI_INFO['terms']}</td></tr>
 <tr><td>Voice recordings you send by holding the microphone</td><td>Conversation: {STT_TEXT}. Pronunciation drill: Microsoft Azure Speech.</td><td>To turn your speech into text, or to assess pronunciation. <strong>We do not store the audio.</strong> Microsoft says its real-time speech service <a href="https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security">does not store it</a> either.</td></tr>
 <tr><td>Text Sparky reads aloud</td><td>Microsoft Azure Speech</td><td>To generate Sparky's voice.</td></tr>
 <tr><td>Usage counters (how many Sparky turns you used, and when)</td><td>Supabase</td><td>To give everyone a fair daily allowance. Kept until you delete your Sparky account.</td></tr>
 <tr><td>Reports you send about a Sparky reply: Sparky's reply (with any correction, new word and suggestions shown with it), the reason you chose, the course language and the time</td><td>Supabase</td><td>To look into harmful or wrong replies. Your own message is not included, though a correction may quote words from it. Kept until you delete your Sparky account.</td></tr>
 <tr><td>Consent records</td><td>Supabase</td><td>To record that you agreed, and when you withdrew. Kept until you delete your Sparky account.</td></tr>
 </table>
-<p>With each message, Sparky also sends Anthropic up to 40 sentences you have learned, so it can talk within your level, and which kinds of mistakes to focus on. It does not send your email address.</p>
+<p>With each message, Sparky also sends {AI_INFO['name']} up to 40 sentences you have learned, so it can talk within your level, and which kinds of mistakes to focus on. It does not send your email address.</p>
 
 <h2>Your choices</h2>
 <ul>
@@ -135,9 +150,9 @@ TERMS = """
 <p>We may update these terms. The effective date at the top shows the current version.</p>
 """
 
-AI = """
+AI = f"""
 <h2>Sparky is an AI</h2>
-<p>Sparky is not a person. It is an AI conversation partner. Replies are written by Anthropic's Claude model, which our server calls on your behalf. Sparky can make mistakes, including in grammar, word choice and culture, so treat its corrections as suggestions.</p>
+<p>Sparky is not a person. It is an AI conversation partner. Replies are written by {AI_INFO['model']}, which our server calls on your behalf. Sparky can make mistakes, including in grammar, word choice and culture, so treat its corrections as suggestions.</p>
 
 <h2>What Sparky does</h2>
 <ul>
@@ -148,7 +163,7 @@ AI = """
 </ul>
 
 <h2>What is sent, and where</h2>
-<p>When you agree, your messages, some of the sentences you have learned and your recent conversation are sent to our server (Supabase) and to Anthropic. Voice recordings are sent only if you also allow voice practice; the text of Sparky's replies goes to Microsoft Azure Speech when they are read aloud. Details and retention periods are in the <a href="privacy.html">Privacy Policy</a>.</p>
+<p>When you agree, your messages, some of the sentences you have learned and your recent conversation are sent to our server (Supabase) and to {AI_INFO['name']}. Voice recordings are sent only if you also allow voice practice; the text of Sparky's replies goes to Microsoft Azure Speech when they are read aloud. Details and retention periods are in the <a href="privacy.html">Privacy Policy</a>.</p>
 
 <h2>Your control</h2>
 <p>Sparky works only after you agree. You can withdraw permission or delete your Sparky account at any time in Profile.</p>
