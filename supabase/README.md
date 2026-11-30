@@ -31,7 +31,8 @@ can safely perform them.
    OPENAI_API_KEY=<new server-only key>
    OPENAI_CHAT_MODEL=<approved pinned chat model>
    OPENAI_TRANSCRIPTION_MODEL=<approved transcription model>
-   ALLOWED_ORIGINS=https://your-production-web-domain.example
+   # https://localhost is the fixed origin of the Android (Capacitor) app.
+   ALLOWED_ORIGINS=https://your-production-web-domain.example,https://localhost
    # Optional emergency override; false disables AI without a client release.
    AI_ENABLED=false
    ```

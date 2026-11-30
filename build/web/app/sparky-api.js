@@ -35,6 +35,8 @@ export function explainError(err) {
     case 'verified_account_required':
     case 'unauthorized':
       return 'Please sign in again to talk with Sparky.';
+    case 'auth_unavailable':
+      return "Your sign-in couldn't be checked. Please try again in a moment.";
     case 'ai_disabled':
     case 'configuration_error':
       return 'Sparky is resting right now. Please try again later.';
@@ -55,7 +57,15 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
   const base = url.replace(/\/+$/, '');
 
   async function request(path, { body, form, accept = 'application/json' } = {}) {
-    const token = await getToken();
+    let token;
+    try {
+      token = await getToken();
+    } catch (err) {
+      // fetch() fails without a status; a server fault has one. Both can be retried.
+      throw err.status
+        ? new SparkyError('Sign-in refresh failed', { code: 'auth_unavailable', status: err.status })
+        : new SparkyError('Network error', { code: 'network' });
+    }
     if (!token) throw new SparkyError('Sign in required', { code: 'unauthorized', status: 401 });
     let res;
     try {
@@ -69,8 +79,11 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
     }
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new SparkyError(data.error || data.message || `Request failed (${res.status})`, {
-        code: data.code || (res.status === 401 ? 'unauthorized' : 'error'),
+      // `error` is the functions' public wording; a database `message` can hold SQL details.
+      throw new SparkyError(typeof data.error === 'string' ? data.error : 'Something went wrong. Please try again.', {
+        // Every 401 means "sign in again", whichever layer sent it (the function's
+        // authentication_required, PostgREST's PGRST301, the gateway).
+        code: res.status === 401 ? 'unauthorized' : data.code || 'error',
         status: res.status,
         retryAfter: Number(res.headers.get('retry-after')) || null,
         action: /[?&]action=(\w+)/.exec(path)?.[1] ?? null,
@@ -86,6 +99,14 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
     async converse(payload) {
       const res = await request(fn('converse'), { body: payload });
       return res.json();
+    },
+    /** The last saved messages of this course's conversation, oldest first. */
+    async history(targetLanguage) {
+      const res = await request(fn('history'), { body: { targetLanguage } });
+      const { messages } = await res.json();
+      return (Array.isArray(messages) ? messages : [])
+        .filter((m) => (m?.sender === 'user' || m?.sender === 'assistant') && typeof m.text === 'string' && m.text.trim())
+        .map((m) => ({ role: m.sender, text: m.text }));
     },
     /** Neural voice for a reply (returns an audio Blob). */
     async speak({ targetLanguage, text, register }) {
@@ -128,7 +149,7 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
       } catch (err) {
         if (err.code === 'network' || err.code === 'unauthorized') throw err;
         // Database errors carry SQL codes and wording; never show those.
-        throw new SparkyError('Report failed', { code: err.status === 401 ? 'unauthorized' : 'report_failed', status: err.status ?? 0 });
+        throw new SparkyError('Report failed', { code: 'report_failed', status: err.status ?? 0 });
       }
       if (row?.status === 'rate_limited') throw new SparkyError('Report limit', { code: 'report_limit', status: 429, retryAfter: row.retry_after_seconds ?? null });
       // Say "sent" only when the server confirms it.
@@ -180,10 +201,21 @@ export function knownSentences(index, progress, limit = 40) {
     .map((t) => t.slice(0, 200));
 }
 
-/** Conversation history in the shape the server accepts (last 20 turns, ≤2000 chars). */
+/**
+ * Total characters of history sent per turn. The server refuses more than
+ * 16,000 characters or 64 KB; 12,000 stays under both, even in scripts that
+ * take 3 bytes per character, with room for the known sentences.
+ */
+export const MAX_HISTORY_CHARS = 12_000;
+
+/** Conversation history in the shape the server accepts: the newest turns that fit. */
 export function toServerMessages(thread) {
-  return thread
+  const recent = thread
     .filter((m) => m.role === 'user' || m.role === 'assistant')
     .slice(-20)
     .map((m) => ({ role: m.role, content: String(m.text).slice(0, 2000) }));
+  let total = 0;
+  let start = recent.length;
+  while (start > 0 && total + recent[start - 1].content.length <= MAX_HISTORY_CHARS) total += recent[--start].content.length;
+  return recent.slice(start);
 }

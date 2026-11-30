@@ -15,6 +15,7 @@ const consent = new Map(); // key -> boolean
 let used = 0;
 const REPORT_LIMIT = Number(process.env.MOCK_REPORT_LIMIT ?? 20); // same default as migration 020
 const REASONS = ['offensive', 'sexual', 'harmful', 'incorrect', 'other'];
+let history = []; // [{ lang, sender, text }]: one learner, like the rest of this stub
 const reports = new Map(); // content -> {p_language_code, p_reason, p_content}
 
 const REPLIES = {
@@ -66,14 +67,14 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/auth/v1/token') return send(200, { access_token: 'mock-access-2', refresh_token: 'mock-refresh', expires_in: 3600, user: { id: 'u-test' } });
   if (url.pathname === '/auth/v1/logout') return send(204, '');
-  if (!authed) return send(401, { error: 'Sign in required', code: 'unauthorized' });
+  if (!authed) return send(401, { error: 'Sign in to use AI practice.', code: 'authentication_required' });
 
   if (url.pathname === '/rest/v1/rpc/has_active_user_consent') {
     return send(200, [{ has_consent: !!consent.get(b.p_document_key), document_version: '3.0', accepted_at: null }]);
   }
   if (url.pathname === '/rest/v1/rpc/record_user_consent') return consent.set(b.p_document_key, true), send(200, [{ recorded: true }]);
   if (url.pathname === '/rest/v1/rpc/withdraw_user_consent') return consent.set(b.p_document_key, false), send(200, [{ recorded: true }]);
-  if (url.pathname === '/functions/v1/delete-account') return consent.clear(), reports.clear(), send(200, { deleted: true });
+  if (url.pathname === '/functions/v1/delete-account') return consent.clear(), reports.clear(), (history = []), send(200, { deleted: true });
 
   if (url.pathname === '/rest/v1/rpc/report_sparky_reply') {
     const content = String(b.p_content ?? '').trim();
@@ -89,13 +90,20 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/functions/v1/sparky-ai') {
     const action = url.searchParams.get('action');
+    if (action === 'history') {
+      // No consent gate on the server either: it only reads what is already saved.
+      return send(200, { messages: history.filter((m) => m.lang === b.targetLanguage).slice(-40).map(({ sender, text }) => ({ sender, text })) });
+    }
     const voice = ['speak', 'transcribe', 'assess'].includes(action);
     if (!consent.get(voice ? 'voice_processing' : 'ai_processing')) return send(403, { error: 'Consent required', code: 'consent_required' });
     if (action === 'converse') {
+      const total = (b.messages ?? []).reduce((n, m) => n + m.content.length, 0);
+      if (total > 16000) return send(413, { error: 'The conversation is too long.', code: 'request_too_large' });
       if (used >= LIMIT) return send(429, { error: 'Daily allowance used', code: 'quota_exceeded' }, { 'retry-after': '3600' });
       used += 1;
       const lang = String(b.targetLanguage ?? 'es').slice(0, 2);
       const r = REPLIES[lang] ?? REPLIES.es;
+      history.push({ lang: b.targetLanguage, sender: 'user', text: b.messages.at(-1).content }, { lang: b.targetLanguage, sender: 'assistant', text: r.reply });
       const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
       return send(200, { ...r, register: b.register === 'formal' ? 'formal' : 'casual', allowance: { used, limit: LIMIT, resets_at: midnight.toISOString() } });
     }

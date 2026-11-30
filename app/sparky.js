@@ -11,6 +11,7 @@ import { createSparkyApi, explainError, knownSentences, toServerMessages, REPORT
 import { canRecord, startRecording } from './recorder.js';
 
 export const AI_DISCLOSURE = 'Sparky is an AI, not a person. It can make mistakes; its corrections are suggestions.';
+const VOICE_CONSENT_TEXT = 'Your recordings are sent to our server, then to a speech-to-text provider to transcribe them, or to Microsoft Azure Speech to assess pronunciation. We do not store the audio.';
 export const PRONUNCIATION_LABEL = 'Estimated by Azure Speech, not an exam score.';
 
 const SCENARIOS = [
@@ -24,6 +25,8 @@ const DIALECTS = { ar: [['', 'Modern Standard'], ['levantine', 'Levantine'], ['e
 let auth = null;
 let api = null;
 const threads = new Map(); // course code -> [{role, text, data}]
+const drafts = new Map(); // course code -> message kept while signing in again
+let threadsOwner = null; // account the two maps belong to
 const prefs = { scenario: 'free', register: 'casual', dialect: '' };
 
 function services() {
@@ -31,6 +34,34 @@ function services() {
   auth ??= createAuth({ url: SPARKY.url, anonKey: SPARKY.anonKey });
   api ??= createSparkyApi({ url: SPARKY.url, anonKey: SPARKY.anonKey, getToken: () => auth.accessToken() });
   return { auth, api };
+}
+
+/** The server no longer accepts this sign-in: say so and show the sign-in form. */
+async function signInAgain(auth, rerender) {
+  await auth.signOut();
+  toast(explainError({ code: 'unauthorized' }));
+  rerender();
+}
+
+/**
+ * The saved conversation, loaded once per course and account, so it is here
+ * after a reload or on another device. Resolves to 'ok', 'failed' or 'signed_out'.
+ */
+async function loadThread({ api, auth }, course) {
+  const owner = auth.session?.user_id ?? null;
+  if (owner !== threadsOwner) {
+    threads.clear();
+    drafts.clear();
+    threadsOwner = owner;
+  }
+  if (threads.get(course.code)?.length) return 'ok';
+  try {
+    const saved = await api.history(course.locale);
+    if (threadsOwner === owner && !threads.get(course.code)?.length) threads.set(course.code, saved);
+    return 'ok';
+  } catch (err) {
+    return err.code === 'unauthorized' ? 'signed_out' : 'failed';
+  }
 }
 
 const vibrate = (ms, settings) => settings.haptics !== false && navigator.vibrate?.(ms);
@@ -81,9 +112,12 @@ export function sparkyView(ctx) {
     if (!svc) return root.replaceChildren(unavailable());
     if (!svc.auth.signedIn()) return root.replaceChildren(signIn(svc, render));
     root.replaceChildren(h('div.skeleton'));
-    ensureConsent(svc, render).then((r) => {
-      if (r.retry) return render();
-      root.replaceChildren(r.ok ? conversation(svc, ctx, render) : r.view);
+    ensureConsent(svc, render).then(async (r) => {
+      if (r.signedOut) return signInAgain(svc.auth, render);
+      if (!r.ok) return root.replaceChildren(r.view);
+      const loaded = await loadThread(svc, ctx.course);
+      if (loaded === 'signed_out') return signInAgain(svc.auth, render);
+      root.replaceChildren(conversation(svc, ctx, render, { historyFailed: loaded === 'failed' }));
     });
   };
   render();
@@ -155,25 +189,22 @@ function signIn({ auth }, done) {
 // ---------- Consent ----------
 const consentCache = { ai: null, voice: null };
 
-/** Resolves to { ok: true } or { view } to show instead (consent screen or error). */
-async function ensureConsent({ api }, rerender) {
+/** Resolves to { ok: true }, { signedOut: true }, or { view } to show instead (consent screen or error). */
+async function ensureConsent({ api, auth }, rerender) {
   try {
     const [ai, voice] = await Promise.all([api.consentStatus('ai_processing'), api.consentStatus('voice_processing')]);
     consentCache.ai = ai;
     consentCache.voice = voice;
   } catch (err) {
-    if (err.code === 'unauthorized') {
-      await auth?.signOut();
-      return { view: null, retry: true };
-    }
+    if (err.code === 'unauthorized') return { signedOut: true };
     return { view: intro(h('p.muted', { style: { margin: 0 } }, explainError(err))) };
   }
   if (consentCache.ai?.has_consent) return { ok: true };
-  return { view: consentScreen(api, rerender) };
+  return { view: consentScreen(api, auth, rerender) };
 }
 
-function consentScreen(api, rerender) {
-  const voiceBox = h('input.switch', { type: 'checkbox', id: 'consent-voice', role: 'switch', checked: true });
+function consentScreen(api, auth, rerender) {
+  const voiceBox = h('input.switch', { type: 'checkbox', id: 'consent-voice', role: 'switch' });
   const accept = h('button.btn.primary.big.block', { type: 'button', onclick: async () => {
     if (!consentCache.ai?.document_version) return toast('Sparky is not set up on the server yet.');
     accept.disabled = true;
@@ -182,6 +213,7 @@ function consentScreen(api, rerender) {
       if (voiceBox.checked && consentCache.voice?.document_version) await api.recordConsent('voice_processing', consentCache.voice.document_version);
       rerender();
     } catch (err) {
+      if (err.code === 'unauthorized') return signInAgain(auth, rerender);
       toast(explainError(err));
       accept.disabled = false;
     }
@@ -197,14 +229,14 @@ function consentScreen(api, rerender) {
       h('a.small', { href: 'legal/ai-notice.html' }, 'Read the AI notice'),
     ),
     h('div.setting', {},
-      h('label', { for: 'consent-voice' }, 'Voice practice', h('small', {}, 'Your recordings are sent to our server, then to a speech-to-text provider to transcribe them, or to Microsoft Azure Speech to assess pronunciation. We do not store the audio.')),
+      h('label', { for: 'consent-voice' }, 'Voice practice', h('small', {}, VOICE_CONSENT_TEXT)),
       voiceBox),
     accept,
   ));
 }
 
 // ---------- Conversation ----------
-function conversation({ api, auth }, ctx, rerender) {
+function conversation({ api, auth }, ctx, rerender, { historyFailed = false } = {}) {
   const { course, store } = ctx;
   const settings = store.get().settings;
   const thread = threads.get(course.code) ?? [];
@@ -218,8 +250,15 @@ function conversation({ api, auth }, ctx, rerender) {
   const meter = h('span.tiny.faint.num', { 'aria-live': 'polite' });
   const suggestions = h('div.chips', { 'aria-label': 'Suggested replies' });
   const input = h('textarea.chat-input', { rows: '1', lang: course.locale, dir: course.dir, placeholder: `Write in ${course.name}`, 'aria-label': `Message in ${course.name}` });
+  input.value = drafts.get(course.code) ?? '';
+  drafts.delete(course.code);
+  // Sign in again without losing what is being written.
+  const signedOut = (text = input.value) => {
+    if (text.trim()) drafts.set(course.code, text);
+    return signInAgain(auth, rerender);
+  };
   const sendBtn = h('button.icon-btn.send', { type: 'button', 'aria-label': 'Send', onclick: () => send(input.value) }, icon('send', 22));
-  const micBtn = h('button.mic', { type: 'button', 'aria-label': voiceOk ? 'Hold to talk' : 'Voice practice is off' , disabled: !voiceOk || !canRecord() }, icon('mic', 26));
+  const micBtn = h('button.mic', { type: 'button', 'aria-label': voiceOk ? 'Hold to talk' : 'Voice practice is off. You can turn it on in Profile', disabled: !voiceOk || !canRecord() }, icon('mic', 26));
 
   const setMeter = () => {
     if (!allowance) return (meter.textContent = '');
@@ -271,10 +310,7 @@ function conversation({ api, auth }, ctx, rerender) {
 
   async function reportReply(msg, button) {
     const outcome = await reportDialog(api, course, msg);
-    if (outcome === 'signed_out') {
-      await auth.signOut();
-      return rerender();
-    }
+    if (outcome === 'signed_out') return signedOut();
     if (!msg.reported || !button.isConnected) return;
     const tag = reportedTag();
     button.replaceWith(tag);
@@ -326,7 +362,8 @@ function conversation({ api, auth }, ctx, rerender) {
       const audio = new Audio(URL.createObjectURL(blob));
       audio.onended = () => (avatar.setState('idle'), URL.revokeObjectURL(audio.src));
       await audio.play();
-    } catch {
+    } catch (err) {
+      if (err.code === 'unauthorized') return signedOut();
       // Fall back to the device voice, and say so only when there is none.
       if (!ctx.speakDevice(text)) toast('No voice available for this language on this device.');
       setTimeout(() => avatar.setState('idle'), 1200);
@@ -369,10 +406,7 @@ function conversation({ api, auth }, ctx, rerender) {
       thread.pop();
       list.lastElementChild?.remove();
       input.value = text;
-      if (err.code === 'unauthorized') {
-        await auth.signOut();
-        return rerender();
-      }
+      if (err.code === 'unauthorized') return signedOut(text);
       thread.push({ role: 'system', text: explainError(err) });
       bubble(thread.at(-1));
     } finally {
@@ -433,6 +467,7 @@ function conversation({ api, auth }, ctx, rerender) {
       await send(said);
     } catch (err) {
       avatar.setState('idle');
+      if (err.code === 'unauthorized') return signedOut();
       toast(explainError(err));
     }
   }
@@ -452,13 +487,14 @@ function conversation({ api, auth }, ctx, rerender) {
     }
   });
 
-  const drillBtn = h('button.btn.ghost', { type: 'button', disabled: !voiceOk || !canRecord(), onclick: () => pronunciationDrill(api, ctx, thread) }, icon('mic', 18), 'Pronunciation drill');
+  const drillBtn = h('button.btn.ghost', { type: 'button', disabled: !voiceOk || !canRecord(), onclick: async () => (await pronunciationDrill(api, ctx, thread)) === 'signed_out' && signedOut() }, icon('mic', 18), 'Pronunciation drill');
 
   // Restore or open the conversation.
   if (thread.length) thread.forEach((m) => bubble(m, { animateIn: false }));
   else {
     const opener = { role: 'system', text: `Say hello to Sparky in ${course.name}, or pick a scenario. Sparky uses the sentences you've learned.` };
     bubble(opener, { animateIn: false });
+    if (historyFailed) bubble({ role: 'system', text: "Your earlier conversation couldn't be loaded right now." }, { animateIn: false });
   }
 
   return h('div.stack.sparky-chat', {},
@@ -526,7 +562,7 @@ async function pronunciationDrill(api, ctx, thread) {
   ].filter((t) => t && t.length <= 120);
   if (!pool.length) return toast('Learn a few sentences or chat with Sparky first.');
   let i = 0;
-  await modal((close) => {
+  return modal((close) => {
     const sentence = h('div.target.drill-sentence', { lang: course.locale, dir: course.dir });
     const result = h('div.stack-sm', { 'aria-live': 'polite' });
     const mic = h('button.mic', { type: 'button', 'aria-label': 'Hold and read the sentence aloud' }, icon('mic', 26));
@@ -564,6 +600,7 @@ async function pronunciationDrill(api, ctx, thread) {
         const a = await api.assess(wav, pool[i], course.locale);
         result.replaceChildren(...renderAssessment(a, course));
       } catch (err) {
+        if (err.code === 'unauthorized') return close('signed_out');
         result.replaceChildren(h('span.small.muted', {}, explainError(err)));
       }
     };
@@ -598,13 +635,59 @@ export function renderAssessment(a, course) {
   ];
 }
 
+// Last answer from the server, so the switch does not flicker when Profile redraws.
+let voiceKnown = { user: null, on: false };
+
+/**
+ * Voice consent on its own, so a learner who started text-only can add voice
+ * later, or stop it and keep typing. The switch shows what the server holds.
+ */
+function voiceSetting(svc, rerender) {
+  const VOICE = 'voice_processing';
+  let version = null;
+  const note = h('small', { role: 'status' });
+  const box = h('input.switch', { type: 'checkbox', id: 'sparky-voice-consent', role: 'switch', disabled: true, checked: voiceKnown.on && voiceKnown.user === svc.auth.session?.user_id, onchange: async () => {
+    const on = box.checked;
+    box.disabled = true;
+    try {
+      if (on) await svc.api.recordConsent(VOICE, version);
+      else await svc.api.withdrawConsent(VOICE, version);
+      toast(on ? 'Voice practice is on.' : 'Voice practice is off.');
+    } catch (err) {
+      if (err.code === 'unauthorized') return signInAgain(svc.auth, rerender);
+      toast(explainError(err));
+    }
+    refresh();
+  } });
+  async function refresh() {
+    try {
+      const [ai, voice] = await Promise.all([svc.api.consentStatus('ai_processing'), svc.api.consentStatus(VOICE)]);
+      version = voice?.document_version ?? null;
+      box.checked = !!voice?.has_consent;
+      voiceKnown = { user: svc.auth.session?.user_id, on: box.checked };
+      // Voice can always be switched off; switching it on needs Sparky's own permission first.
+      box.disabled = !version || (!ai?.has_consent && !box.checked);
+      note.textContent = !version ? 'Voice practice is not available yet.' : box.disabled ? 'Open Sparky and agree to start first.' : '';
+    } catch (err) {
+      if (err.code === 'unauthorized') return signInAgain(svc.auth, rerender);
+      box.disabled = true;
+      note.textContent = explainError(err);
+    }
+  }
+  refresh();
+  const el = h('div.setting', {}, h('label', { for: 'sparky-voice-consent' }, 'Voice practice with Sparky', h('small', {}, VOICE_CONSENT_TEXT), note), box);
+  return { el, refresh };
+}
+
 /** Profile section: account + consent controls for Sparky. */
 export function sparkySettings(rerender) {
   const svc = services();
   if (!svc || !svc.auth.signedIn()) return null;
+  const voice = voiceSetting(svc, rerender);
   return h('section.card.stack', { 'aria-labelledby': 'sparky-acc' },
     h('h2.card-title', { id: 'sparky-acc' }, 'Sparky account'),
     h('p.small.muted', { style: { margin: 0 } }, `Signed in as ${svc.auth.email ?? 'your account'}.`),
+    voice.el,
     h('div.row.wrap', {},
       h('button.btn.ghost', { type: 'button', onclick: async () => {
         try {
@@ -613,7 +696,9 @@ export function sparkySettings(rerender) {
           const vs = await svc.api.consentStatus('voice_processing');
           if (vs?.has_consent) await svc.api.withdrawConsent('voice_processing', vs.document_version);
           toast('Sparky permissions withdrawn.');
+          voice.refresh();
         } catch (err) {
+          if (err.code === 'unauthorized') return signInAgain(svc.auth, rerender);
           toast(explainError(err));
         }
       } }, 'Withdraw Sparky permissions'),
@@ -628,6 +713,7 @@ export function sparkySettings(rerender) {
           toast('Your Sparky account was deleted.');
           rerender();
         } catch (err) {
+          if (err.code === 'unauthorized') return signInAgain(svc.auth, rerender);
           toast(explainError(err));
         }
       } }, 'Delete Sparky account'),

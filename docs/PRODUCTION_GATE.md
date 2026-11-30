@@ -29,7 +29,9 @@ Set the following Edge Function secrets in the intended Supabase environment:
 - `OPENAI_API_KEY`
 - `OPENAI_CHAT_MODEL` (an approved, pinned model name)
 - `OPENAI_TRANSCRIPTION_MODEL` (an approved, pinned transcription model name)
-- `ALLOWED_ORIGINS` (a comma-separated allow-list of deployed HTTPS web origins)
+- `ALLOWED_ORIGINS` (a comma-separated allow-list of deployed HTTPS web origins,
+  plus `https://localhost` when the Android app uses Sparky: that is the fixed
+  origin of the Capacitor app)
 - `AI_ENABLED` (leave unset for the database control; set `false` for an
   emergency environment-level block)
 - `ALLOW_ANONYMOUS_AI` (leave `false` unless the security owner has approved
