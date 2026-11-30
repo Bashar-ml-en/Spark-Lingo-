@@ -2,19 +2,34 @@
 // on the server; this only sends the learner's own token.
 
 export class SparkyError extends Error {
-  constructor(message, { code = 'error', status = 0, retryAfter = null } = {}) {
+  constructor(message, { code = 'error', status = 0, retryAfter = null, action = null } = {}) {
     super(message);
     this.code = code;
     this.status = status;
     this.retryAfter = retryAfter;
+    this.action = action;
   }
+}
+
+/**
+ * "in about 5 minutes", from the server's Retry-After, or "later" when unknown.
+ * Limits are per UTC day, per hour or shared, so never promise a local midnight.
+ */
+function waitText(seconds) {
+  if (!seconds) return 'later';
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return `in about ${minutes} minute${minutes === 1 ? '' : 's'}`;
+  const hours = Math.ceil(minutes / 60);
+  return `in about ${hours} hour${hours === 1 ? '' : 's'}`;
 }
 
 /** Friendly, honest messages for the server's error codes. */
 export function explainError(err) {
   switch (err?.code) {
     case 'quota_exceeded':
-      return "You've used today's free Sparky time. It resets at midnight.";
+      return err.action === 'transcribe'
+        ? `Sparky's voice limit is reached for now. You can type instead, or try again ${waitText(err.retryAfter)}.`
+        : `Sparky's limit is reached for now. Try again ${waitText(err.retryAfter)}.`;
     case 'consent_required':
       return 'Sparky needs your permission first.';
     case 'verified_account_required':
@@ -54,6 +69,7 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
         code: data.code || (res.status === 401 ? 'unauthorized' : 'error'),
         status: res.status,
         retryAfter: Number(res.headers.get('retry-after')) || null,
+        action: /[?&]action=(\w+)/.exec(path)?.[1] ?? null,
       });
     }
     return res;

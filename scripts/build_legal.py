@@ -12,8 +12,12 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTACT = "abulithbisha@gmail.com"
-EFFECTIVE = "29 November 2026"
-VERSION = "3.0"
+EFFECTIVE = "30 November 2026"
+VERSION = "3.1"
+# Name the transcription provider actually configured on the server (AI_STT_*)
+# before activating the voice_processing notice in legal_document_versions.
+STT_PROVIDER = os.environ.get("LEGAL_STT_PROVIDER", "").strip()
+STT_TEXT = html.escape(STT_PROVIDER) if STT_PROVIDER else "a speech-to-text provider (not chosen yet; it will be named here before voice practice opens)"
 
 STYLE = """
 :root{--bg:#f3f5f8;--card:#fff;--ink:#171b2e;--ink2:#4b5168;--line:#dce1e9;--brand:#2f55c4}
@@ -70,7 +74,7 @@ def page(filename, title, subtitle, body):
 
 PRIVACY = f"""
 <h2>The short version</h2>
-<p>Lessons, reviews and Explore need no account. Your progress stays on your device and is never sent to us. There are no ads, no analytics and no tracking.</p>
+<p>Lessons, reviews and Explore need no account. Your progress stays on your device and is not sent to us, unless you use Sparky (below). There are no ads, no analytics and no tracking.</p>
 <p><strong>Sparky</strong>, the optional AI conversation partner, is different. It needs an account, and what you say to Sparky is sent to our server and to the AI services listed below. Sparky works only after you agree to this.</p>
 
 <h2>Without a Sparky account</h2>
@@ -78,24 +82,24 @@ PRIVACY = f"""
 <tr><th>Data</th><th>Where it lives</th><th>Why</th></tr>
 <tr><td>Settings, lesson progress, review schedule, XP per day, flagged sentences and corrections you saved from Sparky</td><td>Your device only (browser storage or the Android app's storage)</td><td>To run the app and schedule reviews</td></tr>
 </table>
-<p>When you open Spark Lingo in a browser, our hosting provider (Vercel) delivers the app files and keeps short-lived server logs, such as your IP address and browser type, to deliver and protect the service. Fonts are served from our own files. We do not load third-party scripts, fonts or trackers.</p>
+<p>When you open Spark Lingo in a browser, our hosting provider (Vercel) delivers the app files and processes request data such as your IP address and browser type to do so. It may keep logs under its own <a href="https://vercel.com/legal/privacy-notice">privacy notice</a>. Fonts are served from our own files. We do not load third-party scripts, fonts or trackers.</p>
 
 <h2>With a Sparky account</h2>
 <table>
 <tr><th>Data</th><th>Who processes it</th><th>Why and how long</th></tr>
 <tr><td>Email address and sign-in tokens</td><td>Supabase (our database and authentication provider)</td><td>To sign you in. Kept until you delete your Sparky account.</td></tr>
-<tr><td>Your Sparky messages and Sparky's replies (the most recent conversation per language), and short notes of the mistakes Sparky spotted</td><td>Supabase. Messages are also sent to Anthropic (Claude) to write each reply.</td><td>So Sparky can continue the conversation and focus on what you find hard. Kept until you delete your Sparky account. Anthropic processes them as our service provider and does not use them to train its models under our API terms.</td></tr>
-<tr><td>Voice recordings you send by holding the microphone</td><td>Microsoft Azure Speech (transcription and pronunciation assessment), and the speech-to-text service configured on our server</td><td>To turn your speech into text and assess pronunciation. <strong>Audio is not stored by us</strong>; the services process it to return a result.</td></tr>
+<tr><td>Your Sparky messages and Sparky's replies, and short notes of the mistakes Sparky spotted</td><td>Supabase. Messages are also sent to Anthropic (Claude) to write each reply.</td><td>So Sparky can continue the conversation and focus on what you find hard. Kept until you delete your Sparky account. Under its <a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a> Anthropic does not train its models on them. By default it <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">deletes them within 30 days</a>, with exceptions such as suspected misuse.</td></tr>
+<tr><td>Voice recordings you send by holding the microphone</td><td>Conversation: {STT_TEXT}. Pronunciation drill: Microsoft Azure Speech.</td><td>To turn your speech into text, or to assess pronunciation. <strong>We do not store the audio.</strong> Microsoft says its real-time speech service <a href="https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security">does not store it</a> either.</td></tr>
 <tr><td>Text Sparky reads aloud</td><td>Microsoft Azure Speech</td><td>To generate Sparky's voice.</td></tr>
-<tr><td>Usage counters (how many Sparky turns you used, and when)</td><td>Supabase</td><td>To give everyone a fair daily allowance. Deleted after at most 90 days.</td></tr>
-<tr><td>Consent records</td><td>Supabase</td><td>To record that you agreed, and when you withdrew.</td></tr>
+<tr><td>Usage counters (how many Sparky turns you used, and when)</td><td>Supabase</td><td>To give everyone a fair daily allowance. Kept until you delete your Sparky account.</td></tr>
+<tr><td>Consent records</td><td>Supabase</td><td>To record that you agreed, and when you withdrew. Kept until you delete your Sparky account.</td></tr>
 </table>
-<p>Sparky only sends the sentences you have learned (so it can talk within your level), never your email, to the AI services.</p>
+<p>With each message, Sparky also sends Anthropic up to 40 sentences you have learned, so it can talk within your level, and which kinds of mistakes to focus on. It does not send your email address.</p>
 
 <h2>Your choices</h2>
 <ul>
-<li><strong>Withdraw permission:</strong> Profile → Sparky account → Withdraw Sparky permissions. Sparky then stops sending anything.</li>
-<li><strong>Delete your Sparky account:</strong> Profile → Sparky account → Delete Sparky account. This permanently deletes your account, conversations, mistake notes and consent history from our server.</li>
+<li><strong>Withdraw permission:</strong> Profile → Sparky account → Withdraw Sparky permissions. Our server then refuses Sparky requests until you agree again.</li>
+<li><strong>Delete your Sparky account:</strong> Profile → Sparky account → Delete Sparky account. This permanently deletes your account, conversations, mistake notes, usage counters and consent history from our database. Copies may remain in our database provider's backups until those expire.</li>
 <li><strong>Your on-device data:</strong> Profile → Your data → Export backup, or Erase everything.</li>
 <li><strong>Access or other requests:</strong> write to us at the address below; we answer within 30 days.</li>
 </ul>
@@ -143,22 +147,22 @@ AI = """
 </ul>
 
 <h2>What is sent, and where</h2>
-<p>When you agree, your messages, the sentences you have learned and your recent conversation are sent to our server (Supabase) and to Anthropic. Voice recordings go to Microsoft Azure Speech only if you also allow voice practice. Details and retention periods are in the <a href="privacy.html">Privacy Policy</a>.</p>
+<p>When you agree, your messages, some of the sentences you have learned and your recent conversation are sent to our server (Supabase) and to Anthropic. Voice recordings are sent only if you also allow voice practice; the text of Sparky's replies goes to Microsoft Azure Speech when they are read aloud. Details and retention periods are in the <a href="privacy.html">Privacy Policy</a>.</p>
 
 <h2>Your control</h2>
 <p>Sparky works only after you agree. You can withdraw permission or delete your Sparky account at any time in Profile. If Sparky says something harmful or wrong, tell us at the address below.</p>
 """
 
-VOICE = """
+VOICE = f"""
 <h2>Listening in lessons</h2>
 <p>In lessons, sentences are read aloud by the voices on your device. Spark Lingo prefers voices that run on your device. Some browsers only offer online voices for some languages; then the browser vendor (for example Google in Chrome) generates the audio from the sentence text. In the Android app, Android's own speech engine is used. These voices are computer-generated, not native-speaker recordings.</p>
 
 <h2>Speaking with Sparky (optional)</h2>
-<p>If you allow voice practice when you start Sparky, holding the microphone button records your voice until you let go (at most 30 seconds). The recording is sent to our server and to Microsoft Azure Speech and the speech-to-text service configured on our server, to turn it into text or assess pronunciation. <strong>We do not store your recordings.</strong> Sparky's own voice is generated by Microsoft Azure Speech from the text of its reply.</p>
+<p>If you allow voice practice when you start Sparky, holding the microphone button records your voice until you let go (at most 30 seconds). The recording is sent to our server. In a conversation it then goes to {STT_TEXT} to be turned into text; in the pronunciation drill it goes to Microsoft Azure Speech to be assessed. <strong>We do not store your recordings.</strong> Sparky's own voice is generated by Microsoft Azure Speech from the text of its reply.</p>
 <p>You can turn voice practice off by withdrawing Sparky permissions in Profile, and switch off spoken replies in Settings.</p>
 
 <h2>Speaking practice in lessons (optional)</h2>
-<p>Lesson speaking practice is off by default. When on, your browser's own speech-recognition service turns your speech into text; Spark Lingo compares the text on your device and shows how many words matched. It is not a pronunciation score. It is not available inside the Android app.</p>
+<p>Lesson speaking practice is off by default. When on, your browser's own speech-recognition service turns your speech into text; Spark Lingo compares the text on your device and shows how many words matched in order. It is not a pronunciation score. It is not available inside the Android app.</p>
 """
 
 DATA = """
@@ -166,12 +170,12 @@ DATA = """
 <p>Open <strong>Profile → Your data → Export backup</strong>. On the web this downloads <code>spark-lingo-backup-DATE.json</code>; in the Android app the backup is copied to your clipboard. It contains your settings, progress, review schedule, daily XP, flagged sentences and saved Sparky corrections. Restore it with <strong>Restore backup</strong>.</p>
 
 <h2>Your Sparky account</h2>
-<p>Your Sparky account holds your email, your recent Sparky conversation per language, mistake notes and consent records. To get a copy, write to us from the email address you sign in with; we will send it in a machine-readable format within 30 days.</p>
+<p>Your Sparky account holds your email, your Sparky conversations, mistake notes, usage counters and consent records. To get a copy, write to us from the email address you sign in with; we will send it in a machine-readable format within 30 days.</p>
 """
 
 DELETE = """
 <h2>Delete your Sparky account</h2>
-<p>In the app: <strong>Profile → Sparky account → Delete Sparky account</strong>, then confirm. This permanently deletes your account, conversations, mistake notes and consent history from our server. It cannot be undone. Usage counters are deleted within 90 days.</p>
+<p>In the app: <strong>Profile → Sparky account → Delete Sparky account</strong>, then confirm. This permanently deletes your account, conversations, mistake notes, usage counters and consent history from our database. It cannot be undone. Copies may remain in our database provider's backups until those expire.</p>
 <p>If you can no longer open the app, write to us from the email address you signed in with and we will delete the account within 30 days.</p>
 
 <h2>Delete your on-device progress</h2>

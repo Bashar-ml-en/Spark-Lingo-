@@ -163,3 +163,13 @@ test('a card that keeps failing is retried at most twice', () => {
   assert.ok(run.done, 'session terminates');
   assert.ok(run.queue.length <= run.total + 2);
 });
+
+test('spoken match needs the words in order and does not over-credit', () => {
+  const m = (said) => spokenMatch(said, 'Quiero un café con leche', 'es-ES', 'es');
+  assert.deepEqual(m('quiero un cafe con leche'), { hit: 5, total: 5, ratio: 1 });
+  assert.equal(m('leche con café un quiero').hit, 1, 'reversed words');
+  assert.equal(m('un un un un').hit, 1, 'repeated words');
+  assert.equal(m('quiero con leche').hit, 3);
+  assert.equal(m('').hit, 0);
+  assert.equal(spokenMatch('no no', 'No, no, no', 'es-ES', 'es').hit, 2, 'each word needs its own match');
+});

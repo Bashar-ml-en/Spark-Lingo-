@@ -1,22 +1,37 @@
 # Google Play: Data safety and app content answers (Capacitor app, `mobile/android`)
 
-These answers match the app as built on 2026-11-29. Re-check them whenever the app gains network features, accounts, payments, analytics or AI, and update `scripts/build_legal.py` at the same time.
+Updated 2026-11-30. There are two sets of answers. Use the one that matches the build you submit, and re-check it whenever the app gains network features, accounts, payments, analytics or AI. Update `scripts/build_legal.py` in the same change.
 
-## Data safety
+Google counts data as collected when it leaves the device, and says data processed only ephemerally still has to be included in the form response ([Play Console Help](https://support.google.com/googleplay/android-developer/answer/10787469)).
 
-| Question | Answer | Why |
-|---|---|---|
-| Does your app collect or share any of the required user data types? | **No** | All learner data (settings, progress, review schedule, flagged sentences) stays in the app's on-device storage. Google counts data as "collected" only when it is sent off the device, and the APK makes no network requests of its own. It bundles every file and font, and its Content-Security-Policy is `connect-src 'self'`. |
-| Is all user data encrypted in transit? | Not applicable (no data is transmitted) | |
-| Do you provide a way for users to request that their data is deleted? | Yes, in-app: Profile → Your data → Erase everything. Web page: `/legal/account-deletion.html` | There are no accounts; erasing clears on-device storage |
+## Data safety: builds with Sparky configured
 
-Things that do not count as collection by the app, and that the privacy policy discloses anyway:
-- **Text-to-speech:** Android's TextToSpeech engine runs on the device. If the user has picked an online engine, its provider's terms apply.
-- **"View on Tatoeba":** the link opens the browser, and the request goes from the browser to tatoeba.org.
+Does the app collect any of the required user data types? **Yes.**
 
-**Verify before submitting:**
-1. Capture a network log of a full session on a real device (lesson, review, Explore, Profile, export). It must show 0 requests.
-2. Inspect the merged manifest for permissions. Expected: `INTERNET` only, which the Capacitor template adds. Speech recognition is not used inside the Android app.
+| Data type | When | Purpose | Required? | Notes |
+|---|---|---|---|---|
+| Email address | Sparky sign-in | Account management | Optional | Supabase |
+| User IDs | Sparky sign-in | Account management | Optional | Supabase user ID |
+| Other in-app messages | Sparky conversation | App functionality | Optional | Supabase and Anthropic. Includes up to 40 learned sentences per turn |
+| Voice or sound recordings | Holding the microphone | App functionality | Optional | Not stored by us. Sent to the speech-to-text provider or Azure Speech |
+| App interactions | Each Sparky turn | Fraud prevention, app functionality | Optional | Usage counters for the daily allowance |
+
+- **Shared with third parties?** Anthropic, Microsoft and the speech-to-text provider act for us. Check that each one meets Google's service-provider definition before answering No.
+- **Encrypted in transit?** Yes. `scripts/build_web.sh` accepts only https origins, apart from localhost for QA.
+- **Deletion:** in-app (Profile → Sparky account → Delete Sparky account) and `/legal/account-deletion.html`.
+
+## Data safety: builds without Sparky configured
+
+Does the app collect any of the required user data types? **No.** The CSP is `connect-src 'self'`, every file is bundled, and progress stays in app storage. `android:allowBackup` is `false`, so Android does not copy it to a cloud backup.
+
+## Verify before submitting
+
+1. Capture a network log on a real device. Without Sparky: 0 requests. With Sparky: only the configured Supabase origin.
+2. Inspect the merged manifest. Expected permissions: `INTERNET`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`.
+3. On a device, allow and then deny the microphone prompt. **Not tested yet.**
+4. Name the transcription provider (`LEGAL_STT_PROVIDER=... npm run legal`) before activating the `voice_processing` notice.
+5. Align the notice version in `legal_document_versions` (migration 019 registers `2.0.0`, inactive) with the version printed on the pages (3.1).
+6. Text-to-speech in lessons uses Android's engine. If the user picked an online engine, its provider's terms apply.
 
 ## App content
 
@@ -24,9 +39,9 @@ Things that do not count as collection by the app, and that the privacy policy d
 |---|---|
 | Target audience | 13+ (general audience). The app is not designed for children: no child-directed characters or styling, and no age field. |
 | Ads | No ads |
-| Content rating | Education; no user-generated content shown to others, no chat, no purchases |
+| Content rating | Education; no content shared between users and no purchases. With Sparky: declare the AI chat feature. An in-app way to report offensive AI output is **not built yet**, and Play's AI-generated content policy requires one |
 | Government / financial / health features | None |
-| Account deletion URL | `https://<production-domain>/legal/account-deletion.html`. Required only if accounts exist; providing it anyway documents that there are none. |
+| Account deletion URL | `https://<production-domain>/legal/account-deletion.html`. Required, because Sparky creates accounts. |
 | Privacy policy URL | `https://<production-domain>/legal/privacy.html` |
 
 ## Technical requirements

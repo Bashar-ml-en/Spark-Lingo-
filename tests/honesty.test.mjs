@@ -107,3 +107,30 @@ test('no third-party resources are loaded (fonts, CDNs, trackers)', () => {
   for (const f of files) if (thirdParty.test(read(f))) problems.push(f);
   assert.deepEqual(problems, []);
 });
+
+test('speech practice uses one transcript, never merged alternatives', () => {
+  const src = read('app/speech.js');
+  assert.match(src, /maxAlternatives = 1/);
+  assert.doesNotMatch(src, /results\[0\]\]\.map/);
+});
+
+test('privacy claims match what the code and database do', () => {
+  const legal = files.filter((f) => f.startsWith('legal/')).map(read).join('\n');
+  // Nothing in the repo schedules a purge, so no retention period may be promised for usage counters.
+  assert.doesNotMatch(legal, /90 days/);
+  assert.doesNotMatch(legal, /short-lived/);
+  assert.doesNotMatch(legal, /most recent conversation/);
+  // Azure assesses pronunciation; transcription is a separate provider.
+  assert.doesNotMatch(read('app/sparky.js') + legal, /Azure Speech (\(transcription|to transcribe)/);
+});
+
+test('Android can ask for the microphone and does not back up app data to the cloud', () => {
+  const manifest = read('mobile/android/app/src/main/AndroidManifest.xml');
+  assert.match(manifest, /android\.permission\.RECORD_AUDIO/);
+  assert.match(manifest, /android\.permission\.MODIFY_AUDIO_SETTINGS/);
+  assert.match(manifest, /android:allowBackup="false"/);
+});
+
+test('the browser may read Retry-After, which the limit messages rely on', () => {
+  assert.match(read('supabase/functions/sparky-ai/index.ts'), /"Access-Control-Expose-Headers": "Retry-After"/);
+});

@@ -73,11 +73,20 @@ export function gradeTyped(answer, expected, code = 'en') {
   return 'wrong';
 }
 
-/** Word-level overlap between a spoken transcript and the expected sentence (0..1). */
+/**
+ * Words of the expected sentence heard in the right order (longest common
+ * subsequence), so shuffled or repeated words are not over-credited.
+ */
 export function spokenMatch(transcript, expected, locale, code) {
   const exp = tokenize(expected, locale, code).map((t) => fold(t, code));
-  const got = new Set(tokenize(transcript, locale, code).map((t) => fold(t, code)));
+  const got = tokenize(transcript, locale, code).map((t) => fold(t, code));
   if (!exp.length) return { hit: 0, total: 0, ratio: 0 };
-  const hit = exp.filter((t) => got.has(t)).length;
+  let row = new Array(got.length + 1).fill(0);
+  for (const word of exp) {
+    const next = [0];
+    for (let j = 1; j <= got.length; j++) next[j] = word === got[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]);
+    row = next;
+  }
+  const hit = row[got.length];
   return { hit, total: exp.length, ratio: hit / exp.length };
 }

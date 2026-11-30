@@ -75,14 +75,15 @@ export const stopSpeaking = () => (native ? native.stop().catch(() => {}) : synt
 const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 export const canListen = () => !!Recognition;
 
-/** Listen once. Resolves with the transcript (best alternatives joined), rejects on error. */
+/** Listen once. Resolves with the recogniser's single best transcript, rejects on error.
+ * Never merge alternatives: that would credit words the learner may not have said. */
 export function listen(locale, { timeoutMs = 8000 } = {}) {
   return new Promise((resolve, reject) => {
     if (!Recognition) return reject(new Error('unsupported'));
     const r = new Recognition();
     r.lang = locale;
     r.interimResults = false;
-    r.maxAlternatives = 3;
+    r.maxAlternatives = 1;
     let settled = false;
     const finish = (fn, v) => {
       if (settled) return;
@@ -94,7 +95,7 @@ export function listen(locale, { timeoutMs = 8000 } = {}) {
       fn(v);
     };
     const timer = setTimeout(() => finish(reject, new Error('timeout')), timeoutMs);
-    r.onresult = (e) => finish(resolve, [...e.results[0]].map((a) => a.transcript).join(' '));
+    r.onresult = (e) => finish(resolve, e.results[0][0].transcript);
     r.onerror = (e) => finish(reject, new Error(e.error || 'error'));
     r.onend = () => finish(reject, new Error('no-speech'));
     r.start();

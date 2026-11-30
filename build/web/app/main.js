@@ -772,7 +772,7 @@ function runSession(session, course, index) {
       try {
         const heard = await listen(course.locale);
         const m = spokenMatch(heard, card.t, course.locale, course.code);
-        out.textContent = `Heard “${heard}”. ${m.hit} of ${m.total} words matched.`;
+        out.textContent = `Heard “${heard}”. ${m.hit} of ${m.total} words matched, in order.`;
       } catch (e) {
         out.textContent = e.message === 'not-allowed' ? 'Microphone permission was denied.' : 'Didn’t catch that. Try again.';
       }

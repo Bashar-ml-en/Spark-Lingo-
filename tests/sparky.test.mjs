@@ -53,7 +53,11 @@ test('server messages keep only user/assistant turns, last 20, ≤2000 chars', (
 });
 
 test('error codes become honest, human messages', () => {
-  assert.match(explainError({ code: 'quota_exceeded' }), /free Sparky time/);
+  assert.match(explainError({ code: 'quota_exceeded' }), /limit is reached for now\. Try again later/);
+  assert.match(explainError({ code: 'quota_exceeded', retryAfter: 60 }), /in about 1 minute\./);
+  assert.match(explainError({ code: 'quota_exceeded', retryAfter: 5 * 3600 }), /in about 5 hours/);
+  assert.match(explainError({ code: 'quota_exceeded', action: 'transcribe', retryAfter: 600 }), /voice limit.*type instead.*10 minutes/);
+  assert.doesNotMatch(explainError({ code: 'quota_exceeded', retryAfter: 600 }), /midnight|today/);
   assert.match(explainError({ code: 'consent_required' }), /permission/);
   assert.match(explainError({ code: 'network' }), /connection/);
 });

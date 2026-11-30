@@ -142,7 +142,12 @@ function corsHeaders(req: Request): Record<string, string> {
   if (!allowedOrigins().has(origin)) {
     throw new HttpError(403, "origin_not_allowed", "This web origin is not allowed.");
   }
-  return { ...headers, "Access-Control-Allow-Origin": origin };
+  return {
+    ...headers,
+    "Access-Control-Allow-Origin": origin,
+    // Without this a browser hides Retry-After, so the app can't say when a limit ends.
+    "Access-Control-Expose-Headers": "Retry-After",
+  };
 }
 
 function jsonResponse(payload: JsonRecord, status: number, cors: Record<string, string>): Response {
