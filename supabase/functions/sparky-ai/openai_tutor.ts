@@ -27,7 +27,8 @@ import {
 export const MAX_TUTOR_HISTORY_MESSAGES = 8;
 export const MAX_TUTOR_HISTORY_CHARACTERS = 4_000;
 export const MAX_TUTOR_KNOWN_SENTENCES = 20;
-const MAX_COMPLETION_TOKENS = 1_500;
+// Reasoning tokens count here too.
+const MAX_COMPLETION_TOKENS = 2_500;
 
 /** The newest messages that fit; the learner's latest one always does. */
 export function fitMessages(messages: ClaudeTurnMessage[]): ClaudeTurnMessage[] {
@@ -109,7 +110,8 @@ export async function openAiTutorTurn(options: OpenAiTutorOptions): Promise<Tuto
       body: JSON.stringify({
         model: provider.model,
         max_completion_tokens: MAX_COMPLETION_TOKENS,
-        ...(isGptOss ? { reasoning_effort: "low" } : {}),
+        // "low" missed clear grammar mistakes in the first staging test (German, Portuguese).
+        ...(isGptOss ? { reasoning_effort: "medium" } : {}),
         ...(isGroq ? { include_reasoning: false } : {}),
         response_format: {
           type: "json_schema",

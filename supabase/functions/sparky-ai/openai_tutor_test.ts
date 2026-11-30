@@ -55,7 +55,7 @@ Deno.test("sends the pinned model, strict schema, shared prompt and a bounded co
   assertEquals(body.model, "openai/gpt-oss-120b");
   assertEquals(body.response_format.json_schema.strict, true);
   assertEquals(body.response_format.json_schema.schema, JSON.parse(JSON.stringify(TUTOR_TURN_SCHEMA)));
-  assertEquals(body.reasoning_effort, "low");
+  assertEquals(body.reasoning_effort, "medium");
   assertEquals(body.include_reasoning, false);
   assertEquals(body.messages[0], { role: "system", content: SPARKY_SYSTEM_PROMPT });
   assertEquals(body.messages.at(-1), { role: "user", content: "Hola, yo es Ana" });
