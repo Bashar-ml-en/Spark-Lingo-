@@ -17,7 +17,8 @@ repository.
 - A staging database backup or disposable restore point exists.
 - Required values exist only in the approved secret manager:
   `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`,
-  `ALLOWED_ORIGINS`, and approved runtime controls. The hosted Supabase Edge
+  `ALLOWED_ORIGINS` (add `https://localhost` to test the Android app), and
+  approved runtime controls. The hosted Supabase Edge
   runtime supplies its own service-role credential; do not paste or configure
   it manually.
   Billing webhook values remain disabled unless that separately approved staging

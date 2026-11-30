@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { indexCourse, mergeCustomCards, addCustomCard, buildSession, dueIds } from '../app/session.js';
-import { knownSentences, toServerMessages, explainError, createSparkyApi, REPORT_REASONS, reportContent } from '../app/sparky-api.js';
+import { knownSentences, toServerMessages, explainError, createSparkyApi, REPORT_REASONS, reportContent, MAX_HISTORY_CHARS } from '../app/sparky-api.js';
 import { createAuth } from '../app/auth.js';
 import { encodeWav, resample } from '../app/recorder.js';
 import { schedule, newCard } from '../app/fsrs.js';
@@ -202,4 +202,132 @@ test('every Sparky reply has a Report control and the legal pages describe it', 
   assert.match(src, /msg\.reported \? reportedTag\(\) : report/);
   assert.match(src, /api\.reportReply\(/);
   for (const page of ['privacy', 'account-deletion', 'data-export', 'ai-notice']) assert.match(read(`../legal/${page}.html`), /reports/i, page);
+});
+
+// ---------- Staying connected to the server ----------
+function authWith(tokenRoute, { expiresAt = T0 } = {}) {
+  const saved = { access_token: 'a1', refresh_token: 'r1', expires_at: expiresAt, email: 'a@b.co', user_id: 'u1' };
+  const mem = new Map([['sparklingo:auth', JSON.stringify(saved)]]);
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const fetchImpl = fakeFetch([[/grant_type=refresh_token/, tokenRoute], [/\/auth\/v1\/logout$/, () => [200, {}]], [/action=converse/, () => [200, { reply: 'Hola' }]]]);
+  const auth = createAuth({ url: 'https://x.supabase.co', anonKey: 'anon', storage, fetchImpl, now: () => T0 });
+  const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: () => auth.accessToken(), fetchImpl });
+  return { auth, api, fetchImpl };
+}
+
+test('every 401 means "sign in again", whichever server layer sent it', async () => {
+  for (const code of ['authentication_required', 'PGRST301', undefined]) {
+    const fetchImpl = fakeFetch([[/./, () => [401, { error: 'Sign in to use AI practice.', code }]]]);
+    const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => 'old', fetchImpl });
+    await assert.rejects(api.converse({}), (e) => e.code === 'unauthorized' && /sign in again/.test(explainError(e)), String(code));
+    await assert.rejects(api.consentStatus('ai_processing'), (e) => e.code === 'unauthorized');
+    await assert.rejects(api.reportReply({}), (e) => e.code === 'unauthorized');
+  }
+  // The code this depends on really is the one the function sends with 401.
+  assert.match(readFileSync(new URL('../supabase/functions/sparky-ai/index.ts', import.meta.url), 'utf8'), /HttpError\(401, "authentication_required"/);
+});
+
+test('a refused refresh signs out without showing server wording', async () => {
+  for (const status of [400, 401, 403]) {
+    const { auth, api } = authWith(() => [status, { msg: 'Invalid Refresh Token: Already Used' }]);
+    await assert.rejects(api.converse({}), (e) => e.code === 'unauthorized' && !/Refresh Token/.test(explainError(e)));
+    assert.equal(auth.signedIn(), false);
+  }
+});
+
+test('a network drop or server fault during refresh keeps you signed in', async () => {
+  const offline = authWith(() => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(offline.api.converse({}), (e) => e.code === 'network');
+  assert.equal(offline.auth.signedIn(), true);
+  const fault = authWith(() => [503, { msg: 'upstream error' }]);
+  await assert.rejects(fault.api.converse({}), (e) => e.code === 'auth_unavailable' && !/upstream/.test(explainError(e)));
+  assert.equal(fault.auth.signedIn(), true);
+});
+
+test('parallel requests share one refresh, because refresh tokens are single-use', async () => {
+  const { api, fetchImpl } = authWith(() => [200, { access_token: 'a2', refresh_token: 'r2', expires_in: 3600, user: { id: 'u1' } }]);
+  await Promise.all([api.converse({}), api.converse({}), api.converse({})]);
+  assert.equal(fetchImpl.calls.filter((c) => /refresh_token/.test(c.url)).length, 1);
+  assert.ok(fetchImpl.calls.filter((c) => /converse/.test(c.url)).every((c) => c.init.headers.authorization === 'Bearer a2'));
+});
+
+test('signing out during a refresh stays signed out', async () => {
+  const { auth } = authWith(() => [200, { access_token: 'a2', refresh_token: 'r2', expires_in: 3600, user: { id: 'u1' } }]);
+  const token = auth.accessToken();
+  await auth.signOut();
+  assert.equal(await token, null);
+  assert.equal(auth.signedIn(), false);
+});
+
+test('a long chat stays inside the server limits and keeps the newest turns', () => {
+  const server = readFileSync(new URL('../supabase/functions/sparky-ai/index.ts', import.meta.url), 'utf8');
+  const limit = Number(/MAX_HISTORY_CHARACTERS = ([\d_]+)/.exec(server)[1].replace(/_/g, ''));
+  assert.match(server, /MAX_JSON_BODY_BYTES = 64 \* 1024/);
+  assert.ok(MAX_HISTORY_CHARS <= limit);
+  const thread = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', text: `${i} ${'ก'.repeat(3000)}` }));
+  thread.pop(); // end on a learner turn, as every request does
+  const out = toServerMessages(thread);
+  assert.ok(out.reduce((n, m) => n + m.content.length, 0) <= MAX_HISTORY_CHARS);
+  assert.match(out.at(-1).content, /^28 /);
+  assert.equal(out.length, MAX_HISTORY_CHARS / 2000);
+  // Worst realistic body: 3-byte script, 40 known sentences of 80 characters.
+  const body = JSON.stringify({ messages: out, knownSentences: Array(40).fill('ก'.repeat(80)) });
+  assert.ok(Buffer.byteLength(body) < 64 * 1024);
+});
+
+test('the saved conversation is loaded, so conversations really follow the account', async () => {
+  const fetchImpl = fakeFetch([[/action=history$/, () => [200, { messages: [{ sender: 'user', text: 'Hola' }, { sender: 'assistant', text: '¡Hola!' }, { sender: 'system', text: 'x' }, { sender: 'user', text: ' ' }, null] }]]]);
+  const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => 'tok', fetchImpl });
+  assert.deepEqual(await api.history('es-ES'), [{ role: 'user', text: 'Hola' }, { role: 'assistant', text: '¡Hola!' }]);
+  assert.deepEqual(JSON.parse(fetchImpl.calls[0].init.body), { targetLanguage: 'es-ES' });
+  const src = readFileSync(new URL('../app/sparky.js', import.meta.url), 'utf8');
+  assert.match(src, /conversations and daily allowance follow you/);
+  assert.match(src, /api\.history\(course\.locale\)/);
+  assert.match(src, /targetLanguage: course\.locale,\n\s+messages:/, 'saved and loaded under the same language key');
+});
+
+test('every Sparky path that can get a 401 ends at the sign-in form and keeps the draft', () => {
+  const src = readFileSync(new URL('../app/sparky.js', import.meta.url), 'utf8');
+  const body = (name) => src.slice(src.indexOf(`function ${name}(`)).split(/\n {0,2}}\n/)[0];
+  for (const name of ['reportReply', 'playReply', 'send', 'stopMic']) assert.match(body(name), /signedOut\(/, name);
+  assert.match(body('pronunciationDrill'), /'unauthorized'\) return close\('signed_out'\)/);
+  assert.match(src, /pronunciationDrill\(api, ctx, thread\)\) === 'signed_out' && signedOut\(\)/);
+  assert.match(body('consentScreen'), /signInAgain\(/);
+  assert.equal(body('sparkySettings').match(/signInAgain\(svc\.auth, rerender\)/g).length, 2, 'withdraw and delete');
+  assert.match(src, /signedOut = \(text = input\.value\)[\s\S]{0,80}drafts\.set/);
+});
+
+test('voice practice is opt-in: the consent switch is never pre-checked', () => {
+  const src = readFileSync(new URL('../app/sparky.js', import.meta.url), 'utf8');
+  const box = /h\('input\.switch', (\{[^}]*id: 'consent-voice'[^}]*\})/.exec(src)[1];
+  assert.doesNotMatch(box, /checked/);
+  assert.match(src, /if \(voiceBox\.checked && /, 'voice consent is recorded only when switched on');
+});
+
+test('the server setup files allow the Android app origin', () => {
+  const cap = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
+  assert.equal(cap.server, undefined, 'a custom hostname or scheme would change the origin');
+  for (const f of ['README.md', '.env.example']) {
+    const origins = /ALLOWED_ORIGINS=(\S+)/.exec(readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8'))[1].split(',');
+    assert.ok(origins.includes('https://localhost'), f);
+  }
+});
+
+test('voice can be switched on or off later, on its own, and only with Sparky permission', () => {
+  const src = readFileSync(new URL('../app/sparky.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('function voiceSetting('), src.indexOf('export function sparkySettings('));
+  assert.match(fn, /recordConsent\(VOICE, version\)/);
+  assert.match(fn, /withdrawConsent\(VOICE, version\)/);
+  assert.match(fn, /!ai\?\.has_consent && !box\.checked/);
+  assert.match(fn, /box\.checked = !!voice\?\.has_consent/, 'shows what the server holds');
+  assert.match(fn, /disabled: true/, 'off until the server answers');
+  // The same disclosure is shown wherever voice consent is given.
+  assert.equal(src.match(/h\('small', \{\}, VOICE_CONSENT_TEXT\)/g).length, 2);
+  assert.match(src.slice(src.indexOf('export function sparkySettings(')), /voice\.el/);
+});
+
+test('database error wording never reaches the learner', async () => {
+  const fetchImpl = fakeFetch([[/./, () => [500, { code: '22023', message: 'Consent document is not active', details: 'SQL' }]]]);
+  const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => 'tok', fetchImpl });
+  await assert.rejects(api.recordConsent('voice_processing', '1'), (e) => explainError(e) === 'Something went wrong. Please try again.');
 });

@@ -41,7 +41,7 @@ or audit evidence for each completed cell.
 | Edge AI | `AI_PROVIDER_API_KEY` / `AI_PROVIDER_CHAT_MODEL` / `AI_PROVIDER_TRANSCRIPTION_MODEL` | Server-only key + pinned models for a self-hosted OpenAI-compatible server (vLLM/Ollama/Speaches) when `AI_PROVIDER=openai_compatible` |
 | Edge AI | `AI_STT_PROVIDER` | Optional. `openai_compatible` routes only transcription to a dedicated self-hosted STT server (e.g. faster-whisper/Speaches); chat stays on the primary provider. Unknown values fail closed |
 | Edge AI | `AI_STT_BASE_URL` / `AI_STT_MODEL` / `AI_STT_API_KEY` | Required base URL + pinned faster-whisper model name for the STT override; key optional for unauthenticated local servers |
-| Edge/Web | `ALLOWED_ORIGINS` | Exact deployed HTTPS origins only |
+| Edge/Web | `ALLOWED_ORIGINS` | Exact deployed HTTPS origins, plus `https://localhost` for the Android (Capacitor) app |
 | Edge AI | `AI_ENABLED` | Emergency environment override; use `false` to block AI |
 | Edge AI | `ALLOW_ANONYMOUS_AI` | Keep false unless a security-reviewed CAPTCHA/WAF exception exists |
 | Deletion | Platform-provided `SUPABASE_SERVICE_ROLE_KEY` | Hosted Edge runtime only; do not manually configure, copy, or bundle it |
