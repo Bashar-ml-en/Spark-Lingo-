@@ -50,22 +50,41 @@ test('no hardcoded percentages presented as scores or measurements', () => {
   assert.deepEqual(problems, []);
 });
 
+// Sparky is a real AI feature only because shipped code calls the server's
+// `converse` action. Its name and AI wording may appear only in these files.
+const SPARKY_FILES = new Set(['app/sparky.js', 'app/sparky-api.js', 'app/main.js', 'app/auth.js', 'app/config.js', 'app/session.js', 'app/store.js', 'app/styles.css', 'sw.js', 'legal/ai-notice.html', 'legal/privacy.html', 'legal/terms.html', 'legal/voice-notice.html', 'legal/data-export.html', 'legal/account-deletion.html', 'legal/credits.html']);
+
+test('Sparky is real where it is named: the client calls the converse action', () => {
+  assert.match(read('app/sparky-api.js'), /fn\('converse'\)/, 'Sparky must call the server converse action');
+  assert.match(read('app/sparky.js'), /api\.converse\(/);
+});
+
+test('Sparky discloses that it is an AI and labels pronunciation scores', () => {
+  const src = read('app/sparky.js');
+  assert.match(src, /Sparky is an AI, not a person/);
+  assert.match(src, /Estimated by Azure Speech, not an exam score/);
+  assert.match(src, /intro\(/, 'the disclosure is shown on every Sparky screen');
+});
+
 test('no references to features that do not exist', () => {
   const banned = [
-    /sparky/i, // the "AI tutor" that never shipped in this app
-    /\bAI\s+(tutor|tutoring|coach|response|engine|powered|chat)/i,
-    /\bGemini\b/,
-    /acoustic|formant|articulation lab/i,
-    /analy[sz]ed\s*\(/i,
-    /\bmock\b/i,
-    /live engine/i,
-    /RevenueCat|Crashlytics|Firebase|restore purchases/i,
-    /exam drills?|writing academy|band score/i,
+    [/\bGemini\b/],
+    [/acoustic|formant|articulation lab/i],
+    [/analy[sz]ed\s*\(/i],
+    [/\bmock\b/i],
+    [/live engine/i],
+    [/Crashlytics|Firebase|restore purchases/i],
+    [/exam drills?|writing academy|band score/i],
+    // Not shipped yet: purchases. Name them only once a real checkout exists.
+    [/RevenueCat|subscribe now|upgrade to (plus|premium)/i],
+    // AI wording is allowed only where Sparky actually lives.
+    [/sparky/i, SPARKY_FILES],
+    [/\bAI\s+(tutor|tutoring|coach|response|engine|powered|chat)/i, SPARKY_FILES],
   ];
   const problems = [];
   for (const f of files) {
     const src = read(f);
-    for (const re of banned) if (re.test(src)) problems.push(`${f}: ${re}`);
+    for (const [re, allowed] of banned) if (re.test(src) && !allowed?.has(f)) problems.push(`${f}: ${re}`);
   }
   assert.deepEqual(problems, []);
 });

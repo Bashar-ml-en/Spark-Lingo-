@@ -4,7 +4,7 @@
 //  - Course content: stale-while-revalidate (instant, refreshed in the background).
 // Bump VERSION when the list of shell files changes.
 
-const VERSION = 'v4-2026-11-29';
+const VERSION = 'v5-2026-11-29';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v2';
 const SHELL_FILES = [
@@ -28,6 +28,12 @@ const SHELL_FILES = [
   'app/speech.js',
   'app/motion.js',
   'app/theme.js',
+  'app/config.js',
+  'app/auth.js',
+  'app/sparky.js',
+  'app/sparky-api.js',
+  'app/recorder.js',
+  'app/recorder-worklet.js',
   'content/catalog.json',
   'content/insights.json',
 ];

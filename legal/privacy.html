@@ -21,47 +21,48 @@ nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;margin-top:28px;col
 <main>
 <a class="back" href="../">← Back to Spark Lingo</a>
 <h1>Privacy Policy</h1>
-<p class="meta">How Spark Lingo handles your data · Effective 29 November 2026 · Version 2.0</p>
+<p class="meta">How Spark Lingo handles your data · Effective 29 November 2026 · Version 3.0</p>
 <div class="card">
 
 <h2>The short version</h2>
-<p>Spark Lingo has no accounts, no analytics, no advertising and no tracking. Your progress is stored on your device and is never sent to us. We cannot see who you are or how you use the app.</p>
+<p>Lessons, reviews and Explore need no account. Your progress stays on your device and is never sent to us. There are no ads, no analytics and no tracking.</p>
+<p><strong>Sparky</strong>, the optional AI conversation partner, is different. It needs an account, and what you say to Sparky is sent to our server and to the AI services listed below. Sparky works only after you agree to this.</p>
 
-<h2>What is stored, and where</h2>
+<h2>Without a Sparky account</h2>
 <table>
 <tr><th>Data</th><th>Where it lives</th><th>Why</th></tr>
-<tr><td>Chosen language, daily goal, theme, speech speed and other settings</td><td>Your device only (browser storage or the Android app's storage)</td><td>To remember your preferences</td></tr>
-<tr><td>Lesson progress, review schedule for each sentence, XP per day</td><td>Your device only</td><td>Spaced-repetition scheduling, streaks and progress screens</td></tr>
-<tr><td>Sentences you flag with "Report a problem"</td><td>Your device only (included in backups you export)</td><td>So you can send them to us if you choose</td></tr>
+<tr><td>Settings, lesson progress, review schedule, XP per day, flagged sentences and corrections you saved from Sparky</td><td>Your device only (browser storage or the Android app's storage)</td><td>To run the app and schedule reviews</td></tr>
 </table>
-<p>We do not receive any of this. If you clear the app's storage or uninstall the app, it is gone unless you exported a backup.</p>
+<p>When you open Spark Lingo in a browser, our hosting provider (Vercel) delivers the app files and keeps short-lived server logs, such as your IP address and browser type, to deliver and protect the service. Fonts are served from our own files. We do not load third-party scripts, fonts or trackers.</p>
 
-<h2>What happens on the network</h2>
+<h2>With a Sparky account</h2>
+<table>
+<tr><th>Data</th><th>Who processes it</th><th>Why and how long</th></tr>
+<tr><td>Email address and sign-in tokens</td><td>Supabase (our database and authentication provider)</td><td>To sign you in. Kept until you delete your Sparky account.</td></tr>
+<tr><td>Your Sparky messages and Sparky's replies (the most recent conversation per language), and short notes of the mistakes Sparky spotted</td><td>Supabase. Messages are also sent to Anthropic (Claude) to write each reply.</td><td>So Sparky can continue the conversation and focus on what you find hard. Kept until you delete your Sparky account. Anthropic processes them as our service provider and does not use them to train its models under our API terms.</td></tr>
+<tr><td>Voice recordings you send by holding the microphone</td><td>Microsoft Azure Speech (transcription and pronunciation assessment), and the speech-to-text service configured on our server</td><td>To turn your speech into text and assess pronunciation. <strong>Audio is not stored by us</strong>; the services process it to return a result.</td></tr>
+<tr><td>Text Sparky reads aloud</td><td>Microsoft Azure Speech</td><td>To generate Sparky's voice.</td></tr>
+<tr><td>Usage counters (how many Sparky turns you used, and when)</td><td>Supabase</td><td>To give everyone a fair daily allowance. Deleted after at most 90 days.</td></tr>
+<tr><td>Consent records</td><td>Supabase</td><td>To record that you agreed, and when you withdrew.</td></tr>
+</table>
+<p>Sparky only sends the sentences you have learned (so it can talk within your level), never your email, to the AI services.</p>
+
+<h2>Your choices</h2>
 <ul>
-<li><strong>Loading the website.</strong> When you open Spark Lingo in a browser, your browser downloads the app and course files from our hosting provider (Vercel). Like any web server, the host processes your IP address and browser details to deliver the files and protect the service, and keeps short-lived server logs. We do not use these logs to identify or profile you.</li>
-<li><strong>The Android app</strong> ships with the app and courses inside it and works without a connection.</li>
-<li><strong>Fonts</strong> are served from our own files. We do not load fonts, scripts or images from third parties.</li>
-<li><strong>Links you tap</strong>, such as "View on Tatoeba", open another website, whose own privacy policy applies.</li>
+<li><strong>Withdraw permission:</strong> Profile → Sparky account → Withdraw Sparky permissions. Sparky then stops sending anything.</li>
+<li><strong>Delete your Sparky account:</strong> Profile → Sparky account → Delete Sparky account. This permanently deletes your account, conversations, mistake notes and consent history from our server.</li>
+<li><strong>Your on-device data:</strong> Profile → Your data → Export backup, or Erase everything.</li>
+<li><strong>Access or other requests:</strong> write to us at the address below; we answer within 30 days.</li>
 </ul>
-
-<h2>Voice and speech</h2>
-<p>Audio is read aloud by the voices built into your device or browser. Spark Lingo prefers voices that run on your device. If a language only has an online voice in your browser, the browser vendor generates the audio and receives the text of the sentence. Optional speaking practice is off by default. See the <a href="voice-notice.html">Voice &amp; speech notice</a>.</p>
 
 <h2>Children</h2>
-<p>Spark Lingo is a general-audience app and is not directed at children under 13. It collects no personal information from anyone, children included.</p>
-
-<h2>Your choices and rights</h2>
-<ul>
-<li><strong>See and copy your data:</strong> Profile → Your data → Export backup.</li>
-<li><strong>Delete your data:</strong> Profile → Your data → Erase everything, or uninstall the app or clear site data.</li>
-</ul>
-<p>Because we hold no personal data about you, there is nothing for us to export, correct or delete on our side. If you believe otherwise, write to us and we will respond within 30 days.</p>
+<p>Spark Lingo is a general-audience app, not directed at children under 13. Sparky accounts are for people aged 13 or over, or older where local law requires.</p>
 
 <h2>Changes</h2>
-<p>If Spark Lingo ever adds accounts, sync, payments or any feature that sends your data to us, we will update this policy before that feature ships and ask for your consent where the law requires it.</p>
+<p>If we add payments, analytics or anything else that sends your data to us, we will update this policy first and ask for consent where the law requires it.</p>
 
 </div>
-<nav aria-label="Other legal pages"><a href="terms.html">Terms</a><a href="voice-notice.html">Voice &amp; speech</a><a href="data-export.html">Your data</a><a href="account-deletion.html">Deleting your data</a><a href="credits.html">Credits &amp; licences</a></nav>
+<nav aria-label="Other legal pages"><a href="terms.html">Terms</a><a href="ai-notice.html">Sparky AI notice</a><a href="voice-notice.html">Voice &amp; speech</a><a href="data-export.html">Your data</a><a href="account-deletion.html">Deleting your data</a><a href="credits.html">Credits &amp; licences</a></nav>
 <p class="meta">Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></p>
 </main>
 </body>

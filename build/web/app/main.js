@@ -1,11 +1,12 @@
-import { h, icon, unitIcon, announce, toast, modal, confirmDialog, ring, onBack } from './ui.js';
+import { h, icon, brandMark, unitIcon, announce, toast, modal, confirmDialog, ring, onBack } from './ui.js';
 import { accentFor, tint, SCRIPT_NAME } from './theme.js';
-import { animate, flipDelta, swap, countUp, prefersReducedMotion, DUR, EASE_OUT } from './motion.js';
+import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, DUR, EASE_OUT } from './motion.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
-import { indexCourse, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
+import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
 import { tokenize, joinTokens, gradeTyped, spokenMatch, UNSPACED } from './text.js';
 import { speak, canSpeak, voicesReady, canListen, listen, chime, stopSpeaking } from './speech.js';
 import { maturity } from './fsrs.js';
+import { sparkyView, sparkySettings } from './sparky.js';
 
 const store = createStore();
 const state = { catalog: null, courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
@@ -68,6 +69,8 @@ async function loadInsights() {
 }
 const langMeta = (code) => state.catalog.languages.find((l) => l.code === code);
 const progressOf = (code) => store.progress(code);
+// Course index plus any sentences saved from Sparky for this course.
+const indexFor = (code) => mergeCustomCards(state.indexes.get(code), progressOf(code));
 
 // ---------- Theme & fonts ----------
 function applyTheme() {
@@ -119,7 +122,10 @@ function langSheet(onPick) {
         state.catalog.languages.map((l) => {
           const p = store.get().courses[l.code];
           const started = p && p.lessonsDone.length;
-          return h('button.lang', { type: 'button', 'aria-pressed': String(l.code === current), onclick: () => close(l.code) },
+          return h('button.lang', { type: 'button', 'aria-pressed': String(l.code === current), onclick: (e) => {
+            const dark = document.documentElement.dataset.theme === 'dark';
+            sweep(e.currentTarget, tint(accentFor(l.code, dark), 0.18)).then(() => close(l.code));
+          } },
             h('span.f', { 'aria-hidden': 'true' }, l.flag),
             h('span.grow', {},
               h('b', { lang: l.locale }, l.nativeName),
@@ -129,7 +135,7 @@ function langSheet(onPick) {
           );
         }),
       ),
-    ), { label: 'Choose a language' }).then((code) => code && onPick(code));
+    ), { label: 'Choose a language', onOpen: (dlg) => revealOnView([...dlg.querySelectorAll('.lang b')]) }).then((code) => code && onPick(code));
 }
 
 async function switchLanguage(code) {
@@ -140,6 +146,7 @@ async function switchLanguage(code) {
   });
   applyLanguage(code);
   await loadCourse(code);
+  state.writeHero = code;
   render();
 }
 
@@ -147,6 +154,7 @@ async function switchLanguage(code) {
 const TABS = [
   { id: 'learn', label: 'Learn', icon: 'learn' },
   { id: 'review', label: 'Review', icon: 'review' },
+  { id: 'sparky', label: 'Sparky', icon: 'bolt' },
   { id: 'explore', label: 'Explore', icon: 'explore' },
   { id: 'me', label: 'Profile', icon: 'me' },
 ];
@@ -161,7 +169,7 @@ function shell(active, content) {
   const xp = todayXp();
   return h('div.app', {},
     h('header.topbar', {},
-      h('a.brand', { href: '#/learn', 'aria-label': 'Spark Lingo home' }, h('span.brand-mark', {}, icon('bolt', 18)), h('span', {}, 'Spark Lingo')),
+      h('a.brand', { href: '#/learn', 'aria-label': 'Spark Lingo home' }, h('span.brand-mark', {}, brandMark(30)), h('span', {}, 'Spark Lingo')),
       h('div.grow'),
       h('button.pill', { type: 'button', onclick: () => langSheet(switchLanguage), 'aria-label': `Language: ${meta.name}. Change language` },
         h('span', { 'aria-hidden': 'true' }, meta.flag), h('span', {}, meta.code.toUpperCase())),
@@ -182,7 +190,7 @@ function shell(active, content) {
 function learnView() {
   const s = store.get();
   const course = state.courses.get(s.lang);
-  const index = state.indexes.get(s.lang);
+  const index = indexFor(s.lang);
   const progress = progressOf(s.lang);
   const meta = langMeta(s.lang);
   const next = nextLesson(index, progress);
@@ -192,34 +200,37 @@ function learnView() {
   const xp = todayXp();
 
   const nextUnit = next ? course.units[next.unitIndex] : null;
+  // Play the writing moment once, after a course change, when Learn is visible.
+  const writing = state.writeHero === s.lang && !document.querySelector('.session');
+  if (writing) {
+    state.writeHero = null;
+    requestAnimationFrame(() => {
+      const svg = document.querySelector('.hero-ink.writing');
+      if (svg) (document.fonts?.ready ?? Promise.resolve()).then(() => writeScript(svg));
+    });
+  }
   const preview = next ? index.cards.get(next.cards[0]) : null;
   const hero = h('section.hero.stack', { 'aria-labelledby': 'hero-title' },
-    h('div.hero-script', { 'aria-hidden': 'true', lang: meta.locale, dir: meta.dir }, SCRIPT_NAME[meta.code] ?? meta.nativeName),
+    heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing),
     h('div.stack-sm', {},
       h('h1', { id: 'hero-title' }, meta.name),
       h('p.lede', { style: { margin: 0 } }, meta.gloss === 'en'
-        ? (next ? `${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}` : 'Every lesson finished. Reviews keep it fresh.')
-        : `For ${GLOSS_NAME[meta.gloss]} speakers · ${next ? `${nextUnit.title}, lesson ${next.index + 1}` : 'every lesson finished'}`),
+        ? (next ? `Next up in ${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}:` : 'Every lesson finished. Reviews keep it fresh.')
+        : `For ${GLOSS_NAME[meta.gloss]} speakers · ${next ? `next up in ${nextUnit.title}, lesson ${next.index + 1}:` : 'every lesson finished'}`),
     ),
     preview
       ? h('div.next-up', {},
-          h('span.eyebrow', {}, 'Your next sentence'),
           targetText(preview.t, course),
           h('span.gloss', {}, preview.g),
         )
       : null,
+    todayLine(streak(s.activity), learned, xp, s.settings.goal),
     next
       ? h('div.stack-sm', {},
           h('button.btn.primary.big.block', { type: 'button', onclick: () => startLesson() }, progress.lessonsDone.length ? 'Continue learning' : 'Start your first lesson'),
           due ? h('button.btn.ghost.block', { type: 'button', onclick: () => startReview() }, `Review ${due} due ${due === 1 ? 'sentence' : 'sentences'} first`) : null,
         )
       : h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? `Review ${due} sentences` : 'Nothing due right now'),
-  );
-
-  const stats = h('section.stats', { 'aria-label': 'Your progress' },
-    h('div.stat', {}, h('b', {}, String(streak(s.activity))), h('span', {}, 'day streak')),
-    h('div.stat', {}, h('b', {}, String(learned)), h('span', {}, 'sentences learned')),
-    h('div.stat', {}, h('b', {}, `${Math.min(100, Math.round((xp / s.settings.goal) * 100))}%`), h('span', {}, "today's goal")),
   );
 
   const units = course.units.map((u, ui) => {
@@ -252,8 +263,44 @@ function learnView() {
   });
 
   return [
-    h('div.stack', {}, hero, stats, h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
+    h('div.stack', {}, hero, h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
   ];
+}
+
+/** The course name in its own script, drawn as SVG so it can write itself. */
+function heroInk(text, meta, writing) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', `hero-ink${writing ? ' writing' : ''}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', '1');
+  svg.setAttribute('height', '1');
+  svg.setAttribute('overflow', 'visible');
+  for (const cls of ['ink-fill', 'ink-stroke']) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('class', cls);
+    t.setAttribute('x', '1');
+    t.setAttribute('y', '0.98em');
+    // Anchor at the hero's right edge in either reading direction.
+    t.setAttribute('text-anchor', meta.dir === 'rtl' ? 'start' : 'end');
+    t.setAttribute('direction', meta.dir === 'rtl' ? 'rtl' : 'ltr');
+    t.setAttribute('lang', meta.locale);
+    t.textContent = text;
+    svg.append(t);
+  }
+  return h('div.hero-script', {}, svg);
+}
+
+/**
+ * One quiet line of real progress in the hero. Nothing is shown to a brand-new
+ * learner: three zeros are not information.
+ */
+function todayLine(days, learned, xp, goal) {
+  if (!days && !learned && !xp) return null;
+  const parts = [`Today: ${xp} of ${goal} XP.`];
+  if (learned) parts.push(`${learned} ${learned === 1 ? 'sentence' : 'sentences'} learned.`);
+  if (days) parts.push(`${days}\u2011day streak.`); // non-breaking hyphen
+  return h('p.today.small', {}, parts.join(' '));
 }
 
 function sourceNote(course) {
@@ -261,6 +308,40 @@ function sourceNote(course) {
     'Sentences: ', h('a', { href: course.source.url, target: '_blank', rel: 'noopener' }, course.source.name),
     ' contributors, ', h('a', { href: course.source.licenseUrl, target: '_blank', rel: 'noopener' }, course.source.license),
     '. Filtered for beginners and ordered by difficulty by Spark Lingo.');
+}
+
+// ---------- Sparky ----------
+function sparkyTab() {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  return sparkyView({
+    store,
+    course,
+    index: indexFor(s.lang),
+    progress: () => progressOf(s.lang),
+    speakDevice: (text) => speak(text, course.locale, { rate: store.get().settings.rate }),
+    onSaveCard: (card) => {
+      let added = false;
+      store.update((st) => {
+        const r = addCustomCard(st.courses[s.lang] ?? emptyProgress(), s.lang, card);
+        added = r.added;
+        st.courses[s.lang] = r.progress;
+        return st;
+      });
+      if (!added) toast('Already in your reviews.');
+      else updateReviewBadge();
+      return added;
+    },
+  });
+}
+
+/** Refresh the Review tab's due badge without re-rendering the page. */
+function updateReviewBadge() {
+  const tab = document.querySelector('.tab[href="#/review"]');
+  if (!tab) return;
+  const due = dueIds(progressOf(store.get().lang)).length;
+  tab.querySelector('.badge')?.remove();
+  if (due) tab.append(h('span.badge', { 'aria-label': `${due} due` }, String(due > 99 ? '99+' : due)));
 }
 
 // ---------- Review ----------
@@ -289,7 +370,7 @@ function reviewView() {
       h('h2.card-title', { id: 'mem-title' }, 'Your memory'),
       h('div.legend', {},
         [['learning', 'Learning'], ['young', 'Young'], ['mature', 'Mature'], ['new', 'Not started']].map(([k, label]) =>
-          h('div', {}, h('b', {}, String(k === 'new' ? Math.max(0, state.indexes.get(s.lang).cards.size - (counts.learning + counts.young + counts.mature)) : counts[k])), h('span.tiny.faint', {}, label))),
+          h('div', {}, h('b', {}, String(k === 'new' ? Math.max(0, indexFor(s.lang).cards.size - (counts.learning + counts.young + counts.mature)) : counts[k])), h('span.tiny.faint', {}, label))),
       ),
       h('p.tiny.faint', {}, 'Young: remembered for under 3 weeks. Mature: stable for 3 weeks or more.'),
     ),
@@ -312,9 +393,9 @@ function exploreView() {
   const data = state.insights?.languages?.[s.lang];
   if (!data) return h('div.skeleton');
   const reg = (r) => h('div.register', {},
-    h('span.label', {}, r.label),
     h('div.row', {}, h('div.grow.stack-sm', {}, targetText(r.text, course), r.roman ? h('span.roman', {}, r.roman) : null), speakerBtn(r.text, course.locale, { small: true })),
     h('span.muted', {}, r.meaning),
+    h('span.label', {}, r.label),
   );
   return h('div.stack', {},
     h('section.hero.stack', {},
@@ -378,13 +459,14 @@ function meView() {
         h('div.stat', {}, h('b', {}, String(activeDays)), h('span', {}, 'days practised')),
         h('div.stat', {}, h('b', {}, String(streak(s.activity))), h('span', {}, 'day streak')),
       ),
-      h('p.tiny.faint', {}, 'No account needed. Your progress is stored only in this browser. Export a backup to move it to another device.'),
+      h('p.tiny.faint', {}, 'Lessons need no account: your progress is stored only on this device. Export a backup to move it. Only Sparky, the optional AI partner, uses an account.'),
     ),
     started.length > 1 ? h('section.card.stack', {},
       h('h2.card-title', {}, 'Your courses'),
       h('div.lang-grid', {}, started.map((l) => h('button.lang', { type: 'button', 'aria-pressed': String(l.code === s.lang), onclick: () => switchLanguage(l.code) },
         h('span.f', { 'aria-hidden': 'true' }, l.flag), h('span', {}, h('b', {}, l.name), h('small', {}, `${s.courses[l.code].lessonsDone.length} of ${l.lessons} lessons`))))),
     ) : null,
+    sparkySettings(render),
     h('section.card', { 'aria-labelledby': 'set-title' },
       h('h2.card-title', { id: 'set-title' }, 'Settings'),
       h('div.setting', {}, h('div', {}, h('span.lbl', {}, 'Daily goal'), h('small', {}, GOALS.find((g) => g.xp === s.settings.goal)?.note ?? '')),
@@ -393,6 +475,10 @@ function meView() {
         seg([{ value: 'system', label: 'Auto' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], s.settings.theme, (v) => setSetting('theme', v), 'Appearance')),
       h('div.setting', {}, h('label', { for: 'rate' }, 'Speech speed', h('small', {}, `${Math.round(s.settings.rate * 100)}% of normal`)),
         h('input', { id: 'rate', type: 'range', min: '0.5', max: '1.2', step: '0.05', value: String(s.settings.rate), onchange: (e) => setSetting('rate', Number(e.target.value)) })),
+      h('div.setting', {}, h('label', { for: 'hap' }, 'Vibration', h('small', {}, 'A short tap on the microphone and on correct answers, where the device supports it.')),
+        h('input.switch', { id: 'hap', type: 'checkbox', role: 'switch', checked: s.settings.haptics !== false, onchange: (e) => setSetting('haptics', e.target.checked) })),
+      h('div.setting', {}, h('label', { for: 'spv' }, "Read Sparky's replies aloud"),
+        h('input.switch', { id: 'spv', type: 'checkbox', role: 'switch', checked: s.settings.sparkyVoice !== false, onchange: (e) => setSetting('sparkyVoice', e.target.checked) })),
       h('div.setting', {}, h('label', { for: 'sfx' }, 'Sound effects'),
         h('input.switch', { id: 'sfx', type: 'checkbox', role: 'switch', checked: s.settings.sfx, onchange: (e) => setSetting('sfx', e.target.checked) })),
       h('div.setting', {}, h('label', { for: 'spk' }, 'Speaking practice',
@@ -416,7 +502,7 @@ function meView() {
         '. Spark Lingo removes unsafe or wrong-script sentences, removes duplicates and orders the rest by difficulty. Audio uses the voices installed on your device. The Explore guides are written by our editors and are still awaiting native-speaker review.'),
       h('nav.footer-links', { 'aria-label': 'Legal' },
         h('a', { href: 'legal/privacy.html' }, 'Privacy'), h('a', { href: 'legal/terms.html' }, 'Terms'),
-        h('a', { href: 'legal/voice-notice.html' }, 'Voice & speech'), h('a', { href: 'legal/data-export.html' }, 'Your data'), h('a', { href: 'legal/credits.html' }, 'Credits & licences'), h('a', { href: 'legal/account-deletion.html' }, 'Deletion')),
+        h('a', { href: 'legal/ai-notice.html' }, 'Sparky AI notice'), h('a', { href: 'legal/voice-notice.html' }, 'Voice & speech'), h('a', { href: 'legal/data-export.html' }, 'Your data'), h('a', { href: 'legal/credits.html' }, 'Credits & licences'), h('a', { href: 'legal/account-deletion.html' }, 'Deletion')),
     ),
   );
 }
@@ -476,7 +562,7 @@ function onboarding(step = 0, picked = { lang: null, goal: 50 }) {
   let body;
   if (step === 0) {
     body = [
-      h('div.brand', {}, h('span.brand-mark', {}, icon('bolt', 18)), 'Spark Lingo'),
+      h('div.brand', {}, h('span.brand-mark', {}, brandMark(30)), 'Spark Lingo'),
       h('div.script-strip', { 'aria-hidden': 'true' }, state.catalog.languages.map((l) => h('span', { lang: l.locale }, SCRIPT_NAME[l.code] ?? l.nativeName))),
       h('h1', {}, 'Learn a language from the way people really speak.'),
       h('p.lead', {}, 'Short daily lessons built from real sentences, and a memory model that brings each one back just before you forget it.'),
@@ -510,7 +596,9 @@ function onboarding(step = 0, picked = { lang: null, goal: 50 }) {
       ),
     ];
   }
-  return h('div.onboard', {}, step ? steps : null, ...body);
+  const view = h('div.onboard', {}, step ? steps : null, ...body);
+  if (step === 1) requestAnimationFrame(() => revealOnView([...view.querySelectorAll('.lang b')]));
+  return view;
 }
 
 async function finishOnboarding({ lang, goal }) {
@@ -526,6 +614,8 @@ async function finishOnboarding({ lang, goal }) {
   location.hash = '#/learn';
   render();
   startLesson();
+  // The course name writes itself the first time the learner lands on Learn.
+  state.writeHero = lang;
 }
 
 // ---------- Sessions ----------
@@ -536,7 +626,7 @@ function caps(course) {
 function startLesson() {
   const s = store.get();
   const course = state.courses.get(s.lang);
-  const index = state.indexes.get(s.lang);
+  const index = indexFor(s.lang);
   const session = buildSession({ course, index, progress: progressOf(s.lang), mode: 'lesson', caps: caps(course) });
   if (!session) return toast('Course complete. Try a review!');
   runSession(session, course, index);
@@ -545,7 +635,7 @@ function startLesson() {
 function startReview() {
   const s = store.get();
   const course = state.courses.get(s.lang);
-  const index = state.indexes.get(s.lang);
+  const index = indexFor(s.lang);
   const session = buildSession({ course, index, progress: progressOf(s.lang), mode: 'review', caps: caps(course) });
   if (!session) return toast('Nothing to review right now.');
   runSession(session, course, index);
@@ -554,7 +644,7 @@ function startReview() {
 function startPractice(lesson) {
   const s = store.get();
   const course = state.courses.get(s.lang);
-  const index = state.indexes.get(s.lang);
+  const index = indexFor(s.lang);
   const progress = progressOf(s.lang);
   const rand = rng(Date.now());
   const c = caps(course);
@@ -574,11 +664,25 @@ function runSession(session, course, index) {
   const bar = h('i');
   const progressEl = h('div.progress', { role: 'progressbar', 'aria-label': 'Lesson progress', 'aria-valuemin': 0, 'aria-valuemax': 100 }, bar);
   const body = h('div.session-body', { 'aria-live': 'polite' });
+  // The exercise type sits in the header beside the progress bar, not as a
+  // label above the question.
+  // It updates when the new exercise lands, so it never names the next
+  // exercise while the previous one is still on screen.
+  const kindEl = h('span.kind');
+  const setKind = (text, retry = false) => {
+    stage.dataset.kind = text;
+    stage.dataset.retry = retry ? '1' : '';
+  };
+  const showKind = (el) => {
+    kindEl.textContent = el.dataset.kind ?? '';
+    kindEl.classList.toggle('retry', el.dataset.retry === '1');
+  };
   const foot = h('div.session-foot');
   const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? 'Lesson' : 'Review' },
     h('div.session-top', {},
       h('button.icon-btn.plain', { type: 'button', 'aria-label': 'Quit', onclick: quit }, icon('close', 24)),
       progressEl,
+      kindEl,
     ),
     body, foot);
   document.body.append(root);
@@ -619,7 +723,8 @@ function runSession(session, course, index) {
   let latest = null;
   // Transitions run one at a time; each shows whatever exercise is newest.
   let queue = Promise.resolve();
-  const transition = (instant) => (queue = queue.then(() => (body.firstElementChild === latest ? null : swap(body, () => latest, { instant }))));
+  // The header label changes in the same frame as the content it describes.
+  const transition = (instant) => (queue = queue.then(() => (body.firstElementChild === latest ? null : swap(body, () => (showKind(latest), latest), { instant }))));
   const setFoot = (cls, ...children) => {
     foot.className = `session-foot ${cls}`;
     foot.replaceChildren(h('div.inner', {}, ...children));
@@ -678,10 +783,9 @@ function runSession(session, course, index) {
 
   // --- Exercise: introduce a new sentence ---
   function intro(item, card) {
+    setKind('New sentence');
     put(
-      h('span.kind', {}, 'New sentence'),
       h('div.intro-card', {},
-        h('span.new-tag', {}, 'New'),
         targetText(card.t, course),
         h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })),
         h('div.gloss', {}, card.g),
@@ -719,7 +823,8 @@ function runSession(session, course, index) {
       });
       feedback(item, card, ok ? 'correct' : 'wrong', null, null, viaKey);
     }
-    put(h('span.kind', {}, kind), h('h2.instruction', {}, instruction), prompt, h('div.options', { role: 'group', 'aria-label': 'Answers' }, buttons));
+    setKind(kind, kind === 'Try again');
+    put(h('h2.instruction', {}, instruction), prompt, h('div.options', { role: 'group', 'aria-label': 'Answers' }, buttons));
     setFoot('', check);
     onKey = (e) => {
       if (/^[1-4]$/.test(e.key) && options[Number(e.key) - 1] != null) pick(Number(e.key) - 1);
@@ -814,7 +919,8 @@ function runSession(session, course, index) {
       feedback(item, card, ok ? 'correct' : 'wrong', ok ? null : joinTokens(chosen.map((t) => t.text), course.code), null, viaKey);
     }
     bank.append(...tileBtns);
-    put(h('span.kind', {}, 'Build it'), h('h2.instruction', {}, 'Put the words in order'), h('div.prompt', {}, h('div.gloss', {}, card.g)), line, bank);
+    setKind(item.retry ? 'Try again' : 'Build it', !!item.retry);
+    put(h('h2.instruction', {}, 'Put the words in order'), h('div.prompt', {}, h('div.gloss', {}, card.g)), line, bank);
     setFoot('', check);
     onKey = (e) => {
       if (e.key === 'Enter' && chosen.length) (e.preventDefault(), grade(true));
@@ -843,7 +949,8 @@ function runSession(session, course, index) {
       const note = g === 'accent' ? 'Watch the accents.' : g === 'typo' ? 'Check the spelling.' : null;
       feedback(item, card, g === 'exact' ? 'correct' : g === 'wrong' ? 'wrong' : 'almost', g === 'wrong' ? input.value : null, note, viaKey);
     }
-    put(h('span.kind', {}, 'Write it'), h('h2.instruction', {}, `Write this in ${course.name}`), h('div.prompt', {}, h('div.gloss', {}, card.g)), input, special);
+    setKind(item.retry ? 'Try again' : 'Write it', !!item.retry);
+    put(h('h2.instruction', {}, `Write this in ${course.name}`), h('div.prompt', {}, h('div.gloss', {}, card.g)), input, special);
     setFoot('', check);
     afterMount(() => input.focus());
     onKey = (e) => {
@@ -855,6 +962,7 @@ function runSession(session, course, index) {
   function feedback(item, card, result, yours = null, note = null, viaKey = false) {
     const good = result !== 'wrong';
     sfx(good ? 'good' : 'bad');
+    if (good && settings.haptics !== false) navigator.vibrate?.(8);
     if (!good && !prefersReducedMotion()) body.querySelector('.options, .answer-line, .type-input')?.classList.add('shake');
     const title = result === 'correct' ? pick(['Nice!', 'Correct!', 'Great job!', 'Spot on!']) : result === 'almost' ? 'Almost!' : 'Not quite';
     announce(`${title}. ${good ? '' : `Correct answer: ${card.t}, ${card.g}`}`);
@@ -864,7 +972,7 @@ function runSession(session, course, index) {
     } }, 'Report a problem with this sentence');
     const source = h('a.tiny', { href: tatoebaUrl(card.t, course.code), target: '_blank', rel: 'noopener noreferrer' }, 'View on Tatoeba');
     const advance = once((key) => (runner.answer(result), next(key)));
-    const cont = h(`button.btn.big.block${good ? '.primary' : '.danger'}`, { type: 'button', onclick: () => advance(false) }, 'Continue');
+    const cont = h('button.btn.big.block.primary', { type: 'button', onclick: () => advance(false) }, 'Continue');
     setFoot(good ? 'good' : 'bad',
       h('div.verdict', {},
         h('span.mark', { 'aria-hidden': 'true' }, icon(good ? 'check' : 'cross', 22)),
@@ -908,13 +1016,17 @@ function runSession(session, course, index) {
           targetText(c.t, course), h('span.gloss', {}, c.g));
       }).reverse(),
     );
-    const xpEl = h('b.num', {}, '+0');
-    const accEl = h('b.num', {}, '0%');
+    const xpEl = h('b.num', {}, `+${runner.xp}`);
+    const accEl = h('b.num', {}, `${acc}%`);
+    const met = session.newIds.length;
+    const lessonNote = `You met ${met} new ${met === 1 ? 'sentence' : 'sentences'}. ${acc >= 60
+      ? "Spark will bring each one back just before you're likely to forget it."
+      : 'The ones you missed come back sooner, so they stick.'}`;
     stage = h('div.complete', {},
       deck,
       h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : 'Review complete'),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
-        ? `You learned ${session.newIds.length} new sentences. Spark will bring them back just before you're likely to forget them.`
+        ? lessonNote
         : 'Each sentence was rescheduled from how well you remembered it.'),
       h('div.stats', {},
         h('div.stat', {}, xpEl, h('span', {}, 'XP earned')),
@@ -928,12 +1040,10 @@ function runSession(session, course, index) {
       [...deck.children].reverse().forEach((card, i) => {
         const rest = card.style.transform;
         animate(card, [
-          { opacity: 0, transform: `translateY(48px) rotateX(-14deg) ${rest}` },
+          { opacity: 0, transform: `translateY(16px) ${rest}` },
           { opacity: 1, transform: rest },
-        ], { duration: 420, delay: i * 60, easing: EASE_OUT, fill: 'backwards' });
+        ], { duration: 280, delay: i * 60, easing: EASE_OUT, fill: 'backwards' });
       });
-      countUp(xpEl, runner.xp, { format: (n) => `+${n}` });
-      countUp(accEl, acc, { format: (n) => `${n}%` });
     });
     setProgress(1);
     const note = after > before ? '+1 day' : `+${runner.xp} XP`;
@@ -975,10 +1085,10 @@ function render() {
     return;
   }
   const r = route();
-  const views = { learn: learnView, review: reviewView, explore: exploreView, me: meView };
+  const views = { learn: learnView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
   const view = views[r] ?? learnView;
   mount(shell(views[r] ? r : 'learn', view()));
-  document.title = `${{ learn: 'Learn', review: 'Review', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
+  document.title = `${{ learn: 'Learn', review: 'Review', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
 }
 
 window.addEventListener('hashchange', () => {

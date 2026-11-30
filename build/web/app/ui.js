@@ -46,6 +46,7 @@ const PATHS = {
   star: 'M12 17.3 18.2 21l-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3 7.4 14l-1.6 7L12 17.3Z',
   backspace: 'M22 3H7c-.7 0-1.2.4-1.6.9L0 12l5.4 8.1c.4.5.9.9 1.6.9h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-3 12.6L17.6 17 14 13.4 10.4 17 9 15.6l3.6-3.6L9 8.4 10.4 7 14 10.6 17.6 7 19 8.4 15.4 12l3.6 3.6Z',
   info: 'M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z',
+  send: 'M3 20.5v-6.2L11 12 3 9.7V3.5L21.5 12 3 20.5Z',
   // Unit icons (one consistent family; replaces emoji)
   basics: 'm12.9 15.1-2.5-2.5a17.4 17.4 0 0 0 3.7-6.6H17V4h-7V2H8v2H1v2h11.2A15.8 15.8 0 0 1 9 11.4 15.6 15.6 0 0 1 6.7 8h-2a17.6 17.6 0 0 0 2.9 4.5l-5.1 5L4 19l5-5 3.1 3.1.8-2ZM18.5 10h-2L12 22h2l1.1-3h4.8l1.1 3h2l-4.5-12Zm-2.6 7 1.6-4.3 1.6 4.3h-3.2Z',
   people: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4Zm8 0c-.3 0-.7 0-1.1.1 1.2.9 2.1 2.1 2.1 3.9v3h7v-3c0-2.7-5.3-4-8-4Z',
@@ -67,6 +68,34 @@ export const unitIcon = (unitId) => {
   const key = String(unitId).split('_').slice(1).join('_');
   return key in PATHS ? key : 'conversation';
 };
+
+/**
+ * The Spark Lingo mark ("Script burst"): eight strokes, each in a course
+ * accent. Colours come from --burst-1..8 so dark mode uses the lighter set.
+ * Geometry is shared with scripts/make_icons.py (BURST there).
+ */
+export const BURST = [
+  [50, 34, 50, 6], [61.3, 38.7, 74, 26], [66, 50, 94, 50], [61.3, 61.3, 74, 74],
+  [50, 66, 50, 94], [38.7, 61.3, 26, 74], [34, 50, 6, 50], [38.7, 38.7, 26, 26],
+];
+export function brandMark(size = 30, strokeWidth = 11) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'burst');
+  BURST.forEach(([x1, y1, x2, y2], i) => {
+    const l = document.createElementNS(ns, 'line');
+    for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v);
+    l.setAttribute('stroke', `var(--burst-${i + 1})`);
+    l.setAttribute('stroke-width', strokeWidth);
+    l.setAttribute('stroke-linecap', 'round');
+    svg.append(l);
+  });
+  return svg;
+}
 
 export function icon(name, size = 22, label) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -135,7 +164,7 @@ export function onBack(fn) {
 }
 
 /** Accessible modal dialog using <dialog>. Resolves with the value passed to close(). */
-export function modal(build, { label = 'Dialog', className = '' } = {}) {
+export function modal(build, { label = 'Dialog', className = '', onOpen } = {}) {
   return new Promise((resolve) => {
     const dlg = h('dialog.sheet', { 'aria-label': label, class: className });
     let release = () => {};
@@ -162,6 +191,7 @@ export function modal(build, { label = 'Dialog', className = '' } = {}) {
     document.body.append(dlg);
     dlg.showModal();
     release = onBack(() => close(undefined));
+    onOpen?.(dlg);
     animate(dlg, sheetMode()
       ? [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }]
       : [{ transform: 'scale(0.96)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: DUR.panel });

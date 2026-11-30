@@ -87,9 +87,94 @@ function provide a local, fail-closed entitlement scaffold. They are not
 deployment or billing proof. Billing remains disabled until a separate staging
 RevenueCat webhook has HMAC/authorization secrets, a narrow environment/app
 allow-list, lifecycle tests, account-recovery tests, and explicit approval.
-The current AI quota function does **not** grant premium limits from this
-ledger; do not advertise premium server-side AI benefits until the owning
-function has been changed and tested to read the verified entitlement.
+The historical actions (chat, score, transcribe) do **not** grant premium
+limits from this ledger. Only the Sparky tutor actions below read the verified
+`spark_premium` entitlement (migration 019); do not advertise premium benefits
+for any other action.
+
+## Sparky tutor (converse, speak, assess)
+
+Three `sparky-ai` actions back the Sparky tutor. All are `POST
+/functions/v1/sparky-ai?action=<name>` and reuse the same sign-in (anonymous
+users denied), runtime switch, consent gate, quota reserve/mark/complete/release
+lifecycle, CORS allow-list and error envelope
+(`{error, code, request_id}`) as the older actions. Provider configuration is
+resolved before quota is reserved, so missing secrets fail closed with
+`503 configuration_error` and consume nothing.
+
+| Action | Consent document | Provider | Request | Response |
+|---|---|---|---|---|
+| `converse` | `ai_processing` | Claude (Anthropic SDK, `anthropic.ts`) | JSON `{targetLanguage, messages:[{role,content}] (1-20, last is user), mode: free_chat\|roleplay\|pronunciation, scenario?: cafe\|directions\|meeting\|free, register: formal\|casual, dialect?, knownSentences: string[] (<=40, <=200 chars)}` | JSON `{reply, register, correction: null\|{said, natural, why, error_class}, new_word: null\|{word, gloss}, suggestions: string[] (<=3), allowance: {used, limit, resets_at}\|null}` |
+| `speak` | `voice_processing` | Azure Speech neural TTS | JSON `{targetLanguage, text (<=600), register?}` | `audio/mpeg` (24 kHz mono MP3). Allowance in `X-Sparky-Allowance-Used`, `-Limit`, `-Resets-At` headers (exposed to allowed browser origins). |
+| `assess` | `voice_processing` | Azure pronunciation assessment (short-audio REST) | multipart `{file: WAV PCM 16 kHz mono 16-bit <=30 s, referenceText (<=600), targetLanguage}` | JSON `{supported:true, source:"azure-pronunciation-assessment", recognized, accuracy, fluency, completeness, prosody\|null, words:[{word, accuracy, error_type}], allowance}`; Filipino returns `{supported:false}` without calling Azure or using allowance. |
+
+Notes:
+
+- `error_class` is always one of `ERROR_CLASSES` in `error_patterns.ts`.
+  Corrections feed `record_learner_error_pattern` (rubric `chat`) and
+  `record_learner_correction_item` (`source_action = 'converse'`), so they
+  appear in the existing `report` action. The learner's own wrong words are
+  not stored, only Claude's natural form.
+- Claude requests use structured outputs (JSON schema), a cached
+  language-agnostic system prompt, `effort: "low"`, and server-side refusal
+  fallback (`server-side-fallback-2026-07-01`, `fallbacks: "default"`). A
+  refusal after the fallback chain returns `422 tutor_declined` with a friendly
+  message; a truncated reply returns `502 invalid_ai_response`.
+- Voices (checked against Microsoft's language-support list on 2026-11-29):
+  es-ES Elvira, fr-FR Denise, de-DE Katja, it-IT Elsa, pt-BR Francisca,
+  ar-SA Zariyah, ja-JP Nanami, zh-CN Xiaoxiao, ko-KR SunHi, ru-RU Svetlana,
+  hi-IN Swara, th-TH Premwadee, ms-MY Yasmin, fil-PH Blessica, en-US Jenny
+  (all `*Neural`). Pronunciation assessment covers 14 of the 15 locales (no
+  fil-PH). Prosody is scored only for en-US, the only locale Microsoft
+  documents for it; other locales return `prosody: null`.
+- Other errors: `400 unsupported_language`, `400 invalid_audio`,
+  `422 no_speech_recognized`, `429 quota_exceeded` (with `Retry-After` to the
+  next UTC midnight).
+
+Secrets (hosted Edge Function secrets, never in a client build):
+
+| Secret | Used by | Notes |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | converse | Required. |
+| `ANTHROPIC_CHAT_MODEL` | converse | Required, no default. Recommended: `claude-opus-5-5`. |
+| `AZURE_SPEECH_KEY` | speak, assess | Required. |
+| `AZURE_SPEECH_REGION` | speak, assess | Plain region token, e.g. `westeurope`. |
+
+`AI_PROVIDER=anthropic` is rejected on purpose: Claude is only used by
+`converse`, never through the OpenAI-compatible chat/score/transcribe path,
+whose STT routing (`AI_STT_PROVIDER`) is unchanged.
+
+Daily allowance (migration `019_sparky_daily_allowance.sql`, UTC day):
+
+| Action | Free | Premium (`spark_premium`) | Override columns on `ai_runtime_controls` |
+|---|---|---|---|
+| converse | 15 | 200 | `converse_free_daily`, `converse_premium_daily` |
+| speak | 30 | 400 | `speak_free_daily`, `speak_premium_daily` |
+| assess | 10 | 100 | `assess_free_daily`, `assess_premium_daily` |
+
+NULL override = default. Premium uses `has_active_billing_entitlement_for_user`,
+a service-role-only twin of `has_active_billing_entitlement` that takes the
+verified user ID (the original reads `auth.uid()`, which is empty inside the
+service-role quota RPCs). The hourly global ceiling still applies and is
+seeded at 0 for the three new actions, so traffic stays off until an operator
+runs, for example:
+
+```sql
+select * from public.set_ai_global_request_ceiling('converse', 500, 'CHG-123');
+select * from public.set_ai_global_request_ceiling('speak', 1000, 'CHG-123');
+select * from public.set_ai_global_request_ceiling('assess', 300, 'CHG-123');
+```
+
+Migration 019 also registers `ai_processing` and `voice_processing` version
+`2.0.0` (`/legal/ai-notice.html`, `/legal/voice-notice.html` on the hosted
+site) as **inactive** rows. Activating them (and retiring the current active
+version) is a product-owner step after the notice text is approved; until
+then the consent gate keeps using the active version.
+
+The function's `deno.json` sets `nodeModulesDir: "none"` so the pinned
+`npm:@anthropic-ai/sdk` import resolves from the Deno cache even though the
+repository root has a `package.json`; run local checks with
+`deno check --node-modules-dir=none` from the repo root.
 
 ## AI runtime control and operational telemetry
 

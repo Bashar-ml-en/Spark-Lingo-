@@ -7,12 +7,12 @@ export const defaultState = () => ({
   v: 2,
   lang: null,
   onboarded: false,
-  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true },
+  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true, haptics: true, sparkyVoice: true },
   courses: {},
   activity: {}, // 'YYYY-MM-DD' -> xp earned that day
 });
 
-export const emptyProgress = () => ({ cards: {}, lessonsDone: [], started: Date.now() });
+export const emptyProgress = () => ({ cards: {}, customCards: {}, lessonsDone: [], started: Date.now() });
 
 export function dayKey(ts = Date.now()) {
   const d = new Date(ts);

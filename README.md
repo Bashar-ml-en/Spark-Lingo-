@@ -24,6 +24,25 @@ courses). Learner progress is stored locally in the browser.
 See [`docs/AUDIT_2026-11.md`](docs/AUDIT_2026-11.md) for the audit and the
 reasoning behind this design.
 
+### Sparky (AI conversation partner)
+
+Sparky is optional and needs a server: the client (`app/sparky.js`,
+`app/sparky-api.js`, `app/auth.js`, `app/recorder.js`) talks to the
+`sparky-ai` Supabase Edge Function, which calls Claude for replies and Azure
+Speech for voice and pronunciation. Provider keys live only in Edge Function
+secrets. Build the web app with the public project values to enable it:
+
+```text
+SPARKY_SUPABASE_URL=https://<project>.supabase.co SPARKY_SUPABASE_ANON_KEY=<anon key> npm run build
+```
+
+Without them the Sparky tab says it is not available and the app makes no
+requests outside its own origin. For local UI work, `node scripts/mock_sparky.mjs`
+emulates the API contract (sign-in code `123456`; canned test replies, not AI).
+Sparky discloses that it is an AI, asks for consent before sending anything,
+shows the real daily allowance, and labels pronunciation scores as Azure
+estimates; `tests/honesty.test.mjs` enforces this.
+
 ### Android
 
 The same app runs on Android in two ways:

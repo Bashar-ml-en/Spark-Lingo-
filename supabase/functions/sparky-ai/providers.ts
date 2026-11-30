@@ -37,6 +37,15 @@
  * the transcribe action to a dedicated server (for example a self-hosted
  * faster-whisper/Speaches instance) configured with AI_STT_BASE_URL,
  * AI_STT_MODEL, and optionally AI_STT_API_KEY. Chat is unaffected.
+ *
+ * Non-OpenAI-compatible providers used only by the Sparky tutor actions:
+ * - kind "anthropic" (Claude, chat only) serves the `converse` action via the
+ *   official Anthropic SDK in anthropic.ts, configured with ANTHROPIC_API_KEY
+ *   and ANTHROPIC_CHAT_MODEL (required, no default; recommended value
+ *   `claude-opus-5-5`). It never rides the OpenAI-compatible wire path, so
+ *   `AI_PROVIDER=anthropic` is rejected for chat/score/transcribe.
+ * - Azure Speech (`speak` TTS and `assess` pronunciation assessment) uses
+ *   AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.
  */
 
 import { HttpError } from "./errors.ts";
@@ -120,6 +129,10 @@ function resolveKind(): "openai" | "dashscope" | "openai_compatible" {
   if (raw === "" || raw === "openai") return "openai";
   if (raw === "dashscope") return "dashscope";
   if (raw === "openai_compatible") return "openai_compatible";
+  // "anthropic" is deliberately NOT an OpenAI-compatible kind: Claude is
+  // reached only through anthropic.ts for the converse action. Selecting it
+  // here would send Anthropic credentials down the OpenAI wire path, so it
+  // fails closed like any other unknown name.
   // An unknown provider name fails closed rather than falling back to a
   // default endpoint that may not be approved or budgeted.
   throw configurationError();
@@ -224,4 +237,48 @@ export function resolveFallbackChatProvider(): ProviderConfig | null {
     // A malformed fallback configuration must never break the primary path.
     return null;
   }
+}
+
+/**
+ * Claude (Anthropic) chat provider for the `converse` action. Kept separate
+ * from ProviderConfig on purpose: there is no base URL to override and no
+ * OpenAI-compatible endpoint. Both values are required; the model is pinned
+ * by configuration with no default (recommended: `claude-opus-5-5`).
+ */
+export type AnthropicProviderConfig = {
+  kind: "anthropic";
+  /** Anthropic API key. Never logged or returned. */
+  apiKey: string;
+  /** Pinned Claude model ID from ANTHROPIC_CHAT_MODEL. */
+  model: string;
+};
+
+export function resolveAnthropicChatProvider(): AnthropicProviderConfig {
+  const apiKey = configuredValue("ANTHROPIC_API_KEY");
+  const model = configuredValue("ANTHROPIC_CHAT_MODEL");
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$/.test(model)) {
+    throw configurationError();
+  }
+  return { kind: "anthropic", apiKey, model };
+}
+
+/**
+ * Azure Speech configuration for `speak` (neural TTS) and `assess`
+ * (pronunciation assessment). The region is interpolated into a hostname,
+ * so it is restricted to Azure's lowercase region token shape (for example
+ * "westeurope"); anything else fails closed instead of redirecting the key
+ * to an attacker-chosen host.
+ */
+export type AzureSpeechConfig = {
+  key: string;
+  region: string;
+};
+
+export function resolveAzureSpeechConfig(): AzureSpeechConfig {
+  const key = configuredValue("AZURE_SPEECH_KEY");
+  const region = configuredValue("AZURE_SPEECH_REGION").toLowerCase();
+  if (!/^[a-z0-9]{2,40}$/.test(region)) {
+    throw configurationError();
+  }
+  return { key, region };
 }

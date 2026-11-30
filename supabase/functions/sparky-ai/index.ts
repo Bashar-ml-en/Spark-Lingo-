@@ -5,10 +5,21 @@ import { persistChatTurn, recentChatMessages } from "./chat_sessions.ts";
 import {
   configuredValue,
   providerHeaders,
+  resolveAnthropicChatProvider,
+  resolveAzureSpeechConfig,
   resolveFallbackChatProvider,
   resolveProviderForAction,
   type ProviderConfig,
 } from "./providers.ts";
+import { claudeTurn, type LearnerContext, type TutorTurn } from "./anthropic.ts";
+import {
+  assertAssessableWav,
+  assessPronunciation,
+  courseLocale,
+  MAX_ASSESS_FILE_BYTES,
+  PRONUNCIATION_LOCALES,
+  synthesizeSpeech,
+} from "./azure_speech.ts";
 import {
   FOCUS_MARKER_HOLDBACK,
   extractFocusMarker,
@@ -18,6 +29,7 @@ import {
   topErrorPatterns,
 } from "./error_patterns.ts";
 import {
+  persistConverseCorrection,
   persistCorrectionItem,
   recentCorrectionItems,
 } from "./correction_items.ts";
@@ -31,7 +43,21 @@ const MAX_MESSAGE_CHARACTERS = 2_000;
 const MAX_HISTORY_CHARACTERS = 16_000;
 const MAX_SCORE_RESPONSE_CHARACTERS = 6_000;
 
-type Action = "chat" | "score" | "transcribe" | "history" | "report";
+type Action =
+  | "chat"
+  | "score"
+  | "transcribe"
+  | "history"
+  | "report"
+  | "converse"
+  | "speak"
+  | "assess";
+/** Sparky tutor actions on the daily allowance (migration 019). */
+type SparkyAction = "converse" | "speak" | "assess";
+const MAX_SPEAK_CHARACTERS = 600;
+const MAX_KNOWN_SENTENCES = 40;
+const MAX_KNOWN_SENTENCE_CHARACTERS = 200;
+const MAX_ASSESS_REQUEST_BYTES = MAX_ASSESS_FILE_BYTES + 64 * 1024;
 type ChatRole = "user" | "assistant";
 type ChatMessage = { role: ChatRole; content: string };
 type OpenAIMessage = { role: "system" | ChatRole; content: string };
@@ -213,7 +239,9 @@ async function assertAiRuntimeEnabled(
 }
 
 function consentDocumentKey(action: Action): "ai_processing" | "voice_processing" {
-  return action === "transcribe" ? "voice_processing" : "ai_processing";
+  return action === "transcribe" || action === "speak" || action === "assess"
+    ? "voice_processing"
+    : "ai_processing";
 }
 
 /**
@@ -332,7 +360,8 @@ function getAction(req: Request): Action {
   if (
     value === "chat" || value === "score" ||
     value === "transcribe" || value === "history" ||
-    value === "report"
+    value === "report" || value === "converse" ||
+    value === "speak" || value === "assess"
   ) {
     return value;
   }
@@ -455,10 +484,13 @@ async function reserveQuota(
     const retryAfter = typeof reservation.retry_after_seconds === "number"
       ? Math.max(1, Math.ceil(reservation.retry_after_seconds))
       : 60;
+    const daily = action === "converse" || action === "speak" || action === "assess";
     throw new HttpError(
       429,
       "quota_exceeded",
-      "You have reached this hour's AI practice limit. Please try again later.",
+      daily
+        ? "You have used today's Sparky allowance. It resets tomorrow."
+        : "You have reached this hour's AI practice limit. Please try again later.",
       { "Retry-After": String(retryAfter) },
     );
   }
@@ -1265,6 +1297,24 @@ serve(async (req) => {
 
     await assertAiRuntimeEnabled(client, action, requestId);
     await assertAiProcessingConsent(client, action, requestId);
+    if (action === "converse" || action === "speak" || action === "assess") {
+      const sparkyResponse = await handleSparkyAction(
+        req,
+        action,
+        authenticated.userId,
+        requestId,
+        cors,
+      );
+      emitOperationalEvent({
+        event: "ai_request_completed",
+        request_id: requestId,
+        action,
+        outcome: "success",
+        status: 200,
+        latency_ms: Date.now() - startedAt,
+      });
+      return sparkyResponse;
+    }
     const request = await boundedRequest(
       req,
       action === "transcribe" ? MAX_AUDIO_REQUEST_BYTES : MAX_JSON_BODY_BYTES,
@@ -1571,3 +1621,304 @@ serve(async (req) => {
     );
   }
 });
+
+// ---------------------------------------------------------------------------
+// Sparky tutor actions: converse (Claude), speak (Azure TTS), assess (Azure
+// pronunciation assessment). Each one reuses the same authentication,
+// runtime switch, consent gate, quota reserve/mark/complete/release
+// lifecycle, CORS and error envelope as the historical actions. Provider
+// configuration is resolved BEFORE the quota reservation so a missing key
+// fails closed with 503 configuration_error without consuming allowance.
+// ---------------------------------------------------------------------------
+
+const converseModes = ["free_chat", "roleplay", "pronunciation"] as const;
+type ConverseMode = (typeof converseModes)[number];
+const converseScenarios = ["cafe", "directions", "meeting", "free"] as const;
+type ConverseScenario = (typeof converseScenarios)[number];
+type TurnRegisterValue = "formal" | "casual";
+
+function enumValue<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  field: string,
+): T {
+  if (typeof value === "string" && (allowed as readonly string[]).includes(value)) {
+    return value as T;
+  }
+  throw new HttpError(400, "invalid_request", `${field} must be one of: ${allowed.join(", ")}.`);
+}
+
+function optionalRegister(value: unknown, fallback: TurnRegisterValue): TurnRegisterValue {
+  if (value === undefined || value === null) return fallback;
+  return enumValue(value, ["formal", "casual"] as const, "register");
+}
+
+function knownSentences(body: JsonRecord): string[] {
+  const raw = body.knownSentences;
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_KNOWN_SENTENCES) {
+    throw new HttpError(400, "invalid_request", "knownSentences must contain at most 40 items.");
+  }
+  return raw.map((item) => requiredText(item, "known sentence", MAX_KNOWN_SENTENCE_CHARACTERS));
+}
+
+function optionalDialect(value: unknown): string | null {
+  if (value === undefined || value === null || value === "") return null;
+  const dialect = requiredText(value, "dialect", 48);
+  // Short label only ("Mexican Spanish", "es-MX", "Egyptian Arabic").
+  if (!/^[\p{L}\p{M}0-9 ()'.,-]+$/u.test(dialect)) {
+    throw new HttpError(400, "invalid_request", "dialect must be a short label.");
+  }
+  return dialect;
+}
+
+function providerFailureEmitter(requestId: string, action: Action) {
+  return (failure: { code?: string; upstream_status?: number }): void => {
+    emitOperationalEvent({
+      event: "ai_provider_failure",
+      request_id: requestId,
+      action,
+      code: failure.code,
+      upstream_status: failure.upstream_status,
+    });
+  };
+}
+
+type Allowance = { used: number; limit: number; resets_at: string };
+
+/**
+ * Read-only allowance snapshot after the request is accounted for. Best
+ * effort: a ledger hiccup returns null instead of failing a turn the learner
+ * has already been charged for.
+ */
+async function sparkyAllowance(
+  quotaClient: SupabaseClient,
+  userId: string,
+  action: SparkyAction,
+  requestId: string,
+): Promise<Allowance | null> {
+  try {
+    const { data, error } = await quotaClient.rpc("sparky_daily_allowance_for_user", {
+      p_user_id: userId,
+      p_action: action,
+    });
+    const row = Array.isArray(data) ? data[0] : data;
+    if (
+      error || !isRecord(row) || typeof row.used !== "number" ||
+      typeof row.daily_limit !== "number" || typeof row.resets_at !== "string"
+    ) {
+      emitOperationalEvent({
+        event: "ai_quota_operation_failure",
+        request_id: requestId,
+        action,
+        code: error?.code ?? "allowance_shape_unknown",
+        operation: "read",
+      });
+      return null;
+    }
+    return {
+      used: row.used,
+      limit: row.daily_limit,
+      resets_at: new Date(row.resets_at).toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function handleConverse(
+  req: Request,
+  userId: string,
+  requestId: string,
+  cors: Record<string, string>,
+): Promise<Response> {
+  const request = await boundedRequest(req, MAX_JSON_BODY_BYTES);
+  const body = await parseJsonBody(request);
+  const language = targetLanguage(body);
+  const locale = courseLocale(language);
+  const history = chatHistory(body);
+  if (history[history.length - 1].role !== "user") {
+    throw new HttpError(400, "invalid_request", "The last message must be from the learner.");
+  }
+  const mode = enumValue<ConverseMode>(body.mode, converseModes, "mode");
+  const scenario: ConverseScenario | null = body.scenario === undefined || body.scenario === null
+    ? null
+    : enumValue<ConverseScenario>(body.scenario, converseScenarios, "scenario");
+  const register = enumValue<TurnRegisterValue>(body.register, ["formal", "casual"], "register");
+  const dialect = optionalDialect(body.dialect);
+  const sentences = knownSentences(body);
+
+  const provider = resolveAnthropicChatProvider();
+  const quotaClient = createServerQuotaClient();
+  // Best-effort personalisation; both degrade to empty/null, never block.
+  const [focusPatterns, level] = await Promise.all([
+    topErrorPatterns(quotaClient, userId, language, requestId, emitOperationalEvent),
+    learnerCefrLevel(quotaClient, userId),
+  ]);
+  const context: LearnerContext = {
+    locale,
+    mode,
+    scenario,
+    register,
+    dialect,
+    level,
+    focusAreas: focusPatterns.map((pattern) => pattern.error_class),
+    knownSentences: sentences,
+  };
+
+  const turn: TutorTurn = await withQuotaReservation(
+    quotaClient,
+    userId,
+    "converse",
+    requestId,
+    async (markProviderSubmission) => {
+      // Keep the marker immediately before the SDK call (same boundary as
+      // providerFetch): anything after this point consumes allowance.
+      await markProviderSubmission();
+      return await claudeTurn({
+        context,
+        messages: history,
+        model: provider.model,
+        apiKey: provider.apiKey,
+        onFailure: providerFailureEmitter(requestId, "converse"),
+      });
+    },
+  );
+
+  // Durable memory and pedagogy; all helpers degrade silently.
+  const lastUserTurn = history[history.length - 1].content;
+  await persistChatTurn(quotaClient, userId, language, lastUserTurn, turn.reply, requestId, emitOperationalEvent);
+  if (turn.correction) {
+    await persistChatErrorPatterns(
+      quotaClient,
+      userId,
+      language,
+      [turn.correction.error_class],
+      requestId,
+      emitOperationalEvent,
+    );
+    await persistConverseCorrection(
+      quotaClient,
+      userId,
+      language,
+      turn.correction,
+      requestId,
+      emitOperationalEvent,
+    );
+  }
+
+  const allowance = await sparkyAllowance(quotaClient, userId, "converse", requestId);
+  return jsonResponse({ ...turn, allowance }, 200, cors);
+}
+
+async function handleSpeak(
+  req: Request,
+  userId: string,
+  requestId: string,
+  cors: Record<string, string>,
+): Promise<Response> {
+  const request = await boundedRequest(req, MAX_JSON_BODY_BYTES);
+  const body = await parseJsonBody(request);
+  const locale = courseLocale(targetLanguage(body));
+  const text = requiredText(body.text, "text", MAX_SPEAK_CHARACTERS);
+  // Accepted for contract symmetry; the vetted voices have no per-register
+  // style, and the wording itself already carries the register.
+  optionalRegister(body.register, "casual");
+
+  const config = resolveAzureSpeechConfig();
+  const quotaClient = createServerQuotaClient();
+  const audio = await withQuotaReservation(
+    quotaClient,
+    userId,
+    "speak",
+    requestId,
+    (markProviderSubmission) =>
+      synthesizeSpeech(config, locale, text, markProviderSubmission, providerFailureEmitter(requestId, "speak")),
+  );
+  const allowance = await sparkyAllowance(quotaClient, userId, "speak", requestId);
+  const headers: Record<string, string> = {
+    ...cors,
+    "Content-Type": "audio/mpeg",
+    "Cache-Control": "no-store",
+  };
+  if (allowance) {
+    // Binary body, so the allowance travels in headers for this action.
+    headers["X-Sparky-Allowance-Used"] = String(allowance.used);
+    headers["X-Sparky-Allowance-Limit"] = String(allowance.limit);
+    headers["X-Sparky-Allowance-Resets-At"] = allowance.resets_at;
+    if (cors["Access-Control-Allow-Origin"]) {
+      headers["Access-Control-Expose-Headers"] =
+        "X-Sparky-Allowance-Used, X-Sparky-Allowance-Limit, X-Sparky-Allowance-Resets-At";
+    }
+  }
+  return new Response(audio, { status: 200, headers });
+}
+
+async function handleAssess(
+  req: Request,
+  userId: string,
+  requestId: string,
+  cors: Record<string, string>,
+): Promise<Response> {
+  const request = await boundedRequest(req, MAX_ASSESS_REQUEST_BYTES);
+  const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+  if (!contentType.startsWith("multipart/form-data")) {
+    throw new HttpError(415, "unsupported_media_type", "Audio must be sent as multipart form data.");
+  }
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    throw new HttpError(400, "invalid_audio", "The audio upload could not be read.");
+  }
+  const fields: JsonRecord = {
+    targetLanguage: formData.get("targetLanguage"),
+    referenceText: formData.get("referenceText"),
+  };
+  const locale = courseLocale(targetLanguage(fields));
+  const referenceText = requiredText(fields.referenceText, "referenceText", MAX_SPEAK_CHARACTERS);
+
+  if (!PRONUNCIATION_LOCALES.has(locale)) {
+    // Honest answer (e.g. Filipino): no Azure call, no allowance consumed.
+    return jsonResponse({ supported: false }, 200, cors);
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size <= 0 || file.size > MAX_ASSESS_FILE_BYTES) {
+    throw new HttpError(400, "invalid_audio", "Record a 16 kHz mono WAV clip no longer than 30 seconds.");
+  }
+  const wav = await file.arrayBuffer();
+  assertAssessableWav(wav);
+
+  const config = resolveAzureSpeechConfig();
+  const quotaClient = createServerQuotaClient();
+  const result = await withQuotaReservation(
+    quotaClient,
+    userId,
+    "assess",
+    requestId,
+    (markProviderSubmission) =>
+      assessPronunciation(
+        config,
+        locale,
+        referenceText,
+        wav,
+        markProviderSubmission,
+        providerFailureEmitter(requestId, "assess"),
+      ),
+  );
+  const allowance = await sparkyAllowance(quotaClient, userId, "assess", requestId);
+  return jsonResponse({ ...result, allowance }, 200, cors);
+}
+
+function handleSparkyAction(
+  req: Request,
+  action: SparkyAction,
+  userId: string,
+  requestId: string,
+  cors: Record<string, string>,
+): Promise<Response> {
+  if (action === "converse") return handleConverse(req, userId, requestId, cors);
+  if (action === "speak") return handleSpeak(req, userId, requestId, cors);
+  return handleAssess(req, userId, requestId, cors);
+}

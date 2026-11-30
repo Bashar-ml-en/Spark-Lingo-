@@ -43,7 +43,9 @@ test('core text colours reach AA on their surfaces', () => {
 test('motion discipline: no transition: all, no infinite loops on UI', () => {
   assert.doesNotMatch(css, /transition:\s*all/);
   const infinite = [...css.matchAll(/animation:[^;]*infinite/g)].map((m) => m[0]);
-  assert.deepEqual(infinite.filter((a) => !/shimmer/.test(a)), [], 'only the loading skeleton may loop');
+  // Allowed loops: the loading skeleton, and Sparky's breathing/thinking, which
+  // only run while that state is real (idle on screen / request pending).
+  assert.deepEqual(infinite.filter((a) => !/shimmer|sparky-breathe|sparky-think/.test(a)), [], 'unexpected looping animation');
 });
 
 test('no stock defaults: no tracked all-caps labels', () => {
@@ -70,4 +72,51 @@ test('reduced motion keeps fades and drops movement', () => {
 
 test('FLIP delta is the inverse of the move', () => {
   assert.deepEqual(flipDelta({ left: 10, top: 200 }, { left: 40, top: 80 }), { dx: -30, dy: 120 });
+});
+
+// ---------- Rules added by the 2026-11-30 design review ----------
+// (docs/DESIGN_REVIEW_2026-11-30.md: Impeccable, frontend-design, Emil Kowalski)
+
+const appJs = ['main.js', 'sparky.js', 'ui.js', 'motion.js']
+  .map((f) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')).join('\n');
+
+test('no kicker or eyebrow labels above headings (Impeccable ban)', () => {
+  assert.doesNotMatch(css, /\.eyebrow\b/);
+  // The exercise type lives in the session header (an empty span.kind filled
+  // by setKind); a span.kind/eyebrow rendered with text inside a stage is a kicker.
+  assert.doesNotMatch(appJs, /h\('span\.(eyebrow|kind)',/);
+});
+
+test('radius and gap values come from the token scales', () => {
+  const radii = [...css.matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.deepEqual(radii.filter((r) => !/^(?:var\(--r[\w-]*\)\s*|50%\s*|0\s*|inherit\s*)+$/.test(r)), [], 'literal border-radius');
+  const gaps = [...css.matchAll(/\bgap:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  assert.deepEqual(gaps.filter((g) => !/^(?:var\(--space-\d\)\s*|0\s*)+$/.test(g)), [], 'literal gap');
+});
+
+test('UI motion stays at or under 300 ms and never eases in', () => {
+  // CSS: every ms duration on a transition or animation (tokens included).
+  const cssMs = [...css.matchAll(/(?:transition|animation)[^;]*?(\d+)ms/g)].map((m) => Number(m[1]));
+  const tokens = [...css.matchAll(/--d-[\w-]+:\s*(\d+)ms/g)].map((m) => Number(m[1]));
+  assert.deepEqual([...cssMs, ...tokens].filter((ms) => ms > 300), []);
+  // WAAPI calls in the app scripts.
+  const jsMs = [...appJs.matchAll(/duration:\s*(\d+)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(jsMs.filter((ms) => ms > 300), []);
+  // ease-in is never right for UI (ease-in-out is fine).
+  assert.doesNotMatch(css + appJs, /ease-in(?!-out)\b/);
+  // Second-long loops are only allowed for the named exceptions above.
+  const longLoops = [...css.matchAll(/animation:\s*([\w-]+)\s+[\d.]+s/g)].map((m) => m[1]);
+  assert.deepEqual(longLoops.filter((n) => !/^(shimmer|sparky-breathe|sparky-think)$/.test(n)), []);
+});
+
+test('the one long animation is the script-writing moment', async () => {
+  const { DUR } = await import('../app/motion.js');
+  assert.ok(DUR.moment <= 800, 'writing moment stays under 0.8 s');
+  // Only writeScript may use it.
+  const uses = [...appJs.matchAll(/DUR\.moment/g)].length;
+  assert.equal(uses, 1);
+});
+
+test('the completion screen does not overstate what was learned', () => {
+  assert.doesNotMatch(appJs, /You learned \$\{/);
 });

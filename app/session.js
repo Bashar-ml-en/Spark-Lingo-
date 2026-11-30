@@ -211,6 +211,43 @@ export class SessionRunner {
   }
 }
 
+/** Sentences saved from Sparky corrections live in progress.customCards and
+ * are reviewed alongside course cards. Merge them into the course index. */
+export function mergeCustomCards(index, progress) {
+  for (const [id, c] of Object.entries(progress?.customCards ?? {})) {
+    if (!index.cards.has(id)) index.cards.set(id, { id, t: c.t, g: c.g, lessonId: null, unitId: 'sparky', custom: true });
+  }
+  return index;
+}
+
+/** Stable id for a saved sentence. */
+export function customCardId(code, text) {
+  let h1 = 0x811c9dc5;
+  for (const ch of `${code}:${text}`) h1 = Math.imul(h1 ^ ch.codePointAt(0), 16777619) >>> 0;
+  return `sp_${code}_${h1.toString(36)}`;
+}
+
+/**
+ * Save a sentence as a review card. It enters learning straight away (first
+ * review in about 10 minutes), like a sentence you got wrong in a lesson.
+ * Returns { progress, id, added } without mutating the input.
+ */
+export function addCustomCard(progress, code, { t, g }, now = Date.now()) {
+  const text = String(t ?? '').trim().slice(0, 200);
+  if (!text) return { progress, id: null, added: false };
+  const id = customCardId(code, text);
+  if (progress.customCards?.[id]) return { progress, id, added: false };
+  return {
+    id,
+    added: true,
+    progress: {
+      ...progress,
+      customCards: { ...(progress.customCards ?? {}), [id]: { t: text, g: String(g ?? '').slice(0, 300), source: 'sparky', created: now } },
+      cards: { ...progress.cards, [id]: schedule(newCard(), Rating.Again, now) },
+    },
+  };
+}
+
 /** Counts of cards by maturity, and reviews due per day for the next `days` days. */
 export function deckStats(progress, now = Date.now(), days = 7) {
   const counts = { new: 0, learning: 0, young: 0, mature: 0 };

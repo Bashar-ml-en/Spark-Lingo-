@@ -12,7 +12,11 @@
 
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { HttpError } from "./errors.ts";
-import { resolveProviderForAction } from "./providers.ts";
+import {
+  resolveAnthropicChatProvider,
+  resolveAzureSpeechConfig,
+  resolveProviderForAction,
+} from "./providers.ts";
 
 const ALL_KEYS = [
   "AI_PROVIDER",
@@ -30,6 +34,10 @@ const ALL_KEYS = [
   "DASHSCOPE_API_KEY",
   "DASHSCOPE_CHAT_MODEL",
   "DASHSCOPE_TRANSCRIPTION_MODEL",
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_CHAT_MODEL",
+  "AZURE_SPEECH_KEY",
+  "AZURE_SPEECH_REGION",
 ];
 
 function clearEnv(): void {
@@ -203,5 +211,82 @@ Deno.test("unknown AI_STT_PROVIDER value fails closed", async () => {
   Deno.env.set("OPENAI_API_KEY", "test-openai-key");
   Deno.env.set("AI_STT_PROVIDER", "something-else");
   await expectConfigurationError(() => resolveProviderForAction("transcribe"));
+  clearEnv();
+});
+
+Deno.test("anthropic chat provider resolves key and pinned model from env", () => {
+  clearEnv();
+  Deno.env.set("ANTHROPIC_API_KEY", "test-anthropic-key");
+  Deno.env.set("ANTHROPIC_CHAT_MODEL", "claude-opus-5-5");
+  const config = resolveAnthropicChatProvider();
+  assertEquals(config.kind, "anthropic");
+  assertEquals(config.apiKey, "test-anthropic-key");
+  assertEquals(config.model, "claude-opus-5-5");
+  clearEnv();
+});
+
+Deno.test("anthropic provider has no default model and fails closed", async () => {
+  clearEnv();
+  Deno.env.set("ANTHROPIC_API_KEY", "test-anthropic-key");
+  await expectConfigurationError(() => resolveAnthropicChatProvider());
+  clearEnv();
+});
+
+Deno.test("anthropic provider without a key fails closed", async () => {
+  clearEnv();
+  Deno.env.set("ANTHROPIC_CHAT_MODEL", "claude-opus-5-5");
+  await expectConfigurationError(() => resolveAnthropicChatProvider());
+  clearEnv();
+});
+
+Deno.test("anthropic provider rejects a malformed model name", async () => {
+  clearEnv();
+  Deno.env.set("ANTHROPIC_API_KEY", "test-anthropic-key");
+  Deno.env.set("ANTHROPIC_CHAT_MODEL", "claude opus; drop");
+  await expectConfigurationError(() => resolveAnthropicChatProvider());
+  clearEnv();
+});
+
+Deno.test("AI_PROVIDER=anthropic never reaches the OpenAI-compatible path", async () => {
+  clearEnv();
+  Deno.env.set("AI_PROVIDER", "anthropic");
+  Deno.env.set("ANTHROPIC_API_KEY", "test-anthropic-key");
+  Deno.env.set("ANTHROPIC_CHAT_MODEL", "claude-opus-5-5");
+  await expectConfigurationError(() => resolveProviderForAction("chat"));
+  await expectConfigurationError(() => resolveProviderForAction("transcribe"));
+  clearEnv();
+});
+
+Deno.test("anthropic chat does not change transcription routing", () => {
+  clearEnv();
+  Deno.env.set("ANTHROPIC_API_KEY", "test-anthropic-key");
+  Deno.env.set("ANTHROPIC_CHAT_MODEL", "claude-opus-5-5");
+  Deno.env.set("OPENAI_API_KEY", "test-openai-key");
+  Deno.env.set("AI_STT_PROVIDER", "openai_compatible");
+  Deno.env.set("AI_STT_BASE_URL", "https://speaches.internal.example/v1");
+  Deno.env.set("AI_STT_MODEL", "whisper");
+  const stt = resolveProviderForAction("transcribe");
+  assertEquals(stt.kind, "openai_compatible");
+  assertEquals(stt.baseUrl, "https://speaches.internal.example/v1");
+  clearEnv();
+});
+
+Deno.test("azure speech config requires key and a plain region token", async () => {
+  clearEnv();
+  Deno.env.set("AZURE_SPEECH_KEY", "test-azure-key");
+  Deno.env.set("AZURE_SPEECH_REGION", "WestEurope");
+  const config = resolveAzureSpeechConfig();
+  assertEquals(config.region, "westeurope");
+  assertEquals(config.key, "test-azure-key");
+
+  Deno.env.set("AZURE_SPEECH_REGION", "evil.example/x");
+  await expectConfigurationError(() => resolveAzureSpeechConfig());
+
+  Deno.env.delete("AZURE_SPEECH_REGION");
+  await expectConfigurationError(() => resolveAzureSpeechConfig());
+
+  Deno.env.set("AZURE_SPEECH_REGION", "westeurope");
+  Deno.env.delete("AZURE_SPEECH_KEY");
+  await expectConfigurationError(() => resolveAzureSpeechConfig());
   clearEnv();
 });
