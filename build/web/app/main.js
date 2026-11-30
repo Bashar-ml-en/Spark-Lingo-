@@ -9,10 +9,12 @@ import { maturity } from './fsrs.js';
 import { buildPractice, metIds, mistakeIds, skillSummary, unavailable, SKILLS, SKILL_LABEL, MIN_TRIES, CHARACTER_TILES } from './practice.js';
 import { typed, dictate, gap, spell, speakEx, compose, micReason } from './exercises.js';
 import { canRecord } from './recorder.js';
+import { buildLetterSession, letterIndex, LetterRunner } from './letters.js';
+import { lettersSummary, lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
 import { sparkyView, sparkySettings } from './sparky.js';
 
 const store = createStore();
-const state = { catalog: null, courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
+const state = { catalog: null, letters: new Map(), courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
 const $root = document.getElementById('app');
 
 // Fonts for non-Latin scripts come from the device (every current OS ships
@@ -66,6 +68,21 @@ async function loadCourse(code) {
   }
   return state.courses.get(code);
 }
+/** Letter course for this language. */
+async function loadLetters(code) {
+  if (state.letters.has(code)) return state.letters.get(code);
+  const url = `content/letters/${code}.json`;
+  const data = await getJSON(url);
+  state.letters.set(code, data);
+  if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
+  return state.letters.get(code);
+}
+/** Load letters in the background and show them when they arrive. */
+function wantLetters(code) {
+  if (!state.letters.has(code)) loadLetters(code).then((d) => (d || route() === 'letters') && !document.querySelector('.session') && store.get().lang === code && ['learn', 'letters'].includes(route()) && render()).catch(() => {});
+  return state.letters.get(code) ?? null;
+}
+
 async function loadInsights() {
   state.insights ??= await getJSON('content/insights.json');
   return state.insights;
@@ -266,8 +283,33 @@ function learnView() {
   });
 
   return [
-    h('div.stack', {}, hero, h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
+    h('div.stack', {}, hero, lettersCard(), h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
   ];
+}
+
+// ---------- Letters ----------
+function lettersCard() {
+  const s = store.get();
+  const letters = wantLetters(s.lang);
+  if (!letters) return null;
+  return lettersSummary({ letters, progress: progressOf(s.lang), onOpen: () => (location.hash = '#/letters'), onContinue: startLetters, onReview: () => startLetters(null) });
+}
+
+function lettersView() {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  const letters = wantLetters(s.lang);
+  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, 'Letters'), h('p.muted', {}, 'Loading…'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
+  return lettersPage({ letters, course, progress: progressOf(s.lang), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startLetters, onReview: () => startLetters(null) });
+}
+
+function startLetters(group) {
+  const s = store.get();
+  const course = state.courses.get(s.lang);
+  const letters = state.letters.get(s.lang);
+  const session = buildLetterSession({ letters, progress: progressOf(s.lang), group, caps: caps(course) });
+  if (!session) return toast('No letters are due.');
+  runSession({ ...session, letters, newLetters: group ? group.items.map((i) => i.l) : [] }, course, letterIndex(letters));
 }
 
 /** The course name in its own script, drawn as SVG so it can write itself. */
@@ -714,7 +756,7 @@ function startPractice(lesson) {
 }
 
 function runSession(session, course, index) {
-  const runner = new SessionRunner(session);
+  const runner = session.letters ? new LetterRunner(session) : new SessionRunner(session);
   const pool = [...index.cards.values()];
   const settings = store.get().settings;
   const rate = settings.rate;
@@ -818,12 +860,19 @@ function runSession(session, course, index) {
       spell: (i, c) => spell(ctx, i, c),
       speak: (i, c) => speakEx(ctx, i, c),
       compose: (i, c) => compose(ctx, i, c),
+      letterIntro: (i, c) => letterIntro(ctx, i, c),
+      hearTap: (i, c) => hearTap(ctx, i, c),
+      seeSound: (i, c) => seeSound(ctx, i, c),
+      readWord: (i, c) => readWord(ctx, i, c),
+      buildWord: (i, c) => buildWord(ctx, i, c),
+      writeLetter: (i, c) => writeLetter(ctx, i, c),
     };
     // The item remembers what was really shown, so the right skill is recorded.
     if (item.type === 'listen' && !session.caps.tts) item.type = 'meaning';
     if (item.type === 'build' && tokenize(card.t, course.locale, course.code).length < 2) item.type = 'recall';
     const ctx = {
       course, pool, put, setKind, setFoot, afterMount, feedback, choice, speakerBtn, targetText,
+      letters: session.letters, newLetters: session.newLetters, progress: progressOf(course.code),
       specialKeys: SPECIAL_KEYS[course.code],
       spellCourse: CHARACTER_TILES.has(course.code),
       setKey: (fn) => (onKey = fn),
@@ -834,7 +883,7 @@ function runSession(session, course, index) {
         leaving.push(() => clearTimeout(t));
       },
       fallback: (type, i, c) => ((i.type = type), renderers[type](i, c)),
-      advance: once((result) => (runner.answer(result), next())),
+      advance: once((result, viaKey) => (runner.answer(result), next(viaKey === true))),
       skip: once(() => (runner.skip(), next())),
       askMic: async () => {
         if (store.get().settings.micExplained) return true;
@@ -1058,17 +1107,17 @@ function runSession(session, course, index) {
         h('div.grow.stack-sm', {},
           h('h3', {}, title),
           note ? h('span.small', {}, note) : null,
-          h('div.row', {}, h('div.grow', {}, targetText(card.t, course, 'answer'), h('div.small.muted', {}, card.g)), speakerBtn(card.t, course.locale, { small: true, soft: true })),
+          h('div.row', {}, h('div.grow', {}, targetText(card.letter?.show ?? card.t, course, 'answer'), h('div.small.muted', {}, card.g)), session.letters && !card.say ? null : speakerBtn(card.say ?? card.t, course.locale, { small: true, soft: true })),
           yours && !good ? h('div.small.muted', {}, 'You wrote: ', h('span', { lang: course.locale, dir: course.dir }, yours)) : null,
-          speakTry(card),
-          h('div.row.wrap', {}, flag, source),
+          session.letters ? null : speakTry(card),
+          session.letters ? null : h('div.row.wrap', {}, flag, source),
         ),
       ),
       cont,
     );
     revealFoot(viaKey);
     cont.focus({ preventScroll: true });
-    if (session.caps.tts) play(card.t);
+    if (session.caps.tts && !(session.letters && !card.say)) play(card.say ?? card.t);
     // Ignore the same Enter press that submitted the answer.
     let armed = false;
     setTimeout(() => (armed = true), 0);
@@ -1103,10 +1152,12 @@ function runSession(session, course, index) {
       : 'The ones you missed come back sooner, so they stick.'}`;
     stage = h('div.complete', {},
       deck,
-      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : session.mode === 'skill' ? 'Practice complete' : 'Review complete'),
+      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : session.letters ? 'Letters practised' : session.mode === 'skill' ? 'Practice complete' : 'Review complete'),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
         ? lessonNote
-        : session.mode === 'skill'
+        : session.letters
+          ? 'Letters you met come back for review on the Learn page.'
+          : session.mode === 'skill'
           ? 'Your review dates stay as they were.'
           : 'Each sentence was rescheduled from how well you remembered it.'),
       h('div.stats', {},
@@ -1166,10 +1217,10 @@ function render() {
     return;
   }
   const r = route();
-  const views = { learn: learnView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
+  const views = { learn: learnView, letters: lettersView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
   const view = views[r] ?? learnView;
-  mount(shell(views[r] ? r : 'learn', view()));
-  document.title = `${{ learn: 'Learn', review: 'Practice', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
+  mount(shell(views[r] && r !== 'letters' ? r : 'learn', view()));
+  document.title = `${{ learn: 'Learn', letters: 'Letters', review: 'Practice', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
 }
 
 window.addEventListener('hashchange', () => {
