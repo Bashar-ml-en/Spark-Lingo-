@@ -91,6 +91,8 @@ jobs:
       - run: supabase start
       - run: supabase db reset --local
       - run: supabase db lint --local
+      - name: Consent functions work for a signed-in learner
+        run: psql "$(supabase status -o env | sed -n 's/^DB_URL="\(.*\)"$/\1/p')" -f supabase/tests/consent_smoke.sql
 
   # The tag-triggered Flutter release (release-metadata + release-android.yml)
   # was retired on 2026-11-29 with the Flutter app (archive/flutter-app/),
