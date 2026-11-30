@@ -13,6 +13,9 @@ const PORT = Number(process.argv[2] ?? 54321);
 const LIMIT = Number(process.env.MOCK_LIMIT ?? 15);
 const consent = new Map(); // key -> boolean
 let used = 0;
+const REPORT_LIMIT = Number(process.env.MOCK_REPORT_LIMIT ?? 20); // same default as migration 020
+const REASONS = ['offensive', 'sexual', 'harmful', 'incorrect', 'other'];
+const reports = new Map(); // content -> {p_language_code, p_reason, p_content}
 
 const REPLIES = {
   es: { reply: '¡Claro! ¿Quieres el café con leche o solo?', correction: { said: 'Yo quiero un cafe', natural: 'Quisiera un café, por favor.', why: '"Quisiera" sounds more polite when ordering, and café has an accent.', error_class: 'register' }, new_word: { word: 'solo', gloss: 'black (coffee)' }, suggestions: ['Con leche, por favor.', 'Solo, gracias.'] },
@@ -70,7 +73,19 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/rest/v1/rpc/record_user_consent') return consent.set(b.p_document_key, true), send(200, [{ recorded: true }]);
   if (url.pathname === '/rest/v1/rpc/withdraw_user_consent') return consent.set(b.p_document_key, false), send(200, [{ recorded: true }]);
-  if (url.pathname === '/functions/v1/delete-account') return consent.clear(), send(200, { deleted: true });
+  if (url.pathname === '/functions/v1/delete-account') return consent.clear(), reports.clear(), send(200, { deleted: true });
+
+  if (url.pathname === '/rest/v1/rpc/report_sparky_reply') {
+    const content = String(b.p_content ?? '').trim();
+    const length = Array.from(content).length;
+    const ok = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(b.p_language_code ?? '') && REASONS.includes(b.p_reason) && length >= 1 && length <= 4000;
+    if (!ok) return send(400, { code: '22023', message: 'Invalid report' });
+    if (reports.has(content)) return send(200, [{ status: 'already_reported', retry_after_seconds: null }]);
+    if (reports.size >= REPORT_LIMIT) return send(200, [{ status: 'rate_limited', retry_after_seconds: 86400 }]);
+    reports.set(content, b);
+    console.log('[mock_sparky] report', JSON.stringify(b));
+    return send(200, [{ status: 'recorded', retry_after_seconds: null }]);
+  }
 
   if (url.pathname === '/functions/v1/sparky-ai') {
     const action = url.searchParams.get('action');

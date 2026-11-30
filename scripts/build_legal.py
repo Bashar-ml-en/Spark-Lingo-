@@ -92,6 +92,7 @@ PRIVACY = f"""
 <tr><td>Voice recordings you send by holding the microphone</td><td>Conversation: {STT_TEXT}. Pronunciation drill: Microsoft Azure Speech.</td><td>To turn your speech into text, or to assess pronunciation. <strong>We do not store the audio.</strong> Microsoft says its real-time speech service <a href="https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security">does not store it</a> either.</td></tr>
 <tr><td>Text Sparky reads aloud</td><td>Microsoft Azure Speech</td><td>To generate Sparky's voice.</td></tr>
 <tr><td>Usage counters (how many Sparky turns you used, and when)</td><td>Supabase</td><td>To give everyone a fair daily allowance. Kept until you delete your Sparky account.</td></tr>
+<tr><td>Reports you send about a Sparky reply: Sparky's reply (with any correction, new word and suggestions shown with it), the reason you chose, the course language and the time</td><td>Supabase</td><td>To look into harmful or wrong replies. Your own message is not included, though a correction may quote words from it. Kept until you delete your Sparky account.</td></tr>
 <tr><td>Consent records</td><td>Supabase</td><td>To record that you agreed, and when you withdrew. Kept until you delete your Sparky account.</td></tr>
 </table>
 <p>With each message, Sparky also sends Anthropic up to 40 sentences you have learned, so it can talk within your level, and which kinds of mistakes to focus on. It does not send your email address.</p>
@@ -99,7 +100,7 @@ PRIVACY = f"""
 <h2>Your choices</h2>
 <ul>
 <li><strong>Withdraw permission:</strong> Profile → Sparky account → Withdraw Sparky permissions. Our server then refuses Sparky requests until you agree again.</li>
-<li><strong>Delete your Sparky account:</strong> Profile → Sparky account → Delete Sparky account. This permanently deletes your account, conversations, mistake notes, usage counters and consent history from our database. Copies may remain in our database provider's backups until those expire.</li>
+<li><strong>Delete your Sparky account:</strong> Profile → Sparky account → Delete Sparky account. This permanently deletes your account, conversations, mistake notes, reports, usage counters and consent history from our database. Copies may remain in our database provider's backups until those expire.</li>
 <li><strong>Your on-device data:</strong> Profile → Your data → Export backup, or Erase everything.</li>
 <li><strong>Access or other requests:</strong> write to us at the address below; we answer within 30 days.</li>
 </ul>
@@ -150,7 +151,10 @@ AI = """
 <p>When you agree, your messages, some of the sentences you have learned and your recent conversation are sent to our server (Supabase) and to Anthropic. Voice recordings are sent only if you also allow voice practice; the text of Sparky's replies goes to Microsoft Azure Speech when they are read aloud. Details and retention periods are in the <a href="privacy.html">Privacy Policy</a>.</p>
 
 <h2>Your control</h2>
-<p>Sparky works only after you agree. You can withdraw permission or delete your Sparky account at any time in Profile. If Sparky says something harmful or wrong, tell us at the address below.</p>
+<p>Sparky works only after you agree. You can withdraw permission or delete your Sparky account at any time in Profile.</p>
+
+<h2>Report a reply</h2>
+<p>If Sparky says something offensive, harmful or wrong, choose <strong>Report</strong> under that reply and pick a reason. We save Sparky's reply and your reason with your account so we can look into it; the <a href="privacy.html">Privacy Policy</a> lists exactly what is stored. You can send up to 20 reports in 24 hours. You can also write to us at the address below.</p>
 """
 
 VOICE = f"""
@@ -170,12 +174,12 @@ DATA = """
 <p>Open <strong>Profile → Your data → Export backup</strong>. On the web this downloads <code>spark-lingo-backup-DATE.json</code>; in the Android app the backup is copied to your clipboard. It contains your settings, progress, review schedule, daily XP, flagged sentences and saved Sparky corrections. Restore it with <strong>Restore backup</strong>.</p>
 
 <h2>Your Sparky account</h2>
-<p>Your Sparky account holds your email, your Sparky conversations, mistake notes, usage counters and consent records. To get a copy, write to us from the email address you sign in with; we will send it in a machine-readable format within 30 days.</p>
+<p>Your Sparky account holds your email, your Sparky conversations, mistake notes, reports you sent, usage counters and consent records. To get a copy, write to us from the email address you sign in with; we will send it in a machine-readable format within 30 days.</p>
 """
 
 DELETE = """
 <h2>Delete your Sparky account</h2>
-<p>In the app: <strong>Profile → Sparky account → Delete Sparky account</strong>, then confirm. This permanently deletes your account, conversations, mistake notes, usage counters and consent history from our database. It cannot be undone. Copies may remain in our database provider's backups until those expire.</p>
+<p>In the app: <strong>Profile → Sparky account → Delete Sparky account</strong>, then confirm. This permanently deletes your account, conversations, mistake notes, reports, usage counters and consent history from our database. It cannot be undone. Copies may remain in our database provider's backups until those expire.</p>
 <p>If you can no longer open the app, write to us from the email address you signed in with and we will delete the account within 30 days.</p>
 
 <h2>Delete your on-device progress</h2>

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { indexCourse, mergeCustomCards, addCustomCard, buildSession, dueIds } from '../app/session.js';
-import { knownSentences, toServerMessages, explainError, createSparkyApi } from '../app/sparky-api.js';
+import { knownSentences, toServerMessages, explainError, createSparkyApi, REPORT_REASONS, reportContent } from '../app/sparky-api.js';
 import { createAuth } from '../app/auth.js';
 import { encodeWav, resample } from '../app/recorder.js';
 import { schedule, newCard } from '../app/fsrs.js';
@@ -123,4 +123,83 @@ test('recorder produces 16 kHz mono 16-bit WAV', () => {
   assert.equal(wav.getUint32(24, true), 16000);
   assert.equal(wav.getUint16(34, true), 16);
   assert.equal(wav.byteLength, 44 + 16000 * 2);
+});
+
+// ---------- Reporting a reply ----------
+const REPORT_SQL = readFileSync(new URL('../supabase/migrations/020_sparky_reply_reports.sql', import.meta.url), 'utf8');
+const REPORT_REPLY = {
+  text: '¡Claro!',
+  data: { correction: { said: 'yo quiero', natural: 'Quisiera', why: 'More polite.' }, new_word: { word: 'solo', gloss: 'black' }, suggestions: ['Sí.', 'No.'] },
+};
+
+test('a report holds everything Sparky wrote, without the learner\'s "You said" line', () => {
+  assert.equal(reportContent(REPORT_REPLY), '¡Claro!\nCorrection: Quisiera | More polite.\nNew word: solo | black\nSuggestions: Sí. | No.');
+  assert.doesNotMatch(reportContent(REPORT_REPLY), /yo quiero/);
+  assert.equal(reportContent({ text: 'Hola' }), 'Hola');
+  assert.equal(reportContent({ text: 'Hola', data: { correction: null, new_word: null, suggestions: [] } }), 'Hola');
+  const long = reportContent({ text: '😀'.repeat(5000) });
+  assert.equal(Array.from(long).length, 4000, 'capped by code point, like char_length in Postgres');
+  assert.ok(long.isWellFormed?.() ?? true, 'never cuts a character in half');
+});
+
+test('reportReply calls the RPC and says "sent" only when the server confirms', async () => {
+  let reply = [200, [{ status: 'recorded', retry_after_seconds: null }]];
+  const fetchImpl = fakeFetch([[/\/rest\/v1\/rpc\/report_sparky_reply$/, () => reply]]);
+  const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => 'tok', fetchImpl });
+  const send = () => api.reportReply({ targetLanguage: 'es-ES', reason: 'offensive', content: 'Hola' });
+
+  assert.equal(await send(), 'recorded');
+  const { init } = fetchImpl.calls[0];
+  assert.equal(init.headers.authorization, 'Bearer tok');
+  assert.deepEqual(JSON.parse(init.body), { p_language_code: 'es-ES', p_reason: 'offensive', p_content: 'Hola' });
+
+  reply = [200, [{ status: 'already_reported', retry_after_seconds: null }]];
+  assert.equal(await send(), 'already_reported');
+
+  reply = [200, [{ status: 'rate_limited', retry_after_seconds: 7200 }]];
+  await assert.rejects(send(), (e) => e.code === 'report_limit' && /in about 2 hours/.test(explainError(e)));
+
+  // Migration missing, SQL error, or an empty answer: a plain failure, never SQL wording.
+  for (reply of [[404, { code: 'PGRST202', message: 'Could not find the function' }], [400, { code: '22023', message: 'Unsupported' }], [200, []], [200, 'not json']]) {
+    await assert.rejects(send(), (e) => e.code === 'report_failed' && /could not be sent/.test(explainError(e)));
+  }
+  reply = [401, { code: 'PGRST301', message: 'JWT expired' }];
+  await assert.rejects(send(), (e) => e.code === 'unauthorized');
+});
+
+test('offline reports fail honestly', async () => {
+  const api = createSparkyApi({ url: 'https://x.supabase.co', anonKey: 'anon', getToken: async () => 'tok', fetchImpl: async () => { throw new TypeError('offline'); } });
+  await assert.rejects(api.reportReply({ targetLanguage: 'es-ES', reason: 'other', content: 'Hola' }), (e) => e.code === 'network');
+});
+
+test('the picker, the database and the stub accept the same reasons', () => {
+  const ids = REPORT_REASONS.map((r) => r.id);
+  const list = ids.map((id) => `'${id}'`).join(', ');
+  assert.equal(REPORT_SQL.split(`(${list})`).length - 1, 2, 'table check and RPC check');
+  assert.ok(readFileSync(new URL('../scripts/mock_sparky.mjs', import.meta.url), 'utf8').includes(`[${list}]`));
+});
+
+test('report storage: RLS on, RPC only, deleted with the account, rate limited', () => {
+  assert.match(REPORT_SQL, /alter table public\.sparky_reply_reports enable row level security/);
+  assert.doesNotMatch(REPORT_SQL, /create policy/);
+  assert.match(REPORT_SQL, /revoke all on table public\.sparky_reply_reports from public, anon, authenticated/);
+  assert.match(REPORT_SQL, /user_id uuid not null references auth\.users\(id\) on delete cascade/);
+  assert.match(REPORT_SQL, /v_user_id uuid := auth\.uid\(\)/);
+  assert.match(REPORT_SQL, /is_anonymous/);
+  assert.match(REPORT_SQL, /security definer\s+set search_path/);
+  assert.match(REPORT_SQL, /pg_advisory_xact_lock/);
+  assert.match(REPORT_SQL, /revoke all on function public\.report_sparky_reply\(text, text, text\)\s+from public, anon/);
+  assert.match(REPORT_SQL, /grant execute on function public\.report_sparky_reply\(text, text, text\) to authenticated/);
+  // The limit printed in the AI notice is the limit the database enforces.
+  const limit = /c_daily_limit constant integer := (\d+)/.exec(REPORT_SQL)[1];
+  const notice = readFileSync(new URL('../legal/ai-notice.html', import.meta.url), 'utf8');
+  assert.ok(notice.includes(`up to ${limit} reports in 24 hours`));
+});
+
+test('every Sparky reply has a Report control and the legal pages describe it', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const src = read('../app/sparky.js');
+  assert.match(src, /msg\.reported \? reportedTag\(\) : report/);
+  assert.match(src, /api\.reportReply\(/);
+  for (const page of ['privacy', 'account-deletion', 'data-export', 'ai-notice']) assert.match(read(`../legal/${page}.html`), /reports/i, page);
 });

@@ -40,6 +40,10 @@ export function explainError(err) {
       return 'Sparky is resting right now. Please try again later.';
     case 'origin_not_allowed':
       return "Sparky isn't enabled for this website yet.";
+    case 'report_limit':
+      return `You have sent the most reports allowed in 24 hours. Try again ${waitText(err.retryAfter)}.`;
+    case 'report_failed':
+      return 'Your report could not be sent. Please try again later, or email us from the AI notice.';
     case 'network':
       return "Can't reach Sparky. Check your connection.";
     default:
@@ -114,6 +118,23 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
     async recordConsent(documentKey, version) {
       await request('/rest/v1/rpc/record_user_consent', { body: { p_document_key: documentKey, p_document_version: version } });
     },
+    /** Report one Sparky reply. Resolves to 'recorded' or 'already_reported'. */
+    async reportReply({ targetLanguage, reason, content }) {
+      let row;
+      try {
+        const res = await request('/rest/v1/rpc/report_sparky_reply', { body: { p_language_code: targetLanguage, p_reason: reason, p_content: content } });
+        const rows = await res.json();
+        row = Array.isArray(rows) ? rows[0] : rows;
+      } catch (err) {
+        if (err.code === 'network' || err.code === 'unauthorized') throw err;
+        // Database errors carry SQL codes and wording; never show those.
+        throw new SparkyError('Report failed', { code: err.status === 401 ? 'unauthorized' : 'report_failed', status: err.status ?? 0 });
+      }
+      if (row?.status === 'rate_limited') throw new SparkyError('Report limit', { code: 'report_limit', status: 429, retryAfter: row.retry_after_seconds ?? null });
+      // Say "sent" only when the server confirms it.
+      if (row?.status !== 'recorded' && row?.status !== 'already_reported') throw new SparkyError('Report failed', { code: 'report_failed' });
+      return row.status;
+    },
     /** Permanently delete the Sparky account and its server data. */
     async deleteAccount() {
       await request('/functions/v1/delete-account', { body: { confirmation: 'DELETE' } });
@@ -122,6 +143,30 @@ export function createSparkyApi({ url, anonKey, getToken, fetchImpl = globalThis
       await request('/rest/v1/rpc/withdraw_user_consent', { body: { p_document_key: documentKey, p_document_version: version } });
     },
   };
+}
+
+/** Reasons the server accepts for a report (migration 020), in picker order. */
+export const REPORT_REASONS = [
+  { id: 'offensive', label: 'Offensive or hateful' },
+  { id: 'sexual', label: 'Sexual content' },
+  { id: 'harmful', label: 'Dangerous or harmful' },
+  { id: 'incorrect', label: 'Wrong or misleading' },
+  { id: 'other', label: 'Something else' },
+];
+
+/**
+ * Everything Sparky wrote in one turn, as text for a report (≤4000 characters).
+ * The learner's own message is left out, including the "You said" line.
+ */
+export function reportContent({ text, data }) {
+  const d = data ?? {};
+  const all = [
+    text,
+    d.correction ? `Correction: ${[d.correction.natural, d.correction.why].filter(Boolean).join(' | ')}` : null,
+    d.new_word ? `New word: ${d.new_word.word} | ${d.new_word.gloss}` : null,
+    d.suggestions?.length ? `Suggestions: ${d.suggestions.join(' | ')}` : null,
+  ].filter(Boolean).join('\n').trim();
+  return Array.from(all).slice(0, 4000).join(''); // by code point, like the database
 }
 
 /** Learned sentences to ground Sparky's replies (newest first, ≤40). */

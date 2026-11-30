@@ -7,7 +7,7 @@ import { h, icon, toast, modal, announce, confirmDialog } from './ui.js';
 import { animate, prefersReducedMotion, DUR, EASE_IN_OUT } from './motion.js';
 import { SPARKY, sparkyConfigured } from './config.js';
 import { createAuth } from './auth.js';
-import { createSparkyApi, explainError, knownSentences, toServerMessages } from './sparky-api.js';
+import { createSparkyApi, explainError, knownSentences, toServerMessages, REPORT_REASONS, reportContent } from './sparky-api.js';
 import { canRecord, startRecording } from './recorder.js';
 
 export const AI_DISCLOSURE = 'Sparky is an AI, not a person. It can make mistakes; its corrections are suggestions.';
@@ -249,10 +249,12 @@ function conversation({ api, auth }, ctx, rerender) {
     } else if (msg.role === 'assistant') {
       const d = msg.data ?? {};
       const play = h('button.icon-btn.plain.small-btn', { type: 'button', 'aria-label': 'Play reply', onclick: () => playReply(msg.text, d.register) }, icon('sound', 20));
+      const report = h('button.report-btn', { type: 'button', 'aria-label': 'Report this reply', onclick: () => reportReply(msg, report) }, icon('flag', 16), 'Report');
       const chips = h('div.row.wrap.meta', {},
         d.register ? h('span.tag', {}, d.register === 'formal' ? 'Formal' : 'Casual') : null,
         d.new_word ? h('span.tag.accent', { lang: course.locale }, `New: ${d.new_word.word} · ${d.new_word.gloss}`) : null,
-        play);
+        play,
+        msg.reported ? reportedTag() : report);
       el = h('div.msg.sparky', {}, h('div.bubble', {}, h('div.target', { lang: course.locale, dir: course.dir }, msg.text), chips), d.correction ? correctionCard(d.correction) : null);
     } else {
       el = h('div.msg.system', {}, h('span.small.muted', {}, msg.text));
@@ -261,6 +263,22 @@ function conversation({ api, auth }, ctx, rerender) {
     if (animateIn) animate(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 200 });
     el.scrollIntoView({ block: 'end', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     return el;
+  }
+
+  function reportedTag() {
+    return h('span.tiny.faint', { tabindex: '-1' }, 'Reported');
+  }
+
+  async function reportReply(msg, button) {
+    const outcome = await reportDialog(api, course, msg);
+    if (outcome === 'signed_out') {
+      await auth.signOut();
+      return rerender();
+    }
+    if (!msg.reported || !button.isConnected) return;
+    const tag = reportedTag();
+    button.replaceWith(tag);
+    tag.focus({ preventScroll: true });
   }
 
   function correctionCard(c) {
@@ -456,6 +474,49 @@ function conversation({ api, auth }, ctx, rerender) {
   );
 }
 
+// ---------- Reporting a reply ----------
+/** Reason picker. Sets msg.reported once the server confirms; resolves to 'signed_out' when the session expired. */
+function reportDialog(api, course, msg) {
+  let reason = null;
+  let sending = false;
+  return modal((close) => {
+    const error = h('p.small.form-error', { role: 'alert', style: { margin: 0 } });
+    const submit = h('button.btn.primary', { type: 'button', disabled: true, onclick: send }, 'Send report');
+    const options = REPORT_REASONS.map((r) => h('button.option', { type: 'button', 'aria-pressed': 'false', onclick: (e) => {
+      if (sending) return;
+      reason = r.id;
+      options.forEach((o) => o.setAttribute('aria-pressed', String(o === e.currentTarget)));
+      submit.disabled = false;
+    } }, r.label));
+    async function send() {
+      if (!reason || sending) return;
+      sending = true;
+      submit.disabled = true;
+      error.textContent = '';
+      try {
+        const status = await api.reportReply({ targetLanguage: course.locale, reason, content: reportContent(msg) });
+        msg.reported = true;
+        toast(status === 'already_reported' ? 'You already reported this reply.' : 'Report sent. Thank you.');
+        close('sent');
+      } catch (err) {
+        if (err.code === 'unauthorized') return close('signed_out');
+        sending = false;
+        submit.disabled = false;
+        if (error.isConnected) error.textContent = explainError(err);
+        else toast(explainError(err));
+      }
+    }
+    return h('div.sheet-body', {},
+      h('h2.sheet-title', {}, 'Report this reply'),
+      h('p.small.muted', { style: { margin: 0 } }, "We save Sparky's reply and your reason with your account, so we can look into it. Your own message is not included, though a correction may quote words from it."),
+      h('div.options', { role: 'group', 'aria-label': 'Reason' }, options),
+      error,
+      h('div.row.end', {},
+        h('button.btn.ghost', { type: 'button', onclick: () => close() }, 'Cancel'),
+        submit));
+  }, { label: 'Report this reply' });
+}
+
 // ---------- Pronunciation drill ----------
 async function pronunciationDrill(api, ctx, thread) {
   const { course } = ctx;
@@ -558,7 +619,7 @@ export function sparkySettings(rerender) {
       } }, 'Withdraw Sparky permissions'),
       h('button.btn.ghost', { type: 'button', onclick: async () => (await svc.auth.signOut(), rerender()) }, 'Sign out of Sparky'),
       h('button.btn.ghost', { type: 'button', style: { color: 'var(--bad)' }, onclick: async () => {
-        const ok = await confirmDialog('Delete your Sparky account?', 'This permanently deletes your Sparky account, conversations and saved mistakes from our server. Lessons and progress on this device are not affected. This cannot be undone.', 'Delete account', true);
+        const ok = await confirmDialog('Delete your Sparky account?', 'This permanently deletes your Sparky account, conversations, saved mistakes and reports from our server. Lessons and progress on this device are not affected. This cannot be undone.', 'Delete account', true);
         if (!ok) return;
         try {
           await svc.api.deleteAccount();

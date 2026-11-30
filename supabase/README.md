@@ -176,6 +176,30 @@ The function's `deno.json` sets `nodeModulesDir: "none"` so the pinned
 repository root has a `package.json`; run local checks with
 `deno check --node-modules-dir=none` from the repo root.
 
+## Reports of Sparky replies
+
+Migration `020_sparky_reply_reports.sql` backs the in-app **Report** control.
+The client calls `POST /rest/v1/rpc/report_sparky_reply` with
+`{p_language_code, p_reason, p_content}` as a signed-in, non-anonymous user and
+gets one row: `{status: recorded|already_reported|rate_limited,
+retry_after_seconds}`. The limit is 20 reports per learner in 24 hours, and the
+same reply is stored once per learner. Learners cannot read or change the table;
+account deletion cascades to it. Deploy the migration before a client build that
+shows the control, otherwise reports fail with a plain error.
+
+Nothing notifies an operator yet, so check the queue regularly (SQL editor):
+
+```sql
+select id, created_at, language_code, reason, content
+from public.sparky_reply_reports
+where reviewed_at is null order by created_at;
+
+update public.sparky_reply_reports set reviewed_at = now() where id = '<report id>';
+```
+
+`content` comes from the learner's device; compare it with `ai_chat_messages`
+before acting on it.
+
 ## AI runtime control and operational telemetry
 
 Migration `007_ai_runtime_controls.sql` starts AI disabled and provides a

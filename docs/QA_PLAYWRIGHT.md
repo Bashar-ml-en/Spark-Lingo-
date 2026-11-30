@@ -38,12 +38,13 @@ node scripts/mock_sparky.mjs 54321
 SPARKY_SUPABASE_URL=http://localhost:54321 SPARKY_SUPABASE_ANON_KEY=local-test-anon-key-000000 npm run build
 P open http://localhost:4173/ --config=<config with "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream" and the microphone permission>
 ```
-Check: sign-in (code 123456), consent screen, typed turn, hold-to-talk turn (and a quick tap → "Hold the button"), save a correction to reviews, pronunciation drill label, daily limit (`MOCK_LIMIT=1`), Arabic RTL + dialects, dark mode, reduced motion (no breathing), only the app and Sparky origins in the network log, and an unconfigured build showing "not available".
+Check: sign-in (code 123456), consent screen, typed turn, hold-to-talk turn (and a quick tap → "Hold the button"), save a correction to reviews, report a reply (sent, already reported, `MOCK_REPORT_LIMIT=2`, offline), pronunciation drill label, daily limit (`MOCK_LIMIT=1`), Arabic RTL + dialects, dark mode, reduced motion (no breathing), only the app and Sparky origins in the network log, and an unconfigured build showing "not available".
 
 ## Results log
 
 | Date | Change | Full motion | Reduced motion |
 |---|---|---|---|
+| 2026-11-30 | Report control on Sparky replies (local stub) | pass (sent, duplicate, limit, offline, 404, 401, triple tap sends once, Escape keeps the button; es light, ar/ja dark, 390 px: no overflow; only app and stub origins; console shows only the induced 404/401/offline) | pass (0 moving animations when the dialog opens) |
 | 2026-11-30 | Script-writing moment + language sheet reveal/sweep | pass (outline traces es/ar/ja/hi in light and dark, then settles to the 0.12 watermark; ñ no longer clipped; sweep fills the picked card; 0 console errors) | pass (no outline tracing, fill fades in only) |
 | 2026-11-30 | Design review fixes (docs/DESIGN_REVIEW_2026-11-30.md) | pass (all 6 exercise types, 309 moving animations, header label never ahead of content; 390/320 px and 200% text: no horizontal overflow; same-origin only, 0 console errors) | pass (0 moving animations) |
 | 2026-11-29 | Sparky client against local stub | pass (sign-in, consent, text + voice turn, save to reviews, drill, daily limit; fixed mic release race) | pass (breathing off, RTL, dark) |
