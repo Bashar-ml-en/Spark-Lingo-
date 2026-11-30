@@ -34,7 +34,7 @@ export type CorrectionItem = {
 type OperationalEmit = (event: {
   event: "ai_feedback_persistence_failure";
   request_id: string;
-  action?: "chat" | "score" | "report";
+  action?: "chat" | "score" | "report" | "converse";
   operation?: "read" | "write";
   code?: string;
 }) => void;
@@ -183,5 +183,51 @@ export async function recentCorrectionItems(
       code: "unexpected_error",
     });
     return [];
+  }
+}
+
+/**
+ * Persists a Sparky `converse` correction (the tutor's structured
+ * `correction` object) for the session report. Only the allow-listed class
+ * and the AI's natural form (server-truncated) are stored; the learner's
+ * own wrong words (`said`) are never persisted. Never throws.
+ */
+export async function persistConverseCorrection(
+  quotaClient: SupabaseClient,
+  userId: string,
+  languageCode: string,
+  correction: { natural: string; error_class: ErrorClass },
+  requestId: string,
+  emit: OperationalEmit,
+): Promise<void> {
+  try {
+    if (!ERROR_CLASSES.includes(correction.error_class)) return;
+    const correctedForm = correction.natural.trim().slice(0, MAX_CORRECTED_FORM);
+    if (correctedForm.length === 0) return;
+    const { error } = await quotaClient.rpc("record_learner_correction_item", {
+      p_user_id: userId,
+      p_language_code: languageCode,
+      p_error_class: correction.error_class,
+      p_criterion_name: "converse correction",
+      p_corrected_form: correctedForm,
+      p_source_action: "converse",
+    });
+    if (error) {
+      emit({
+        event: "ai_feedback_persistence_failure",
+        request_id: requestId,
+        action: "converse",
+        operation: "write",
+        code: error.code ?? "unknown",
+      });
+    }
+  } catch (_error) {
+    emit({
+      event: "ai_feedback_persistence_failure",
+      request_id: requestId,
+      action: "converse",
+      operation: "write",
+      code: "unexpected_error",
+    });
   }
 }

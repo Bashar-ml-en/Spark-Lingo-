@@ -1,0 +1,65 @@
+name: Android APK (web app)
+
+# Builds an installable debug APK of the web app wrapped with Capacitor
+# (mobile/android). Unsigned for store use: the signed Play release remains in
+# release-android.yml until the team decides to switch the listing to this build.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'content/**'
+      - 'index.html'
+      - 'mobile/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-apk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'content/**'
+      - 'index.html'
+      - 'mobile/**'
+      - 'capacitor.config.json'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # actions/setup-java v4.7.1; pinned commit, not a mutable tag.
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Install dependencies
+        run: npm ci
+      - name: Engine and content tests
+        run: npm test
+      - name: Bundle web app and sync Android project
+        run: npm run android:sync
+      - name: Assemble debug APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+      # actions/upload-artifact v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spark-lingo-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

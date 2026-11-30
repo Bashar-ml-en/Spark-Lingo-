@@ -1,13 +1,19 @@
 {
   "cleanUrls": true,
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
   "outputDirectory": "build/web",
-  "routes": [
+  "rewrites": [
+    { "source": "/((?!app/|content/|legal/|assets/|icons/|sw.js|manifest.json|favicon.png).*)", "destination": "/index.html" }
+  ],
+  "headers": [
     {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/.*",
-      "dest": "/index.html"
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
     }
   ]
 }

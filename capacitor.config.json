@@ -1,0 +1,15 @@
+{
+  "appId": "com.sparklingo.spark_lingo",
+  "appName": "Spark Lingo",
+  "webDir": "build/mobile",
+  "android": {
+    "path": "mobile/android",
+    "minWebViewVersion": 87
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

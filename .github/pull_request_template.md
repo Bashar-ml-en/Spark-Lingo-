@@ -10,7 +10,7 @@
 
 ## Scope
 
-- [ ] Flutter client / platform configuration
+- [ ] Web app (app/, content/, index.html) or Android wrapper (mobile/android)
 - [ ] Supabase migration(s) — list filenames below
 - [ ] Edge Function(s) — list names below
 - [ ] CI, release tooling, or dependency control
@@ -35,7 +35,7 @@
 - [ ] Authentication, authorization, consent, quota, error, and logging changes were reviewed.
 - [ ] Required configuration names only (never values) and the staging test plan are recorded.
 
-### Flutter, build, and mobile configuration
+### Web app, build, and mobile configuration
 
 - [ ] N/A
 - [ ] No secret/server credential or production default was added to source, assets, or build output.
@@ -47,7 +47,7 @@
 <!-- Link only sanitized CI/log/artifact evidence. Mark "not run" with a reason. -->
 
 - [ ] `git diff --check`
-- [ ] Dart format, analysis, and Flutter tests/builds
+- [ ] `npm test` (engine, content and honesty gate) and `npm run build`
 - [ ] Deno checks for affected functions and staging smoke script
 - [ ] Local disposable Supabase reset/lint for migration changes
 - [ ] Gitleaks source/history scan; archives and release artifacts are separately covered

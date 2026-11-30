@@ -3,46 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account Deletion — Spark Lingo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Deleting your data · Spark Lingo</title>
+<meta name="description" content="Delete your Sparky account or on-device progress">
 <style>
-:root{--ink:#312E81;--muted:#475569;--indigo:#4F46E5;--canvas:#EEF2FF;--card:#FFFFFF;--border:#C7D2FE}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--canvas);color:var(--ink);line-height:1.6}
-header{background:var(--indigo);color:#fff;padding:28px 20px}
-header h1{font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:800}
-header p{opacity:.85;font-size:.9rem;margin-top:4px}
-main{max-width:760px;margin:24px auto;padding:0 20px 60px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px}
-h2{font-family:'Nunito',sans-serif;font-size:1.15rem;margin-bottom:10px;color:var(--ink)}
-p,li{color:var(--muted);font-size:.95rem}
-ul{margin:8px 0 8px 20px}
-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0}
-th,td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top;color:var(--muted)}
-th{background:var(--canvas);color:var(--ink)}
-.banner{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:12px;padding:12px 16px;font-size:.85rem;margin-bottom:18px}
-a{color:var(--indigo)}
-footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
+:root{--bg:#f3f5f8;--card:#fff;--ink:#171b2e;--ink2:#4b5168;--line:#dce1e9;--brand:#2f55c4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2c;--ink:#eef1f8;--ink2:#b9c0d4;--line:#2a3047;--brand:#6581d3}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+a{color:var(--brand)}h1{font-size:1.9rem;line-height:1.2;margin:8px 0 4px}h2{font-size:1.15rem;margin:28px 0 6px}
+.meta{color:var(--ink2);font-size:.9rem;margin:0 0 20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px 14px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;margin-top:28px;color:var(--ink2)}
+.back{font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<header><h1>Account Deletion</h1><p>Effective 30 August 2026 · Version 1.0.0 — What deleting your account removes</p></header>
 <main>
+<a class="back" href="../">← Back to Spark Lingo</a>
+<h1>Deleting your data</h1>
+<p class="meta">Delete your Sparky account or on-device progress · Effective 30 November 2026 · Version 3.1</p>
+<div class="card">
 
-<div class="card"><h2>How to delete</h2><p>Open Settings → Account → Delete account. You will be asked to confirm with the word DELETE. The deletion is immediate and permanent.</p></div>
-<div class="card"><h2>What is removed</h2><ul>
-<li>Your authentication account (email sign-in)</li>
-<li>Your profile, active language, and settings</li>
-<li>All lesson progress, XP, streaks, and card review history</li>
-<li>All Sparky AI chat sessions and messages</li>
-<li>Consent records and billing entitlements</li></ul>
-<p>Every data table linked to your account is configured to cascade-delete automatically when the account is removed.</p></div>
-<div class="card"><h2>What is not removed</h2><p>Aggregate, anonymous analytics you opted into before deletion cannot be traced back to you and therefore cannot be individually removed.</p></div>
-<div class="card"><h2>Questions</h2><p>Contact <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a>.</p></div>
+<h2>Delete your Sparky account</h2>
+<p>In the app: <strong>Profile → Sparky account → Delete Sparky account</strong>, then confirm. This permanently deletes your account, conversations, mistake notes, reports, usage counters and consent history from our database. It cannot be undone. Copies may remain in our database provider's backups until those expire.</p>
+<p>If you can no longer open the app, write to us from the email address you signed in with and we will delete the account within 30 days.</p>
 
+<h2>Delete your on-device progress</h2>
+<ul>
+<li>In the app: <strong>Profile → Your data → Erase everything</strong>. This cannot be undone unless you exported a backup.</li>
+<li>Android: uninstall the app, or Settings → Apps → Spark Lingo → Storage → Clear storage.</li>
+<li>Web: clear the site data for Spark Lingo in your browser settings.</li>
+</ul>
+
+</div>
+<nav aria-label="Other legal pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="ai-notice.html">Sparky AI notice</a><a href="voice-notice.html">Voice &amp; speech</a><a href="data-export.html">Your data</a><a href="credits.html">Credits &amp; licences</a></nav>
+<p class="meta">Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></p>
 </main>
-<footer>Spark Lingo · Questions: <a href="mailto:abulithbisha@gmail.com">abulithbisha@gmail.com</a></footer>
 </body>
 </html>
