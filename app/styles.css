@@ -552,7 +552,7 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
 .msg { display: grid; gap: var(--space-2); max-width: 88%; transform-origin: bottom left; scroll-margin-bottom: calc(var(--tabbar-h) + 110px); }
 .msg.user { justify-self: end; transform-origin: bottom right; }
 .msg.system { justify-self: center; max-width: 100%; text-align: center; }
-.bubble { padding: 12px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); font-size: 1.0625rem; line-height: 1.45; }
+.bubble { padding: 12px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); font-size: 1.0625rem; line-height: 1.45; overflow-wrap: anywhere; }
 .msg.user .bubble { background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
 .msg.sparky .bubble { border-bottom-left-radius: 6px; }
 .bubble .meta { margin-top: 6px; gap: var(--space-2); }
@@ -563,7 +563,7 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
 .report-btn { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); font-size: 0.8125rem; font-weight: 600; }
 .form-error { color: var(--bad); }
 .form-error:empty { display: none; }
-.correction { display: grid; gap: var(--space-1); padding: 14px 16px; border-radius: var(--r); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); transform-origin: top; }
+.correction { display: grid; gap: var(--space-1); padding: 14px 16px; border-radius: var(--r); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); transform-origin: top; overflow-wrap: anywhere; }
 .correction .strike { text-decoration: line-through; text-decoration-color: var(--bad); color: var(--ink-2); font-size: 1rem; }
 .correction .better { font-weight: 700; font-size: 1.0625rem; color: var(--good); }
 .correction .btn { justify-self: start; margin-top: 6px; }
