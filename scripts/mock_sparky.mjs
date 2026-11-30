@@ -8,11 +8,13 @@
 //        SPARKY_SUPABASE_URL=http://localhost:54321 SPARKY_SUPABASE_ANON_KEY=local-test-anon-key-000000 npm run build
 
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 
 const PORT = Number(process.argv[2] ?? 54321);
 const LIMIT = Number(process.env.MOCK_LIMIT ?? 15);
 const consent = new Map(); // key -> boolean
 let used = 0;
+let challenge = null; // PKCE
 const REPORT_LIMIT = Number(process.env.MOCK_REPORT_LIMIT ?? 20); // same default as migration 020
 const REASONS = ['offensive', 'sexual', 'harmful', 'incorrect', 'other'];
 let history = []; // [{ lang, sender, text }]: one learner, like the rest of this stub
@@ -64,6 +66,21 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/auth/v1/verify') {
     if (String(b.token) !== '123456') return send(400, { msg: 'Code is invalid or has expired' });
     return send(200, { access_token: 'mock-access-1', refresh_token: 'mock-refresh', expires_in: 3600, user: { id: 'u-test', email: b.email } });
+  }
+  // Stand-in for Google: returns at once with a one-time code (or a refusal).
+  if (url.pathname === '/auth/v1/authorize') {
+    if (!url.searchParams.get('code_challenge') || url.searchParams.get('code_challenge_method') !== 's256') return send(400, { msg: 'PKCE required' });
+    challenge = url.searchParams.get('code_challenge');
+    const back = new URL(url.searchParams.get('redirect_to'));
+    if (process.env.MOCK_GOOGLE === 'deny') back.searchParams.set('error', 'access_denied');
+    else back.searchParams.set('code', 'mock-code');
+    return send(302, '', { location: back.href });
+  }
+  if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'pkce') {
+    const ok = b.auth_code === 'mock-code' && challenge && createHash('sha256').update(String(b.code_verifier)).digest('base64url') === challenge;
+    challenge = null; // single use
+    if (!ok) return send(400, { msg: 'invalid flow state' });
+    return send(200, { access_token: 'mock-access-3', refresh_token: 'mock-refresh', expires_in: 3600, user: { id: 'u-test', email: 'g@example.com' } });
   }
   if (url.pathname === '/auth/v1/token') return send(200, { access_token: 'mock-access-2', refresh_token: 'mock-refresh', expires_in: 3600, user: { id: 'u-test' } });
   if (url.pathname === '/auth/v1/logout') return send(204, '');

@@ -6,7 +6,7 @@
 import { h, icon, toast, modal, announce, confirmDialog } from './ui.js';
 import { animate, prefersReducedMotion, DUR, EASE_IN_OUT } from './motion.js';
 import { SPARKY, sparkyConfigured } from './config.js';
-import { createAuth } from './auth.js';
+import { createAuth, isOAuthReturn } from './auth.js';
 import { createSparkyApi, explainError, knownSentences, toServerMessages, REPORT_REASONS, reportContent } from './sparky-api.js';
 import { canRecord, startRecording } from './recorder.js';
 
@@ -34,6 +34,25 @@ function services() {
   auth ??= createAuth({ url: SPARKY.url, anonKey: SPARKY.anonKey });
   api ??= createSparkyApi({ url: SPARKY.url, anonKey: SPARKY.anonKey, getToken: () => auth.accessToken() });
   return { auth, api };
+}
+
+// Google refuses to sign in inside an app's web view, so Android cannot use it yet.
+const isNative = () => !!globalThis.Capacitor?.isNativePlatform?.();
+const signInMethods = () => (SPARKY.signIn ?? ['email']).filter((m) => m !== 'google' || !isNative());
+
+/**
+ * On start: finish a Google sign-in, if this page load is one. The one-time code
+ * is removed from the address before anything else. Resolves to true when handled.
+ */
+export async function finishSignIn() {
+  if (!isOAuthReturn(location.search) || isNative()) return false;
+  const { search } = location;
+  history.replaceState(null, '', `${location.pathname}#/sparky`);
+  const svc = services();
+  if (!svc) return false;
+  const result = await svc.auth.finishOAuth(search);
+  if (result !== 'ok') toast(result === 'cancelled' ? 'Google sign-in was cancelled.' : "Google sign-in didn't work. Please try again.");
+  return true;
 }
 
 /** The server no longer accepts this sign-in: say so and show the sign-in form. */
@@ -138,6 +157,22 @@ function unavailable() {
 
 // ---------- Sign-in ----------
 function signIn({ auth }, done) {
+  const methods = signInMethods();
+  const why = h('p.muted', { style: { margin: 0 } }, 'Sparky needs an account so your conversations and daily allowance follow you. Your lessons stay on this device either way.');
+  if (!methods.length) return intro(h('p.muted', { style: { margin: 0 } }, 'Signing in to Sparky is not available in the Android app yet. You can use Sparky on the website.'));
+  const google = !methods.includes('google') ? null : h('div.stack-sm', {},
+    h('button.btn.primary.big.block', { type: 'button', onclick: async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        location.assign(await auth.googleUrl(`${location.origin}/`));
+      } catch {
+        toast("Google sign-in didn't work. Please try again.");
+        btn.disabled = false;
+      }
+    } }, 'Continue with Google'),
+    h('p.tiny.faint', { style: { margin: 0 } }, 'Google shares your name, email address and profile picture with our sign-in provider, Supabase.'));
+  if (!methods.includes('email')) return intro(h('div.stack', {}, why, google));
   let step = 'email';
   let email = '';
   const body = h('div.stack');
@@ -157,11 +192,8 @@ function signIn({ auth }, done) {
           btn.disabled = false;
         }
       } }, 'Email me a sign-in code');
-      body.replaceChildren(
-        h('p.muted', { style: { margin: 0 } }, 'Sparky needs an account so your conversations and daily allowance follow you. Your lessons stay on this device either way.'),
-        input, btn,
-      );
-      input.focus();
+      body.replaceChildren(...[why, google, input, btn].filter(Boolean));
+      if (!google) input.focus();
     } else {
       const input = h('input.text-input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '8', placeholder: '123456', 'aria-label': 'Sign-in code' });
       const btn = h('button.btn.primary.big.block', { type: 'button', onclick: async () => {

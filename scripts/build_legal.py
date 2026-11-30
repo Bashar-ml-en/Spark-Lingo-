@@ -13,7 +13,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTACT = "abulithbisha@gmail.com"
 EFFECTIVE = "30 November 2026"
-VERSION = "3.1"
+VERSION = "3.2"
 # Name the transcription provider actually configured on the server (AI_STT_*)
 # before activating the voice_processing notice in legal_document_versions.
 STT_PROVIDER = os.environ.get("LEGAL_STT_PROVIDER", "").strip()
@@ -87,7 +87,7 @@ PRIVACY = f"""
 <h2>With a Sparky account</h2>
 <table>
 <tr><th>Data</th><th>Who processes it</th><th>Why and how long</th></tr>
-<tr><td>Email address and sign-in tokens</td><td>Supabase (our database and authentication provider)</td><td>To sign you in. Kept until you delete your Sparky account.</td></tr>
+<tr><td>Email address and sign-in tokens. If you sign in with Google: also the name, profile picture address and Google account ID that Google shares</td><td>Supabase (our database and authentication provider). Google handles its own sign-in page and learns that you signed in to Spark Lingo.</td><td>To sign you in. Kept until you delete your Sparky account.</td></tr>
 <tr><td>Your Sparky messages and Sparky's replies, and short notes of the mistakes Sparky spotted</td><td>Supabase. Messages are also sent to Anthropic (Claude) to write each reply.</td><td>So Sparky can continue the conversation and focus on what you find hard. Kept until you delete your Sparky account. Under its <a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a> Anthropic does not train its models on them. By default it <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">deletes them within 30 days</a>, with exceptions such as suspected misuse.</td></tr>
 <tr><td>Voice recordings you send by holding the microphone</td><td>Conversation: {STT_TEXT}. Pronunciation drill: Microsoft Azure Speech.</td><td>To turn your speech into text, or to assess pronunciation. <strong>We do not store the audio.</strong> Microsoft says its real-time speech service <a href="https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security">does not store it</a> either.</td></tr>
 <tr><td>Text Sparky reads aloud</td><td>Microsoft Azure Speech</td><td>To generate Sparky's voice.</td></tr>

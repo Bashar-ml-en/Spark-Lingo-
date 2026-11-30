@@ -30,7 +30,7 @@ Does the app collect any of the required user data types? **No.** The CSP is `co
 2. Inspect the merged manifest. Expected permissions: `INTERNET`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`.
 3. On a device, allow and then deny the microphone prompt. **Not tested yet.**
 4. Name the transcription provider (`LEGAL_STT_PROVIDER=... npm run legal`) before activating the `voice_processing` notice.
-5. Align the notice version in `legal_document_versions` (migration 019 registers `2.0.0`, inactive) with the version printed on the pages (3.1).
+5. Align the notice version in `legal_document_versions` (migration 019 registers `2.0.0`, inactive) with the version printed on the pages (3.2).
 6. Deploy migration `020_sparky_reply_reports.sql`, then send a report from a real build and find it in `sparky_reply_reports`. **Not deployed yet**; tested only against the local stub.
 7. Text-to-speech in lessons uses Android's engine. If the user picked an online engine, its provider's terms apply.
 

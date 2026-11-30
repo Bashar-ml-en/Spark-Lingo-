@@ -14,7 +14,7 @@ import { buildWordSession, wordIndex, WordRunner } from './words.js';
 import { wordsSummary, wordsPage, wordIntro, wordMeaning, wordHear, wordGap, wordType } from './words-view.js';
 import { buildLetterSession, letterIndex, LetterRunner } from './letters.js';
 import { lettersSummary, lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
-import { sparkyView, sparkySettings } from './sparky.js';
+import { sparkyView, sparkySettings, finishSignIn } from './sparky.js';
 import { TEST_LETTERS } from './config.js';
 
 const store = createStore();
@@ -1319,6 +1319,7 @@ window.addEventListener('hashchange', () => {
 async function boot() {
   applyTheme();
   try {
+    await finishSignIn().catch(() => false); // the sign-in never stops the app from starting
     await loadCatalog();
     const s = store.get();
     if (s.lang && langMeta(s.lang)) {

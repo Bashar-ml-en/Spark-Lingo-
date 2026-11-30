@@ -36,6 +36,11 @@ secrets. Build the web app with the public project values to enable it:
 SPARKY_SUPABASE_URL=https://<project>.supabase.co SPARKY_SUPABASE_ANON_KEY=<anon key> npm run build
 ```
 
+People sign in with an emailed code by default. `SPARKY_SIGN_IN=google` (or
+`google,email`) shows Google instead; Supabase must have Google enabled and the
+site in its redirect list. Google is hidden in the Android app, because Google
+refuses sign-in inside an app's web view.
+
 Without them the Sparky tab says it is not available and the app makes no
 requests outside its own origin. For local UI work, `node scripts/mock_sparky.mjs`
 emulates the API contract (sign-in code `123456`; canned test replies, not AI).
