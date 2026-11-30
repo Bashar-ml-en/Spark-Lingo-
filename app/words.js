@@ -5,7 +5,7 @@
 
 import { SessionRunner, shuffle, rng } from './session.js';
 import { isDue, newCard, schedule } from './fsrs.js';
-import { gradeTyped } from './text.js';
+import { gradeTyped, UNSPACED } from './text.js';
 
 export const NEW_WORDS = 5;
 export const MAX_WORD_REVIEWS = 12;
@@ -28,6 +28,21 @@ export function gradeWord(answer, item, code) {
   }
   if (item.r && gradeTyped(answer, item.r, code) === 'exact') return 'exact';
   return full === 'wrong' ? bare : full;
+}
+
+/**
+ * Where a word stands on its own in a sentence, or -1. "mer" is not found
+ * inside "aimerais", nor "mata" inside "semata-mata". Scripts without spaces
+ * have no such borders.
+ */
+export function wordAt(text, word, code) {
+  const s = text.toLocaleLowerCase(code);
+  if (s.length !== text.length) return -1;
+  const inside = /[\p{L}\p{M}-]/u;
+  for (let i = s.indexOf(word); i >= 0; i = s.indexOf(word, i + 1)) {
+    if (UNSPACED.has(code) || (!inside.test(s[i - 1] ?? ' ') && !inside.test(s[i + word.length] ?? ' '))) return i;
+  }
+  return -1;
 }
 
 export const allWords = (words) => words.groups.flatMap((g) => g.items);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { emptyProgress } from '../app/store.js';
 import { deckStats } from '../app/session.js';
-import { allWords, buildWordSession, canProduce, dueWords, gradeWord, groupDone, nextWordGroup, understood, WordRunner, wordIndex, wordOptions, wordState } from '../app/words.js';
+import { allWords, buildWordSession, canProduce, dueWords, gradeWord, groupDone, nextWordGroup, understood, WordRunner, wordAt, wordIndex, wordOptions, wordState } from '../app/words.js';
 
 const T0 = Date.UTC(2026, 10, 30, 9);
 const CODES = ['es', 'fr', 'de', 'it', 'pt', 'ar', 'ja', 'zh', 'ko', 'ru', 'hi', 'th', 'ms', 'tl', 'en'];
@@ -86,4 +86,11 @@ test('a written word shown as multiple choice does not count as written', () => 
   const p = run.commit(emptyProgress(), T0);
   assert.ok(Object.keys(p.words).length > 0);
   assert.ok(Object.keys(p.words).every((id) => !id.endsWith('>')));
+});
+
+test('the gap never falls inside another word', () => {
+  assert.equal(wordAt("J'aimerais aller à la mer avec toi.", 'mer', 'fr'), 22);
+  assert.equal(wordAt('Kelmarin saya cuma tidak bekerja semata-mata.', 'mata', 'ms'), -1);
+  assert.equal(wordAt('El sol sale.', 'sol', 'es'), 3);
+  assert.ok(wordAt('我喜欢喝茶。', '茶', 'zh') >= 0);
 });

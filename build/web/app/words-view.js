@@ -1,7 +1,7 @@
 // Vocabulary: the word list page and the word exercises.
 
 import { h, icon, toast } from './ui.js';
-import { allWords, groupDone, nextWordGroup, dueWords, understood, canProduce, wordState, wordOptions, gradeWord, bareWord } from './words.js';
+import { allWords, groupDone, nextWordGroup, dueWords, understood, canProduce, wordState, wordOptions, gradeWord, bareWord, wordAt } from './words.js';
 import { typed } from './exercises.js';
 import { shuffle } from './session.js';
 
@@ -80,9 +80,9 @@ export function wordHear(ctx, item, card) {
 /** The word missing from a real sentence. */
 export function wordGap(ctx, item, card) {
   const w = card.word;
-  const x = shuffle(w.ex ?? [])[0];
   const key = bareWord(w.t, ctx.course.code);
-  const at = x ? x.t.toLocaleLowerCase(ctx.course.code).indexOf(key) : -1;
+  const x = shuffle(w.ex ?? []).find((e) => wordAt(e.t, key, ctx.course.code) >= 0);
+  const at = x ? wordAt(x.t, key, ctx.course.code) : -1;
   if (at < 0) return ctx.fallback('wordMeaning', item, card);
   const opts = wordOptions(w, ctx.words, 't');
   ctx.choice(item, card, {

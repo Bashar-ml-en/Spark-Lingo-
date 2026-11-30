@@ -139,7 +139,7 @@ export function order(ctx, item) {
 /** Hear a sentence; does this meaning fit it? */
 export function trueFalse(ctx, item, card) {
   const same = Math.random() < 0.5;
-  const other = same ? null : shuffle(ctx.pool.filter((c) => normalize(c.g) !== normalize(card.g)))[0];
+  const other = same ? null : shuffle(ctx.pool.filter((c) => normalize(c.g) !== normalize(card.g) && normalize(c.t, ctx.course.code) !== normalize(card.t, ctx.course.code)))[0];
   const answer = (say, el) => {
     if (done) return;
     done = true;

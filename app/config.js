@@ -7,4 +7,8 @@ export const SPARKY = Object.freeze({
   anonKey: '',
 });
 
+// Letters no native speaker has checked yet (content/letters, "testing": true).
+// Only test builds turn these on: SPARK_TEST_LETTERS=1 (scripts/build_web.sh).
+export const TEST_LETTERS = false;
+
 export const sparkyConfigured = () => /^https?:\/\//.test(SPARKY.url) && SPARKY.anonKey.length > 20;

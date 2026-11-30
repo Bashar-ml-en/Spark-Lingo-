@@ -52,6 +52,9 @@ jobs:
       - name: Engine and content tests
         run: npm test
       - name: Bundle web app and sync Android project
+        env:
+          # This debug APK is for testers: it may show unchecked letters.
+          SPARK_TEST_LETTERS: '1'
         run: npm run android:sync
       - name: Assemble debug APK
         working-directory: mobile/android

@@ -15,6 +15,7 @@ import { wordsSummary, wordsPage, wordIntro, wordMeaning, wordHear, wordGap, wor
 import { buildLetterSession, letterIndex, LetterRunner } from './letters.js';
 import { lettersSummary, lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
 import { sparkyView, sparkySettings } from './sparky.js';
+import { TEST_LETTERS } from './config.js';
 
 const store = createStore();
 const state = { catalog: null, letters: new Map(), words: new Map(), courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
@@ -76,7 +77,8 @@ async function loadLetters(code) {
   if (state.letters.has(code)) return state.letters.get(code);
   const url = `content/letters/${code}.json`;
   const data = await getJSON(url);
-  state.letters.set(code, data);
+  // Unchecked test letters stay hidden unless this is a test build.
+  state.letters.set(code, data.testing && !TEST_LETTERS ? null : data);
   if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
   return state.letters.get(code);
 }
@@ -340,7 +342,7 @@ function lettersView() {
   const s = store.get();
   const course = state.courses.get(s.lang);
   const letters = wantLetters(s.lang);
-  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, 'Letters'), h('p.muted', {}, 'Loading…'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
+  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, 'Letters'), h('p.muted', {}, state.letters.has(s.lang) ? 'These letters are waiting for a native speaker to check them.' : 'Loading…'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
   return lettersPage({ letters, course, progress: progressOf(s.lang), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startLetters, onReview: () => startLetters(null) });
 }
 
@@ -1308,6 +1310,7 @@ function render() {
 }
 
 window.addEventListener('hashchange', () => {
+  if (!state.catalog) return; // still starting: boot() renders this route
   render();
   document.getElementById('main')?.focus({ preventScroll: true });
   scrollTo(0, 0);

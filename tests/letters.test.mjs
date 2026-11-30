@@ -123,3 +123,13 @@ test('a missed letter comes back sooner; "not yet" on writing is not a mistake',
   const out = run.commit(emptyProgress(), T0);
   for (const [id, c] of Object.entries(out.letters)) if (id !== missed) assert.ok(out.letters[missed].due < c.due);
 });
+
+test('unchecked test letters show only in test builds', () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  assert.match(read('app/config.js'), /TEST_LETTERS = false/);
+  assert.match(read('build/web/app/config.js'), /TEST_LETTERS = false/, 'the published web build keeps them off');
+  assert.match(read('app/main.js'), /data\.testing && !TEST_LETTERS \? null : data/);
+  assert.equal(read('scripts/build_web.sh').match(/export const TEST_LETTERS = false/g).length, 1, 'a build with Sparky keeps the setting');
+  assert.doesNotMatch(read('vercel.json'), /SPARK_TEST_LETTERS/);
+  assert.match(read('.github/workflows/android-apk.yml'), /SPARK_TEST_LETTERS: '1'/);
+});
