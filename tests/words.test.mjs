@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { emptyProgress } from '../app/store.js';
 import { deckStats } from '../app/session.js';
-import { allWords, buildWordSession, canProduce, dueWords, gradeWord, groupDone, nextWordGroup, understood, WordRunner, wordAt, wordIndex, wordOptions, wordState } from '../app/words.js';
+import { allWords, buildWordSession, canProduce, composeWords, dueWords, gradeWord, groupDone, nextWordGroup, understood, WordRunner, wordAt, wordIndex, wordOptions, wordState } from '../app/words.js';
 
 const T0 = Date.UTC(2026, 10, 30, 9);
 const CODES = ['es', 'fr', 'de', 'it', 'pt', 'ar', 'ja', 'zh', 'ko', 'ru', 'hi', 'th', 'ms', 'tl', 'en'];
-const load = (c) => JSON.parse(readFileSync(new URL(`../content/words/${c}.json`, import.meta.url)));
+const file = (f) => JSON.parse(readFileSync(new URL(`../content/${f}.json`, import.meta.url)));
+const list = Object.fromEntries(CODES.map((c) => [c, file(`words/${c}`)]));
+const load = (c) => composeWords(list[c], list[c === 'en' ? 'ms' : 'en'], file(c));
 const play = (run, result) => { while (!run.done) run.answer(run.current.type === 'wordIntro' ? 'seen' : result(run.current)); };
 
 test('every course has a word list with meanings and unique ids', () => {
@@ -22,6 +24,23 @@ test('every course has a word list with meanings and unique ids', () => {
       for (const x of i.ex ?? []) assert.ok(x.t && x.g);
     }
   }
+});
+
+test('all 210 pairs have every word, with a meaning in the learner\'s own language', () => {
+  const none = (c) => ({ units: [], locale: c });
+  let pairs = 0;
+  for (const target of CODES) for (const native of CODES) {
+    if (native === target) continue;
+    pairs += 1;
+    const w = composeWords(list[target], list[native], none(target));
+    const meanings = new Map(allWords(list[native]).map((i) => [i.id, i.t]));
+    assert.equal(allWords(w).length, 102);
+    for (const i of allWords(w)) {
+      assert.equal(i.g, meanings.get(i.id), `${native}-${target} ${i.id}`);
+      for (const f of ['t', 'g']) assert.equal(new Set(wordOptions(i, w, f).map((x) => x[f])).size, 4, `${native}-${target} ${i.id} ${f}`);
+    }
+  }
+  assert.equal(pairs, 210);
 });
 
 test('questions always offer four different answers', () => {

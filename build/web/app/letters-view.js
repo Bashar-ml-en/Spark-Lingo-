@@ -1,6 +1,6 @@
 // Letters: the chart page, the exercises and the writing pad.
 
-import { h, icon, toast } from './ui.js';
+import { h, icon, toast, meaningText } from './ui.js';
 import { allItems, groupProgress, nextGroup, dueLetters, isMet, letterOptions, readableWords, partsOf } from './letters.js';
 import { addJamo, keyLabel } from './keyboard.js';
 import { buildTiles, shuffle } from './session.js';
@@ -60,7 +60,7 @@ export function letterIntro(ctx, item, card) {
       l.say ? h('div.row', {}, ctx.speakerBtn(l.say, ctx.course.locale), ctx.speakerBtn(l.say, ctx.course.locale, { slow: true })) : null,
       h('div.gloss', {}, l.r),
       l.forms ? h('div.forms', { role: 'group', 'aria-label': 'Alone, at the start, in the middle and at the end of a word' }, l.forms.map((f) => h('span.target', { lang: ctx.course.locale, dir: 'rtl' }, f))) : null),
-    l.ex ? h('div.stack-sm.center', {}, h('span.small.muted', {}, 'In a word you will meet:'), h('div.target.ex-word', { lang: ctx.course.locale, dir: ctx.course.dir }, l.ex.w), h('span.small.muted', {}, h('span', { lang: ctx.course.locale, dir: ctx.course.dir }, l.ex.t), ' ', l.ex.g)) : null,
+    l.ex ? h('div.stack-sm.center', {}, h('span.small.muted', {}, 'In a word you will meet:'), h('div.target.ex-word', { lang: ctx.course.locale, dir: ctx.course.dir }, l.ex.w), h('span.small.muted', {}, h('span', { lang: ctx.course.locale, dir: ctx.course.dir }, l.ex.t), ' ', meaningText('span', l.ex.g))) : null,
   );
   if (l.say) ctx.playLater(l.say);
   const go = h('button.btn.primary.big.block', { type: 'button', onclick: () => ctx.advance('seen') }, 'Continue');

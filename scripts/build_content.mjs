@@ -7,58 +7,46 @@
 //
 // Curation rules (each is tested in tests/content.test.mjs):
 //   1. Learner-safe: drop profanity, violence, sexual and drug content.
-//   2. Correct script: Malay courses keep Rumi (Latin) only, Mandarin keeps
-//      Simplified only, the English course keeps Latin-script Malay glosses only.
+//   2. Correct script on both sides: Malay is Rumi (Latin) only, Mandarin is
+//      Simplified only. Sentences known to be in the wrong language are dropped.
 //   3. Beginner-sized: 1–10 words (≤ 18 characters for unspaced scripts).
 //   4. No near-duplicates: one target sentence per meaning, one meaning per sentence.
 //   5. Ordered by difficulty, grouped into themes by the meaning of the sentence.
 //
-// Usage: node scripts/build_content.mjs
+// This file builds the courses taught from English, and English from Malay.
+// All other pairs come from scripts/build_pairs.mjs, which also needs them.
+//
+// Usage: node scripts/build_content.mjs && node scripts/build_pairs.mjs <tatoeba folder>
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { TRADITIONAL } from './traditional.mjs';
+import { isUnsafe } from './unsafe.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'assets/curriculum/language_pack.json');
 const OUT = path.join(ROOT, 'content');
 
 export const LANGS = {
-  es: { name: 'Spanish', nativeName: 'Español', locale: 'es-ES', dir: 'ltr', flag: '🇪🇸', gloss: 'en', script: 'latin' },
-  fr: { name: 'French', nativeName: 'Français', locale: 'fr-FR', dir: 'ltr', flag: '🇫🇷', gloss: 'en', script: 'latin' },
-  de: { name: 'German', nativeName: 'Deutsch', locale: 'de-DE', dir: 'ltr', flag: '🇩🇪', gloss: 'en', script: 'latin' },
-  it: { name: 'Italian', nativeName: 'Italiano', locale: 'it-IT', dir: 'ltr', flag: '🇮🇹', gloss: 'en', script: 'latin' },
-  pt: { name: 'Portuguese', nativeName: 'Português', locale: 'pt-BR', dir: 'ltr', flag: '🇧🇷', gloss: 'en', script: 'latin' },
-  ar: { name: 'Arabic', nativeName: 'العربية', locale: 'ar-SA', dir: 'rtl', flag: '🇸🇦', gloss: 'en', script: 'arabic' },
-  ja: { name: 'Japanese', nativeName: '日本語', locale: 'ja-JP', dir: 'ltr', flag: '🇯🇵', gloss: 'en', script: 'cjk' },
-  zh: { name: 'Mandarin', nativeName: '中文 (简体)', locale: 'zh-CN', dir: 'ltr', flag: '🇨🇳', gloss: 'en', script: 'cjk' },
-  ko: { name: 'Korean', nativeName: '한국어', locale: 'ko-KR', dir: 'ltr', flag: '🇰🇷', gloss: 'en', script: 'hangul' },
-  ru: { name: 'Russian', nativeName: 'Русский', locale: 'ru-RU', dir: 'ltr', flag: '🇷🇺', gloss: 'en', script: 'cyrillic' },
-  hi: { name: 'Hindi', nativeName: 'हिन्दी', locale: 'hi-IN', dir: 'ltr', flag: '🇮🇳', gloss: 'en', script: 'devanagari' },
-  th: { name: 'Thai', nativeName: 'ไทย', locale: 'th-TH', dir: 'ltr', flag: '🇹🇭', gloss: 'en', script: 'thai' },
-  ms: { name: 'Malay', nativeName: 'Bahasa Melayu', locale: 'ms-MY', dir: 'ltr', flag: '🇲🇾', gloss: 'en', script: 'latin' },
-  tl: { name: 'Tagalog', nativeName: 'Tagalog', locale: 'fil-PH', dir: 'ltr', flag: '🇵🇭', gloss: 'en', script: 'latin' },
-  en: { name: 'English', nativeName: 'English', locale: 'en-US', dir: 'ltr', flag: '🇬🇧', gloss: 'ms', script: 'latin' },
+  es: { name: 'Spanish', nativeName: 'Español', locale: 'es-ES', dir: 'ltr', flag: '🇪🇸', native: 'en', script: 'latin' },
+  fr: { name: 'French', nativeName: 'Français', locale: 'fr-FR', dir: 'ltr', flag: '🇫🇷', native: 'en', script: 'latin' },
+  de: { name: 'German', nativeName: 'Deutsch', locale: 'de-DE', dir: 'ltr', flag: '🇩🇪', native: 'en', script: 'latin' },
+  it: { name: 'Italian', nativeName: 'Italiano', locale: 'it-IT', dir: 'ltr', flag: '🇮🇹', native: 'en', script: 'latin' },
+  pt: { name: 'Portuguese', nativeName: 'Português', locale: 'pt-BR', dir: 'ltr', flag: '🇧🇷', native: 'en', script: 'latin' },
+  ar: { name: 'Arabic', nativeName: 'العربية', locale: 'ar-SA', dir: 'rtl', flag: '🇸🇦', native: 'en', script: 'arabic' },
+  ja: { name: 'Japanese', nativeName: '日本語', locale: 'ja-JP', dir: 'ltr', flag: '🇯🇵', native: 'en', script: 'cjk' },
+  zh: { name: 'Mandarin', nativeName: '中文 (简体)', locale: 'zh-CN', dir: 'ltr', flag: '🇨🇳', native: 'en', script: 'cjk' },
+  ko: { name: 'Korean', nativeName: '한국어', locale: 'ko-KR', dir: 'ltr', flag: '🇰🇷', native: 'en', script: 'hangul' },
+  ru: { name: 'Russian', nativeName: 'Русский', locale: 'ru-RU', dir: 'ltr', flag: '🇷🇺', native: 'en', script: 'cyrillic' },
+  hi: { name: 'Hindi', nativeName: 'हिन्दी', locale: 'hi-IN', dir: 'ltr', flag: '🇮🇳', native: 'en', script: 'devanagari' },
+  th: { name: 'Thai', nativeName: 'ไทย', locale: 'th-TH', dir: 'ltr', flag: '🇹🇭', native: 'en', script: 'thai' },
+  ms: { name: 'Malay', nativeName: 'Bahasa Melayu', locale: 'ms-MY', dir: 'ltr', flag: '🇲🇾', native: 'en', script: 'latin' },
+  tl: { name: 'Tagalog', nativeName: 'Tagalog', locale: 'fil-PH', dir: 'ltr', flag: '🇵🇭', native: 'en', script: 'latin' },
+  en: { name: 'English', nativeName: 'English', locale: 'en-US', dir: 'ltr', flag: '🇬🇧', native: 'ms', script: 'latin' },
 };
 
-// Words that make a sentence unsuitable for a general-audience course.
-// Matched on the English side of the pair, as whole words.
-const UNSAFE = [
-  'fuck\\w*', 'shit\\w*', 'damn\\w*', 'bitch\\w*', 'bastard\\w*', 'ass', 'asshole', 'crap', 'hell',
-  'kill\\w*', 'murder\\w*', 'shoot\\w*', 'shot', 'gun\\w*', 'knife', 'stab\\w*', 'bomb\\w*', 'weapon\\w*',
-  'dead', 'die', 'died', 'dies', 'dying', 'death', 'suicide', 'corpse', 'blood\\w*',
-  'sex\\w*', 'naked', 'nude', 'rape\\w*', 'kiss\\w*', 'drunk', 'beer', 'wine', 'vodka', 'whisk(e)?y', 'booze',
-  'drug\\w*', 'cocaine', 'marijuana', 'smoke', 'smoking', 'cigarette\\w*',
-  'stupid', 'idiot\\w*', 'moron\\w*', 'ugly', 'fat', 'hate\\w*', 'shut up', 'loser', 'dumb',
-  'prison', 'jail', 'arrest\\w*', 'steal\\w*', 'stole\\w*', 'thief', 'rob\\w*', 'hit', 'hurt', 'beat',
-  'war', 'enemy', 'god', 'devil', 'hell', 'pray\\w*', 'church', 'religion',
-];
-const UNSAFE_RE = new RegExp(`\\b(${UNSAFE.join('|')})\\b`, 'i');
-
-// Characters that only exist in Traditional Chinese (common ones). A sentence with
-// any of these is not Simplified and is dropped from the Mandarin course.
-const TRADITIONAL = '們這個來說時會對後還沒長開關門問間點現電話學認語國見讓錢買賣東車過樂麼為與從當應該給頭體氣愛覺歡紙號寫書網業雙歲歷總種區醫藥員帶飯館動樣經師廣場鐘線邊視聽讀詞實戰無機發兩們葉綠藍紅魚鳥馬雞貓狗熱風雲傘飛園筆衛層樓燈們幫謝請陽陰塊趕鬧難題親媽爺妳們誰幾嗎們兒裡廳傳務幹嗎蘋韓獨優質準備報紙興趣記憶';
 const TRAD_RE = new RegExp(`[${[...new Set(TRADITIONAL)].join('')}]`);
 const ARABIC_RE = /[؀-ۿ]/;
 const LATIN_LETTER_RE = /[A-Za-zÀ-ÿ]/;
@@ -86,8 +74,11 @@ export const LESSON_SIZE = 8;
 
 const clean = (s) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
 
+// Creating a segmenter is slow, and this runs for hundreds of thousands of sentences.
+const segmenters = new Map();
 export function tokenize(text, code) {
-  const seg = new Intl.Segmenter(LANGS[code]?.locale ?? code, { granularity: 'word' });
+  if (!segmenters.has(code)) segmenters.set(code, new Intl.Segmenter(LANGS[code]?.locale ?? code, { granularity: 'word' }));
+  const seg = segmenters.get(code);
   return [...seg.segment(text)].filter((s) => s.isWordLike).map((s) => s.segment);
 }
 
@@ -95,24 +86,35 @@ export function cardId(code, target) {
   return code + '_' + createHash('sha1').update(target).digest('hex').slice(0, 10);
 }
 
-/** Why a pair is rejected, or null when it is kept. */
-export function rejectReason(code, target, gloss) {
-  const meaning = code === 'en' ? target : gloss;
-  if (!target || !gloss) return 'empty';
-  if (UNSAFE_RE.test(meaning)) return 'unsafe';
-  if (code === 'ms' && ARABIC_RE.test(target)) return 'script';
-  if (code === 'en' && (ARABIC_RE.test(gloss) || !LATIN_LETTER_RE.test(gloss))) return 'script';
-  if (code === 'zh' && TRAD_RE.test(target)) return 'script';
-  if (code === 'ko' && /읍니다/.test(target)) return 'archaic';
-  if (target === gloss) return 'untranslated';
-  const words = tokenize(target, code).length;
-  if (words < 1) return 'empty';
-  if (UNSPACED.has(code)) {
-    if ([...target].length > 18) return 'length';
-  } else if (words > 10) {
-    return 'length';
-  }
+// Labelled as Malay in the source, but Turkish.
+const WRONG_LANGUAGE = new Set(['Bir kere daha!']);
+
+/** Why one side of a pair is in the wrong script or language, or null. */
+export function scriptReason(code, text) {
+  if (WRONG_LANGUAGE.has(text)) return 'language';
+  if (code === 'ms' && (ARABIC_RE.test(text) || !LATIN_LETTER_RE.test(text))) return 'script';
+  if (code === 'zh' && TRAD_RE.test(text)) return 'script';
+  if (code === 'ar' && /[کیگپچژ]/.test(text)) return 'script'; // Persian and Urdu letters
+  if (code === 'ja' && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(text)) return 'script';
+  if (code === 'ko' && !/[\uac00-\ud7a3]/.test(text)) return 'script';
+  if (code === 'ko' && /읍니다/.test(text)) return 'archaic';
   return null;
+}
+
+/** True when a beginner can handle the length. */
+export function fitsLength(code, text) {
+  return UNSPACED.has(code) ? [...text].length <= 18 : tokenize(text, code).length <= 10;
+}
+
+/** Why a pair is rejected, or null when it is kept. `meanings` are English. */
+export function rejectReason(code, target, gloss, native = LANGS[code].native, meanings = [code === 'en' ? target : gloss]) {
+  if (!target || !gloss) return 'empty';
+  if (!meanings.length || meanings.some((m) => isUnsafe('en', m)) || isUnsafe(code, target) || isUnsafe(native, gloss)) return 'unsafe';
+  const script = scriptReason(code, target) ?? scriptReason(native, gloss);
+  if (script) return script;
+  if (target === gloss) return 'untranslated';
+  if (tokenize(target, code).length < 1) return 'empty';
+  return fitsLength(code, target) ? null : 'length';
 }
 
 /** Rough difficulty: longer sentences and longer words are harder. */
@@ -135,7 +137,7 @@ export function wordCounts(code, targets) {
  * This is frequency in our sentences, not in the language as a whole.
  */
 export function firstWordsRank(code, pair, counts) {
-  const meaning = code === 'en' ? pair.target : pair.gloss;
+  const meaning = pair.meaning ?? (code === 'en' ? pair.target : pair.gloss);
   const words = meaning.split(/\s+/).length;
   const toks = tokenize(pair.target.toLowerCase(), code);
   const rarity = toks.reduce((n, w) => n + 1 / (counts.get(w) ?? 1), 0) / Math.max(1, toks.length);
@@ -146,23 +148,26 @@ export function themeOf(meaning) {
   return THEME_RES.find((t) => t.re.test(meaning)) ?? REST_THEME;
 }
 
-export function curate(code, rawCards) {
+/** Raw cards: { front, back, meanings? }. Meanings are English; by default the
+ * side that is already English. */
+export function curate(code, rawCards, native = LANGS[code].native, pick = (theme, items) => items) {
   const stats = { input: rawCards.length, kept: 0, rejected: {} };
   const byTarget = new Map();
   for (const c of rawCards) {
     const target = clean(c.front);
     const gloss = clean(c.back);
-    const why = rejectReason(code, target, gloss);
+    const meanings = c.meanings ?? [code === 'en' ? target : gloss];
+    const why = rejectReason(code, target, gloss, native, meanings);
     if (why) {
       stats.rejected[why] = (stats.rejected[why] ?? 0) + 1;
       continue;
     }
-    if (!byTarget.has(target)) byTarget.set(target, { target, gloss });
+    if (!byTarget.has(target)) byTarget.set(target, { target, gloss, meaning: meanings[0], n: c.n ?? 0 });
   }
   // One target per meaning: keep the shortest wording of each gloss.
   const byGloss = new Map();
   for (const p of byTarget.values()) {
-    const key = p.gloss.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '');
+    const key = p.gloss.toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, '');
     const prev = byGloss.get(key);
     if (!prev || [...p.target].length < [...prev.target].length) byGloss.set(key, p);
   }
@@ -171,8 +176,7 @@ export function curate(code, rawCards) {
 
   const grouped = new Map();
   for (const p of byGloss.values()) {
-    const meaning = code === 'en' ? p.target : p.gloss;
-    const theme = themeOf(meaning);
+    const theme = themeOf(p.meaning);
     if (!grouped.has(theme.id)) grouped.set(theme.id, { theme, items: [] });
     grouped.get(theme.id).items.push({ ...p, d: difficulty(code, p.target) });
   }
@@ -184,6 +188,7 @@ export function curate(code, rawCards) {
     const g = grouped.get(id);
     if (!g || g.items.length < LESSON_SIZE) continue;
     g.items.sort((a, b) => a.d - b.d || a.target.localeCompare(b.target));
+    g.items = pick(id, g.items);
     if (id === 'basics') {
       // Same sentences as before, in a friendlier order (ids do not change).
       g.items = g.items.slice(0, g.items.length - (g.items.length % LESSON_SIZE));
@@ -203,31 +208,34 @@ export function curate(code, rawCards) {
   return { units, stats };
 }
 
+/** A course file: who it is for, what it teaches, and where it comes from. */
+export function courseFile(code, native, units) {
+  return {
+    code,
+    ...LANGS[code],
+    native,
+    source: {
+      name: 'Tatoeba',
+      url: 'https://tatoeba.org',
+      license: 'CC BY 2.0 FR',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.0/fr/',
+      note: 'Sentences and translations by Tatoeba contributors, filtered and ordered by Spark Lingo.',
+    },
+    units,
+  };
+}
+
+export const rawCards = (pack, code) => pack[code].units.flatMap((u) => u.lessons.flatMap((l) => l.cards ?? []));
+export const readPack = () => JSON.parse(readFileSync(SRC, 'utf8'));
+
 function main() {
-  const pack = JSON.parse(readFileSync(SRC, 'utf8'));
+  const pack = readPack();
   mkdirSync(OUT, { recursive: true });
-  const catalog = [];
-  for (const [code, meta] of Object.entries(LANGS)) {
-    const raw = pack[code].units.flatMap((u) => u.lessons.flatMap((l) => l.cards ?? []));
-    const { units, stats } = curate(code, raw);
-    const course = {
-      code,
-      ...meta,
-      source: {
-        name: 'Tatoeba',
-        url: 'https://tatoeba.org',
-        license: 'CC BY 2.0 FR',
-        licenseUrl: 'https://creativecommons.org/licenses/by/2.0/fr/',
-        note: 'Sentences and translations by Tatoeba contributors, filtered and ordered by Spark Lingo.',
-      },
-      units,
-    };
-    writeFileSync(path.join(OUT, `${code}.json`), JSON.stringify(course));
-    const cards = units.reduce((n, u) => n + u.lessons.length * LESSON_SIZE, 0);
-    catalog.push({ code, ...meta, units: units.length, lessons: units.reduce((n, u) => n + u.lessons.length, 0), cards });
+  for (const code of Object.keys(LANGS)) {
+    const { units, stats } = curate(code, rawCards(pack, code));
+    writeFileSync(path.join(OUT, `${code}.json`), JSON.stringify(courseFile(code, LANGS[code].native, units)));
     console.log(code.padEnd(3), `kept ${String(stats.kept).padStart(4)} / ${stats.input}`, JSON.stringify(stats.rejected));
   }
-  writeFileSync(path.join(OUT, 'catalog.json'), JSON.stringify({ version: 2, languages: catalog }, null, 1));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

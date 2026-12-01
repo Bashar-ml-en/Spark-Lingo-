@@ -1,7 +1,7 @@
 // Practice activities: different from lessons on purpose. Lessons teach new
 // sentences; these train one skill with sentences used as material.
 
-import { h, icon } from './ui.js';
+import { h, icon, meaningText } from './ui.js';
 import { shuffle } from './session.js';
 import { tokenize, gradeTyped, normalize } from './text.js';
 import { swapWord, splitHalf } from './practice.js';
@@ -19,7 +19,7 @@ function endRound(ctx, ok, n, text) {
 /** Meet a sentence that has not come up in a lesson yet. */
 export function preview(ctx, item, card) {
   ctx.setKind('First look');
-  ctx.put(h('div.intro-card', {}, sentence(ctx, card.t), h('div.row', {}, ctx.speakerBtn(card.t, ctx.course.locale)), h('div.gloss', {}, card.g)), h('p.small.muted.center', { style: { margin: 0 } }, 'Not from your lessons yet. It stays out of your learned count.'));
+  ctx.put(h('div.intro-card', {}, sentence(ctx, card.t), h('div.row', {}, ctx.speakerBtn(card.t, ctx.course.locale)), meaningText('div.gloss', card.g)), h('p.small.muted.center', { style: { margin: 0 } }, 'Not from your lessons yet. It stays out of your learned count.'));
   ctx.setFoot('', big('Continue', () => ctx.skip()));
   ctx.setKey((e) => e.key === 'Enter' && (e.preventDefault(), ctx.skip(true)));
 }
@@ -34,7 +34,7 @@ export function match(ctx, item, _card, { heard = false } = {}) {
   const status = h('p.small.muted', { role: 'status', style: { margin: 0 } }, heard ? 'Tap a sound, then the sentence you heard.' : 'Tap a sentence, then its meaning.');
   const make = (c, side, content) => h(`button.option.pair${side === 'l' && heard ? '.sound' : ''}`, { type: 'button', 'aria-pressed': 'false', onclick: (e) => choose(side, c, e.currentTarget) }, content);
   const L = shuffle(cards).map((c, i) => make(c, 'l', heard ? [icon('sound', 22), h('span.sr-only', {}, `Sound ${i + 1}`)] : h('span.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t)));
-  const R = shuffle(cards).map((c) => make(c, 'r', heard ? h('span.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t) : c.g));
+  const R = shuffle(cards).map((c) => make(c, 'r', heard ? h('span.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t) : meaningText('span', c.g)));
   function choose(side, c, el) {
     if (el.disabled) return;
     if (side === 'l' && heard) ctx.play(c.t);
@@ -70,7 +70,7 @@ export function flash(ctx, item, card) {
   const words = tokenize(card.t, ctx.course.locale, ctx.course.code).length;
   const ms = 1500 + words * 450;
   ctx.choice(item, card, {
-    kind: 'Quick read', instruction: 'Read it before it hides', answer: card.g, options: ctx.optionSet(card, 'g'),
+    kind: 'Quick read', instruction: 'Read it before it hides', answer: card.g, options: ctx.optionSet(card, 'g'), optionMeaning: true,
     prompt: h('div.stack-sm', {}, h('div.prompt.flash', {}, h('div.grow', {}, sentence(ctx, card.t))), h('button.btn.ghost', { type: 'button', hidden: true, onclick: (e) => { e.currentTarget.closest('.stage').querySelector('.flash').classList.remove('hide'); e.currentTarget.hidden = true; } }, 'Show it again')),
   });
   const stage = ctx.stage();
@@ -100,7 +100,7 @@ export function spot(ctx, item, card) {
     ctx.feedback(item, card, i === s.at ? 'correct' : 'wrong', null, `"${s.tokens[s.at]}" should be "${s.original}".`);
   } }, t)));
   ctx.setKind('Spot the mistake');
-  ctx.put(h('h2.instruction', {}, 'One word is wrong. Tap it.'), h('div.prompt', {}, h('div.gloss', {}, card.g)), row);
+  ctx.put(h('h2.instruction', {}, 'One word is wrong. Tap it.'), h('div.prompt', {}, meaningText('div.gloss', card.g)), row);
   ctx.setFoot('', h('button.link-btn.small', { type: 'button', onclick: () => ctx.skip() }, 'Skip this one'));
   ctx.setKey(null);
 }
@@ -124,7 +124,7 @@ export function order(ctx, item) {
   } }, h('span.grow.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t)));
   function finish() {
     const ok = picked.filter((c, i) => c === cards[i]).length;
-    ctx.put(h('div.stack-sm', {}, h('b', {}, 'The order was:'), cards.map((c, i) => h('div.small', {}, `${i + 1}. `, h('span.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t), h('span.muted', {}, `  ${c.g}`)))));
+    ctx.put(h('div.stack-sm', {}, h('b', {}, 'The order was:'), cards.map((c, i) => h('div.small', {}, `${i + 1}. `, h('span.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t), ' ', meaningText('span.muted', c.g)))));
     endRound(ctx, ok, cards.length, `${ok} of ${cards.length} in the right place.`);
   }
   ctx.onLeave(() => (token += 1));
@@ -139,7 +139,7 @@ export function order(ctx, item) {
 /** Hear a sentence; does this meaning fit it? */
 export function trueFalse(ctx, item, card) {
   const same = Math.random() < 0.5;
-  const other = same ? null : shuffle(ctx.pool.filter((c) => normalize(c.g) !== normalize(card.g) && normalize(c.t, ctx.course.code) !== normalize(card.t, ctx.course.code)))[0];
+  const other = same ? null : shuffle(ctx.pool.filter((c) => normalize(c.g, ctx.course.native) !== normalize(card.g, ctx.course.native) && normalize(c.t, ctx.course.code) !== normalize(card.t, ctx.course.code)))[0];
   const answer = (say, el) => {
     if (done) return;
     done = true;
@@ -150,7 +150,7 @@ export function trueFalse(ctx, item, card) {
   let done = false;
   const btns = [[true, 'Yes, it matches'], [false, 'No, it is different']].map(([v, t]) => h('button.option', { type: 'button', onclick: (e) => answer(v, e.currentTarget) }, t));
   ctx.setKind('True or false');
-  ctx.put(h('h2.instruction', {}, 'Does the sound match this?'), h('div.listen-big', {}, ctx.speakerBtn(card.t, ctx.course.locale, { label: 'Play again' }), ctx.speakerBtn(card.t, ctx.course.locale, { slow: true })), h('div.prompt', {}, h('div.gloss', {}, (other ?? card).g)), h('div.options', {}, btns));
+  ctx.put(h('h2.instruction', {}, 'Does the sound match this?'), h('div.listen-big', {}, ctx.speakerBtn(card.t, ctx.course.locale, { label: 'Play again' }), ctx.speakerBtn(card.t, ctx.course.locale, { slow: true })), h('div.prompt', {}, meaningText('div.gloss', (other ?? card).g)), h('div.options', {}, btns));
   ctx.setFoot('');
   ctx.setKey(null);
   ctx.playLater(card.t);
@@ -162,7 +162,7 @@ export function finishIt(ctx, item, card) {
   if (!half) return ctx.fallback(ctx.spellCourse ? 'spell' : 'type', item, card);
   ctx.typed(item, card, {
     kind: 'Finish it', instruction: 'Write the rest', specialKeys: ctx.specialKeys,
-    prompt: h('div.prompt', {}, h('div.grow.stack-sm', {}, h('div.target.text', { lang: ctx.course.locale, dir: ctx.course.dir }, `${half.start} …`), h('div.small.muted', {}, card.g))),
+    prompt: h('div.prompt', {}, h('div.grow.stack-sm', {}, h('div.target.text', { lang: ctx.course.locale, dir: ctx.course.dir }, `${half.start} …`), meaningText('div.small.muted', card.g))),
     // Accept only the rest, or the whole sentence.
     grade: (v) => {
       const rest = gradeTyped(v, half.rest, ctx.course.code);
@@ -177,7 +177,7 @@ export function fixIt(ctx, item, card) {
   if (!s) return ctx.fallback('type', item, card);
   ctx.typed(item, card, {
     kind: 'Fix it', instruction: 'One word is wrong. Correct the sentence.', specialKeys: ctx.specialKeys, value: s.text,
-    prompt: h('div.prompt', {}, h('div.gloss', {}, card.g)),
+    prompt: h('div.prompt', {}, meaningText('div.gloss', card.g)),
     // Leaving it unchanged can never pass as a typo.
     grade: (v) => (normalize(v, ctx.course.code) === normalize(s.text, ctx.course.code) ? 'wrong' : gradeTyped(v, card.t, ctx.course.code)),
   });
@@ -188,7 +188,7 @@ export function sayIt(ctx, item, card) {
   const model = h('div.stack-sm', { hidden: true }, h('div.prompt', {}, ctx.speakerBtn(card.t, ctx.course.locale, { small: true }), h('div.grow', {}, sentence(ctx, card.t))));
   const box = recorderBox(ctx, { onRecorded: () => { model.hidden = false; ctx.play(card.t); } });
   ctx.setKind('From memory');
-  ctx.put(h('h2.instruction', {}, `Say this in ${ctx.course.name}`), h('div.prompt', {}, h('div.gloss', {}, card.g)), box.el, model,
+  ctx.put(h('h2.instruction', {}, `Say this in ${ctx.course.name}`), h('div.prompt', {}, meaningText('div.gloss', card.g)), box.el, model,
     h('button.link-btn.small', { type: 'button', onclick: (e) => { model.hidden = false; e.currentTarget.hidden = true; } }, 'Show me the sentence'));
   ctx.setFoot('', box.rate, box.skip);
   ctx.setKey(null);
@@ -197,10 +197,10 @@ export function sayIt(ctx, item, card) {
 /** Keep going: three meanings, one recording, then hear the three models. */
 export function sayThree(ctx, item) {
   const cards = item.ids.map((id) => ctx.card(id));
-  const model = h('div.stack-sm', { hidden: true }, cards.map((c) => h('div.prompt', {}, ctx.speakerBtn(c.t, ctx.course.locale, { small: true }), h('div.grow.stack-sm', {}, sentence(ctx, c.t), h('div.small.muted', {}, c.g)))));
+  const model = h('div.stack-sm', { hidden: true }, cards.map((c) => h('div.prompt', {}, ctx.speakerBtn(c.t, ctx.course.locale, { small: true }), h('div.grow.stack-sm', {}, sentence(ctx, c.t), meaningText('div.small.muted', c.g)))));
   const box = recorderBox(ctx, { onRecorded: () => (model.hidden = false), recordLabel: 'Record all three' });
   ctx.setKind('Keep talking');
-  ctx.put(h('h2.instruction', {}, 'Say all three without stopping'), h('ol.say-list', {}, cards.map((c) => h('li', {}, c.g))), box.el, model);
+  ctx.put(h('h2.instruction', {}, 'Say all three without stopping'), h('ol.say-list', {}, cards.map((c) => meaningText('li', c.g))), box.el, model);
   ctx.setFoot('', box.rate, box.skip);
   ctx.setKey(null);
 }

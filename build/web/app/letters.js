@@ -101,7 +101,7 @@ export function buildLetterSession({ letters, progress, group = null, caps = {},
 /** Card lookup for a letter session: letters and words as cards. */
 export function letterIndex(letters) {
   const cards = new Map(allItems(letters).map((i) => [i.l, { id: i.l, t: i.l, g: i.r, say: i.say, letter: i }]));
-  for (const w of letters.words) cards.set(`w:${w.w}`, { id: `w:${w.w}`, t: w.w, g: `${w.t} (${w.g})`, say: w.w, word: w });
+  for (const w of letters.words) cards.set(`w:${w.w}`, { id: `w:${w.w}`, t: w.w, g: w.g ? `${w.t} (${w.g})` : w.t, say: w.w, word: w });
   return { cards };
 }
 

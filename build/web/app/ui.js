@@ -20,6 +20,13 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
+// Meanings are written in the learner's own language, which may read the other
+// way or need its own letter shapes.
+let meaningLang = { locale: 'und', dir: 'auto' };
+export const setMeaningLang = (m) => (meaningLang = m);
+export const meaningAttrs = () => ({ lang: meaningLang.locale, dir: meaningLang.dir });
+export const meaningText = (tag, text) => (text ? h(tag, meaningAttrs(), text) : null);
+
 function append(el, children) {
   for (const c of children.flat(Infinity)) {
     if (c == null || c === false) continue;

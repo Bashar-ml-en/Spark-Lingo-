@@ -1,31 +1,14 @@
 {
- "version": 2,
+ "version": 3,
  "languages": [
   {
-   "code": "es",
-   "name": "Spanish",
-   "nativeName": "Español",
-   "locale": "es-ES",
+   "code": "ms",
+   "name": "Malay",
+   "nativeName": "Bahasa Melayu",
+   "locale": "ms-MY",
    "dir": "ltr",
-   "flag": "🇪🇸",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 122,
-   "cards": 976
-  },
-  {
-   "code": "fr",
-   "name": "French",
-   "nativeName": "Français",
-   "locale": "fr-FR",
-   "dir": "ltr",
-   "flag": "🇫🇷",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 106,
-   "cards": 848
+   "flag": "🇲🇾",
+   "script": "latin"
   },
   {
    "code": "de",
@@ -34,154 +17,7 @@
    "locale": "de-DE",
    "dir": "ltr",
    "flag": "🇩🇪",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 118,
-   "cards": 944
-  },
-  {
-   "code": "it",
-   "name": "Italian",
-   "nativeName": "Italiano",
-   "locale": "it-IT",
-   "dir": "ltr",
-   "flag": "🇮🇹",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 63,
-   "cards": 504
-  },
-  {
-   "code": "pt",
-   "name": "Portuguese",
-   "nativeName": "Português",
-   "locale": "pt-BR",
-   "dir": "ltr",
-   "flag": "🇧🇷",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 132,
-   "cards": 1056
-  },
-  {
-   "code": "ar",
-   "name": "Arabic",
-   "nativeName": "العربية",
-   "locale": "ar-SA",
-   "dir": "rtl",
-   "flag": "🇸🇦",
-   "gloss": "en",
-   "script": "arabic",
-   "units": 11,
-   "lessons": 143,
-   "cards": 1144
-  },
-  {
-   "code": "ja",
-   "name": "Japanese",
-   "nativeName": "日本語",
-   "locale": "ja-JP",
-   "dir": "ltr",
-   "flag": "🇯🇵",
-   "gloss": "en",
-   "script": "cjk",
-   "units": 11,
-   "lessons": 109,
-   "cards": 872
-  },
-  {
-   "code": "zh",
-   "name": "Mandarin",
-   "nativeName": "中文 (简体)",
-   "locale": "zh-CN",
-   "dir": "ltr",
-   "flag": "🇨🇳",
-   "gloss": "en",
-   "script": "cjk",
-   "units": 11,
-   "lessons": 74,
-   "cards": 592
-  },
-  {
-   "code": "ko",
-   "name": "Korean",
-   "nativeName": "한국어",
-   "locale": "ko-KR",
-   "dir": "ltr",
-   "flag": "🇰🇷",
-   "gloss": "en",
-   "script": "hangul",
-   "units": 11,
-   "lessons": 151,
-   "cards": 1208
-  },
-  {
-   "code": "ru",
-   "name": "Russian",
-   "nativeName": "Русский",
-   "locale": "ru-RU",
-   "dir": "ltr",
-   "flag": "🇷🇺",
-   "gloss": "en",
-   "script": "cyrillic",
-   "units": 11,
-   "lessons": 121,
-   "cards": 968
-  },
-  {
-   "code": "hi",
-   "name": "Hindi",
-   "nativeName": "हिन्दी",
-   "locale": "hi-IN",
-   "dir": "ltr",
-   "flag": "🇮🇳",
-   "gloss": "en",
-   "script": "devanagari",
-   "units": 11,
-   "lessons": 139,
-   "cards": 1112
-  },
-  {
-   "code": "th",
-   "name": "Thai",
-   "nativeName": "ไทย",
-   "locale": "th-TH",
-   "dir": "ltr",
-   "flag": "🇹🇭",
-   "gloss": "en",
-   "script": "thai",
-   "units": 11,
-   "lessons": 96,
-   "cards": 768
-  },
-  {
-   "code": "ms",
-   "name": "Malay",
-   "nativeName": "Bahasa Melayu",
-   "locale": "ms-MY",
-   "dir": "ltr",
-   "flag": "🇲🇾",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 139,
-   "cards": 1112
-  },
-  {
-   "code": "tl",
-   "name": "Tagalog",
-   "nativeName": "Tagalog",
-   "locale": "fil-PH",
-   "dir": "ltr",
-   "flag": "🇵🇭",
-   "gloss": "en",
-   "script": "latin",
-   "units": 11,
-   "lessons": 163,
-   "cards": 1304
+   "script": "latin"
   },
   {
    "code": "en",
@@ -190,11 +26,797 @@
    "locale": "en-US",
    "dir": "ltr",
    "flag": "🇬🇧",
-   "gloss": "ms",
-   "script": "latin",
+   "script": "latin"
+  },
+  {
+   "code": "es",
+   "name": "Spanish",
+   "nativeName": "Español",
+   "locale": "es-ES",
+   "dir": "ltr",
+   "flag": "🇪🇸",
+   "script": "latin"
+  },
+  {
+   "code": "fr",
+   "name": "French",
+   "nativeName": "Français",
+   "locale": "fr-FR",
+   "dir": "ltr",
+   "flag": "🇫🇷",
+   "script": "latin"
+  },
+  {
+   "code": "it",
+   "name": "Italian",
+   "nativeName": "Italiano",
+   "locale": "it-IT",
+   "dir": "ltr",
+   "flag": "🇮🇹",
+   "script": "latin"
+  },
+  {
+   "code": "pt",
+   "name": "Portuguese",
+   "nativeName": "Português",
+   "locale": "pt-BR",
+   "dir": "ltr",
+   "flag": "🇧🇷",
+   "script": "latin"
+  },
+  {
+   "code": "tl",
+   "name": "Tagalog",
+   "nativeName": "Tagalog",
+   "locale": "fil-PH",
+   "dir": "ltr",
+   "flag": "🇵🇭",
+   "script": "latin"
+  },
+  {
+   "code": "ru",
+   "name": "Russian",
+   "nativeName": "Русский",
+   "locale": "ru-RU",
+   "dir": "ltr",
+   "flag": "🇷🇺",
+   "script": "cyrillic"
+  },
+  {
+   "code": "ar",
+   "name": "Arabic",
+   "nativeName": "العربية",
+   "locale": "ar-SA",
+   "dir": "rtl",
+   "flag": "🇸🇦",
+   "script": "arabic"
+  },
+  {
+   "code": "hi",
+   "name": "Hindi",
+   "nativeName": "हिन्दी",
+   "locale": "hi-IN",
+   "dir": "ltr",
+   "flag": "🇮🇳",
+   "script": "devanagari"
+  },
+  {
+   "code": "th",
+   "name": "Thai",
+   "nativeName": "ไทย",
+   "locale": "th-TH",
+   "dir": "ltr",
+   "flag": "🇹🇭",
+   "script": "thai"
+  },
+  {
+   "code": "ko",
+   "name": "Korean",
+   "nativeName": "한국어",
+   "locale": "ko-KR",
+   "dir": "ltr",
+   "flag": "🇰🇷",
+   "script": "hangul"
+  },
+  {
+   "code": "zh",
+   "name": "Mandarin",
+   "nativeName": "中文 (简体)",
+   "locale": "zh-CN",
+   "dir": "ltr",
+   "flag": "🇨🇳",
+   "script": "cjk"
+  },
+  {
+   "code": "ja",
+   "name": "Japanese",
+   "nativeName": "日本語",
+   "locale": "ja-JP",
+   "dir": "ltr",
+   "flag": "🇯🇵",
+   "script": "cjk"
+  }
+ ],
+ "courses": {
+  "ar-de": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "ar-en": {
+   "units": 11,
+   "lessons": 141,
+   "cards": 1128
+  },
+  "ar-es": {
+   "units": 11,
+   "lessons": 59,
+   "cards": 472
+  },
+  "ar-fr": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "ar-it": {
+   "units": 10,
+   "lessons": 40,
+   "cards": 320
+  },
+  "ar-ja": {
+   "units": 11,
+   "lessons": 51,
+   "cards": 408
+  },
+  "ar-pt": {
+   "units": 8,
+   "lessons": 24,
+   "cards": 192
+  },
+  "ar-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-ar": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "de-en": {
+   "units": 11,
+   "lessons": 118,
+   "cards": 944
+  },
+  "de-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-ko": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-pt": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-tl": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "de-zh": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "en-ar": {
+   "units": 11,
+   "lessons": 142,
+   "cards": 1136
+  },
+  "en-de": {
+   "units": 11,
+   "lessons": 117,
+   "cards": 936
+  },
+  "en-es": {
+   "units": 11,
+   "lessons": 122,
+   "cards": 976
+  },
+  "en-fr": {
+   "units": 11,
+   "lessons": 106,
+   "cards": 848
+  },
+  "en-hi": {
+   "units": 11,
+   "lessons": 139,
+   "cards": 1112
+  },
+  "en-it": {
+   "units": 11,
+   "lessons": 63,
+   "cards": 504
+  },
+  "en-ja": {
+   "units": 11,
+   "lessons": 108,
+   "cards": 864
+  },
+  "en-ko": {
+   "units": 11,
+   "lessons": 151,
+   "cards": 1208
+  },
+  "en-ms": {
+   "units": 11,
+   "lessons": 139,
+   "cards": 1112
+  },
+  "en-pt": {
+   "units": 11,
+   "lessons": 132,
+   "cards": 1056
+  },
+  "en-ru": {
+   "units": 11,
+   "lessons": 121,
+   "cards": 968
+  },
+  "en-th": {
+   "units": 11,
+   "lessons": 96,
+   "cards": 768
+  },
+  "en-tl": {
+   "units": 11,
+   "lessons": 163,
+   "cards": 1304
+  },
+  "en-zh": {
+   "units": 11,
+   "lessons": 66,
+   "cards": 528
+  },
+  "es-ar": {
+   "units": 11,
+   "lessons": 59,
+   "cards": 472
+  },
+  "es-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-en": {
+   "units": 11,
+   "lessons": 119,
+   "cards": 952
+  },
+  "es-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-ko": {
+   "units": 11,
+   "lessons": 50,
+   "cards": 400
+  },
+  "es-pt": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-tl": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "es-zh": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-ar": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "fr-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-en": {
+   "units": 11,
+   "lessons": 108,
+   "cards": 864
+  },
+  "fr-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-ko": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "fr-pt": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "fr-tl": {
+   "units": 11,
+   "lessons": 49,
+   "cards": 392
+  },
+  "fr-zh": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "hi-en": {
+   "units": 11,
+   "lessons": 141,
+   "cards": 1128
+  },
+  "hi-ja": {
+   "units": 7,
+   "lessons": 17,
+   "cards": 136
+  },
+  "hi-zh": {
+   "units": 9,
+   "lessons": 17,
+   "cards": 136
+  },
+  "it-ar": {
+   "units": 10,
+   "lessons": 41,
+   "cards": 328
+  },
+  "it-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "it-en": {
+   "units": 11,
+   "lessons": 63,
+   "cards": 504
+  },
+  "it-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "it-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "it-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "it-ko": {
+   "units": 7,
+   "lessons": 14,
+   "cards": 112
+  },
+  "it-pt": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "it-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "it-tl": {
+   "units": 6,
+   "lessons": 11,
+   "cards": 88
+  },
+  "it-zh": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-ar": {
+   "units": 11,
+   "lessons": 51,
+   "cards": 408
+  },
+  "ja-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-en": {
+   "units": 11,
+   "lessons": 124,
+   "cards": 992
+  },
+  "ja-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-hi": {
+   "units": 7,
+   "lessons": 17,
+   "cards": 136
+  },
+  "ja-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-ko": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "ja-ms": {
+   "units": 10,
+   "lessons": 27,
+   "cards": 216
+  },
+  "ja-pt": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ja-th": {
+   "units": 11,
+   "lessons": 39,
+   "cards": 312
+  },
+  "ja-tl": {
+   "units": 6,
+   "lessons": 11,
+   "cards": 88
+  },
+  "ja-zh": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ko-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ko-en": {
+   "units": 11,
+   "lessons": 148,
+   "cards": 1184
+  },
+  "ko-es": {
+   "units": 11,
+   "lessons": 50,
+   "cards": 400
+  },
+  "ko-fr": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "ko-it": {
+   "units": 7,
+   "lessons": 14,
+   "cards": 112
+  },
+  "ko-ja": {
+   "units": 11,
+   "lessons": 58,
+   "cards": 464
+  },
+  "ko-ms": {
+   "units": 10,
+   "lessons": 25,
+   "cards": 200
+  },
+  "ko-pt": {
+   "units": 9,
+   "lessons": 16,
+   "cards": 128
+  },
+  "ko-ru": {
+   "units": 8,
+   "lessons": 19,
+   "cards": 152
+  },
+  "ko-zh": {
+   "units": 11,
+   "lessons": 53,
+   "cards": 424
+  },
+  "ms-en": {
    "units": 11,
    "lessons": 137,
    "cards": 1096
+  },
+  "ms-ja": {
+   "units": 10,
+   "lessons": 27,
+   "cards": 216
+  },
+  "ms-ko": {
+   "units": 10,
+   "lessons": 25,
+   "cards": 200
+  },
+  "pt-ar": {
+   "units": 8,
+   "lessons": 24,
+   "cards": 192
+  },
+  "pt-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "pt-en": {
+   "units": 11,
+   "lessons": 130,
+   "cards": 1040
+  },
+  "pt-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "pt-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "pt-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "pt-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "pt-ko": {
+   "units": 9,
+   "lessons": 16,
+   "cards": 128
+  },
+  "pt-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "pt-tl": {
+   "units": 11,
+   "lessons": 54,
+   "cards": 432
+  },
+  "pt-zh": {
+   "units": 11,
+   "lessons": 52,
+   "cards": 416
+  },
+  "ru-ar": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-en": {
+   "units": 11,
+   "lessons": 115,
+   "cards": 920
+  },
+  "ru-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-ko": {
+   "units": 8,
+   "lessons": 19,
+   "cards": 152
+  },
+  "ru-pt": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "ru-zh": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "th-en": {
+   "units": 11,
+   "lessons": 157,
+   "cards": 1256
+  },
+  "th-ja": {
+   "units": 11,
+   "lessons": 39,
+   "cards": 312
+  },
+  "tl-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "tl-en": {
+   "units": 11,
+   "lessons": 162,
+   "cards": 1296
+  },
+  "tl-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "tl-fr": {
+   "units": 11,
+   "lessons": 49,
+   "cards": 392
+  },
+  "tl-it": {
+   "units": 6,
+   "lessons": 11,
+   "cards": 88
+  },
+  "tl-ja": {
+   "units": 6,
+   "lessons": 11,
+   "cards": 88
+  },
+  "tl-pt": {
+   "units": 11,
+   "lessons": 54,
+   "cards": 432
+  },
+  "zh-de": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "zh-en": {
+   "units": 11,
+   "lessons": 64,
+   "cards": 512
+  },
+  "zh-es": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "zh-fr": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "zh-hi": {
+   "units": 9,
+   "lessons": 17,
+   "cards": 136
+  },
+  "zh-it": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "zh-ja": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
+  },
+  "zh-ko": {
+   "units": 11,
+   "lessons": 53,
+   "cards": 424
+  },
+  "zh-pt": {
+   "units": 11,
+   "lessons": 52,
+   "cards": 416
+  },
+  "zh-ru": {
+   "units": 11,
+   "lessons": 60,
+   "cards": 480
   }
- ]
+ }
 }
