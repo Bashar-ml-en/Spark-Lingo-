@@ -1,6 +1,7 @@
-import { h, icon, brandMark, unitIcon, announce, toast, modal, confirmDialog, ring, onBack } from './ui.js';
+import { h, icon, brandMark, unitIcon, announce, toast, modal, confirmDialog, ring, onBack, meaningText, meaningAttrs, setMeaningLang } from './ui.js';
 import { accentFor, tint, SCRIPT_NAME } from './theme.js';
 import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, DUR, EASE_OUT } from './motion.js';
+import { courseKey, parseKey, sentenceCourse, courseUrl, makeCourse, lettersFor } from './pairs.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
 import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
 import { tokenize, joinTokens, spokenMatch, UNSPACED } from './text.js';
@@ -10,7 +11,7 @@ import { buildPractice, activitiesFor, mistakeIds, skillSummary, unavailable, SK
 import { typed, dictate, gap, spell, speakEx, compose, micReason } from './exercises.js';
 import { canRecord } from './recorder.js';
 import { preview, match, soundMatch, flash, spot, order, trueFalse, finishIt, fixIt, sayIt, sayThree } from './activities.js';
-import { buildWordSession, wordIndex, WordRunner } from './words.js';
+import { buildWordSession, composeWords, nextWordGroup, wordIndex, WordRunner } from './words.js';
 import { wordsSummary, wordsPage, wordIntro, wordMeaning, wordHear, wordGap, wordType } from './words-view.js';
 import { buildLetterSession, letterIndex, LetterRunner } from './letters.js';
 import { lettersSummary, lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
@@ -44,7 +45,6 @@ const GOALS = [
   { xp: 100, label: 'Serious', note: '≈ 15 min a day' },
   { xp: 200, label: 'Intense', note: '≈ 30 min a day' },
 ];
-const GLOSS_NAME = { en: 'English', ms: 'Malay' };
 // Tatoeba language codes (ISO 639-3) for the source link on every sentence.
 const TATOEBA_LANG = { es: 'spa', fr: 'fra', de: 'deu', it: 'ita', pt: 'por', ar: 'ara', ja: 'jpn', zh: 'cmn', ko: 'kor', ru: 'rus', hi: 'hin', th: 'tha', ms: 'zsm', tl: 'tgl', en: 'eng' };
 const tatoebaUrl = (text, code) =>
@@ -60,42 +60,62 @@ async function loadCatalog() {
   state.catalog ??= await getJSON('content/catalog.json');
   return state.catalog;
 }
-async function loadCourse(code) {
-  if (!state.courses.has(code)) {
-    const url = `content/${code}.json`;
-    const course = await getJSON(url);
-    state.courses.set(code, course);
-    // Keep the active course available offline (also covers the first visit,
-    // before the service worker controls the page).
-    if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
-    state.indexes.set(code, indexCourse(course));
+// Everything a learner sees belongs to a pair: the language they speak and the
+// one they learn. `ck()` is the key of the pair in use.
+const ck = (s = store.get()) => courseKey(s.native, s.lang);
+
+// Keep the active course available offline (also covers the first visit,
+// before the service worker controls the page).
+const keepOffline = (url) => {
+  if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
+};
+async function loadCourse(native, target) {
+  const key = courseKey(native, target);
+  if (!state.courses.has(key)) {
+    // A pair without sentence lessons has words (and letters) only.
+    const url = sentenceCourse(state.catalog, native, target) ? courseUrl(native, target) : null;
+    const course = makeCourse(state.catalog, native, target, url ? await getJSON(url) : null);
+    state.courses.set(key, course);
+    if (url) keepOffline(url);
+    state.indexes.set(key, indexCourse(course));
   }
-  return state.courses.get(code);
+  return state.courses.get(key);
 }
 /** Letter course for this language. */
-async function loadLetters(code) {
-  if (state.letters.has(code)) return state.letters.get(code);
-  const url = `content/letters/${code}.json`;
+async function loadLetters(native, target) {
+  const key = courseKey(native, target);
+  if (state.letters.has(key)) return state.letters.get(key);
+  const url = `content/letters/${target}.json`;
   const data = await getJSON(url);
   // Unchecked test letters stay hidden unless this is a test build.
-  state.letters.set(code, data.testing && !TEST_LETTERS ? null : data);
-  if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
-  return state.letters.get(code);
+  state.letters.set(key, data.testing && !TEST_LETTERS ? null : lettersFor(data, native));
+  keepOffline(url);
+  return state.letters.get(key);
 }
-/** Course and letters together, so Learn is drawn once (a later redraw would
- * cut off the script-writing moment). Letters never block the course. */
-const loadAll = (code) => Promise.all([loadCourse(code), loadLetters(code).catch(() => null), loadWords(code).catch(() => null)]);
-async function loadWords(code) {
-  if (state.words.has(code)) return state.words.get(code);
-  const url = `content/words/${code}.json`;
-  state.words.set(code, await getJSON(url));
-  if ('caches' in window && !isNativeApp()) caches.open('runtime-v2').then((c) => c.match(url).then((hit) => hit || c.add(url))).catch(() => {});
-  return state.words.get(code);
+/** The target's words with meanings from the learner's own word list. */
+async function loadWords(native, target) {
+  const key = courseKey(native, target);
+  if (state.words.has(key)) return state.words.get(key);
+  const urls = [target, native].map((c) => `content/words/${c}.json`);
+  const [course, ...lists] = await Promise.all([loadCourse(native, target), ...urls.map(getJSON)]);
+  state.words.set(key, composeWords(lists[0], lists[1], course));
+  urls.forEach(keepOffline);
+  return state.words.get(key);
 }
+/** Course, letters and words together, so Learn is drawn once (a later redraw
+ * would cut off the script-writing moment). Letters never block the course. */
+const loadAll = (native, target) => Promise.all([
+  loadCourse(native, target),
+  loadLetters(native, target).catch(() => null),
+  // Without sentence lessons the words are the course, so they must load.
+  loadWords(native, target).catch((err) => { if (!sentenceCourse(state.catalog, native, target)) throw err; return null; }),
+]);
 /** Load letters in the background and show them when they arrive. */
-function wantLetters(code) {
-  if (!state.letters.has(code)) loadLetters(code).then((d) => (d || route() === 'letters') && !document.querySelector('.session') && store.get().lang === code && ['learn', 'letters'].includes(route()) && render()).catch(() => {});
-  return state.letters.get(code) ?? null;
+function wantLetters() {
+  const { native, lang } = store.get();
+  const key = ck();
+  if (!state.letters.has(key)) loadLetters(native, lang).then((d) => (d || route() === 'letters') && !document.querySelector('.session') && ck() === key && ['learn', 'letters'].includes(route()) && render()).catch(() => {});
+  return state.letters.get(key) ?? null;
 }
 
 async function loadInsights() {
@@ -105,7 +125,13 @@ async function loadInsights() {
 const langMeta = (code) => state.catalog.languages.find((l) => l.code === code);
 const progressOf = (code) => store.progress(code);
 // Course index plus any sentences saved from Sparky for this course.
-const indexFor = (code) => mergeCustomCards(state.indexes.get(code), progressOf(code));
+const indexFor = (key) => mergeCustomCards(state.indexes.get(key), progressOf(key));
+/** Progress without sentences that have since been removed from the course. */
+const liveProgress = (key) => {
+  const p = progressOf(key);
+  const { cards } = indexFor(key);
+  return { ...p, cards: Object.fromEntries(Object.entries(p.cards).filter(([id]) => cards.has(id))) };
+};
 
 // ---------- Theme & fonts ----------
 function applyTheme() {
@@ -122,6 +148,8 @@ function applyTheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 function applyLanguage(code) {
+  const from = state.catalog && langMeta(store.get().native);
+  if (from) setMeaningLang({ locale: from.locale, dir: from.dir });
   const root = document.documentElement.style;
   const fam = code ? SCRIPT_FONTS[code] : null;
   root.setProperty('--target-font', fam ? `${fam}, var(--font)` : 'var(--font)');
@@ -152,40 +180,72 @@ function targetText(text, course, cls = 'text') {
   return h(`div.target.${cls}`, { lang: course.locale, dir: course.dir }, text);
 }
 
-function langSheet(onPick) {
-  const current = store.get().lang;
-  return modal((close) =>
-    h('div.sheet-body', {},
-      h('h2.sheet-title', { text: 'Choose a language' }),
-      h('div.lang-grid', {},
-        state.catalog.languages.map((l) => {
-          const p = store.get().courses[l.code];
-          const started = p && p.lessonsDone.length;
-          return h('button.lang', { type: 'button', 'aria-pressed': String(l.code === current), onclick: (e) => {
-            const dark = document.documentElement.dataset.theme === 'dark';
-            sweep(e.currentTarget, tint(accentFor(l.code, dark), 0.18)).then(() => close(l.code));
-          } },
-            h('span.f', { 'aria-hidden': 'true' }, l.flag),
-            h('span.grow', {},
-              h('b', { lang: l.locale }, l.nativeName),
-              h('small', {}, l.gloss === 'en' ? l.name : `${l.name} · for ${GLOSS_NAME[l.gloss]} speakers`),
-              h('small', { style: { display: 'block' } }, started ? `${p.lessonsDone.length} of ${l.lessons} lessons` : `${l.lessons} lessons`),
-            ),
-          );
-        }),
-      ),
-    ), { label: 'Choose a language', onOpen: (dlg) => revealOnView([...dlg.querySelectorAll('.lang b')]) }).then((code) => code && onPick(code));
+/** Own names for both lists: nobody needs to read English to find theirs. */
+function langTile(l, { pressed, note, onclick }) {
+  return h('button.lang', { type: 'button', 'aria-pressed': String(pressed), onclick },
+    h('span.f', { 'aria-hidden': 'true' }, l.flag),
+    h('span.grow', {}, h('b', { lang: l.locale, dir: l.dir }, l.nativeName), l.nativeName === l.name ? null : h('small', {}, l.name), note ? h('small', { style: { display: 'block' } }, note) : null));
+}
+function courseNote(native, target) {
+  const c = sentenceCourse(state.catalog, native, target);
+  if (!c) return 'Words only';
+  // Lessons can disappear when bad sentences are removed.
+  const done = Math.min(c.lessons, new Set(store.get().courses[courseKey(native, target)]?.lessonsDone).size);
+  return done ? `${done} of ${c.lessons} lessons` : `${c.lessons} lessons`;
+}
+const targetsFor = (native) => state.catalog.languages.filter((l) => l.code !== native);
+
+/** Change the language you learn, the language you speak, or both. */
+function langSheet(mode = 'learn') {
+  const s = store.get();
+  let native = s.native;
+  const body = h('div.sheet-body');
+  return modal((close) => {
+    const draw = (m) => {
+      const from = langMeta(native);
+      body.replaceChildren(...(m === 'speak'
+        ? [h('h2.sheet-title', {}, 'I speak'),
+          h('div.lang-grid', {}, state.catalog.languages.map((l) => langTile(l, { pressed: l.code === native, onclick: () => { native = l.code; draw('learn'); } })))]
+        : [h('h2.sheet-title', {}, 'I want to learn'),
+          h('div.row.between.wrap', {}, h('span', {}, 'I speak: ', h('b', { lang: from.locale, dir: from.dir }, from.nativeName)),
+            h('button.btn.ghost', { type: 'button', onclick: () => draw('speak') }, 'Change')),
+          h('div.lang-grid', {}, targetsFor(native).map((l) => langTile(l, {
+            pressed: native === s.native && l.code === s.lang,
+            note: courseNote(native, l.code),
+            onclick: (e) => {
+              const dark = document.documentElement.dataset.theme === 'dark';
+              sweep(e.currentTarget, tint(accentFor(l.code, dark), 0.18)).then(() => close({ native, lang: l.code }));
+            },
+          })))]));
+      (body.querySelector('[aria-pressed="true"]') ?? body.querySelector('.lang')).focus({ preventScroll: true });
+      if (m !== mode) announce(body.querySelector('.sheet-title').textContent);
+      mode = m;
+      revealOnView([...body.querySelectorAll('.lang b')]);
+    };
+    draw(mode);
+    return body;
+  }, { label: 'Choose languages' }).then((pick) => pick && switchCourse(pick.native, pick.lang));
 }
 
-async function switchLanguage(code) {
+// The newest choice wins, however slowly an older one loads.
+let choosing = 0;
+async function switchCourse(native, lang) {
+  const mine = ++choosing;
+  try {
+    await loadAll(native, lang);
+  } catch {
+    if (mine !== choosing) return null;
+    return toast('This course could not be loaded. Connect once and try again.');
+  }
+  // Superseded, or a session has started since: never change languages under it.
+  if (mine !== choosing || document.querySelector('.session')) return null;
   store.update((s) => {
-    s.lang = code;
-    s.courses[code] ??= emptyProgress();
+    Object.assign(s, { native, lang, nativeConfirmed: true });
+    s.courses[courseKey(native, lang)] ??= emptyProgress();
     return s;
   });
-  applyLanguage(code);
-  await loadAll(code);
-  state.writeHero = code;
+  applyLanguage(lang);
+  state.writeHero = lang;
   render();
 }
 
@@ -203,14 +263,14 @@ function shell(active, content) {
   const s = store.get();
   const meta = langMeta(s.lang);
   const st = streak(s.activity);
-  const due = dueIds(progressOf(s.lang)).length;
+  const due = dueIds(liveProgress(ck())).length;
   const goal = s.settings.goal;
   const xp = todayXp();
   return h('div.app', {},
     h('header.topbar', {},
       h('a.brand', { href: '#/learn', 'aria-label': 'Spark Lingo home' }, h('span.brand-mark', {}, brandMark(30)), h('span', {}, 'Spark Lingo')),
       h('div.grow'),
-      h('button.pill', { type: 'button', onclick: () => langSheet(switchLanguage), 'aria-label': `Language: ${meta.name}. Change language` },
+      h('button.pill', { type: 'button', onclick: () => langSheet(), 'aria-label': `Learning ${meta.name}, speaking ${langMeta(s.native).name}. Change languages` },
         h('span', { 'aria-hidden': 'true' }, meta.flag), h('span', {}, meta.code.toUpperCase())),
       h(`span.pill.island${xp ? '' : '.cold'}`, { id: 'streak-pill', title: 'Day streak', 'aria-label': `${st} day streak` },
         h('span.flame', {}, icon('flame', 18)), h('span.num', {}, String(st)), h('span.island-note', { 'aria-hidden': 'true' })),
@@ -228,12 +288,12 @@ function shell(active, content) {
 // ---------- Learn ----------
 function learnView() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const index = indexFor(s.lang);
-  const progress = progressOf(s.lang);
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const progress = progressOf(ck());
   const meta = langMeta(s.lang);
   const next = nextLesson(index, progress);
-  const due = dueIds(progress).length;
+  const due = dueIds(liveProgress(ck())).length;
   const learned = Object.values(progress.cards).filter((c) => c.state !== 'new').length;
   const done = new Set(progress.lessonsDone);
   const xp = todayXp();
@@ -252,18 +312,18 @@ function learnView() {
   const hero = h('section.hero.stack', { 'aria-labelledby': 'hero-title' },
     h('div.stack-sm', {},
       h('div.hero-head', {}, heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing), h('h1', { id: 'hero-title' }, meta.name)),
-      h('p.lede', { style: { margin: 0 } }, meta.gloss === 'en'
-        ? (next ? `Next up in ${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}:` : 'Every lesson finished. Reviews keep it fresh.')
-        : `For ${GLOSS_NAME[meta.gloss]} speakers · ${next ? `next up in ${nextUnit.title}, lesson ${next.index + 1}:` : 'every lesson finished'}`),
+      h('p.lede', { style: { margin: 0 } }, !course.units.length
+        ? ['Words only for now. There are too few direct translations between ', h('span', meaningAttrs(), langMeta(s.native).nativeName), ` and ${meta.name} for sentence lessons.`]
+        : next ? `Next up in ${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}:` : 'Every lesson finished. Reviews keep it fresh.'),
     ),
     preview
       ? h('div.next-up', {},
           targetText(preview.t, course),
-          h('span.gloss', {}, preview.g),
+          meaningText('span.gloss', preview.g),
         )
       : null,
     todayLine(streak(s.activity), learned, xp, s.settings.goal),
-    next
+    !course.units.length ? wordsCta() : next
       ? h('div.stack-sm', {},
           h('button.btn.primary.big.block', { type: 'button', onclick: () => startLesson() }, progress.lessonsDone.length ? 'Continue learning' : 'Start your first lesson'),
           due ? h('button.btn.ghost.block', { type: 'button', onclick: () => startReview() }, `Review ${due} due ${due === 1 ? 'sentence' : 'sentences'} first`) : null,
@@ -301,31 +361,51 @@ function learnView() {
   });
 
   return [
-    h('div.stack', {}, hero, wordsCard(), lettersCard(), h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)),
+    h('div.stack', {}, confirmNative(), hero, wordsCard(), lettersCard(), ...(course.units.length ? [h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)] : [])),
   ];
+}
+
+/** Words-only pairs start with vocabulary. */
+function wordsCta() {
+  const words = state.words.get(ck());
+  const group = words && nextWordGroup(words, progressOf(ck()));
+  return h('button.btn.primary.big.block', { type: 'button', disabled: !words, onclick: () => (group ? startWords(group) : (location.hash = '#/words')) }, group ? `Learn words: ${group.title}` : 'See all words');
+}
+
+/** Learners from before pairs existed never told us what they speak. */
+function confirmNative() {
+  const s = store.get();
+  if (s.nativeConfirmed) return null;
+  const from = langMeta(s.native);
+  return h('section.card.stack', { 'aria-labelledby': 'native-title' },
+    h('h2.card-title', { id: 'native-title' }, 'Which language do you speak?'),
+    h('p.muted', { style: { margin: 0 } }, 'Until now this course used ', h('b', { lang: from.locale, dir: from.dir }, from.nativeName), '. You can learn from your own language instead. Your progress is kept.'),
+    h('div.row.wrap', {},
+      h('button.btn.ghost', { type: 'button', onclick: () => { store.update((x) => ((x.nativeConfirmed = true), x)); render(); } }, 'Keep', h('span', { lang: from.locale }, from.nativeName)),
+      h('button.btn.ghost', { type: 'button', onclick: () => langSheet('speak') }, 'Choose another')));
 }
 
 // ---------- Vocabulary ----------
 function wordsCard() {
   const s = store.get();
-  const words = state.words.get(s.lang);
+  const words = state.words.get(ck());
   if (!words) return null;
-  return wordsSummary({ words, progress: progressOf(s.lang), onOpen: () => (location.hash = '#/words'), onContinue: startWords, onReview: () => startWords(null) });
+  return wordsSummary({ words, progress: progressOf(ck()), onOpen: () => (location.hash = '#/words'), onContinue: startWords, onReview: () => startWords(null) });
 }
 
 function wordsView() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const words = state.words.get(s.lang);
+  const course = state.courses.get(ck());
+  const words = state.words.get(ck());
   if (!words) return h('section.card.stack', {}, h('h1.card-title', {}, 'Vocabulary'), h('p.muted', {}, 'The word list could not be loaded. Connect once and try again.'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
-  return wordsPage({ words, course, progress: progressOf(s.lang), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startWords, onReview: () => startWords(null) });
+  return wordsPage({ words, course, progress: progressOf(ck()), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startWords, onReview: () => startWords(null) });
 }
 
 function startWords(group) {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const words = state.words.get(s.lang);
-  const session = buildWordSession({ words, progress: progressOf(s.lang), group, caps: caps(course) });
+  const course = state.courses.get(ck());
+  const words = state.words.get(ck());
+  const session = buildWordSession({ words, progress: progressOf(ck()), group, caps: caps(course) });
   if (!session) return toast('No words are due.');
   runSession({ ...session, words }, course, wordIndex(words));
 }
@@ -333,24 +413,24 @@ function startWords(group) {
 // ---------- Letters ----------
 function lettersCard() {
   const s = store.get();
-  const letters = wantLetters(s.lang);
+  const letters = wantLetters();
   if (!letters) return null;
-  return lettersSummary({ letters, progress: progressOf(s.lang), onOpen: () => (location.hash = '#/letters'), onContinue: startLetters, onReview: () => startLetters(null) });
+  return lettersSummary({ letters, progress: progressOf(ck()), onOpen: () => (location.hash = '#/letters'), onContinue: startLetters, onReview: () => startLetters(null) });
 }
 
 function lettersView() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const letters = wantLetters(s.lang);
-  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, 'Letters'), h('p.muted', {}, state.letters.has(s.lang) ? 'These letters are waiting for a native speaker to check them.' : 'Loading…'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
-  return lettersPage({ letters, course, progress: progressOf(s.lang), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startLetters, onReview: () => startLetters(null) });
+  const course = state.courses.get(ck());
+  const letters = wantLetters();
+  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, 'Letters'), h('p.muted', {}, state.letters.has(ck()) ? 'These letters are waiting for a native speaker to check them.' : 'Loading…'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
+  return lettersPage({ letters, course, progress: progressOf(ck()), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startLetters, onReview: () => startLetters(null) });
 }
 
 function startLetters(group) {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const letters = state.letters.get(s.lang);
-  const session = buildLetterSession({ letters, progress: progressOf(s.lang), group, caps: caps(course) });
+  const course = state.courses.get(ck());
+  const letters = state.letters.get(ck());
+  const session = buildLetterSession({ letters, progress: progressOf(ck()), group, caps: caps(course) });
   if (!session) return toast('No letters are due.');
   runSession({ ...session, letters, newLetters: group ? group.items.map((i) => i.l) : [] }, course, letterIndex(letters));
 }
@@ -428,19 +508,19 @@ function sourceNote(course) {
 // ---------- Sparky ----------
 function sparkyTab() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
+  const course = state.courses.get(ck());
   return sparkyView({
     store,
     course,
-    index: indexFor(s.lang),
-    progress: () => progressOf(s.lang),
+    index: indexFor(ck()),
+    progress: () => progressOf(ck()),
     speakDevice: (text) => speak(text, course.locale, { rate: store.get().settings.rate }),
     onSaveCard: (card) => {
       let added = false;
       store.update((st) => {
-        const r = addCustomCard(st.courses[s.lang] ?? emptyProgress(), s.lang, card);
+        const r = addCustomCard(st.courses[ck()] ?? emptyProgress(), s.lang, card);
         added = r.added;
-        st.courses[s.lang] = r.progress;
+        st.courses[ck()] = r.progress;
         return st;
       });
       if (!added) toast('Already in your reviews.');
@@ -454,7 +534,7 @@ function sparkyTab() {
 function updateReviewBadge() {
   const tab = document.querySelector('.tab[href="#/review"]');
   if (!tab) return;
-  const due = dueIds(progressOf(store.get().lang)).length;
+  const due = dueIds(liveProgress(ck())).length;
   tab.querySelector('.badge')?.remove();
   if (due) tab.append(h('span.badge', { 'aria-label': `${due} due` }, String(due > 99 ? '99+' : due)));
 }
@@ -462,9 +542,9 @@ function updateReviewBadge() {
 // ---------- Review ----------
 function reviewView() {
   const s = store.get();
-  const progress = progressOf(s.lang);
-  const due = dueIds(progress).length;
-  const { counts, forecast } = deckStats(progress);
+  const progress = progressOf(ck());
+  const due = dueIds(liveProgress(ck())).length;
+  const { counts, forecast } = deckStats(liveProgress(ck()));
   const max = Math.max(1, ...forecast);
   const days = forecast.map((n, i) => {
     const d = new Date();
@@ -484,7 +564,7 @@ function reviewView() {
       h('h2.card-title', { id: 'mem-title' }, 'Your memory'),
       h('div.legend', {},
         [['learning', 'Learning'], ['young', 'Young'], ['mature', 'Mature'], ['new', 'Not started']].map(([k, label]) =>
-          h('div', {}, h('b', {}, String(k === 'new' ? Math.max(0, indexFor(s.lang).cards.size - (counts.learning + counts.young + counts.mature)) : counts[k])), h('span.tiny.faint', {}, label))),
+          h('div', {}, h('b', {}, String(k === 'new' ? Math.max(0, indexFor(ck()).cards.size - (counts.learning + counts.young + counts.mature)) : counts[k])), h('span.tiny.faint', {}, label))),
       ),
       h('p.tiny.faint', {}, 'Young: remembered for under 3 weeks. Mature: stable for 3 weeks or more.'),
     ),
@@ -506,16 +586,17 @@ const deviceCaps = (course) => ({ tts: canSpeak(course.locale), recorder: canRec
 /** Practise one skill, or the sentences missed before. */
 function practiceCard(progress) {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const index = indexFor(s.lang);
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
   const missed = mistakeIds(progress, index).length;
   const dev = deviceCaps(course);
+  const pairWhy = course.units.length ? null : 'No sentences for this pair yet';
   return h('section.card.stack', { 'aria-labelledby': 'skill-title' },
     h('h2.card-title', { id: 'skill-title' }, 'Practise a skill'),
     h('p.muted', { style: { margin: 0 } }, 'Separate from lessons. Start any skill whenever you like.'),
     h('div.skill-grid', {},
       SKILLS.map((k) => {
-        const why = unavailable(k, dev);
+        const why = pairWhy ?? unavailable(k, dev);
         return h('button.lang.skill', { type: 'button', disabled: !!why, onclick: () => pickActivity(k) },
           h('span.skill-icon', {}, icon(SKILL_ICON[k], 24)),
           h('span', {}, h('b', {}, SKILL_LABEL[k]), h('small', {}, why ?? activitiesFor(k, course.code).map((a) => a.title).join(', '))));
@@ -539,9 +620,9 @@ function pickActivity(skill) {
 
 function startSkill(skill, activity = 'mix') {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const index = indexFor(s.lang);
-  const session = buildPractice({ course, index, progress: progressOf(s.lang), skill, activity, length: s.settings.practiceLength ?? 'short', caps: { ...caps(course), ...deviceCaps(course) } });
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const session = buildPractice({ course, index, progress: progressOf(ck()), skill, activity, length: s.settings.practiceLength ?? 'short', caps: { ...caps(course), ...deviceCaps(course) } });
   if (!session) return toast('Nothing to practise here yet.');
   runSession(session, course, index);
 }
@@ -567,7 +648,7 @@ function skillCard(progress, course) {
 // ---------- Explore ----------
 function exploreView() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
+  const course = state.courses.get(ck());
   const meta = langMeta(s.lang);
   const data = state.insights?.languages?.[s.lang];
   if (!data) return h('div.skeleton');
@@ -615,7 +696,10 @@ function setSetting(k, v) {
 
 function meView() {
   const s = store.get();
-  const started = state.catalog.languages.filter((l) => s.courses[l.code]?.lessonsDone?.length);
+  const started = Object.entries(s.courses)
+    .filter(([, p]) => p.lessonsDone.length || Object.keys(p.words).length)
+    .map(([key, p]) => ({ key, p, ...parseKey(key) }))
+    .filter((c) => langMeta(c.target) && langMeta(c.native));
   const totalXp = Object.values(s.activity).reduce((a, b) => a + b, 0);
   const activeDays = Object.keys(s.activity).length;
   const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: async (e) => {
@@ -640,15 +724,18 @@ function meView() {
       ),
       h('p.tiny.faint', {}, 'Lessons need no account: your progress is stored only on this device. Export a backup to move it. Only Sparky, the optional AI partner, uses an account.'),
     ),
-    skillCard(progressOf(s.lang), state.courses.get(s.lang)),
-    started.length > 1 ? h('section.card.stack', {},
+    skillCard(progressOf(ck()), state.courses.get(ck())),
+    started.some((c) => c.key !== ck()) ? h('section.card.stack', {},
       h('h2.card-title', {}, 'Your courses'),
-      h('div.lang-grid', {}, started.map((l) => h('button.lang', { type: 'button', 'aria-pressed': String(l.code === s.lang), onclick: () => switchLanguage(l.code) },
-        h('span.f', { 'aria-hidden': 'true' }, l.flag), h('span', {}, h('b', {}, l.name), h('small', {}, `${s.courses[l.code].lessonsDone.length} of ${l.lessons} lessons`))))),
+      h('div.lang-grid', {}, started.map((c) => langTile(langMeta(c.target), {
+        pressed: c.key === ck(), note: `from ${langMeta(c.native).nativeName}, ${courseNote(c.native, c.target)}`, onclick: () => switchCourse(c.native, c.target),
+      }))),
     ) : null,
     sparkySettings(render),
     h('section.card', { 'aria-labelledby': 'set-title' },
       h('h2.card-title', { id: 'set-title' }, 'Settings'),
+      h('div.setting', {}, h('div', {}, h('span.lbl', {}, 'I speak'), h('small', { lang: langMeta(s.native).locale }, langMeta(s.native).nativeName)),
+        h('button.btn.ghost', { type: 'button', onclick: () => langSheet('speak') }, 'Change')),
       h('div.setting', {}, h('div', {}, h('span.lbl', {}, 'Daily goal'), h('small', {}, GOALS.find((g) => g.xp === s.settings.goal)?.note ?? '')),
         seg(GOALS.map((g) => ({ value: g.xp, label: g.label })), s.settings.goal, (v) => setSetting('goal', v), 'Daily goal')),
       h('div.setting', {}, h('span.lbl', {}, 'Appearance'),
@@ -730,6 +817,7 @@ function restoreFromPaste(fileInput) {
 
 async function resetData() {
   if (await confirmDialog('Erase all progress?', 'This deletes every course, streak and setting stored in this browser. It cannot be undone unless you have a backup.', 'Erase', true)) {
+    choosing += 1; // a course still loading must not write into the erased save
     store.reset();
     location.hash = '';
     boot();
@@ -737,8 +825,8 @@ async function resetData() {
 }
 
 // ---------- Onboarding ----------
-function onboarding(step = 0, picked = { lang: null, goal: 50 }) {
-  const steps = h('div.steps', { 'aria-hidden': 'true' }, [0, 1, 2].map((i) => h(`i${i <= step ? '.on' : ''}`)));
+function onboarding(step = 0, picked = { native: null, lang: null, goal: 50 }) {
+  const steps = h('div.steps', { 'aria-hidden': 'true' }, [0, 1, 2, 3].map((i) => h(`i${i <= step ? '.on' : ''}`)));
   let body;
   if (step === 0) {
     body = [
@@ -756,11 +844,15 @@ function onboarding(step = 0, picked = { lang: null, goal: 50 }) {
     ];
   } else if (step === 1) {
     body = [
-      h('h1', {}, 'What do you want to learn?'),
-      h('div.lang-grid', {},
-        state.catalog.languages.map((l) => h('button.lang', { type: 'button', 'aria-pressed': String(picked.lang === l.code), onclick: () => mount(onboarding(2, { ...picked, lang: l.code })) },
-          h('span.f', { 'aria-hidden': 'true' }, l.flag),
-          h('span', {}, h('b', { lang: l.locale }, l.name), h('small', {}, l.gloss === 'en' ? l.nativeName : `for ${GLOSS_NAME[l.gloss]} speakers`))))),
+      h('h1', {}, 'I speak'),
+      h('p.lead', {}, 'Meanings are shown in this language.'),
+      h('div.lang-grid', {}, state.catalog.languages.map((l) => langTile(l, { pressed: picked.native === l.code, onclick: () => mount(onboarding(2, { ...picked, native: l.code })) }))),
+    ];
+  } else if (step === 2) {
+    body = [
+      h('h1', {}, 'I want to learn'),
+      h('div.lang-grid', {}, targetsFor(picked.native).map((l) => langTile(l, { pressed: picked.lang === l.code, note: courseNote(picked.native, l.code), onclick: () => mount(onboarding(3, { ...picked, lang: l.code })) }))),
+      h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, 'Back'),
     ];
   } else {
     const meta = langMeta(picked.lang);
@@ -768,32 +860,40 @@ function onboarding(step = 0, picked = { lang: null, goal: 50 }) {
       h('h1', {}, 'Pick a daily goal'),
       h('p.lead', {}, `Little and often beats cramming. You can change this any time.`),
       h('div.choice-grid', { role: 'radiogroup', 'aria-label': 'Daily goal' },
-        GOALS.map((g) => h('button.choice', { type: 'button', role: 'radio', 'aria-checked': String(picked.goal === g.xp), 'aria-pressed': String(picked.goal === g.xp), onclick: () => mount(onboarding(2, { ...picked, goal: g.xp })) },
+        GOALS.map((g) => h('button.choice', { type: 'button', role: 'radio', 'aria-checked': String(picked.goal === g.xp), 'aria-pressed': String(picked.goal === g.xp), onclick: () => mount(onboarding(3, { ...picked, goal: g.xp })) },
           h('span.grow', {}, h('b', {}, g.label), h('span.small.muted', {}, g.note)), h('span.faint.small', {}, `${g.xp} XP`)))),
       h('div.sticky-cta.stack-sm', {},
         h('button.btn.primary.big.block', { type: 'button', onclick: () => finishOnboarding(picked) }, `Start learning ${meta.name}`),
-        h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, 'Back'),
+        h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(2, picked)) }, 'Back'),
       ),
     ];
   }
   const view = h('div.onboard', {}, step ? steps : null, ...body);
-  if (step === 1) requestAnimationFrame(() => revealOnView([...view.querySelectorAll('.lang b')]));
+  if (step === 1 || step === 2) requestAnimationFrame(() => revealOnView([...view.querySelectorAll('.lang b')]));
   return view;
 }
 
-async function finishOnboarding({ lang, goal }) {
+async function finishOnboarding({ native, lang, goal }) {
+  const mine = ++choosing;
+  try {
+    await loadAll(native, lang);
+  } catch {
+    if (mine !== choosing) return null;
+    return toast('This course could not be loaded. Check your connection and try again.');
+  }
+  if (mine !== choosing || store.get().onboarded) return null;
   store.update((s) => {
-    s.onboarded = true;
-    s.lang = lang;
+    Object.assign(s, { onboarded: true, native, nativeConfirmed: true, lang });
     s.settings.goal = goal;
-    s.courses[lang] ??= emptyProgress();
+    s.courses[courseKey(native, lang)] ??= emptyProgress();
     return s;
   });
   applyLanguage(lang);
-  await loadAll(lang);
   location.hash = '#/learn';
   render();
-  startLesson();
+  const words = state.words.get(ck());
+  if (state.courses.get(ck()).units.length) startLesson();
+  else if (words) startWords(nextWordGroup(words, progressOf(ck())));
   // The course name writes itself the first time the learner lands on Learn.
   state.writeHero = lang;
 }
@@ -805,27 +905,27 @@ function caps(course) {
 
 function startLesson() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const index = indexFor(s.lang);
-  const session = buildSession({ course, index, progress: progressOf(s.lang), mode: 'lesson', caps: caps(course) });
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'lesson', caps: caps(course) });
   if (!session) return toast('Course complete. Try a review!');
   runSession(session, course, index);
 }
 
 function startReview() {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const index = indexFor(s.lang);
-  const session = buildSession({ course, index, progress: progressOf(s.lang), mode: 'review', caps: caps(course) });
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'review', caps: caps(course) });
   if (!session) return toast('Nothing to review right now.');
   runSession(session, course, index);
 }
 
 function startPractice(lesson) {
   const s = store.get();
-  const course = state.courses.get(s.lang);
-  const index = indexFor(s.lang);
-  const progress = progressOf(s.lang);
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const progress = progressOf(ck());
   const rand = rng(Date.now());
   const c = caps(course);
   const ids = shuffle(lesson.cards, rand);
@@ -954,7 +1054,7 @@ function runSession(session, course, index) {
       words: session.words, tts: session.caps.tts, play, optionSet, stage: () => stage, foot: () => foot,
       card: (id) => index.cards.get(id),
       typed: (i, c, o) => typed(ctx, i, c, o), spell: (i, c) => spell(ctx, i, c),
-      letters: session.letters, newLetters: session.newLetters, progress: progressOf(course.code),
+      letters: session.letters, newLetters: session.newLetters, progress: progressOf(course.key),
       specialKeys: SPECIAL_KEYS[course.code],
       spellCourse: CHARACTER_TILES.has(course.code),
       setKey: (fn) => (onKey = fn),
@@ -1018,7 +1118,7 @@ function runSession(session, course, index) {
       h('div.intro-card', {},
         targetText(card.t, course),
         h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })),
-        h('div.gloss', {}, card.g),
+        meaningText('div.gloss', card.g),
       ),
       speakTry(card),
     );
@@ -1030,12 +1130,12 @@ function runSession(session, course, index) {
   }
 
   // --- Multiple choice (shared) ---
-  function choice(item, card, { kind, instruction, prompt, answer, options, optionLang }) {
+  function choice(item, card, { kind, instruction, prompt, answer, options, optionLang, optionMeaning }) {
     let picked = null;
     const buttons = options.map((text, i) =>
       h('button.option', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) },
         h('span.key', { 'aria-hidden': 'true' }, String(i + 1)),
-        h('span.grow', optionLang ? { lang: course.locale, dir: course.dir, class: 'target' } : {}, text)));
+        h('span.grow', optionLang ? { lang: course.locale, dir: course.dir, class: 'target' } : optionMeaning ? meaningAttrs() : {}, text)));
     const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
     function pick(i) {
       picked = i;
@@ -1064,7 +1164,7 @@ function runSession(session, course, index) {
 
   const optionSet = (card, field) => {
     const sameUnit = pool.filter((c) => c.unitId === card.unitId && c.id !== card.id);
-    const wrong = distractors(card, sameUnit.length >= 6 ? sameUnit : pool, 3, field, course.code);
+    const wrong = distractors(card, sameUnit.length >= 6 ? sameUnit : pool, 3, field, field === 'g' ? course.native : course.code);
     return shuffle([card[field], ...wrong]);
   };
 
@@ -1075,6 +1175,7 @@ function runSession(session, course, index) {
       prompt: h('div.prompt', {}, item.silent ? null : speakerBtn(card.t, course.locale, { small: true }), targetText(card.t, course)),
       answer: card.g,
       options: optionSet(card, 'g'),
+      optionMeaning: true,
     });
     if (session.caps.tts && !item.silent) play(card.t);
   }
@@ -1083,7 +1184,7 @@ function runSession(session, course, index) {
     choice(item, card, {
       kind: 'Recall',
       instruction: `How do you say this in ${course.name}?`,
-      prompt: h('div.prompt', {}, h('div.gloss', {}, card.g)),
+      prompt: h('div.prompt', {}, meaningText('div.gloss', card.g)),
       answer: card.t,
       options: optionSet(card, 't'),
       optionLang: true,
@@ -1150,7 +1251,7 @@ function runSession(session, course, index) {
     }
     bank.append(...tileBtns);
     setKind(item.retry ? 'Try again' : 'Build it', !!item.retry);
-    put(h('h2.instruction', {}, 'Put the words in order'), h('div.prompt', {}, h('div.gloss', {}, card.g)), line, bank);
+    put(h('h2.instruction', {}, 'Put the words in order'), h('div.prompt', {}, meaningText('div.gloss', card.g)), line, bank);
     setFoot('', check);
     onKey = (e) => {
       if (e.key === 'Enter' && chosen.length) (e.preventDefault(), grade(true));
@@ -1163,7 +1264,7 @@ function runSession(session, course, index) {
     typed(ctx, item, card, {
       kind: item.retry ? 'Try again' : 'Write it',
       instruction: `Write this in ${course.name}`,
-      prompt: h('div.prompt', {}, h('div.gloss', {}, card.g)),
+      prompt: h('div.prompt', {}, meaningText('div.gloss', card.g)),
       specialKeys: SPECIAL_KEYS[course.code],
     });
   }
@@ -1189,7 +1290,7 @@ function runSession(session, course, index) {
         h('div.grow.stack-sm', {},
           h('h3', {}, title),
           note ? h('span.small', {}, note) : null,
-          h('div.row', {}, h('div.grow', {}, targetText(card.letter?.show ?? card.t, course, 'answer'), h('div.small.muted', {}, card.g)), session.letters && !card.say ? null : speakerBtn(card.say ?? card.t, course.locale, { small: true, soft: true })),
+          h('div.row', {}, h('div.grow', {}, targetText(card.letter?.show ?? card.t, course, 'answer'), meaningText('div.small.muted', card.g)), session.letters && !card.say ? null : speakerBtn(card.say ?? card.t, course.locale, { small: true, soft: true })),
           yours && !good ? h('div.small.muted', {}, 'You wrote: ', h('span', { lang: course.locale, dir: course.dir }, yours)) : null,
           session.letters || session.words ? null : speakTry(card),
           session.letters || session.words ? null : h('details.more', {}, h('summary.tiny', {}, 'More about this sentence'), h('div.row.wrap', {}, flag, source)),
@@ -1213,7 +1314,7 @@ function runSession(session, course, index) {
     const now = Date.now();
     const before = streak(store.get().activity, now);
     store.update((st) => {
-      st.courses[course.code] = runner.commit(st.courses[course.code] ?? emptyProgress(), now);
+      st.courses[course.key] = runner.commit(st.courses[course.key] ?? emptyProgress(), now);
       return st;
     });
     store.addXp(runner.xp, now);
@@ -1225,7 +1326,7 @@ function runSession(session, course, index) {
       learnedIds.map((id, i) => {
         const c = index.cards.get(id);
         return h('div.deck-card', { style: { transform: `translateY(${-i * 18}px) translateZ(${-i * 70}px)`, zIndex: String(10 - i), opacity: String(1 - i * 0.18) } },
-          targetText(c.t, course), h('span.gloss', {}, c.g));
+          targetText(c.t, course), meaningText('span.gloss', c.g));
       }).reverse(),
     );
     const xpEl = h('b.num', {}, `+${runner.xp}`);
@@ -1298,7 +1399,7 @@ function mount(node) {
 
 function render() {
   const s = store.get();
-  if (!s.onboarded || !s.lang || !state.courses.has(s.lang)) {
+  if (!s.onboarded || !s.lang || !s.native || !state.courses.has(ck())) {
     mount(onboarding());
     return;
   }
@@ -1321,9 +1422,9 @@ async function boot() {
   try {
     await loadCatalog();
     const s = store.get();
-    if (s.lang && langMeta(s.lang)) {
+    if (langMeta(s.lang) && langMeta(s.native) && s.lang !== s.native) {
       applyLanguage(s.lang);
-      await loadAll(s.lang);
+      await loadAll(s.native, s.lang);
     }
     render();
     loadInsights().then(() => route() === 'explore' && render()).catch(() => {});

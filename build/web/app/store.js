@@ -1,11 +1,15 @@
 // Local-first persistence. All learner data stays on this device.
 
+import { legacyNative } from './pairs.js';
+
 export const STORAGE_KEY = 'sparklingo:v2';
 const LEGACY_KEYS = ['spark_user_xp', 'spark_active_lang'];
 
 export const defaultState = () => ({
   v: 2,
-  lang: null,
+  native: null, // the language the learner speaks
+  nativeConfirmed: false,
+  lang: null, // the language they learn
   onboarded: false,
   settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true, haptics: true, sparkyVoice: true },
   courses: {},
@@ -53,6 +57,9 @@ export function validate(raw) {
   return {
     ...base,
     ...raw,
+    // Saves from before pairs existed: the course told us the native language.
+    native: raw.native ?? (raw.lang ? legacyNative(raw.lang) : null),
+    nativeConfirmed: raw.nativeConfirmed === true,
     settings: { ...base.settings, ...(raw.settings ?? {}) },
     courses: isMap(raw.courses) ? Object.fromEntries(Object.entries(raw.courses).filter(([, p]) => isMap(p)).map(([code, p]) => [code, upgradeProgress(p)])) : {},
     activity: typeof raw.activity === 'object' && raw.activity ? raw.activity : {},

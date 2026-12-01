@@ -89,3 +89,6 @@ ThreatHunter.ps1
 !.claude/skills/
 .playwright-cli/
 build/mobile/
+
+# Raw Tatoeba downloads
+.tatoeba/

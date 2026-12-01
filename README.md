@@ -18,6 +18,12 @@ courses). Learner progress is stored locally in the browser.
 
 - `npm run content` regenerates `content/` from the Tatoeba-derived source data
   with the curation rules in `scripts/build_content.mjs`.
+- Learners choose the language they speak and the one they learn; neither has a
+  default. `npm run content:pairs` downloads Tatoeba's direct translations
+  (about 126 MB, into the ignored folder `.tatoeba/`) and rebuilds
+  `content/pairs/` and `content/catalog.json`. Run it after `npm run content`.
+  Pairs with too few sentences offer words only. What was downloaded, with
+  hashes, is in `docs/release/TATOEBA_SOURCES.json`.
 - `npm test` runs the engine, grading, storage and content-integrity tests.
 - `npm run build` stages everything into `build/web` for Vercel.
 

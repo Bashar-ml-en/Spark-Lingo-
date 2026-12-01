@@ -5,7 +5,7 @@
 
 import { SessionRunner, shuffle, rng } from './session.js';
 import { isDue, newCard, schedule } from './fsrs.js';
-import { gradeTyped, UNSPACED } from './text.js';
+import { gradeTyped, tokenize, UNSPACED } from './text.js';
 
 export const NEW_WORDS = 5;
 export const MAX_WORD_REVIEWS = 12;
@@ -43,6 +43,38 @@ export function wordAt(text, word, code) {
     if (UNSPACED.has(code) || (!inside.test(s[i - 1] ?? ' ') && !inside.test(s[i + word.length] ?? ' '))) return i;
   }
   return -1;
+}
+
+/**
+ * The word list of a pair: target words, their meaning in the learner's own
+ * language, and up to three examples from the pair's own sentences.
+ */
+export function composeWords(target, native, course) {
+  const meaning = new Map(native.groups.flatMap((g) => g.items).map((i) => [i.id, i.t]));
+  const code = target.code;
+  const cards = course.units.flatMap((u) => u.lessons.flatMap((l) => l.cards)).map((c) => ({ ...c, low: c.t.toLocaleLowerCase(code) }));
+  const toks = (c) => (c.toks ??= tokenize(c.low, course.locale, code));
+  const examples = (t) => {
+    const key = bareWord(t, code);
+    const parts = tokenize(key, course.locale, code);
+    if (!parts.length) return [];
+    // The word must appear whole, so "sea" is never found inside "season".
+    return cards
+      .filter((c) => parts.every((p) => c.low.includes(p)) && toks(c).some((_, k) => parts.every((p, n) => c.toks[k + n] === p)))
+      .sort((a, b) => toks(a).length - toks(b).length)
+      .slice(0, 3)
+      .map(({ t: x, g }) => ({ t: x, g }));
+  };
+  return {
+    code,
+    groups: target.groups.map((g) => ({
+      ...g,
+      items: g.items.map(({ id, t, r }) => {
+        const ex = examples(t);
+        return { id, t, ...(r ? { r } : {}), g: meaning.get(id), ...(ex.length ? { ex } : {}) };
+      }),
+    })),
+  };
 }
 
 export const allWords = (words) => words.groups.flatMap((g) => g.items);

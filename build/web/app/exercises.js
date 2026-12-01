@@ -1,7 +1,7 @@
 // Practice exercises shared by every course. Each renders into the session's
 // current stage through `ctx` (see runSession in main.js).
 
-import { h, icon, confirmDialog } from './ui.js';
+import { h, icon, confirmDialog, meaningText } from './ui.js';
 import { tokenize, gradeTyped, normalize } from './text.js';
 import { gapIndex, gapParts, wordOptions, spellTiles } from './practice.js';
 import { keysFor, keyLabel, press, backspace } from './keyboard.js';
@@ -82,7 +82,7 @@ export function gap(ctx, item, card, { heard = false } = {}) {
   ctx.choice(item, card, {
     kind: heard ? 'Listening' : 'Fill the gap',
     instruction: heard ? 'Which word did you hear?' : 'Which word is missing?',
-    prompt: h('div.stack-sm', {}, heard ? listenPrompt(ctx, card) : null, h('div.prompt', {}, h('div.grow.stack-sm', {}, sentence, heard ? null : h('div.small.muted', {}, card.g)))),
+    prompt: h('div.stack-sm', {}, heard ? listenPrompt(ctx, card) : null, h('div.prompt', {}, h('div.grow.stack-sm', {}, sentence, heard ? null : meaningText('div.small.muted', card.g)))),
     answer: parts.word,
     options,
     optionLang: true,
@@ -115,7 +115,7 @@ export function spell(ctx, item, card, heard = false) {
   }
   bank.append(...tileBtns);
   ctx.setKind(heard ? 'Dictation' : 'Write it', !!item.retry);
-  ctx.put(h('h2.instruction', {}, heard ? 'Write what you hear' : `Write this in ${course.name}`), heard ? listenPrompt(ctx, card) : h('div.prompt', {}, h('div.gloss', {}, card.g)), line, bank);
+  ctx.put(h('h2.instruction', {}, heard ? 'Write what you hear' : `Write this in ${course.name}`), heard ? listenPrompt(ctx, card) : h('div.prompt', {}, meaningText('div.gloss', card.g)), line, bank);
   ctx.setFoot('', check);
   ctx.setKey((e) => {
     if (e.key === 'Enter' && chosen.length) (e.preventDefault(), grade(true));
@@ -193,7 +193,7 @@ export function speakEx(ctx, item, card) {
   ctx.setKind('Echo');
   ctx.put(
     h('h2.instruction', {}, 'Say it like the model'),
-    h('div.prompt', {}, ctx.speakerBtn(card.t, course.locale, { small: true }), h('div.grow.stack-sm', {}, ctx.targetText(card.t, course), h('div.small.muted', {}, card.g))),
+    h('div.prompt', {}, ctx.speakerBtn(card.t, course.locale, { small: true }), h('div.grow.stack-sm', {}, ctx.targetText(card.t, course), meaningText('div.small.muted', card.g))),
     box.el);
   ctx.setFoot('', box.rate, box.skip);
   ctx.setKey(null);
@@ -209,7 +209,7 @@ export function compose(ctx, item, card) {
   const checks = ['I used the word.', 'It says something I could really use.', 'I read it once more for spelling.'];
   const list = h('div.stack-sm', { hidden: true },
     h('p.small.muted', { style: { margin: 0 } }, 'One way it is used:'),
-    ctx.targetText(card.t, course), h('div.small.muted', {}, card.g),
+    ctx.targetText(card.t, course), meaningText('div.small.muted', card.g),
     checks.map((c) => h('label.check-row', {}, h('input', { type: 'checkbox' }), c)),
     h('p.tiny.faint', { style: { margin: 0 } }, 'This is not graded, and your sentence is not saved.'));
   const go = button('Check it yourself', () => step(), { disabled: true });

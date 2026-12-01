@@ -1,6 +1,6 @@
 // Vocabulary: the word list page and the word exercises.
 
-import { h, icon, toast } from './ui.js';
+import { h, icon, toast, meaningText } from './ui.js';
 import { allWords, groupDone, nextWordGroup, dueWords, understood, canProduce, wordState, wordOptions, gradeWord, bareWord, wordAt } from './words.js';
 import { typed } from './exercises.js';
 import { shuffle } from './session.js';
@@ -33,7 +33,7 @@ export function wordsPage({ words, course, progress, speak, canSpeak, onGroup, o
       return h('section.card.stack', { 'aria-label': g.title },
         h('div.row.between', {}, h('h2.card-title', {}, g.title), h('span.tiny.faint.num', {}, `${p.met}/${p.total}`)),
         h('div.word-list', {}, items.map((i) => h('button.word-row', { type: 'button', 'aria-label': `${i.t}, ${i.g}, ${wordState(progress, i)}. Play`, onclick: () => (canSpeak ? speak(i.t) : toast('No voice for this language is installed on this device.')) },
-          h('span.grow', {}, h('b.target', { lang: course.locale, dir: course.dir }, i.t), i.r ? h('span.small.faint', {}, ` ${i.r}`) : null, h('span.small.muted.word-gloss', {}, i.g)),
+          h('span.grow', {}, h('b.target', { lang: course.locale, dir: course.dir }, i.t), i.r ? h('span.small.faint', {}, ` ${i.r}`) : null, meaningText('span.small.muted.word-gloss', i.g)),
           h('span.tiny.faint', {}, wordState(progress, i)), icon('sound', 18)))),
         k ? null : h('button.btn.ghost', { type: 'button', onclick: () => onGroup(g) }, p.done ? 'Practise these again' : 'Learn these words'));
     }) : [h('p.muted', {}, 'No word matches.')]));
@@ -53,8 +53,8 @@ const face = (ctx, w) => h('div.center.stack-sm', {}, h('div.target.text.word-fa
 export function wordIntro(ctx, item, card) {
   const w = card.word;
   ctx.setKind('New word');
-  ctx.put(h('div.intro-card', {}, face(ctx, w), h('div.row', {}, ctx.speakerBtn(w.t, ctx.course.locale), ctx.speakerBtn(w.t, ctx.course.locale, { slow: true })), h('div.gloss', {}, w.g)),
-    w.ex ? h('div.stack-sm', {}, h('span.small.muted', {}, 'In sentences from your course:'), w.ex.slice(0, 2).map((x) => h('div.ex-line', {}, ctx.targetText(x.t, ctx.course, 'ex-text'), h('span.small.muted', {}, x.g)))) : null);
+  ctx.put(h('div.intro-card', {}, face(ctx, w), h('div.row', {}, ctx.speakerBtn(w.t, ctx.course.locale), ctx.speakerBtn(w.t, ctx.course.locale, { slow: true })), meaningText('div.gloss', w.g)),
+    w.ex ? h('div.stack-sm', {}, h('span.small.muted', {}, 'In sentences from your course:'), w.ex.slice(0, 2).map((x) => h('div.ex-line', {}, ctx.targetText(x.t, ctx.course, 'ex-text'), meaningText('span.small.muted', x.g)))) : null);
   if (ctx.tts) ctx.playLater(w.t);
   const go = h('button.btn.primary.big.block', { type: 'button', onclick: () => ctx.advance('seen') }, 'Continue');
   ctx.setFoot('', go);
@@ -64,7 +64,7 @@ export function wordIntro(ctx, item, card) {
 
 export function wordMeaning(ctx, item, card) {
   const w = card.word;
-  ctx.choice(item, card, { kind: item.retry ? 'Try again' : 'Meaning', instruction: 'What does this word mean?', prompt: h('div.prompt.center', {}, h('div.grow', {}, face(ctx, w))), answer: w.g, options: wordOptions(w, ctx.words, 'g').map((o) => o.g) });
+  ctx.choice(item, card, { kind: item.retry ? 'Try again' : 'Meaning', instruction: 'What does this word mean?', prompt: h('div.prompt.center', {}, h('div.grow', {}, face(ctx, w))), answer: w.g, options: wordOptions(w, ctx.words, 'g').map((o) => o.g), optionMeaning: true });
 }
 
 export function wordHear(ctx, item, card) {
@@ -89,7 +89,7 @@ export function wordGap(ctx, item, card) {
     kind: 'In a sentence', instruction: 'Which word fits?', optionLang: true,
     prompt: h('div.prompt', {}, h('div.grow.stack-sm', {},
       h('div.target.text.gap-text', { lang: ctx.course.locale, dir: ctx.course.dir }, x.t.slice(0, at), h('span.gap', { role: 'img', 'aria-label': 'missing word' }), x.t.slice(at + key.length)),
-      h('div.small.muted', {}, x.g))),
+      meaningText('div.small.muted', x.g))),
     answer: w.t, options: opts.map((o) => o.t),
   });
 }
@@ -101,7 +101,7 @@ export function wordType(ctx, item, card) {
   if (ctx.spellCourse) return ctx.fallback('wordMeaning', item, card);
   typed(ctx, item, card, {
     kind: item.retry ? 'Try again' : 'Write it', instruction: `Write this word in ${ctx.course.name}`, specialKeys: ctx.specialKeys,
-    prompt: h('div.prompt', {}, h('div.gloss', {}, w.g)),
+    prompt: h('div.prompt', {}, meaningText('div.gloss', w.g)),
     grade: (v) => gradeWord(v, w, ctx.course.code),
   });
 }
