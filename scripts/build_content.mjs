@@ -68,7 +68,7 @@ export const THEMES = [
   { id: 'feelings', title: 'Feelings & opinions', icon: '💬', kw: ['happy', 'sad', 'angry', 'afraid', 'scared', 'love', 'like', 'likes', 'want\\w*', 'think', 'believe', 'feel\\w*', 'glad', 'sure', 'agree', 'right', 'wrong', 'beautiful', 'good', 'bad', 'great', 'fun', 'interesting', 'boring', 'worried', 'surprised', 'hope', 'wish'] },
 ];
 const THEME_RES = THEMES.map((t) => ({ ...t, re: new RegExp(`\\b(${t.kw.join('|')})\\b`, 'i') }));
-const REST_THEME = { id: 'conversation', title: 'Everyday conversation', icon: '🗣️' };
+export const REST_THEME = { id: 'conversation', title: 'Everyday conversation', icon: '🗣️' };
 
 export const LESSON_SIZE = 8;
 

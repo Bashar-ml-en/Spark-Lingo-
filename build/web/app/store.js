@@ -1,5 +1,6 @@
 // Local-first persistence. All learner data stays on this device.
 
+import { N } from './i18n.js';
 import { legacyNative } from './pairs.js';
 
 export const STORAGE_KEY = 'sparklingo:v2';
@@ -104,7 +105,7 @@ export function createStore(storage = globalThis.localStorage) {
     exportJSON: () => JSON.stringify(state, null, 2),
     importJSON(text) {
       const next = validate(JSON.parse(text));
-      if (!next) throw new Error('This file is not a Spark Lingo backup.');
+      if (!next) throw new Error(N('This file is not a Spark Lingo backup.'));
       state = next;
       save();
     },
