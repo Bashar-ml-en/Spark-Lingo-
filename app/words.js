@@ -3,6 +3,7 @@
 // Each word has two memories in progress.words: "id" (you understand it) and
 // "id>" (you can produce it). Neither counts as a sentence learned.
 
+import { N } from './i18n.js';
 import { SessionRunner, shuffle, rng } from './session.js';
 import { isDue, newCard, schedule } from './fsrs.js';
 import { gradeTyped, tokenize, UNSPACED } from './text.js';
@@ -84,8 +85,8 @@ export const canProduce = (progress, item) => met(progress, `${item.id}>`);
 
 /** How far a word has come, in words a learner would use. */
 export function wordState(progress, item) {
-  if (!met(progress, item.id)) return 'New';
-  return canProduce(progress, item) ? 'Can write it' : 'Understand it';
+  if (!met(progress, item.id)) return N('New');
+  return canProduce(progress, item) ? N('Can write it') : N('Understand it');
 }
 
 export function groupDone(group, progress) {

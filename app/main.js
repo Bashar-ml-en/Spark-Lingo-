@@ -2,6 +2,8 @@ import { h, icon, brandMark, unitIcon, announce, toast, modal, confirmDialog, ri
 import { accentFor, tint, SCRIPT_NAME } from './theme.js';
 import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, DUR, EASE_OUT } from './motion.js';
 import { courseKey, parseKey, sentenceCourse, courseUrl, makeCourse, lettersFor } from './pairs.js';
+import { N, comma, deviceLang, isRtl, langName, setUi, tr, trn, trx, uiLang } from './i18n.js';
+import { climb, climberSpot, quickButtons, stairs } from './stairs.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
 import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
 import { tokenize, joinTokens, spokenMatch, UNSPACED } from './text.js';
@@ -11,15 +13,15 @@ import { buildPractice, activitiesFor, mistakeIds, skillSummary, unavailable, SK
 import { typed, dictate, gap, spell, speakEx, compose, micReason } from './exercises.js';
 import { canRecord } from './recorder.js';
 import { preview, match, soundMatch, flash, spot, order, trueFalse, finishIt, fixIt, sayIt, sayThree } from './activities.js';
-import { buildWordSession, composeWords, nextWordGroup, wordIndex, WordRunner } from './words.js';
-import { wordsSummary, wordsPage, wordIntro, wordMeaning, wordHear, wordGap, wordType } from './words-view.js';
-import { buildLetterSession, letterIndex, LetterRunner } from './letters.js';
-import { lettersSummary, lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
+import { allWords, understood, buildWordSession, composeWords, nextWordGroup, wordIndex, WordRunner } from './words.js';
+import { wordsPage, wordsStairs, wordIntro, wordMeaning, wordHear, wordGap, wordType } from './words-view.js';
+import { allItems, isMet, buildLetterSession, letterIndex, LetterRunner } from './letters.js';
+import { lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
 import { sparkyView, sparkySettings } from './sparky.js';
 import { TEST_LETTERS } from './config.js';
 
 const store = createStore();
-const state = { catalog: null, letters: new Map(), words: new Map(), courses: new Map(), indexes: new Map(), insights: null, voicesLoaded: false };
+const state = { catalog: null, letters: new Map(), words: new Map(), courses: new Map(), indexes: new Map(), insights: null, topic: null, ui: new Map(), voicesLoaded: false };
 const $root = document.getElementById('app');
 
 // Fonts for non-Latin scripts come from the device (every current OS ships
@@ -40,10 +42,10 @@ const SPECIAL_KEYS = {
   pt: ['á', 'â', 'ã', 'à', 'ç', 'é', 'ê', 'í', 'ó', 'ô', 'õ', 'ú'],
 };
 const GOALS = [
-  { xp: 20, label: 'Casual', note: '≈ 3 min a day' },
-  { xp: 50, label: 'Regular', note: '≈ 7 min a day' },
-  { xp: 100, label: 'Serious', note: '≈ 15 min a day' },
-  { xp: 200, label: 'Intense', note: '≈ 30 min a day' },
+  { xp: 20, label: N('Casual'), note: N('≈ 3 min a day') },
+  { xp: 50, label: N('Regular'), note: N('≈ 7 min a day') },
+  { xp: 100, label: N('Serious'), note: N('≈ 15 min a day') },
+  { xp: 200, label: N('Intense'), note: N('≈ 30 min a day') },
 ];
 // Tatoeba language codes (ISO 639-3) for the source link on every sentence.
 const TATOEBA_LANG = { es: 'spa', fr: 'fra', de: 'deu', it: 'ita', pt: 'por', ar: 'ara', ja: 'jpn', zh: 'cmn', ko: 'kor', ru: 'rus', hi: 'hin', th: 'tha', ms: 'zsm', tl: 'tgl', en: 'eng' };
@@ -118,6 +120,30 @@ function wantLetters() {
   return state.letters.get(key) ?? null;
 }
 
+// ---------- The app's own text ----------
+/** The language the app speaks: the learner's, unless they chose English. */
+const uiCode = (native) => (store.get().settings.ui === 'en' ? 'en' : native ?? deviceLang(state.catalog?.languages.map((l) => l.code) ?? []));
+/** Load the text for a language. Without it the app stays usable, in English. */
+async function loadUi(native = store.get().native) {
+  const code = uiCode(native);
+  if (code !== 'en' && !state.ui.has(code)) {
+    const url = `content/ui/${code}.json`;
+    try {
+      const { strings } = await getJSON(url);
+      state.ui.set(code, { code, dir: langMeta(code).dir, strings });
+      keepOffline(url);
+    } catch { /* English until it can be loaded */ }
+  }
+  return state.ui.get(code) ?? null;
+}
+function applyUi(dict) {
+  setUi(dict);
+  document.documentElement.lang = uiLang();
+  document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
+  const skip = document.querySelector('a.sr-only[href="#main"]');
+  if (skip) skip.textContent = tr('Skip to content');
+}
+
 async function loadInsights() {
   state.insights ??= await getJSON('content/insights.json');
   return state.insights;
@@ -168,8 +194,8 @@ function speakerBtn(text, locale, { small = false, soft = false, slow = false, l
   const ok = canSpeak(locale);
   const btn = h(`button.speaker${small ? '.small' : ''}${soft || slow ? '.soft' : ''}`, {
     type: 'button',
-    'aria-label': label ?? (slow ? 'Play slowly' : 'Play audio'),
-    title: ok ? undefined : 'No voice for this language is installed on this device',
+    'aria-label': label ?? (slow ? tr('Play slowly') : tr('Play audio')),
+    title: ok ? undefined : tr('No voice for this language is installed on this device'),
     disabled: !ok,
     onclick: () => speak(text, locale, { rate: slow ? 0.6 : store.get().settings.rate }),
   }, icon(slow ? 'slow' : 'sound', small ? 20 : 26));
@@ -184,14 +210,14 @@ function targetText(text, course, cls = 'text') {
 function langTile(l, { pressed, note, onclick }) {
   return h('button.lang', { type: 'button', 'aria-pressed': String(pressed), onclick },
     h('span.f', { 'aria-hidden': 'true' }, l.flag),
-    h('span.grow', {}, h('b', { lang: l.locale, dir: l.dir }, l.nativeName), l.nativeName === l.name ? null : h('small', {}, l.name), note ? h('small', { style: { display: 'block' } }, note) : null));
+    h('span.grow', {}, h('b', { lang: l.locale, dir: l.dir }, l.nativeName), l.nativeName.toLowerCase() === langName(l).toLowerCase() ? null : h('small', {}, langName(l)), note ? h('small', { style: { display: 'block' } }, note) : null));
 }
 function courseNote(native, target) {
   const c = sentenceCourse(state.catalog, native, target);
-  if (!c) return 'Words only';
+  if (!c) return tr('Words only');
   // Lessons can disappear when bad sentences are removed.
   const done = Math.min(c.lessons, new Set(store.get().courses[courseKey(native, target)]?.lessonsDone).size);
-  return done ? `${done} of ${c.lessons} lessons` : `${c.lessons} lessons`;
+  return done ? tr('{done} of {total} lessons', { done, total: c.lessons }) : trn(c.lessons, '{n} lesson', '{n} lessons');
 }
 const targetsFor = (native) => state.catalog.languages.filter((l) => l.code !== native);
 
@@ -204,11 +230,11 @@ function langSheet(mode = 'learn') {
     const draw = (m) => {
       const from = langMeta(native);
       body.replaceChildren(...(m === 'speak'
-        ? [h('h2.sheet-title', {}, 'I speak'),
+        ? [h('h2.sheet-title', {}, tr('I speak')),
           h('div.lang-grid', {}, state.catalog.languages.map((l) => langTile(l, { pressed: l.code === native, onclick: () => { native = l.code; draw('learn'); } })))]
-        : [h('h2.sheet-title', {}, 'I want to learn'),
-          h('div.row.between.wrap', {}, h('span', {}, 'I speak: ', h('b', { lang: from.locale, dir: from.dir }, from.nativeName)),
-            h('button.btn.ghost', { type: 'button', onclick: () => draw('speak') }, 'Change')),
+        : [h('h2.sheet-title', {}, tr('I want to learn')),
+          h('div.row.between.wrap', {}, h('span', {}, trx('I speak: {language}', { language: h('b', { lang: from.locale, dir: from.dir }, from.nativeName) })),
+            h('button.btn.ghost', { type: 'button', onclick: () => draw('speak') }, tr('Change'))),
           h('div.lang-grid', {}, targetsFor(native).map((l) => langTile(l, {
             pressed: native === s.native && l.code === s.lang,
             note: courseNote(native, l.code),
@@ -224,18 +250,19 @@ function langSheet(mode = 'learn') {
     };
     draw(mode);
     return body;
-  }, { label: 'Choose languages' }).then((pick) => pick && switchCourse(pick.native, pick.lang));
+  }, { label: tr('Choose languages') }).then((pick) => pick && switchCourse(pick.native, pick.lang));
 }
 
 // The newest choice wins, however slowly an older one loads.
 let choosing = 0;
 async function switchCourse(native, lang) {
   const mine = ++choosing;
+  let text;
   try {
-    await loadAll(native, lang);
+    [text] = await Promise.all([loadUi(native), loadAll(native, lang)]);
   } catch {
     if (mine !== choosing) return null;
-    return toast('This course could not be loaded. Connect once and try again.');
+    return toast(tr('This course could not be loaded. Connect once and try again.'));
   }
   // Superseded, or a session has started since: never change languages under it.
   if (mine !== choosing || document.querySelector('.session')) return null;
@@ -244,6 +271,7 @@ async function switchCourse(native, lang) {
     s.courses[courseKey(native, lang)] ??= emptyProgress();
     return s;
   });
+  applyUi(text);
   applyLanguage(lang);
   state.writeHero = lang;
   render();
@@ -251,11 +279,11 @@ async function switchCourse(native, lang) {
 
 // ---------- Shell ----------
 const TABS = [
-  { id: 'learn', label: 'Learn', icon: 'learn' },
-  { id: 'review', label: 'Practice', icon: 'review' },
-  { id: 'sparky', label: 'Sparky', icon: 'bolt' },
-  { id: 'explore', label: 'Explore', icon: 'explore' },
-  { id: 'me', label: 'Profile', icon: 'me' },
+  { id: 'learn', label: N('Learn'), icon: 'learn' },
+  { id: 'review', label: N('Practice'), icon: 'review' },
+  { id: 'sparky', label: N('Sparky'), icon: 'bolt' },
+  { id: 'explore', label: N('Explore'), icon: 'explore' },
+  { id: 'me', label: N('Profile'), icon: 'me' },
 ];
 const route = () => (location.hash.replace(/^#\/?/, '') || 'learn').split('?')[0];
 
@@ -268,19 +296,19 @@ function shell(active, content) {
   const xp = todayXp();
   return h('div.app', {},
     h('header.topbar', {},
-      h('a.brand', { href: '#/learn', 'aria-label': 'Spark Lingo home' }, h('span.brand-mark', {}, brandMark(30)), h('span', {}, 'Spark Lingo')),
+      h('a.brand', { href: '#/learn', 'aria-label': tr('Spark Lingo home') }, h('span.brand-mark', {}, brandMark(30)), h('span', {}, 'Spark Lingo')),
       h('div.grow'),
-      h('button.pill', { type: 'button', onclick: () => langSheet(), 'aria-label': `Learning ${meta.name}, speaking ${langMeta(s.native).name}. Change languages` },
+      h('button.pill', { type: 'button', onclick: () => langSheet(), 'aria-label': tr('Learning: {target}. You speak: {native}. Change languages', { target: langName(meta), native: langName(langMeta(s.native)) }) },
         h('span', { 'aria-hidden': 'true' }, meta.flag), h('span', {}, meta.code.toUpperCase())),
-      h(`span.pill.island${xp ? '' : '.cold'}`, { id: 'streak-pill', title: 'Day streak', 'aria-label': `${st} day streak` },
+      h(`span.pill.island${xp ? '' : '.cold'}`, { id: 'streak-pill', title: tr('Day streak'), 'aria-label': trn(st, '{n} day streak', '{n} day streak') },
         h('span.flame', {}, icon('flame', 18)), h('span.num', {}, String(st)), h('span.island-note', { 'aria-hidden': 'true' })),
-      h('span.pill', { title: "Today's goal", 'aria-label': `${xp} of ${goal} XP today` }, ring(xp / goal, 22, 4, ''), h('span.num', {}, `${xp}`)),
+      h('span.pill', { title: tr("Today's goal"), 'aria-label': tr('{xp} of {goal} XP today', { xp, goal }) }, ring(xp / goal, 22, 4, ''), h('span.num', {}, `${xp}`)),
     ),
     h('main.view', { id: 'main', tabindex: '-1' }, content),
-    h('nav.tabbar', { 'aria-label': 'Main' },
+    h('nav.tabbar', { 'aria-label': tr('Main') },
       TABS.map((t) => h('a.tab', { href: `#/${t.id}`, 'aria-current': t.id === active ? 'page' : null },
-        icon(t.icon, 24), h('span', {}, t.label),
-        t.id === 'review' && due ? h('span.badge', { 'aria-label': `${due} due` }, String(due > 99 ? '99+' : due)) : null)),
+        icon(t.icon, 24), h('span', {}, tr(t.label)),
+        t.id === 'review' && due ? h('span.badge', { 'aria-label': tr('{n} due', { n: due }) }, String(due > 99 ? '99+' : due)) : null)),
     ),
   );
 }
@@ -294,10 +322,6 @@ function learnView() {
   const meta = langMeta(s.lang);
   const next = nextLesson(index, progress);
   const due = dueIds(liveProgress(ck())).length;
-  const learned = Object.values(progress.cards).filter((c) => c.state !== 'new').length;
-  const done = new Set(progress.lessonsDone);
-  const xp = todayXp();
-
   const nextUnit = next ? course.units[next.unitIndex] : null;
   // Play the writing moment once, after a course change, when Learn is visible.
   const writing = state.writeHero === s.lang && !document.querySelector('.session');
@@ -308,68 +332,92 @@ function learnView() {
       if (svg) (document.fonts?.ready ?? Promise.resolve()).then(() => writeScript(svg));
     });
   }
-  const preview = next ? index.cards.get(next.cards[0]) : null;
   const hero = h('section.hero.stack', { 'aria-labelledby': 'hero-title' },
     h('div.stack-sm', {},
-      h('div.hero-head', {}, heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing), h('h1', { id: 'hero-title' }, meta.name)),
+      h('div.hero-head', {}, heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing), h('h1', { id: 'hero-title' }, langName(meta))),
       h('p.lede', { style: { margin: 0 } }, !course.units.length
-        ? ['Words only for now. There are too few direct translations between ', h('span', meaningAttrs(), langMeta(s.native).nativeName), ` and ${meta.name} for sentence lessons.`]
-        : next ? `Next up in ${nextUnit.title}, lesson ${next.index + 1} of ${nextUnit.lessons.length}:` : 'Every lesson finished. Reviews keep it fresh.'),
+        ? tr('Words only for now. There are too few direct translations between these two languages for sentence lessons: {native}, {target}.', { native: langName(langMeta(s.native)), target: langName(meta) })
+        : next ? tr('Next: {unit}, lesson {i} of {total}', { unit: tr(nextUnit.title), i: next.index + 1, total: nextUnit.lessons.length }) : tr('Every lesson finished. Reviews keep it fresh.')),
     ),
-    preview
-      ? h('div.next-up', {},
-          targetText(preview.t, course),
-          meaningText('span.gloss', preview.g),
-        )
-      : null,
-    todayLine(streak(s.activity), learned, xp, s.settings.goal),
-    !course.units.length ? wordsCta() : next
-      ? h('div.stack-sm', {},
-          h('button.btn.primary.big.block', { type: 'button', onclick: () => startLesson() }, progress.lessonsDone.length ? 'Continue learning' : 'Start your first lesson'),
-          due ? h('button.btn.ghost.block', { type: 'button', onclick: () => startReview() }, `Review ${due} due ${due === 1 ? 'sentence' : 'sentences'} first`) : null,
-        )
-      : h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? `Review ${due} sentences` : 'Nothing due right now'),
+    // With a path, the current step is the main button.
+    next || !course.units.length ? null
+      : h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? trn(due, 'Review {n} sentence', 'Review {n} sentences') : tr('Nothing due right now')),
   );
 
-  const units = course.units.map((u, ui) => {
-    const lessons = index.lessons.filter((l) => l.unitIndex === ui);
-    const doneN = lessons.filter((l) => done.has(l.id)).length;
-    return h('section.card.unit', { 'aria-labelledby': `u-${u.id}` },
-      h('div.unit-head', {},
-        h('div.unit-icon', { 'aria-hidden': 'true' }, icon(unitIcon(u.id), 24)),
-        h('div.grow.stack-sm', {},
-          h('h2.card-title', { id: `u-${u.id}` }, u.title),
-          h('div.unit-bar', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': lessons.length, 'aria-valuenow': doneN, 'aria-label': `${doneN} of ${lessons.length} lessons done` },
-            h('i', { style: { transform: `scaleX(${doneN / lessons.length})` } })),
-        ),
-        h('span.tiny.faint.num', {}, `${doneN}/${lessons.length}`),
-      ),
-      h('div.lessons', {},
-        lessons.map((l) => {
-          const isCur = next && next.id === l.id;
-          const isDone = done.has(l.id) && !isCur;
-          const label = `Lesson ${l.index + 1}${isDone ? ', completed. Practise again' : isCur ? ', start' : ', locked'}`;
-          return h(`button.node${isDone ? '.done' : isCur ? '.current' : '.locked'}`, {
-            type: 'button',
-            'aria-label': label,
-            'aria-disabled': !isDone && !isCur ? 'true' : null,
-            onclick: () => (isCur ? startLesson() : isDone ? startPractice(l) : toast('Finish the lessons before this one first.')),
-          }, isDone ? icon('check', 22) : isCur ? icon('star', 22) : icon('lockclosed', 16));
-        }),
-      ),
-    );
-  });
-
   return [
-    h('div.stack', {}, confirmNative(), hero, wordsCard(), lettersCard(), ...(course.units.length ? [h('h2.section-title', {}, 'Your path'), ...units, sourceNote(course)] : [])),
+    h('div.stack', {}, confirmNative(), hero, quickCard(due), course.units.length ? [pathView(course, index, progress, next), sourceNote(course)] : wordStairs()),
   ];
 }
 
-/** Words-only pairs start with vocabulary. */
-function wordsCta() {
+/** Vocabulary, letters and due reviews: one tap each. */
+function quickCard(due) {
+  const progress = progressOf(ck());
   const words = state.words.get(ck());
-  const group = words && nextWordGroup(words, progressOf(ck()));
-  return h('button.btn.primary.big.block', { type: 'button', disabled: !words, onclick: () => (group ? startWords(group) : (location.hash = '#/words')) }, group ? `Learn words: ${group.title}` : 'See all words');
+  const letters = wantLetters();
+  const items = [];
+  if (words) {
+    const list = allWords(words);
+    items.push({ icon: 'book', label: tr('Vocabulary'), note: tr('{done} of {total}', { done: list.filter((w) => understood(progress, w)).length, total: list.length }), onTap: () => (location.hash = '#/words') });
+  }
+  if (letters) {
+    const list = allItems(letters);
+    items.push({ icon: letters.write ? 'basics' : 'sound', label: letters.write ? tr('Letters') : tr('Sounds'), note: tr('{done} of {total}', { done: list.filter((l) => isMet(progress, l.l)).length, total: list.length }), onTap: () => (location.hash = '#/letters') });
+  }
+  if (due) items.push({ icon: 'memory', label: tr('Review'), note: tr('{n} due', { n: due }), due: true, onTap: () => startReview() });
+  return items.length ? quickButtons(items) : null;
+}
+
+/** The topics as a row of buttons, and the stairs of the chosen one. */
+function pathView(course, index, progress, next) {
+  const done = new Set(progress.lessonsDone);
+  const cur = next ? next.unitIndex : course.units.length - 1;
+  // Looking at another topic lasts until you climb on.
+  const seen = state.topic?.key === ck() && state.topic.cur === cur ? state.topic.at : cur;
+  const root = h('section.path.stack', { 'aria-labelledby': 'topic-title' });
+  const lessonsOf = (u) => index.lessons.filter((l) => l.unitIndex === u);
+  const doneOf = (u) => lessonsOf(u).filter((l) => done.has(l.id) && l.id !== next?.id).length;
+  const draw = (at, focus) => {
+    state.topic = { key: ck(), cur, at };
+    const unit = course.units[at];
+    const lessons = lessonsOf(at);
+    const rail = h('div.rail', { role: 'group', 'aria-label': tr('Topics') }, course.units.map((u, i) => {
+      const n = doneOf(i);
+      const total = lessonsOf(i).length;
+      return h(`button.topic${n ? '' : '.none'}${n === total ? '.done' : i > cur ? '.ahead' : ''}`, {
+        type: 'button', 'aria-pressed': String(i === at), 'aria-label': `${tr(u.title)}. ${tr('{done} of {total} lessons done', { done: n, total })}`, title: tr(u.title),
+        onclick: () => draw(i, true),
+      }, ring(total ? n / total : 0, 56, 4, ''), h('span.topic-icon', { 'aria-hidden': 'true' }, icon(unitIcon(u.id), 24)));
+    }));
+    const steps = lessons.map((l) => {
+      const isCur = next?.id === l.id;
+      const isDone = done.has(l.id) && !isCur;
+      const first = index.cards.get(l.cards[0]);
+      return {
+        id: l.id, state: isCur ? 'current' : isDone ? 'done' : 'locked', title: tr('Lesson {i}', { i: l.index + 1 }),
+        // What is ahead stays a surprise; what you met, and what is next, is shown.
+        ...(isCur || isDone ? { text: first.t, textAttrs: { lang: course.locale, dir: course.dir, class: 'target' } } : {}),
+        label: isDone ? tr('Lesson {i}, completed. Practise again', { i: l.index + 1 }) : isCur ? tr('Lesson {i}, start', { i: l.index + 1 }) : tr('Lesson {i}, locked', { i: l.index + 1 }),
+        onTap: () => (isCur ? startLesson() : isDone ? startPractice(l) : toast(tr('Finish the lessons before this one first.'))),
+      };
+    });
+    root.replaceChildren(rail,
+      h('div.row.between.topic-head', {}, h('h2.section-title', { id: 'topic-title' }, tr(unit.title)), h('span.small.muted.num', {}, tr('{done} of {total}', { done: doneOf(at), total: lessons.length }))),
+      stairs({ key: `${ck()}:${unit.id}`, label: tr(unit.title), steps }),
+      at !== cur ? h('button.btn.ghost.block', { type: 'button', onclick: () => draw(cur, true) }, tr('Continue learning')) : '');
+    requestAnimationFrame(() => {
+      const b = rail.children[at];
+      rail.scrollTo?.({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2 });
+      if (focus) b.focus({ preventScroll: true });
+    });
+  };
+  draw(seen);
+  return root;
+}
+
+/** Vocabulary topics as stairs. Any topic may be taken; the next one is marked. */
+function wordStairs() {
+  const words = state.words.get(ck());
+  return words ? wordsStairs({ words, progress: progressOf(ck()), climb: ck(), onGroup: startWords }) : null;
 }
 
 /** Learners from before pairs existed never told us what they speak. */
@@ -378,27 +426,20 @@ function confirmNative() {
   if (s.nativeConfirmed) return null;
   const from = langMeta(s.native);
   return h('section.card.stack', { 'aria-labelledby': 'native-title' },
-    h('h2.card-title', { id: 'native-title' }, 'Which language do you speak?'),
-    h('p.muted', { style: { margin: 0 } }, 'Until now this course used ', h('b', { lang: from.locale, dir: from.dir }, from.nativeName), '. You can learn from your own language instead. Your progress is kept.'),
+    h('h2.card-title', { id: 'native-title' }, tr('Which language do you speak?')),
+    h('p.muted', { style: { margin: 0 } }, trx('Until now this course used {language}. You can learn from your own language instead. Your progress is kept.', { language: h('b', { lang: from.locale, dir: from.dir }, from.nativeName) })),
     h('div.row.wrap', {},
-      h('button.btn.ghost', { type: 'button', onclick: () => { store.update((x) => ((x.nativeConfirmed = true), x)); render(); } }, 'Keep', h('span', { lang: from.locale }, from.nativeName)),
-      h('button.btn.ghost', { type: 'button', onclick: () => langSheet('speak') }, 'Choose another')));
+      h('button.btn.ghost', { type: 'button', onclick: () => { store.update((x) => ((x.nativeConfirmed = true), x)); render(); } }, trx('Keep {language}', { language: h('span', { lang: from.locale, dir: from.dir }, from.nativeName) })),
+      h('button.btn.ghost', { type: 'button', onclick: () => langSheet('speak') }, tr('Choose another'))));
 }
 
 // ---------- Vocabulary ----------
-function wordsCard() {
-  const s = store.get();
-  const words = state.words.get(ck());
-  if (!words) return null;
-  return wordsSummary({ words, progress: progressOf(ck()), onOpen: () => (location.hash = '#/words'), onContinue: startWords, onReview: () => startWords(null) });
-}
-
 function wordsView() {
   const s = store.get();
   const course = state.courses.get(ck());
   const words = state.words.get(ck());
-  if (!words) return h('section.card.stack', {}, h('h1.card-title', {}, 'Vocabulary'), h('p.muted', {}, 'The word list could not be loaded. Connect once and try again.'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
-  return wordsPage({ words, course, progress: progressOf(ck()), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startWords, onReview: () => startWords(null) });
+  if (!words) return h('section.card.stack', {}, h('h1.card-title', {}, tr('Vocabulary')), h('p.muted', {}, tr('The word list could not be loaded. Connect once and try again.')), h('a.btn.ghost', { href: '#/learn' }, tr('Back to Learn')));
+  return wordsPage({ words, course, progress: progressOf(ck()), climb: ck(), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startWords, onReview: () => startWords(null) });
 }
 
 function startWords(group) {
@@ -406,24 +447,17 @@ function startWords(group) {
   const course = state.courses.get(ck());
   const words = state.words.get(ck());
   const session = buildWordSession({ words, progress: progressOf(ck()), group, caps: caps(course) });
-  if (!session) return toast('No words are due.');
+  if (!session) return toast(tr('No words are due.'));
   runSession({ ...session, words }, course, wordIndex(words));
 }
 
 // ---------- Letters ----------
-function lettersCard() {
-  const s = store.get();
-  const letters = wantLetters();
-  if (!letters) return null;
-  return lettersSummary({ letters, progress: progressOf(ck()), onOpen: () => (location.hash = '#/letters'), onContinue: startLetters, onReview: () => startLetters(null) });
-}
-
 function lettersView() {
   const s = store.get();
   const course = state.courses.get(ck());
   const letters = wantLetters();
-  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, 'Letters'), h('p.muted', {}, state.letters.has(ck()) ? 'These letters are waiting for a native speaker to check them.' : 'Loading…'), h('a.btn.ghost', { href: '#/learn' }, 'Back to Learn'));
-  return lettersPage({ letters, course, progress: progressOf(ck()), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startLetters, onReview: () => startLetters(null) });
+  if (!letters) return h('section.card.stack', {}, h('h1.card-title', {}, tr('Letters')), h('p.muted', {}, state.letters.has(ck()) ? tr('These letters are waiting for a native speaker to check them.') : tr('Loading…')), h('a.btn.ghost', { href: '#/learn' }, tr('Back to Learn')));
+  return lettersPage({ letters, course, progress: progressOf(ck()), climb: ck(), canSpeak: canSpeak(course.locale), speak: (t) => speak(t, course.locale, { rate: s.settings.rate }), onGroup: startLetters, onReview: () => startLetters(null) });
 }
 
 function startLetters(group) {
@@ -431,7 +465,7 @@ function startLetters(group) {
   const course = state.courses.get(ck());
   const letters = state.letters.get(ck());
   const session = buildLetterSession({ letters, progress: progressOf(ck()), group, caps: caps(course) });
-  if (!session) return toast('No letters are due.');
+  if (!session) return toast(tr('No letters are due.'));
   runSession({ ...session, letters, newLetters: group ? group.items.map((i) => i.l) : [] }, course, letterIndex(letters));
 }
 
@@ -473,10 +507,10 @@ function heroInk(text, meta, writing) {
   for (const cls of ['ink-fill', 'ink-stroke']) {
     const t = document.createElementNS(NS, 'text');
     t.setAttribute('class', cls);
-    t.setAttribute('x', '1');
+    t.setAttribute('x', isRtl() ? '0' : '1');
     t.setAttribute('y', `${INK.asc}em`);
-    // Anchor at the hero's right edge in either reading direction.
-    t.setAttribute('text-anchor', meta.dir === 'rtl' ? 'start' : 'end');
+    // Anchor at the hero's far edge: right, or left in a right-to-left app.
+    t.setAttribute('text-anchor', (meta.dir === 'rtl') === isRtl() ? 'end' : 'start');
     t.setAttribute('direction', meta.dir === 'rtl' ? 'rtl' : 'ltr');
     t.setAttribute('lang', meta.locale);
     t.textContent = text;
@@ -486,23 +520,11 @@ function heroInk(text, meta, writing) {
   return h('div.hero-script', {}, svg);
 }
 
-/**
- * One quiet line of real progress in the hero. Nothing is shown to a brand-new
- * learner: three zeros are not information.
- */
-function todayLine(days, learned, xp, goal) {
-  if (!days && !learned && !xp) return null;
-  const parts = [`Today: ${xp} of ${goal} XP.`];
-  if (learned) parts.push(`${learned} ${learned === 1 ? 'sentence' : 'sentences'} learned.`);
-  if (days) parts.push(`${days}\u2011day streak.`); // non-breaking hyphen
-  return h('p.today.small', {}, parts.join(' '));
-}
-
 function sourceNote(course) {
-  return h('p.tiny.faint', {},
-    'Sentences: ', h('a', { href: course.source.url, target: '_blank', rel: 'noopener' }, course.source.name),
-    ' contributors, ', h('a', { href: course.source.licenseUrl, target: '_blank', rel: 'noopener' }, course.source.license),
-    '. Filtered for beginners and ordered by difficulty by Spark Lingo.');
+  return h('p.tiny.faint', {}, trx('Sentences: {source} contributors, {license}. Filtered for beginners and ordered by difficulty by Spark Lingo.', {
+    source: h('a', { href: course.source.url, target: '_blank', rel: 'noopener' }, course.source.name),
+    license: h('a', { href: course.source.licenseUrl, target: '_blank', rel: 'noopener' }, course.source.license),
+  }));
 }
 
 // ---------- Sparky ----------
@@ -523,7 +545,7 @@ function sparkyTab() {
         st.courses[ck()] = r.progress;
         return st;
       });
-      if (!added) toast('Already in your reviews.');
+      if (!added) toast(tr('Already in your reviews.'));
       else updateReviewBadge();
       return added;
     },
@@ -536,7 +558,7 @@ function updateReviewBadge() {
   if (!tab) return;
   const due = dueIds(liveProgress(ck())).length;
   tab.querySelector('.badge')?.remove();
-  if (due) tab.append(h('span.badge', { 'aria-label': `${due} due` }, String(due > 99 ? '99+' : due)));
+  if (due) tab.append(h('span.badge', { 'aria-label': tr('{n} due', { n: due }) }, String(due > 99 ? '99+' : due)));
 }
 
 // ---------- Review ----------
@@ -549,34 +571,34 @@ function reviewView() {
   const days = forecast.map((n, i) => {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    return { n, today: i === 0, label: d.toLocaleDateString('en', { weekday: 'short' }), date: d.getDate(), full: d.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) };
+    return { n, today: i === 0, label: d.toLocaleDateString(uiLang(), { weekday: 'short' }), date: d.getDate(), full: d.toLocaleDateString(uiLang(), { weekday: 'long', day: 'numeric', month: 'long' }) };
   });
   return h('div.stack', {},
     due
       ? h('section.hero.stack', {},
-        h('h1', {}, `${due} ${due === 1 ? 'sentence is' : 'sentences are'} ready`),
-        h('p.muted', {}, 'These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.'),
-        h('button.btn.primary.big.block', { type: 'button', onclick: () => startReview() }, 'Start review'))
-      : h('h1.sr-only', {}, 'Practice'),
+        h('h1', {}, trn(due, '{n} sentence is ready', '{n} sentences are ready')),
+        h('p.muted', {}, tr('These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.')),
+        h('button.btn.primary.big.block', { type: 'button', onclick: () => startReview() }, tr('Start review')))
+      : h('h1.sr-only', {}, tr('Practice')),
     practiceCard(progress),
-    due ? null : h('p.small.muted', { style: { margin: 0 } }, counts.learning + counts.young + counts.mature ? 'No reviews are due today.' : 'Reviews of sentences from your lessons will appear here when they are due.'),
+    due ? null : h('p.small.muted', { style: { margin: 0 } }, counts.learning + counts.young + counts.mature ? tr('No reviews are due today.') : tr('Reviews of sentences from your lessons will appear here when they are due.')),
     h('section.card.stack', { 'aria-labelledby': 'mem-title' },
-      h('h2.card-title', { id: 'mem-title' }, 'Your memory'),
+      h('h2.card-title', { id: 'mem-title' }, tr('Your memory')),
       h('div.legend', {},
-        [['learning', 'Learning'], ['young', 'Young'], ['mature', 'Mature'], ['new', 'Not started']].map(([k, label]) =>
+        [['learning', tr('Learning')], ['young', tr('Young')], ['mature', tr('Mature')], ['new', tr('Not started')]].map(([k, label]) =>
           h('div', {}, h('b', {}, String(k === 'new' ? Math.max(0, indexFor(ck()).cards.size - (counts.learning + counts.young + counts.mature)) : counts[k])), h('span.tiny.faint', {}, label))),
       ),
-      h('p.tiny.faint', {}, 'Young: remembered for under 3 weeks. Mature: stable for 3 weeks or more.'),
+      h('p.tiny.faint', {}, tr('Young: remembered for under 3 weeks. Mature: stable for 3 weeks or more.')),
     ),
     h('section.card.stack', { 'aria-labelledby': 'fc-title' },
-      h('h2.card-title', { id: 'fc-title' }, 'Reviews in the next 7 days'),
-      h('p.small.muted', { style: { margin: 0 } }, `Today is ${days[0].full}.`),
+      h('h2.card-title', { id: 'fc-title' }, tr('Reviews in the next 7 days')),
+      h('p.small.muted', { style: { margin: 0 } }, tr('Today: {date}', { date: days[0].full })),
       h('div.bars', { role: 'list' },
-        days.map((d) => h(`div.bar${d.today ? '.today' : ''}`, { role: 'listitem', 'aria-label': `${d.today ? 'Today, ' : ''}${d.full}: ${d.n} reviews` },
+        days.map((d) => h(`div.bar${d.today ? '.today' : ''}`, { role: 'listitem', 'aria-label': tr('{date}: {n} reviews', { date: d.today ? tr('Today, {date}', { date: d.full }) : d.full, n: d.n }) },
           h('b', {}, String(d.n)), h('i', { style: { height: `${(d.n / max) * 80}px` } }), h('small', {}, d.label, h('br'), h('span.num', {}, String(d.date)))))),
     ),
     h('section.notice', {}, icon('info', 18),
-      h('span', {}, 'Spark schedules reviews with FSRS, an open-source memory model. It aims for a 90% chance you still remember each sentence when it comes back. Every number here comes from your own answers on this device.')),
+      h('span', {}, tr('Spark schedules reviews with FSRS, an open-source memory model. It aims for a 90% chance you still remember each sentence when it comes back. Every number here comes from your own answers on this device.'))),
   );
 }
 
@@ -590,21 +612,21 @@ function practiceCard(progress) {
   const index = indexFor(ck());
   const missed = mistakeIds(progress, index).length;
   const dev = deviceCaps(course);
-  const pairWhy = course.units.length ? null : 'No sentences for this pair yet';
+  const pairWhy = course.units.length ? null : N('No sentences for this pair yet');
   return h('section.card.stack', { 'aria-labelledby': 'skill-title' },
-    h('h2.card-title', { id: 'skill-title' }, 'Practise a skill'),
-    h('p.muted', { style: { margin: 0 } }, 'Separate from lessons. Start any skill whenever you like.'),
+    h('h2.card-title', { id: 'skill-title' }, tr('Practise a skill')),
+    h('p.muted', { style: { margin: 0 } }, tr('Separate from lessons. Start any skill whenever you like.')),
     h('div.skill-grid', {},
       SKILLS.map((k) => {
         const why = pairWhy ?? unavailable(k, dev);
         return h('button.lang.skill', { type: 'button', disabled: !!why, onclick: () => pickActivity(k) },
           h('span.skill-icon', {}, icon(SKILL_ICON[k], 24)),
-          h('span', {}, h('b', {}, SKILL_LABEL[k]), h('small', {}, why ?? activitiesFor(k, course.code).map((a) => a.title).join(', '))));
+          h('span', {}, h('b', {}, tr(SKILL_LABEL[k])), h('small', {}, why ? tr(why) : activitiesFor(k, course.code).map((a) => tr(a.title)).join(comma()))));
       })),
-    missed ? h('button.btn.ghost.block', { type: 'button', onclick: () => startSkill('mistakes') }, `Try ${missed} missed ${missed === 1 ? 'sentence' : 'sentences'} again`) : null,
-    h('div.setting', {}, h('span.lbl', {}, 'Session length'),
-      seg([{ value: 'short', label: 'Short' }, { value: 'normal', label: 'Normal' }], s.settings.practiceLength ?? 'short', (v) => setSetting('practiceLength', v), 'Session length')),
-    h('p.tiny.faint', { style: { margin: 0 } }, 'Uses your weakest sentences first, and new ones when you have few. Review dates and learned sentences never change.'),
+    missed ? h('button.btn.ghost.block', { type: 'button', onclick: () => startSkill('mistakes') }, trn(missed, 'Try {n} missed sentence again', 'Try {n} missed sentences again')) : null,
+    h('div.setting', {}, h('span.lbl', {}, tr('Session length')),
+      seg([{ value: 'short', label: tr('Short') }, { value: 'normal', label: tr('Normal') }], s.settings.practiceLength ?? 'short', (v) => setSetting('practiceLength', v), tr('Session length'))),
+    h('p.tiny.faint', { style: { margin: 0 } }, tr('Uses your weakest sentences first, and new ones when you have few. Review dates and learned sentences never change.')),
   );
 }
 
@@ -612,9 +634,9 @@ function practiceCard(progress) {
 function pickActivity(skill) {
   const code = store.get().lang;
   modal((close) => h('div.sheet-body', {},
-    h('h2.sheet-title', {}, SKILL_LABEL[skill]),
-    h('div.stack-sm', {}, activitiesFor(skill, code).map((a) => h('button.choice', { type: 'button', onclick: () => close(a.id) }, h('span.skill-icon', {}, icon(SKILL_ICON[skill], 22)), h('span', {}, h('b', {}, a.title), h('span.small.muted', {}, a.note))))),
-    h('button.btn.primary.big.block', { type: 'button', onclick: () => close('mix') }, 'Mix them all')), { label: `${SKILL_LABEL[skill]} practice` })
+    h('h2.sheet-title', {}, tr(SKILL_LABEL[skill])),
+    h('div.stack-sm', {}, activitiesFor(skill, code).map((a) => h('button.choice', { type: 'button', onclick: () => close(a.id) }, h('span.skill-icon', {}, icon(SKILL_ICON[skill], 22)), h('span', {}, h('b', {}, tr(a.title)), h('span.small.muted', {}, tr(a.note)))))),
+    h('button.btn.primary.big.block', { type: 'button', onclick: () => close('mix') }, tr('Mix them all'))), { label: tr(SKILL_LABEL[skill]) })
     .then((a) => a && startSkill(skill, a));
 }
 
@@ -623,29 +645,28 @@ function startSkill(skill, activity = 'mix') {
   const course = state.courses.get(ck());
   const index = indexFor(ck());
   const session = buildPractice({ course, index, progress: progressOf(ck()), skill, activity, length: s.settings.practiceLength ?? 'short', caps: { ...caps(course), ...deviceCaps(course) } });
-  if (!session) return toast('Nothing to practise here yet.');
+  if (!session) return toast(tr('Nothing to practise here yet.'));
   runSession(session, course, index);
 }
 
 /** First tries per skill for the current course: counts first, no invented level. */
 function skillCard(progress, course) {
   return h('section.card.stack', { 'aria-labelledby': 'skills-title' },
-    h('h2.card-title', { id: 'skills-title' }, `Your skills in ${course.name}`),
+    h('h2.card-title', { id: 'skills-title' }, tr('Your skills: {language}', { language: langName(course) })),
     h('div.stack-sm', {},
       SKILLS.map((k) => {
         const { n, ok, last, percent } = skillSummary(progress.skills?.[k]);
-        const tries = `${n} first ${n === 1 ? 'try' : 'tries'}`;
-        const right = k === 'speak' ? 'you rated close' : 'right';
-        return h('div.skill-row', {},
-          h('b', {}, SKILL_LABEL[k]),
-          h('span.small.muted.num', {}, !n ? 'Not practised yet' : percent == null ? `${tries} so far` : `${ok} of ${tries} ${right} (${percent}%)`),
-          last ? h('span.tiny.faint', {}, `Last: ${new Date(last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`) : null);
+                return h('div.skill-row', {},
+          h('b', {}, tr(SKILL_LABEL[k])),
+          h('span.small.muted.num', {}, !n ? tr('Not practised yet') : percent == null ? trn(n, '{n} first try so far', '{n} first tries so far') : k === 'speak' ? tr('First tries you rated close: {ok} of {n} ({percent}%)', { ok, n, percent }) : tr('First tries right: {ok} of {n} ({percent}%)', { ok, n, percent })),
+          last ? h('span.tiny.faint', {}, tr('Last: {date}', { date: new Date(last).toLocaleDateString(uiLang(), { day: 'numeric', month: 'short' }) })) : null);
       })),
-    h('p.tiny.faint', { style: { margin: 0 } }, `Counts first tries in Practice. Lessons no longer add to these numbers. Percentages appear after ${MIN_TRIES} tries. Speaking is your own rating.`),
+    h('p.tiny.faint', { style: { margin: 0 } }, tr('Counts first tries in Practice. Lessons no longer add to these numbers. Percentages appear after {n} tries. Speaking is your own rating.', { n: MIN_TRIES })),
   );
 }
 
 // ---------- Explore ----------
+const EN = { lang: 'en', dir: 'ltr' };
 function exploreView() {
   const s = store.get();
   const course = state.courses.get(ck());
@@ -654,32 +675,33 @@ function exploreView() {
   if (!data) return h('div.skeleton');
   const reg = (r) => h('div.register', {},
     h('div.row', {}, h('div.grow.stack-sm', {}, targetText(r.text, course), r.roman ? h('span.roman', {}, r.roman) : null), speakerBtn(r.text, course.locale, { small: true })),
-    h('span.muted', {}, r.meaning),
-    h('span.label', {}, r.label),
+    h('span.muted', EN, r.meaning),
+    h('span.label', EN, r.label),
   );
   return h('div.stack', {},
     h('section.hero.stack', {},
-      h('h1', {}, `How ${meta.name} really works`),
-      h('p.muted', {}, 'Short, hand-written guides to the parts textbooks skip: how people actually talk, how words are built, and the habits behind the language.'),
+      h('h1', {}, tr('How {language} really works', { language: langName(meta) })),
+      h('p.muted', {}, tr('Short, hand-written guides to the parts textbooks skip: how people actually talk, how words are built, and the habits behind the language.')),
     ),
+    uiLang() === 'en' ? null : h('section.notice', {}, icon('info', 18), h('span', {}, tr('These guides are in English for now.'))),
     h('section.card.stack', { 'aria-labelledby': 'reg-title' },
-      h('h2.card-title', { id: 'reg-title' }, 'Two ways to say it'),
+      h('h2.card-title', { id: 'reg-title' }, tr('Two ways to say it')),
       reg(data.registers.formal), reg(data.registers.casual),
-      h('p.muted', {}, data.registers.note),
+      h('p.muted', EN, data.registers.note),
     ),
     h('section.card.stack', { 'aria-labelledby': 'fam-title' },
-      h('h2.card-title', { id: 'fam-title' }, `One root, many words: “${data.family.gloss}”`),
+      h('h2.card-title', { id: 'fam-title' }, tr('One root, many words: “{meaning}”', { meaning: data.family.gloss })),
       h('div', {}, h('span.root-chip.target', { lang: course.locale, dir: course.dir }, data.family.root, data.family.roman ? h('small', { style: { fontSize: '0.9rem', fontWeight: 600 } }, data.family.roman) : null)),
       h('div.family', {},
-        data.family.words.map((w) => h('button.w', { type: 'button', onclick: () => speak(w.w, course.locale, { rate: store.get().settings.rate }), 'aria-label': `${w.w}, ${w.m}. Play` },
-          h('b', { lang: course.locale, dir: course.dir }, w.w), w.r ? h('span.tiny.faint', {}, w.r) : null, h('span.small.muted', {}, w.m)))),
-      h('p.muted', {}, data.family.note),
+        data.family.words.map((w) => h('button.w', { type: 'button', onclick: () => speak(w.w, course.locale, { rate: store.get().settings.rate }), 'aria-label': tr('{word}, {meaning}. Play', { word: w.w, meaning: w.m }) },
+          h('b', { lang: course.locale, dir: course.dir }, w.w), w.r ? h('span.tiny.faint', {}, w.r) : null, h('span.small.muted', EN, w.m)))),
+      h('p.muted', EN, data.family.note),
     ),
     h('section.card.stack', { 'aria-labelledby': 'cul-title' },
-      h('h2.card-title', { id: 'cul-title' }, 'Good to know'),
-      h('ul.stack-sm', { style: { margin: 0, paddingLeft: '20px' } }, data.culture.map((c) => h('li', {}, c))),
+      h('h2.card-title', { id: 'cul-title' }, tr('Good to know')),
+      h('ul.stack-sm', { ...EN, style: { margin: 0, paddingInlineStart: '20px' } }, data.culture.map((c) => h('li', {}, c))),
     ),
-    h('section.notice', {}, icon('info', 18), h('span', {}, state.insights.statusNote)),
+    h('section.notice', {}, icon('info', 18), h('span', EN, state.insights.statusNote)),
   );
 }
 
@@ -691,6 +713,12 @@ function seg(options, value, onPick, label) {
 function setSetting(k, v) {
   store.update((s) => ((s.settings[k] = v), s));
   if (k === 'theme') applyTheme();
+  render();
+}
+
+async function setAppLanguage(v) {
+  store.update((s) => ((s.settings.ui = v), s));
+  applyUi(await loadUi());
   render();
 }
 
@@ -707,69 +735,72 @@ function meView() {
     if (!f) return;
     try {
       store.importJSON(await f.text());
-      toast('Progress restored.');
+      toast(tr('Progress restored.'));
       boot();
     } catch (err) {
-      toast(err.message);
+      toast(tr(err.message));
     }
   } });
 
   return h('div.stack', {},
     h('section.hero.stack', {},
-      h('h1', {}, 'Your learning'),
+      h('h1', {}, tr('Your learning')),
       h('div.stats', {},
-        h('div.stat', {}, h('b', {}, String(totalXp)), h('span', {}, 'total XP')),
-        h('div.stat', {}, h('b', {}, String(activeDays)), h('span', {}, 'days practised')),
-        h('div.stat', {}, h('b', {}, String(streak(s.activity))), h('span', {}, 'day streak')),
+        h('div.stat', {}, h('b', {}, String(totalXp)), h('span', {}, tr('total XP'))),
+        h('div.stat', {}, h('b', {}, String(activeDays)), h('span', {}, tr('days practised'))),
+        h('div.stat', {}, h('b', {}, String(streak(s.activity))), h('span', {}, tr('day streak'))),
       ),
-      h('p.tiny.faint', {}, 'Lessons need no account: your progress is stored only on this device. Export a backup to move it. Only Sparky, the optional AI partner, uses an account.'),
+      h('p.tiny.faint', {}, tr('Lessons need no account: your progress is stored only on this device. Export a backup to move it. Only Sparky, the optional AI partner, uses an account.')),
     ),
     skillCard(progressOf(ck()), state.courses.get(ck())),
     started.some((c) => c.key !== ck()) ? h('section.card.stack', {},
-      h('h2.card-title', {}, 'Your courses'),
+      h('h2.card-title', {}, tr('Your courses')),
       h('div.lang-grid', {}, started.map((c) => langTile(langMeta(c.target), {
-        pressed: c.key === ck(), note: `from ${langMeta(c.native).nativeName}, ${courseNote(c.native, c.target)}`, onclick: () => switchCourse(c.native, c.target),
+        pressed: c.key === ck(), note: tr('from {language}, {progress}', { language: langMeta(c.native).nativeName, progress: courseNote(c.native, c.target) }), onclick: () => switchCourse(c.native, c.target),
       }))),
     ) : null,
     sparkySettings(render),
     h('section.card', { 'aria-labelledby': 'set-title' },
-      h('h2.card-title', { id: 'set-title' }, 'Settings'),
-      h('div.setting', {}, h('div', {}, h('span.lbl', {}, 'I speak'), h('small', { lang: langMeta(s.native).locale }, langMeta(s.native).nativeName)),
-        h('button.btn.ghost', { type: 'button', onclick: () => langSheet('speak') }, 'Change')),
-      h('div.setting', {}, h('div', {}, h('span.lbl', {}, 'Daily goal'), h('small', {}, GOALS.find((g) => g.xp === s.settings.goal)?.note ?? '')),
-        seg(GOALS.map((g) => ({ value: g.xp, label: g.label })), s.settings.goal, (v) => setSetting('goal', v), 'Daily goal')),
-      h('div.setting', {}, h('span.lbl', {}, 'Appearance'),
-        seg([{ value: 'system', label: 'Auto' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], s.settings.theme, (v) => setSetting('theme', v), 'Appearance')),
-      h('div.setting', {}, h('label', { for: 'rate' }, 'Speech speed', h('small', {}, `${Math.round(s.settings.rate * 100)}% of normal`)),
+      h('h2.card-title', { id: 'set-title' }, tr('Settings')),
+      h('div.setting', {}, h('div', {}, h('span.lbl', {}, tr('I speak')), h('small', { lang: langMeta(s.native).locale }, langMeta(s.native).nativeName)),
+        h('button.btn.ghost', { type: 'button', onclick: () => langSheet('speak') }, tr('Change'))),
+      s.native === 'en' ? null : h('div.setting', {}, h('div', {}, h('span.lbl', {}, tr('App language')), h('small', {}, tr('Translated by AI and not yet checked by native speakers.'))),
+        seg([{ value: 'native', label: langMeta(s.native).nativeName }, { value: 'en', label: 'English' }], s.settings.ui ?? 'native', setAppLanguage, tr('App language'))),
+      h('div.setting', {}, h('div', {}, h('span.lbl', {}, tr('Daily goal')), h('small', {}, tr(GOALS.find((g) => g.xp === s.settings.goal)?.note ?? ''))),
+        seg(GOALS.map((g) => ({ value: g.xp, label: tr(g.label) })), s.settings.goal, (v) => setSetting('goal', v), tr('Daily goal'))),
+      h('div.setting', {}, h('span.lbl', {}, tr('Appearance')),
+        seg([{ value: 'system', label: tr('Auto') }, { value: 'light', label: tr('Light') }, { value: 'dark', label: tr('Dark') }], s.settings.theme, (v) => setSetting('theme', v), tr('Appearance'))),
+      h('div.setting', {}, h('label', { for: 'rate' }, tr('Speech speed'), h('small', {}, tr('{percent}% of normal', { percent: Math.round(s.settings.rate * 100) }))),
         h('input', { id: 'rate', type: 'range', min: '0.5', max: '1.2', step: '0.05', value: String(s.settings.rate), onchange: (e) => setSetting('rate', Number(e.target.value)) })),
-      h('div.setting', {}, h('label', { for: 'hap' }, 'Vibration', h('small', {}, 'A short tap on the microphone and on correct answers, where the device supports it.')),
+      h('div.setting', {}, h('label', { for: 'hap' }, tr('Vibration'), h('small', {}, tr('A short tap on the microphone and on correct answers, where the device supports it.'))),
         h('input.switch', { id: 'hap', type: 'checkbox', role: 'switch', checked: s.settings.haptics !== false, onchange: (e) => setSetting('haptics', e.target.checked) })),
-      h('div.setting', {}, h('label', { for: 'spv' }, "Read Sparky's replies aloud"),
+      h('div.setting', {}, h('label', { for: 'spv' }, tr("Read Sparky's replies aloud")),
         h('input.switch', { id: 'spv', type: 'checkbox', role: 'switch', checked: s.settings.sparkyVoice !== false, onchange: (e) => setSetting('sparkyVoice', e.target.checked) })),
-      h('div.setting', {}, h('label', { for: 'sfx' }, 'Sound effects'),
+      h('div.setting', {}, h('label', { for: 'sfx' }, tr('Sound effects')),
         h('input.switch', { id: 'sfx', type: 'checkbox', role: 'switch', checked: s.settings.sfx, onchange: (e) => setSetting('sfx', e.target.checked) })),
-      h('div.setting', {}, h('label', { for: 'spk' }, 'Speaking practice',
-        h('small', {}, canListen() ? "Adds a 'Say it' button after new sentences. Your browser's speech service (e.g. Google or Apple) processes the audio." : 'Not supported in this browser.')),
+      h('div.setting', {}, h('label', { for: 'spk' }, tr('Speaking practice'),
+        h('small', {}, canListen() ? tr("Adds a 'Say it' button after new sentences. Your browser's speech service (e.g. Google or Apple) processes the audio.") : tr('Not supported in this browser.'))),
         h('input.switch', { id: 'spk', type: 'checkbox', role: 'switch', checked: s.settings.speaking && canListen(), disabled: !canListen(), onchange: (e) => setSetting('speaking', e.target.checked) })),
     ),
     h('section.card.stack', { 'aria-labelledby': 'data-title' },
-      h('h2.card-title', { id: 'data-title' }, 'Your data'),
+      h('h2.card-title', { id: 'data-title' }, tr('Your data')),
       h('div.row.wrap', {},
-        h('button.btn.ghost', { type: 'button', onclick: exportData }, 'Export backup'),
-        h('button.btn.ghost', { type: 'button', onclick: () => (isNativeApp() ? restoreFromPaste(fileInput) : fileInput.click()) }, 'Restore backup'),
-        h('button.btn.ghost', { type: 'button', style: { color: 'var(--bad)' }, onclick: resetData }, 'Erase everything'),
+        h('button.btn.ghost', { type: 'button', onclick: exportData }, tr('Export backup')),
+        h('button.btn.ghost', { type: 'button', onclick: () => (isNativeApp() ? restoreFromPaste(fileInput) : fileInput.click()) }, tr('Restore backup')),
+        h('button.btn.ghost', { type: 'button', style: { color: 'var(--bad)' }, onclick: resetData }, tr('Erase everything')),
         fileInput,
       ),
-      (s.flags?.length ?? 0) ? h('p.tiny.faint', {}, `${s.flags.length} sentence${s.flags.length === 1 ? '' : 's'} flagged for review. Flags are included in your backup file.`) : null,
+      (s.flags?.length ?? 0) ? h('p.tiny.faint', {}, trn(s.flags.length, '{n} sentence flagged for review. Flags are included in your backup file.', '{n} sentences flagged for review. Flags are included in your backup file.')) : null,
     ),
     h('section.card.stack', { 'aria-labelledby': 'about-title' },
-      h('h2.card-title', { id: 'about-title' }, 'About & sources'),
-      h('p.small.muted', {}, 'Course sentences come from ', h('a', { href: 'https://tatoeba.org', target: '_blank', rel: 'noopener' }, 'Tatoeba'),
-        ', a collection of sentences and translations written by volunteers, licensed ', h('a', { href: 'https://creativecommons.org/licenses/by/2.0/fr/', target: '_blank', rel: 'noopener' }, 'CC BY 2.0 FR'),
-        '. Spark Lingo removes unsafe or wrong-script sentences, removes duplicates and orders the rest by difficulty. Audio uses the voices installed on your device. The Explore guides are written by our editors and are still awaiting native-speaker review.'),
-      h('nav.footer-links', { 'aria-label': 'Legal' },
-        h('a', { href: 'legal/privacy.html' }, 'Privacy'), h('a', { href: 'legal/terms.html' }, 'Terms'),
-        h('a', { href: 'legal/ai-notice.html' }, 'Sparky AI notice'), h('a', { href: 'legal/voice-notice.html' }, 'Voice & speech'), h('a', { href: 'legal/data-export.html' }, 'Your data'), h('a', { href: 'legal/credits.html' }, 'Credits & licences'), h('a', { href: 'legal/account-deletion.html' }, 'Deletion')),
+      h('h2.card-title', { id: 'about-title' }, tr('About & sources')),
+      h('p.small.muted', {}, trx('Course sentences come from {source}, a collection of sentences and translations written by volunteers, licensed {license}. Spark Lingo removes unsafe or wrong-script sentences, removes duplicates and orders the rest by difficulty. Audio uses the voices installed on your device. The Explore guides are written by our editors and are still awaiting native-speaker review.', {
+        source: h('a', { href: 'https://tatoeba.org', target: '_blank', rel: 'noopener' }, 'Tatoeba'),
+        license: h('a', { href: 'https://creativecommons.org/licenses/by/2.0/fr/', target: '_blank', rel: 'noopener' }, 'CC BY 2.0 FR'),
+      })),
+      h('nav.footer-links', { 'aria-label': tr('Legal') },
+        h('a', { href: 'legal/privacy.html' }, tr('Privacy')), h('a', { href: 'legal/terms.html' }, tr('Terms')),
+        h('a', { href: 'legal/ai-notice.html' }, tr('Sparky AI notice')), h('a', { href: 'legal/voice-notice.html' }, tr('Voice & speech')), h('a', { href: 'legal/data-export.html' }, tr('Your data')), h('a', { href: 'legal/credits.html' }, tr('Credits & licences')), h('a', { href: 'legal/account-deletion.html' }, tr('Deletion'))),
     ),
   );
 }
@@ -781,9 +812,9 @@ async function exportData() {
     // The Android WebView cannot save downloads; hand the backup over via the clipboard.
     try {
       await navigator.clipboard.writeText(store.exportJSON());
-      toast('Backup copied. Paste it into a note or email to keep it safe.', 4000);
+      toast(tr('Backup copied. Paste it into a note or email to keep it safe.'), 4000);
     } catch {
-      toast('Could not copy the backup on this device.');
+      toast(tr('Could not copy the backup on this device.'));
     }
     return;
   }
@@ -794,29 +825,29 @@ async function exportData() {
   setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
 }
 function restoreFromPaste(fileInput) {
-  const area = h('textarea.type-input', { 'aria-label': 'Backup text', placeholder: 'Paste your Spark Lingo backup here', spellcheck: 'false' });
+  const area = h('textarea.type-input', { 'aria-label': tr('Backup text'), placeholder: tr('Paste your Spark Lingo backup here'), spellcheck: 'false' });
   modal((close) =>
     h('div.sheet-body', {},
-      h('h2.sheet-title', { text: 'Restore backup' }),
+      h('h2.sheet-title', { text: tr('Restore backup') }),
       area,
       h('div.row.end.wrap', {},
-        h('button.btn.ghost', { type: 'button', onclick: () => (close(), fileInput.click()) }, 'Choose file'),
+        h('button.btn.ghost', { type: 'button', onclick: () => (close(), fileInput.click()) }, tr('Choose file')),
         h('button.btn.primary', { type: 'button', onclick: () => {
           try {
             store.importJSON(area.value);
             close();
-            toast('Progress restored.');
+            toast(tr('Progress restored.'));
             boot();
           } catch (err) {
-            toast(err instanceof SyntaxError ? 'That text is not a Spark Lingo backup.' : err.message);
+            toast(err instanceof SyntaxError ? tr('That text is not a Spark Lingo backup.') : tr(err.message));
           }
-        } }, 'Restore'),
+        } }, tr('Restore')),
       ),
-    ), { label: 'Restore backup' });
+    ), { label: tr('Restore backup') });
 }
 
 async function resetData() {
-  if (await confirmDialog('Erase all progress?', 'This deletes every course, streak and setting stored in this browser. It cannot be undone unless you have a backup.', 'Erase', true)) {
+  if (await confirmDialog(tr('Erase all progress?'), tr('This deletes every course, streak and setting stored in this browser. It cannot be undone unless you have a backup.'), tr('Erase'), true)) {
     choosing += 1; // a course still loading must not write into the erased save
     store.reset();
     location.hash = '';
@@ -832,39 +863,39 @@ function onboarding(step = 0, picked = { native: null, lang: null, goal: 50 }) {
     body = [
       h('div.brand', {}, h('span.brand-mark', {}, brandMark(30)), 'Spark Lingo'),
       h('div.script-strip', { 'aria-hidden': 'true' }, state.catalog.languages.map((l) => h('span', { lang: l.locale }, SCRIPT_NAME[l.code] ?? l.nativeName))),
-      h('h1', {}, 'Learn a language from the way people really speak.'),
-      h('p.lead', {}, 'Short daily lessons built from real sentences, and a memory model that brings each one back just before you forget it.'),
+      h('h1', {}, tr('Learn a language from the way people really speak.')),
+      h('p.lead', {}, tr('Short daily lessons built from real sentences, and a memory model that brings each one back just before you forget it.')),
       h('div.promise', {},
-        [['conversation', 'Real sentences, not robot phrases', 'Thousands of everyday sentences from the Tatoeba community, filtered and ordered for beginners.'],
-          ['memory', 'Remember what you learn', 'Spark uses FSRS, the modern spaced-repetition model, to time every review.'],
-          ['explore', 'See how it really works', 'Formal vs. casual speech, word families and culture notes for each language.'],
-          ['lockclosed', 'Private by default', 'No sign-up. Your progress stays on your device.']].map(([ic, t, d]) =>
+        [['conversation', tr('Real sentences, not robot phrases'), tr('Thousands of everyday sentences from the Tatoeba community, filtered and ordered for beginners.')],
+          ['memory', tr('Remember what you learn'), tr('Spark uses FSRS, the modern spaced-repetition model, to time every review.')],
+          ['explore', tr('See how it really works'), tr('Formal vs. casual speech, word families and culture notes for each language.')],
+          ['lockclosed', tr('Private by default'), tr('No sign-up. Your progress stays on your device.')]].map(([ic, t, d]) =>
           h('div', {}, h('span.dot', { 'aria-hidden': 'true' }, icon(ic, 20)), h('span', {}, h('b', {}, t), h('br'), h('span.muted.small', {}, d))))),
-      h('div.sticky-cta', {}, h('button.btn.primary.big.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, 'Get started')),
+      h('div.sticky-cta', {}, h('button.btn.primary.big.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, tr('Get started'))),
     ];
   } else if (step === 1) {
     body = [
-      h('h1', {}, 'I speak'),
-      h('p.lead', {}, 'Meanings are shown in this language.'),
-      h('div.lang-grid', {}, state.catalog.languages.map((l) => langTile(l, { pressed: picked.native === l.code, onclick: () => mount(onboarding(2, { ...picked, native: l.code })) }))),
+      h('h1', {}, tr('I speak')),
+      h('p.lead', {}, tr('Meanings are shown in this language.')),
+      h('div.lang-grid', {}, state.catalog.languages.map((l) => langTile(l, { pressed: picked.native === l.code, onclick: () => speakPicked(l.code, picked) }))),
     ];
   } else if (step === 2) {
     body = [
-      h('h1', {}, 'I want to learn'),
+      h('h1', {}, tr('I want to learn')),
       h('div.lang-grid', {}, targetsFor(picked.native).map((l) => langTile(l, { pressed: picked.lang === l.code, note: courseNote(picked.native, l.code), onclick: () => mount(onboarding(3, { ...picked, lang: l.code })) }))),
-      h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, 'Back'),
+      h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(1, picked)) }, tr('Back')),
     ];
   } else {
     const meta = langMeta(picked.lang);
     body = [
-      h('h1', {}, 'Pick a daily goal'),
-      h('p.lead', {}, `Little and often beats cramming. You can change this any time.`),
-      h('div.choice-grid', { role: 'radiogroup', 'aria-label': 'Daily goal' },
+      h('h1', {}, tr('Pick a daily goal')),
+      h('p.lead', {}, tr('Little and often beats cramming. You can change this any time.')),
+      h('div.choice-grid', { role: 'radiogroup', 'aria-label': tr('Daily goal') },
         GOALS.map((g) => h('button.choice', { type: 'button', role: 'radio', 'aria-checked': String(picked.goal === g.xp), 'aria-pressed': String(picked.goal === g.xp), onclick: () => mount(onboarding(3, { ...picked, goal: g.xp })) },
-          h('span.grow', {}, h('b', {}, g.label), h('span.small.muted', {}, g.note)), h('span.faint.small', {}, `${g.xp} XP`)))),
+          h('span.grow', {}, h('b', {}, tr(g.label)), h('span.small.muted', {}, tr(g.note))), h('span.faint.small', {}, `${g.xp} XP`)))),
       h('div.sticky-cta.stack-sm', {},
-        h('button.btn.primary.big.block', { type: 'button', onclick: () => finishOnboarding(picked) }, `Start learning ${meta.name}`),
-        h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(2, picked)) }, 'Back'),
+        h('button.btn.primary.big.block', { type: 'button', onclick: () => finishOnboarding(picked) }, tr('Start learning: {language}', { language: langName(meta) })),
+        h('button.btn.ghost.block', { type: 'button', onclick: () => mount(onboarding(2, picked)) }, tr('Back')),
       ),
     ];
   }
@@ -873,13 +904,22 @@ function onboarding(step = 0, picked = { native: null, lang: null, goal: 50 }) {
   return view;
 }
 
+/** From here on the app speaks the learner's language. */
+async function speakPicked(native, picked) {
+  const mine = ++choosing;
+  const text = await loadUi(native);
+  if (mine !== choosing || store.get().onboarded) return;
+  applyUi(text);
+  mount(onboarding(2, { ...picked, native, lang: picked.lang === native ? null : picked.lang }));
+}
+
 async function finishOnboarding({ native, lang, goal }) {
   const mine = ++choosing;
   try {
     await loadAll(native, lang);
   } catch {
     if (mine !== choosing) return null;
-    return toast('This course could not be loaded. Check your connection and try again.');
+    return toast(tr('This course could not be loaded. Check your connection and try again.'));
   }
   if (mine !== choosing || store.get().onboarded) return null;
   store.update((s) => {
@@ -908,7 +948,7 @@ function startLesson() {
   const course = state.courses.get(ck());
   const index = indexFor(ck());
   const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'lesson', caps: caps(course) });
-  if (!session) return toast('Course complete. Try a review!');
+  if (!session) return toast(tr('Course complete. Try a review!'));
   runSession(session, course, index);
 }
 
@@ -917,7 +957,7 @@ function startReview() {
   const course = state.courses.get(ck());
   const index = indexFor(ck());
   const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'review', caps: caps(course) });
-  if (!session) return toast('Nothing to review right now.');
+  if (!session) return toast(tr('Nothing to review right now.'));
   runSession(session, course, index);
 }
 
@@ -942,7 +982,7 @@ function runSession(session, course, index) {
   const sfx = (k) => settings.sfx && chime(k);
 
   const bar = h('i');
-  const progressEl = h('div.progress', { role: 'progressbar', 'aria-label': 'Lesson progress', 'aria-valuemin': 0, 'aria-valuemax': 100 }, bar);
+  const progressEl = h('div.progress', { role: 'progressbar', 'aria-label': tr('Lesson progress'), 'aria-valuemin': 0, 'aria-valuemax': 100 }, bar);
   const body = h('div.session-body', { 'aria-live': 'polite' });
   // The exercise type sits in the header beside the progress bar, not as a
   // label above the question.
@@ -958,9 +998,9 @@ function runSession(session, course, index) {
     kindEl.classList.toggle('retry', el.dataset.retry === '1');
   };
   const foot = h('div.session-foot');
-  const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? 'Lesson' : session.mode === 'review' ? 'Review' : 'Practice' },
+  const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? tr('Lesson') : session.mode === 'review' ? tr('Review') : tr('Practice') },
     h('div.session-top', {},
-      h('button.icon-btn.plain', { type: 'button', 'aria-label': 'Quit', onclick: quit }, icon('close', 24)),
+      h('button.icon-btn.plain', { type: 'button', 'aria-label': tr('Quit'), onclick: quit }, icon('close', 24)),
       progressEl,
       kindEl,
     ),
@@ -994,7 +1034,7 @@ function runSession(session, course, index) {
     if (quitting) return;
     if (runner.done) return close();
     quitting = true;
-    const ok = runner.answered === 0 || (await confirmDialog('Quit this session?', 'Your answers in this session will not be saved.', 'Quit'));
+    const ok = runner.answered === 0 || (await confirmDialog(tr('Quit this session?'), tr('Your answers in this session will not be saved.'), tr('Quit')));
     quitting = false;
     if (ok) close();
   }
@@ -1098,22 +1138,22 @@ function runSession(session, course, index) {
     const out = h('span.small.muted', { 'aria-live': 'polite' });
     const btn = h('button.btn.ghost', { type: 'button', onclick: async () => {
       btn.disabled = true;
-      out.textContent = 'Listening…';
+      out.textContent = tr('Listening…');
       try {
         const heard = await listen(course.locale);
         const m = spokenMatch(heard, card.t, course.locale, course.code);
-        out.textContent = `Heard “${heard}”. ${m.hit} of ${m.total} words matched, in order.`;
+        out.textContent = tr('Heard “{heard}”. {hit} of {total} words matched, in order.', { heard, hit: m.hit, total: m.total });
       } catch (e) {
-        out.textContent = e.message === 'not-allowed' ? 'Microphone permission was denied.' : 'Didn’t catch that. Try again.';
+        out.textContent = e.message === 'not-allowed' ? tr('Microphone permission was denied.') : tr('Didn’t catch that. Try again.');
       }
       btn.disabled = false;
-    } }, icon('mic', 20), 'Say it');
+    } }, icon('mic', 20), tr('Say it'));
     return h('div.row.wrap', {}, btn, out);
   }
 
   // --- Exercise: introduce a new sentence ---
   function intro(item, card) {
-    setKind('New sentence');
+    setKind(tr('New sentence'));
     put(
       h('div.intro-card', {},
         targetText(card.t, course),
@@ -1124,19 +1164,19 @@ function runSession(session, course, index) {
     );
     play(card.t);
     const go = once((viaKey) => (runner.answer('seen'), next(viaKey)));
-    setFoot('', h('button.btn.primary.big.block', { type: 'button', onclick: () => go(false) }, 'Continue'));
+    setFoot('', h('button.btn.primary.big.block', { type: 'button', onclick: () => go(false) }, tr('Continue')));
     foot.querySelector('button').focus({ preventScroll: true });
     onKey = (e) => e.key === 'Enter' && (e.preventDefault(), go(true));
   }
 
   // --- Multiple choice (shared) ---
-  function choice(item, card, { kind, instruction, prompt, answer, options, optionLang, optionMeaning }) {
+  function choice(item, card, { kind, instruction, prompt, answer, options, optionLang, optionMeaning, optionAttrs }) {
     let picked = null;
     const buttons = options.map((text, i) =>
       h('button.option', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) },
         h('span.key', { 'aria-hidden': 'true' }, String(i + 1)),
-        h('span.grow', optionLang ? { lang: course.locale, dir: course.dir, class: 'target' } : optionMeaning ? meaningAttrs() : {}, text)));
-    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
+        h('span.grow', optionLang ? { lang: course.locale, dir: course.dir, class: 'target' } : optionMeaning ? meaningAttrs() : optionAttrs ?? {}, text)));
+    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, tr('Check'));
     function pick(i) {
       picked = i;
       buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
@@ -1153,8 +1193,8 @@ function runSession(session, course, index) {
       });
       feedback(item, card, ok ? 'correct' : 'wrong', null, null, viaKey);
     }
-    setKind(kind, kind === 'Try again');
-    put(h('h2.instruction', {}, instruction), prompt, h('div.options', { role: 'group', 'aria-label': 'Answers' }, buttons));
+    setKind(kind, kind === tr('Try again'));
+    put(h('h2.instruction', {}, instruction), prompt, h('div.options', { role: 'group', 'aria-label': tr('Answers') }, buttons));
     setFoot('', check);
     onKey = (e) => {
       if (/^[1-4]$/.test(e.key) && options[Number(e.key) - 1] != null) pick(Number(e.key) - 1);
@@ -1170,8 +1210,8 @@ function runSession(session, course, index) {
 
   function meaning(item, card) {
     choice(item, card, {
-      kind: item.retry ? 'Try again' : 'Meaning',
-      instruction: 'What does this mean?',
+      kind: item.retry ? tr('Try again') : tr('Meaning'),
+      instruction: tr('What does this mean?'),
       prompt: h('div.prompt', {}, item.silent ? null : speakerBtn(card.t, course.locale, { small: true }), targetText(card.t, course)),
       answer: card.g,
       options: optionSet(card, 'g'),
@@ -1182,8 +1222,8 @@ function runSession(session, course, index) {
 
   function recall(item, card) {
     choice(item, card, {
-      kind: 'Recall',
-      instruction: `How do you say this in ${course.name}?`,
+      kind: tr('Recall'),
+      instruction: tr('How do you say this? ({language})', { language: langName(course) }),
       prompt: h('div.prompt', {}, meaningText('div.gloss', card.g)),
       answer: card.t,
       options: optionSet(card, 't'),
@@ -1193,9 +1233,9 @@ function runSession(session, course, index) {
 
   function listenEx(item, card) {
     choice(item, card, {
-      kind: 'Listening',
-      instruction: 'What did you hear?',
-      prompt: h('div.listen-big', {}, speakerBtn(card.t, course.locale, { label: 'Play again' }), speakerBtn(card.t, course.locale, { slow: true })),
+      kind: tr('Listening'),
+      instruction: tr('What did you hear?'),
+      prompt: h('div.listen-big', {}, speakerBtn(card.t, course.locale, { label: tr('Play again') }), speakerBtn(card.t, course.locale, { slow: true })),
       answer: card.t,
       options: optionSet(card, 't'),
       optionLang: true,
@@ -1210,12 +1250,12 @@ function runSession(session, course, index) {
     const tiles = buildTiles(tokens, decoyPool, Math.random, tokens.length > 6 ? 1 : 2);
     const chosen = [];
     const rtl = course.dir === 'rtl' ? '.rtl' : '';
-    const line = h(`div.answer-line${rtl}`, { 'aria-label': 'Your answer', role: 'list' });
-    const bank = h(`div.tiles${rtl}`, { role: 'group', 'aria-label': 'Word tiles' });
-    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, 'Check');
+    const line = h(`div.answer-line${rtl}`, { dir: course.dir, 'aria-label': tr('Your answer'), role: 'list' });
+    const bank = h(`div.tiles${rtl}`, { dir: course.dir, role: 'group', 'aria-label': tr('Word tiles') });
+    const check = h('button.btn.primary.big.block', { type: 'button', disabled: true, onclick: () => grade(false) }, tr('Check'));
     const tileBtns = tiles.map((t) => h('button.tile', { type: 'button', lang: course.locale, onclick: () => add(t) }, t.text));
     function draw() {
-      line.replaceChildren(...chosen.map((t, i) => h('button.tile', { type: 'button', role: 'listitem', lang: course.locale, 'aria-label': `${t.text}, remove`, onclick: () => remove(i) }, t.text)));
+      line.replaceChildren(...chosen.map((t, i) => h('button.tile', { type: 'button', role: 'listitem', lang: course.locale, 'aria-label': tr('{word}, remove', { word: t.text }), onclick: () => remove(i) }, t.text)));
       tileBtns.forEach((b, i) => b.classList.toggle('used', chosen.includes(tiles[i])));
       check.disabled = !chosen.length;
     }
@@ -1250,8 +1290,8 @@ function runSession(session, course, index) {
       feedback(item, card, ok ? 'correct' : 'wrong', ok ? null : joinTokens(chosen.map((t) => t.text), course.code), null, viaKey);
     }
     bank.append(...tileBtns);
-    setKind(item.retry ? 'Try again' : 'Build it', !!item.retry);
-    put(h('h2.instruction', {}, 'Put the words in order'), h('div.prompt', {}, meaningText('div.gloss', card.g)), line, bank);
+    setKind(item.retry ? tr('Try again') : tr('Build it'), !!item.retry);
+    put(h('h2.instruction', {}, tr('Put the words in order')), h('div.prompt', {}, meaningText('div.gloss', card.g)), line, bank);
     setFoot('', check);
     onKey = (e) => {
       if (e.key === 'Enter' && chosen.length) (e.preventDefault(), grade(true));
@@ -1262,8 +1302,8 @@ function runSession(session, course, index) {
   // --- Type the sentence (Latin scripts) ---
   function typeEx(ctx, item, card) {
     typed(ctx, item, card, {
-      kind: item.retry ? 'Try again' : 'Write it',
-      instruction: `Write this in ${course.name}`,
+      kind: item.retry ? tr('Try again') : tr('Write it'),
+      instruction: tr('Write this ({language})', { language: langName(course) }),
       prompt: h('div.prompt', {}, meaningText('div.gloss', card.g)),
       specialKeys: SPECIAL_KEYS[course.code],
     });
@@ -1275,15 +1315,15 @@ function runSession(session, course, index) {
     sfx(good ? 'good' : 'bad');
     if (good && settings.haptics !== false) navigator.vibrate?.(8);
     if (!good && !prefersReducedMotion()) body.querySelector('.options, .answer-line, .type-input')?.classList.add('shake');
-    const title = result === 'correct' ? pick(['Nice!', 'Correct!', 'Great job!', 'Spot on!']) : result === 'almost' ? 'Almost!' : 'Not quite';
-    announce(`${title}. ${good ? '' : `Correct answer: ${card.t}, ${card.g}`}`);
+    const title = result === 'correct' ? pick([tr('Nice!'), tr('Correct!'), tr('Great job!'), tr('Spot on!')]) : result === 'almost' ? tr('Almost!') : tr('Not quite');
+    announce(good ? title : tr('{title} Correct answer: {answer}, {meaning}', { title, answer: card.t, meaning: card.g }));
     const flag = h('button.link-btn.tiny', { type: 'button', onclick: () => {
       store.update((s) => ((s.flags = [...(s.flags ?? []), { id: card.id, t: card.t, g: card.g, at: Date.now() }]), s));
-      flag.replaceWith(h('span.tiny.faint', {}, 'Thanks, flagged for review.'));
-    } }, 'Report a problem with this sentence');
-    const source = h('a.tiny', { href: tatoebaUrl(card.t, course.code), target: '_blank', rel: 'noopener noreferrer' }, 'View on Tatoeba');
+      flag.replaceWith(h('span.tiny.faint', {}, tr('Thanks, flagged for review.')));
+    } }, tr('Report a problem with this sentence'));
+    const source = h('a.tiny', { href: tatoebaUrl(card.t, course.code), target: '_blank', rel: 'noopener noreferrer' }, tr('View on Tatoeba'));
     const advance = once((key) => (runner.answer(result), next(key)));
-    const cont = h('button.btn.big.block.primary', { type: 'button', onclick: () => advance(false) }, 'Continue');
+    const cont = h('button.btn.big.block.primary', { type: 'button', onclick: () => advance(false) }, tr('Continue'));
     setFoot(good ? 'good' : 'bad',
       h('div.verdict', {},
         h('span.mark', { 'aria-hidden': 'true' }, icon(good ? 'check' : 'cross', 22)),
@@ -1291,9 +1331,9 @@ function runSession(session, course, index) {
           h('h3', {}, title),
           note ? h('span.small', {}, note) : null,
           h('div.row', {}, h('div.grow', {}, targetText(card.letter?.show ?? card.t, course, 'answer'), meaningText('div.small.muted', card.g)), session.letters && !card.say ? null : speakerBtn(card.say ?? card.t, course.locale, { small: true, soft: true })),
-          yours && !good ? h('div.small.muted', {}, 'You wrote: ', h('span', { lang: course.locale, dir: course.dir }, yours)) : null,
+          yours && !good ? h('div.small.muted', {}, trx('You wrote: {text}', { text: h('span', { lang: course.locale, dir: course.dir }, yours) })) : null,
           session.letters || session.words ? null : speakTry(card),
-          session.letters || session.words ? null : h('details.more', {}, h('summary.tiny', {}, 'More about this sentence'), h('div.row.wrap', {}, flag, source)),
+          session.letters || session.words ? null : h('details.more', {}, h('summary.tiny', {}, tr('More about this sentence')), h('div.row.wrap', {}, flag, source)),
         ),
       ),
       cont,
@@ -1330,27 +1370,27 @@ function runSession(session, course, index) {
       }).reverse(),
     );
     const xpEl = h('b.num', {}, `+${runner.xp}`);
-    const accEl = h('b.num', {}, session.skill === 'speak' ? `${runner.correct} of ${runner.answered}` : `${acc}%`);
+    const accEl = h('b.num', {}, session.skill === 'speak' ? tr('{done} of {total}', { done: runner.correct, total: runner.answered }) : `${acc}%`);
     const met = session.newIds.length;
-    const lessonNote = `You met ${met} new ${met === 1 ? 'sentence' : 'sentences'}. ${acc >= 60
-      ? "Spark will bring each one back just before you're likely to forget it."
-      : 'The ones you missed come back sooner, so they stick.'}`;
+    const lessonNote = [trn(met, 'You met {n} new sentence.', 'You met {n} new sentences.'), acc >= 60
+      ? tr("Spark will bring each one back just before you're likely to forget it.")
+      : tr('The ones you missed come back sooner, so they stick.')].join(' ');
     stage = h('div.complete', {},
       deck,
-      h('h1', {}, session.mode === 'lesson' ? 'Lesson complete' : session.letters ? 'Letters practised' : session.words ? 'Words practised' : session.mode === 'skill' ? 'Practice complete' : 'Review complete'),
+      h('h1', {}, session.mode === 'lesson' ? tr('Lesson complete') : session.letters ? tr('Letters practised') : session.words ? tr('Words practised') : session.mode === 'skill' ? tr('Practice complete') : tr('Review complete')),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
         ? lessonNote
         : session.words
-          ? 'Words you met come back for review on the Learn page.'
+          ? tr('Words you met come back for review on the Learn page.')
         : session.letters
-          ? 'Letters you met come back for review on the Learn page.'
+          ? tr('Letters you met come back for review on the Learn page.')
           : session.mode === 'skill'
-          ? 'Your review dates stay as they were.'
-          : 'Each sentence was rescheduled from how well you remembered it.'),
+          ? tr('Your review dates stay as they were.')
+          : tr('Each sentence was rescheduled from how well you remembered it.')),
       h('div.stats', {},
-        h('div.stat', {}, xpEl, h('span', {}, 'XP earned')),
-        h('div.stat', {}, accEl, h('span', {}, session.skill === 'speak' ? 'you rated close' : 'accuracy')),
-        h('div.stat', {}, h('b.num', {}, String(after)), h('span', {}, 'day streak')),
+        h('div.stat', {}, xpEl, h('span', {}, tr('XP earned'))),
+        h('div.stat', {}, accEl, h('span', {}, session.skill === 'speak' ? tr('you rated close') : tr('accuracy'))),
+        h('div.stat', {}, h('b.num', {}, String(after)), h('span', {}, tr('day streak'))),
       ),
     );
     latest = stage;
@@ -1365,9 +1405,9 @@ function runSession(session, course, index) {
       });
     });
     setProgress(1);
-    const note = after > before ? '+1 day' : `+${runner.xp} XP`;
+    const note = after > before ? tr('+1 day') : tr('+{xp} XP', { xp: runner.xp });
     const leave = once(() => (close(), showIsland(note)));
-    const done = h('button.btn.primary.big.block', { type: 'button', onclick: leave }, 'Continue');
+    const done = h('button.btn.primary.big.block', { type: 'button', onclick: leave }, tr('Continue'));
     setFoot('', done);
     done.focus();
     let armed = false;
@@ -1406,8 +1446,10 @@ function render() {
   const r = route();
   const views = { learn: learnView, letters: lettersView, words: wordsView, review: reviewView, sparky: sparkyTab, explore: exploreView, me: meView };
   const view = views[r] ?? learnView;
+  const before = climberSpot();
   mount(shell(views[r] && r !== 'letters' && r !== 'words' ? r : 'learn', view()));
-  document.title = `${{ learn: 'Learn', letters: 'Letters', words: 'Vocabulary', review: 'Practice', sparky: 'Sparky', explore: 'Explore', me: 'Profile' }[r] ?? 'Learn'} · Spark Lingo`;
+  requestAnimationFrame(() => climb(before));
+  document.title = `${{ learn: tr('Learn'), letters: tr('Letters'), words: tr('Vocabulary'), review: tr('Practice'), sparky: tr('Sparky'), explore: tr('Explore'), me: tr('Profile') }[r] ?? tr('Learn')} · Spark Lingo`;
 }
 
 window.addEventListener('hashchange', () => {
@@ -1422,6 +1464,7 @@ async function boot() {
   try {
     await loadCatalog();
     const s = store.get();
+    applyUi(await loadUi());
     if (langMeta(s.lang) && langMeta(s.native) && s.lang !== s.native) {
       applyLanguage(s.lang);
       await loadAll(s.native, s.lang);
@@ -1434,7 +1477,7 @@ async function boot() {
     });
   } catch (err) {
     console.error(err);
-    mount(h('div.onboard', {}, h('h1', {}, 'Could not load Spark Lingo'), h('p.lead', {}, 'Check your connection and try again.'), h('button.btn.primary', { onclick: () => location.reload() }, 'Retry')));
+    mount(h('div.onboard', {}, h('h1', {}, tr('Could not load Spark Lingo')), h('p.lead', {}, tr('Check your connection and try again.')), h('button.btn.primary', { onclick: () => location.reload() }, tr('Retry'))));
   }
 }
 

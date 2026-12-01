@@ -9,8 +9,9 @@ import { SPARKY, sparkyConfigured } from './config.js';
 import { createAuth } from './auth.js';
 import { createSparkyApi, explainError, knownSentences, toServerMessages, REPORT_REASONS, reportContent } from './sparky-api.js';
 import { canRecord, startRecording } from './recorder.js';
+import { N, tr } from './i18n.js';
 
-export const AI_DISCLOSURE = 'Sparky is an AI, not a person. It can make mistakes; its corrections are suggestions.';
+export const AI_DISCLOSURE = N('Sparky is an AI, not a person. It can make mistakes; its corrections are suggestions.');
 const VOICE_CONSENT_TEXT = 'Your recordings are sent to our server, then to a speech-to-text provider to transcribe them, or to Microsoft Azure Speech to assess pronunciation. We do not store the audio.';
 export const PRONUNCIATION_LABEL = 'Estimated by Azure Speech, not an exam score.';
 
@@ -126,14 +127,14 @@ export function sparkyView(ctx) {
 
 function intro(extra) {
   return h('section.hero.stack', {},
-    h('div.stack', {}, sparkyAvatar(64), h('div.stack-sm', {}, h('h1', {}, 'Talk with Sparky'), h('p.lede', { style: { margin: 0 } }, 'Practise real conversations in your course language, using the sentences you have already learned.'))),
-    h('p.notice', { role: 'note' }, icon('info', 18), h('span', {}, AI_DISCLOSURE)),
+    h('div.stack', {}, sparkyAvatar(64), h('div.stack-sm', {}, h('h1', {}, tr('Talk with Sparky')), h('p.lede', { style: { margin: 0 } }, tr('Practise real conversations in your course language, using the sentences you have already learned.')))),
+    h('p.notice', { role: 'note' }, icon('info', 18), h('span', {}, tr(AI_DISCLOSURE))),
     extra,
   );
 }
 
 function unavailable() {
-  return intro(h('p.muted', { style: { margin: 0 } }, "Sparky isn't available in this build yet. Lessons, reviews and Explore work without it."));
+  return intro(h('p.muted', { style: { margin: 0 } }, tr("Sparky isn't available in this build yet. Lessons, reviews and Explore work without it.")));
 }
 
 // ---------- Sign-in ----------

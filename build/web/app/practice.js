@@ -8,9 +8,10 @@
 
 import { shuffle, rng, buildTiles } from './session.js';
 import { tokenize, normalize } from './text.js';
+import { N } from './i18n.js';
 
 export const SKILLS = ['read', 'listen', 'write', 'speak'];
-export const SKILL_LABEL = { read: 'Reading', listen: 'Listening', write: 'Writing', speak: 'Speaking' };
+export const SKILL_LABEL = { read: N('Reading'), listen: N('Listening'), write: N('Writing'), speak: N('Speaking') };
 export const LENGTHS = { short: 6, normal: 12 };
 /** Below this many first tries a percentage would mislead, so none is shown. */
 export const MIN_TRIES = 10;
@@ -27,25 +28,25 @@ const SKILL_OF = {
 /** What you can do in each skill. None of these is a lesson exercise. */
 export const ACTIVITIES = {
   read: [
-    { id: 'match', title: 'Match', note: 'Sentences and meanings' },
-    { id: 'flash', title: 'Quick read', note: 'Catch it before it hides' },
-    { id: 'spot', title: 'Spot the mistake', note: 'Find the wrong word' },
+    { id: 'match', title: N('Match'), note: N('Sentences and meanings') },
+    { id: 'flash', title: N('Quick read'), note: N('Catch it before it hides') },
+    { id: 'spot', title: N('Spot the mistake'), note: N('Find the wrong word') },
   ],
   listen: [
-    { id: 'soundMatch', title: 'Sound match', note: 'Sounds and sentences' },
-    { id: 'order', title: 'Order by ear', note: 'Three in a row' },
-    { id: 'trueFalse', title: 'True or false', note: 'Does the meaning fit?' },
-    { id: 'dictate', title: 'Dictation', note: 'Write what you hear' },
+    { id: 'soundMatch', title: N('Sound match'), note: N('Sounds and sentences') },
+    { id: 'order', title: N('Order by ear'), note: N('Three in a row') },
+    { id: 'trueFalse', title: N('True or false'), note: N('Does the meaning fit?') },
+    { id: 'dictate', title: N('Dictation'), note: N('Write what you hear') },
   ],
   write: [
-    { id: 'finishIt', title: 'Finish it', note: 'Write the second half' },
-    { id: 'fixIt', title: 'Fix it', note: 'Correct a wrong word' },
-    { id: 'compose', title: 'Your own sentence', note: 'Checked by you' },
+    { id: 'finishIt', title: N('Finish it'), note: N('Write the second half') },
+    { id: 'fixIt', title: N('Fix it'), note: N('Correct a wrong word') },
+    { id: 'compose', title: N('Your own sentence'), note: N('Checked by you') },
   ],
   speak: [
-    { id: 'speak', title: 'Echo', note: 'Say it like the model' },
-    { id: 'sayIt', title: 'From memory', note: 'Say it, then compare' },
-    { id: 'sayThree', title: 'Keep talking', note: 'Three without stopping' },
+    { id: 'speak', title: N('Echo'), note: N('Say it like the model') },
+    { id: 'sayIt', title: N('From memory'), note: N('Say it, then compare') },
+    { id: 'sayThree', title: N('Keep talking'), note: N('Three without stopping') },
   ],
 };
 const MIN_POOL = 6;
@@ -53,7 +54,7 @@ const GROUP_SIZE = { match: 4, soundMatch: 4, order: 3, sayThree: 3 };
 
 /** Activities this course can offer in a skill. */
 export function activitiesFor(skill, code) {
-  if (skill === 'write' && CHARACTER_TILES.has(code)) return [{ id: 'spell', title: 'Build it', note: 'Put the characters in order' }, ACTIVITIES.write[2]];
+  if (skill === 'write' && CHARACTER_TILES.has(code)) return [{ id: 'spell', title: N('Build it'), note: N('Put the characters in order') }, ACTIVITIES.write[2]];
   return ACTIVITIES[skill];
 }
 export const skillOf = (type) => SKILL_OF[type] ?? null;
@@ -161,8 +162,8 @@ export function splitHalf(text, course) {
 
 /** Why a skill cannot be practised here, or null when it can. */
 export function unavailable(skill, { tts, recorder }) {
-  if ((skill === 'listen' || skill === 'speak') && !tts) return 'Needs a voice for this language on your device.';
-  if (skill === 'speak' && !recorder) return 'This device or browser cannot record.';
+  if ((skill === 'listen' || skill === 'speak') && !tts) return N('Needs a voice for this language on your device.');
+  if (skill === 'speak' && !recorder) return N('This device or browser cannot record.');
   return null;
 }
 

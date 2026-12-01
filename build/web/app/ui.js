@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { animate, DUR } from './motion.js';
 
 // Tiny DOM helpers. Content is always set with textContent, never innerHTML,
@@ -174,7 +175,7 @@ export function onBack(fn) {
 }
 
 /** Accessible modal dialog using <dialog>. Resolves with the value passed to close(). */
-export function modal(build, { label = 'Dialog', className = '', onOpen } = {}) {
+export function modal(build, { label = tr('Dialog'), className = '', onOpen } = {}) {
   return new Promise((resolve) => {
     const dlg = h('dialog.sheet', { 'aria-label': label, class: className });
     let release = () => {};
@@ -216,7 +217,7 @@ export function confirmDialog(title, body, okLabel = 'OK', danger = false) {
         h('h2.sheet-title', { text: title }),
         h('p.muted', { text: body }),
         h('div.row.end', {},
-          h('button.btn.ghost', { onclick: () => close(false) }, 'Cancel'),
+          h('button.btn.ghost', { onclick: () => close(false) }, tr('Cancel')),
           h(`button.btn${danger ? '.danger' : '.primary'}`, { onclick: () => close(true) }, okLabel),
         ),
       ),

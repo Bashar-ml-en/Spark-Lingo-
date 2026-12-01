@@ -24,6 +24,10 @@ courses). Learner progress is stored locally in the browser.
   `content/pairs/` and `content/catalog.json`. Run it after `npm run content`.
   Pairs with too few sentences offer words only. What was downloaded, with
   hashes, is in `docs/release/TATOEBA_SOURCES.json`.
+- The app's own text is in `app/` in English and in `content/ui/<code>.json`
+  for the 14 other languages (AI-translated, not yet checked by native
+  speakers). `npm run check:ui` finds missing or damaged text; the Explore
+  guides, letter notes and legal pages are English only.
 - `npm test` runs the engine, grading, storage and content-integrity tests.
 - `npm run build` stages everything into `build/web` for Vercel.
 
