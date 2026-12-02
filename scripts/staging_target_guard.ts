@@ -19,11 +19,15 @@ const CHANGE_REFERENCE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/#-]{2,127}$/;
 
 // This is a deny-list, not a source of configuration. Keep it synchronized
 // with the separately protected GitHub Environment variable through a
-// reviewed change. The current known production ref must never be accepted as
-// a staging target even if a workflow variable is misconfigured.
-const REVIEWED_PRODUCTION_PROJECT_REFS = new Set<string>([
-  "stlzixqtvtfyrcbjappr",
-]);
+// reviewed change. A listed production ref must never be accepted as a
+// staging target even if a workflow variable is misconfigured.
+//
+// Empty on purpose: no production project exists yet. The project listed here
+// before (the old Flutter project) was deleted on 2 Dec 2026. Add the
+// production ref here, and set SUPABASE_PRODUCTION_PROJECT_REF and
+// SUPABASE_PRODUCTION_URL in the GitHub `staging` Environment, in the same
+// reviewed change that creates production.
+export const REVIEWED_PRODUCTION_PROJECT_REFS: ReadonlySet<string> = new Set<string>([]);
 
 function requiredEnvironment(name: string, readEnvironment: EnvironmentReader): string {
   const value = readEnvironment(name)?.trim();
@@ -67,6 +71,7 @@ function parseCanonicalSupabaseUrl(value: string, projectRef: string, name: stri
  */
 export function validateStagingTarget(
   readEnvironment: EnvironmentReader = (name) => Deno.env.get(name),
+  reviewedProductionRefs: ReadonlySet<string> = REVIEWED_PRODUCTION_PROJECT_REFS,
 ): StagingTarget {
   if (requiredEnvironment("SPARK_LINGO_TEST_ENV", readEnvironment) !== "staging") {
     throw new Error("Refusing to run outside the staging environment.");
@@ -101,27 +106,29 @@ export function validateStagingTarget(
     "SUPABASE_TEST_URL",
   );
 
-  const productionProjectRef = requiredEnvironment(
-    "SUPABASE_PRODUCTION_PROJECT_REF",
-    readEnvironment,
-  );
-  if (!validProjectRef(productionProjectRef)) {
-    throw new Error("SUPABASE_PRODUCTION_PROJECT_REF is not a Supabase project reference.");
-  }
-  parseCanonicalSupabaseUrl(
-    requiredEnvironment("SUPABASE_PRODUCTION_URL", readEnvironment),
-    productionProjectRef,
-    "SUPABASE_PRODUCTION_URL",
-  );
-
-  if (!REVIEWED_PRODUCTION_PROJECT_REFS.has(productionProjectRef)) {
-    throw new Error("The configured production project is not on the reviewed deny-list.");
-  }
-  if (
-    projectRef === productionProjectRef ||
-    REVIEWED_PRODUCTION_PROJECT_REFS.has(projectRef)
-  ) {
+  if (reviewedProductionRefs.has(projectRef)) {
     throw new Error("Refusing to run against a known production Supabase project.");
+  }
+
+  // Production variables are optional until a production project exists. When
+  // either is set, both must be set, canonical, reviewed, and distinct from
+  // staging.
+  const productionProjectRef = readEnvironment("SUPABASE_PRODUCTION_PROJECT_REF")?.trim();
+  const productionUrl = readEnvironment("SUPABASE_PRODUCTION_URL")?.trim();
+  if (productionProjectRef || productionUrl) {
+    if (!productionProjectRef || !productionUrl) {
+      throw new Error("Set both SUPABASE_PRODUCTION_PROJECT_REF and SUPABASE_PRODUCTION_URL, or neither.");
+    }
+    if (!validProjectRef(productionProjectRef)) {
+      throw new Error("SUPABASE_PRODUCTION_PROJECT_REF is not a Supabase project reference.");
+    }
+    parseCanonicalSupabaseUrl(productionUrl, productionProjectRef, "SUPABASE_PRODUCTION_URL");
+    if (!reviewedProductionRefs.has(productionProjectRef)) {
+      throw new Error("The configured production project is not on the reviewed deny-list.");
+    }
+    if (projectRef === productionProjectRef) {
+      throw new Error("Refusing to run against a known production Supabase project.");
+    }
   }
 
   if (
