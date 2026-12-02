@@ -685,8 +685,6 @@ function scoringMessages(body: JsonRecord): OpenAIMessage[] {
   ];
 }
 
-const CEFR_LEVEL_RE = /^[ABC][12]$/;
-
 const LEVEL_DIRECTIVES: Record<string, string> = {
   A1: "The learner is at CEFR level A1. Use very simple, high-frequency words and short sentences; repeat key structures; introduce at most one or two new words per turn and gloss them simply.",
   A2: "The learner is at CEFR level A2. Use simple everyday language and short sentences; keep idioms out; gently recycle vocabulary from earlier turns.",
@@ -696,39 +694,16 @@ const LEVEL_DIRECTIVES: Record<string, string> = {
   C2: "The learner is at CEFR level C2. Use native-level nuanced language; discuss subtlety, register, and style.",
 };
 
-function normalizeCefrLevel(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const match = raw.trim().toUpperCase().match(/[ABC][12]/);
-  return match && CEFR_LEVEL_RE.test(match[0]) ? match[0] : null;
-}
-
 /**
- * Best-effort CEFR level read for prompt adaptation. Uses the learner's own
- * exam-readiness rows via the service-role client (the RLS-protected table is
- * not directly readable by the learner JWT). Degrades to null on any failure
- * so chat never blocks on it.
+ * The learner's CEFR level for prompt adaptation. The app does not record a
+ * level yet (the old exam-readiness table was always empty and has been
+ * removed), so there is none. A later level source can return one here.
  */
 async function learnerCefrLevel(
-  client: SupabaseClient,
-  userId: string,
+  _client: SupabaseClient,
+  _userId: string,
 ): Promise<string | null> {
-  try {
-    const { data, error } = await client
-      .from("user_exam_readiness")
-      .select("current_estimated_level")
-      .eq("user_id", userId)
-      .limit(10);
-    if (error || !Array.isArray(data)) return null;
-    for (const row of data) {
-      const level = normalizeCefrLevel(
-        isRecord(row) ? row.current_estimated_level : null,
-      );
-      if (level) return level;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  return await Promise.resolve(null);
 }
 
 /**

@@ -70,8 +70,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check scripts/generate_seed.js
-      - run: node --check scripts/upload_seed.js
       - run: node --check scripts/validate_ai_quota_boundary.js
       - run: node --check scripts/validate_staging_deploy_workflow.js
       - run: node scripts/validate_ai_quota_boundary.js

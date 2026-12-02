@@ -1,21 +1,17 @@
 # Supabase release runbook
 
-The database schema is defined by ordered migrations and the development seed
-is generated from `assets/curriculum/syllabus_master.json`.
+The database schema is defined by ordered migrations. It holds only what
+Sparky needs (accounts, consent, limits, chat history, learning notes and
+reports) plus the billing tables Sparky's limits check. Course content,
+progress, XP and streaks live in the app and on the learner's device;
+migration 022 removed the old server copies (see
+`docs/release/DATABASE_CLEANUP.md`). There is no seed.
 
 ## Local setup
 
 1. Copy `.env.example` to a local, ignored `.env` file and fill in only local
    development secrets.
-2. Regenerate curriculum data after editing the JSON:
-
-   ```powershell
-   node scripts/generate_seed.js
-   ```
-
-3. Run `supabase db reset` to apply migrations and load
-   `../scripts/seed.sql`. The seed includes all eight current languages and
-   marks only that reviewed curriculum as available to learners.
+2. Run `supabase db reset` to apply the migrations.
 
 ## Required production setup
 
@@ -225,43 +221,3 @@ Firebase, email/support systems, analytics, backups, or legal-retention stores.
 Add and test those provider-specific deletion workflows before representing
 full deletion to users.
 
-## Seed upload script
-
-`scripts/seed_database.py` is a **legacy demo-data tool**, not the reviewed
-curriculum pipeline. It has no production mode and sends no request unless an
-operator specifies `--apply` plus the matching `--confirm-target` value. It
-accepts only a loopback HTTP target for `local`, or a URL that exactly matches
-the separately configured staging project for `staging`. It never prints the
-target URL, service-role key, or response body.
-
-For local disposable data, configure `SPARK_LINGO_SEED_URL` and the local
-`SUPABASE_SERVICE_ROLE_KEY` only in a private shell or ignored local secret
-store, then first run:
-
-```powershell
-python scripts/seed_database.py --environment local
-```
-
-That is a dry run. An authorized developer may use the matching explicit
-confirmation only after checking the local target:
-
-```powershell
-python scripts/seed_database.py --environment local --apply --confirm-target local-seed
-```
-
-For hosted staging, run the same tool only in a protected staging environment.
-It requires `SPARK_LINGO_STAGING_PROJECT_REF` and
-`SPARK_LINGO_PRODUCTION_PROJECT_REF` to be different, and requires the staging
-URL/optional `--project-ref` to match the configured staging reference exactly.
-Keep the service-role key in protected staging secrets; never use a production
-key in a developer shell, commit, chat, app, or CI log.
-
-`scripts/upload_seed.js` sends the generated, reviewed `scripts/seed.sql` via
-the Supabase Management API. It is **staging-only** and now refuses to send a
-request unless all of these protected environment values are present and
-consistent: `SPARK_LINGO_SEED_ENV=staging`, `SUPABASE_PROJECT_REF`,
-`SPARK_LINGO_STAGING_PROJECT_REF`, `SPARK_LINGO_PRODUCTION_PROJECT_REF`, and
-`SUPABASE_ACCESS_TOKEN`. The target and staging refs must match; the production
-and staging refs must differ. It also requires an explicit `--apply` argument.
-Use it only from a protected staging CI environment after reviewed approval;
-the preferred local workflow remains `supabase db reset` with `scripts/seed.sql`.
