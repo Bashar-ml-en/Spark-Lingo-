@@ -92,3 +92,6 @@ build/mobile/
 
 # Raw Tatoeba downloads
 .tatoeba/
+
+# Local deliverables (APKs, exports); never committed
+outputs/
