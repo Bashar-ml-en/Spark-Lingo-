@@ -36,7 +36,7 @@ zero assumptions, zero vague output.
 ### Repo state
 - Flutter app at C:\Users\User\spark-lingo; HEAD 04d4886; clean tree; flutter analyze clean; 47/47 tests.
 - Live deployment: https://spark-lingo.vercel.app (test-deploy to Vercel before any store build).
-- Supabase prod ref: dioisitgohusggmwowft; staging: stlzixqtvtfyrcbjappr. Google OAuth live on both.
+- Supabase: staging ref dioisitgohusggmwowft (Singapore). No production project yet; the old project stlzixqtvtfyrcbjappr was deleted on 2 Dec 2026 (see docs/release/DATABASE_CLEANUP.md).
 - Stack: Flutter + flutter_riverpod + go_router + supabase_flutter. Flutter SDK at C:\flutter
   (NOT on PATH — run: export PATH="/c/flutter/bin:$PATH"). Machine: Windows, no GPU, 16GB RAM.
 
