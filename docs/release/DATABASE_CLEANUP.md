@@ -29,9 +29,24 @@ Sparky no longer reads `user_exam_readiness` (it was always empty, so the level
 was always unknown). The removed course seed (`scripts/seed.sql` and its
 generators) wrote into the removed tables.
 
+## Status
+
+| Project | Applied | Result |
+|---|---|---|
+| Spark Lingo Staging (`dioisitgohusggmwowft`) | 2 Dec 2026, in the SQL editor, inside one transaction | 32 tables before, 18 after; no removed table or function left; `022` recorded in `supabase_migrations.schema_migrations` |
+
+Rows exported before applying: `xp_events` 11, `user_retention_stats` 8,
+`lesson_progress` 1, all other removed tables 0. The export is kept outside the
+repository.
+
 ## Applying it to a hosted project
 
 Only with the owner's approval, and staging first.
+
+Sparky is switched off in the app (`app/config.js` has no server address), so
+nothing in the app calls Supabase. No function needs deploying first: both the
+old and the new `sparky-ai` treat a missing `user_exam_readiness` table as
+"level unknown", which is what the empty table always gave.
 
 1. **Export what will be deleted.** Free projects have no backups. Run this in
    the SQL editor and save the single result cell as a file outside Supabase:
@@ -55,12 +70,10 @@ Only with the owner's approval, and staging first.
    ```
 
    If any count is above zero, stop and review: those rows were not expected.
-2. **Deploy the `sparky-ai` function** from this change first, so nothing reads
-   `user_exam_readiness` when it disappears.
-3. **Run the migration** in the SQL editor. It stops with an error, removing
-   nothing, if anything unexpected depends on these objects or if something
-   Sparky needs is missing.
-4. **Record it** so later tooling does not try again:
+2. **Run the migration and record it** in the SQL editor, in one transaction:
+   `begin;`, the contents of the migration file, then the line below, then
+   `commit;`. It stops with an error, removing nothing, if anything unexpected
+   depends on these objects or if a table Sparky needs is missing.
 
    ```sql
    insert into supabase_migrations.schema_migrations (version, name)
@@ -68,9 +81,10 @@ Only with the owner's approval, and staging first.
    on conflict (version) do nothing;
    ```
 
-   Migration 021 (consent fix) was also applied by hand and is not recorded
-   yet; record it the same way once PR 35 is merged.
-5. **Check Sparky**: sign in, send one message, open history.
+   Migration 021 (consent fix) was also applied by hand to staging and is not
+   recorded yet; record it the same way once PR 35 is merged.
+3. **Check the result**: the removed tables and functions are gone, and
+   `profiles`, the `ai_*` tables and the `billing_*` tables are still there.
 
 Undo: the tables can be recreated from migrations 001, 002, 005, 014, 015 and
 017, and the exported rows inserted back.
