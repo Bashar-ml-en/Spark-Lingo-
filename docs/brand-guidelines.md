@@ -1,3 +1,5 @@
+> **Superseded on 2026-12-03.** This file describes an older look (indigo, Nunito) that the app no longer uses. The current design record is `DESIGN.md` and the product record is `PRODUCT.md`, both at the project root.
+
 # SparkLingo Brand Guidelines v1.0
 
 > Last updated: 2026-08-28
