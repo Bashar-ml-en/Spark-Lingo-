@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-03T18:22:21.995Z",
+        "reason": "user confirmed 2026-12-04: keep the Airmail envelope paper #F4EFE4 chosen in the Phase 2 direction"
+      }
+    ]
+  }
+}

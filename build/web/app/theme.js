@@ -4,8 +4,9 @@
 // variant is derived by lightening until it reaches 4.5:1 on the dark surface.
 // tests/design.test.mjs enforces both.
 
-export const SURFACE_LIGHT = '#FFFFFF';
-export const SURFACE_DARK = '#181C2C';
+// The Airmail letter paper: the lightest surface in each theme (app/styles.css).
+export const SURFACE_LIGHT = '#FBF8F1';
+export const SURFACE_DARK = '#1F222B';
 
 export const ACCENTS = {
   es: '#B54708', // Spanish: amber-red of the flag

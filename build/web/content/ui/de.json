@@ -542,6 +542,9 @@
     },
     "Picking up where you left off.": "Es geht da weiter, wo du aufgehört hast.",
     "Your place is saved. Open it again to carry on.": "Deine Stelle ist gespeichert. Öffne sie wieder, um weiterzumachen.",
-    "Written by a real person, shared on Tatoeba": "Von einem echten Menschen geschrieben, geteilt auf Tatoeba"
+    "Written by a real person, shared on Tatoeba": "Von einem echten Menschen geschrieben, geteilt auf Tatoeba",
+    "Start lesson {i}": "Lektion {i} starten",
+    "Carry on lesson {i}": "Lektion {i} fortsetzen",
+    "Start over": "Neu beginnen"
   }
 }

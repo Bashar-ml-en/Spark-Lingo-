@@ -185,7 +185,7 @@ function applyTheme() {
   const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.motion = store.get().settings.motion === 'calm' ? 'calm' : 'full';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0f1220' : '#f3f5f8');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#15171d' : '#f4efe4');
   applyLanguage(store.get().lang);
   // Android: icons in the status bar must contrast with the app's theme, which
   // can differ from the phone's. 'DARK' means light icons for a dark screen.
@@ -362,16 +362,23 @@ function learnView() {
       if (svg) (document.fonts?.ready ?? Promise.resolve()).then(() => writeScript(svg));
     });
   }
-  const hero = h('section.hero.stack', { 'aria-labelledby': 'hero-title' },
-    h('div.stack-sm', {},
-      h('div.hero-head', {}, heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing), h('h1', { id: 'hero-title' }, langName(meta))),
-      h('p.lede', { style: { margin: 0 } }, !course.units.length
-        ? tr('Words only for now. There are too few direct translations between these two languages for sentence lessons: {native}, {target}.', { native: langName(langMeta(s.native)), target: langName(meta) })
-        : next ? tr('Next: {unit}, lesson {i} of {total}', { unit: tr(nextUnit.title), i: next.index + 1, total: nextUnit.lessons.length }) : tr('Every lesson finished. Reviews keep it fresh.')),
-    ),
-    // With a path, the current step is the main button.
-    next || !course.units.length ? null
-      : h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? trn(due, 'Review {n} sentence', 'Review {n} sentences') : tr('Nothing due right now')),
+  // A lesson left half way, if it can still be picked up (see resumeIfSaved).
+  const saved = next ? resumable(savedPlace('lesson'), ck(), 'lesson', progress, Date.now(), (id) => index.cards.has(id)) : null;
+  const lessonNo = (id) => (index.lessons.find((l) => l.id === id)?.index ?? 0) + 1;
+  // The envelope: the course in its own script, the stamp, and the one main action.
+  const action = !course.units.length ? null
+    : next ? h('div.hero-actions', {},
+      h('button.btn.primary.big.block', { type: 'button', onclick: () => startLesson() },
+        saved ? tr('Carry on lesson {i}', { i: lessonNo(saved.session.lessonId) }) : tr('Start lesson {i}', { i: next.index + 1 })),
+      saved ? h('button.link-btn', { type: 'button', onclick: () => { keepPlace('lesson', null); startLesson(); } }, tr('Start over')) : null)
+    : h('button.btn.primary.big.block', { type: 'button', disabled: !due, onclick: () => startReview() }, due ? trn(due, 'Review {n} sentence', 'Review {n} sentences') : tr('Nothing due right now'));
+  const hero = h('section.hero.envelope', { 'aria-labelledby': 'hero-title' },
+    h('div.hero-head', {}, heroInk(SCRIPT_NAME[meta.code] ?? meta.nativeName, meta, writing), h('h1', { id: 'hero-title' }, langName(meta))),
+    h('span.stamp', { 'aria-hidden': 'true' }, meta.code.toUpperCase()),
+    h('p.lede', {}, !course.units.length
+      ? tr('Words only for now. There are too few direct translations between these two languages for sentence lessons: {native}, {target}.', { native: langName(langMeta(s.native)), target: langName(meta) })
+      : next ? tr('Next: {unit}, lesson {i} of {total}', { unit: tr(nextUnit.title), i: next.index + 1, total: nextUnit.lessons.length }) : tr('Every lesson finished. Reviews keep it fresh.')),
+    action,
   );
 
   return [
@@ -414,9 +421,10 @@ function pathView(course, index, progress, next) {
       const n = doneOf(i);
       const total = lessonsOf(i).length;
       return h(`button.topic${n ? '' : '.none'}${n === total ? '.done' : i > cur ? '.ahead' : ''}`, {
-        type: 'button', 'aria-pressed': String(i === at), 'aria-label': `${tr(u.title)}. ${tr('{done} of {total} lessons done', { done: n, total })}`, title: tr(u.title),
+        type: 'button', 'aria-pressed': String(i === at), 'aria-label': `${tr(u.title)}. ${tr('{done} of {total} lessons done', { done: n, total })}`,
         onclick: () => draw(i, true),
-      }, ring(total ? n / total : 0, 56, 4, ''), h('span.topic-icon', { 'aria-hidden': 'true' }, icon(unitIcon(u.id), 24)));
+      }, h('span.topic-dial', { 'aria-hidden': 'true' }, ring(total ? n / total : 0, 56, 4, ''), h('span.topic-icon', {}, icon(unitIcon(u.id), 24))),
+      h('span.topic-name', { 'aria-hidden': 'true' }, tr(u.title)));
     }));
     const steps = lessons.map((l) => {
       const isCur = next?.id === l.id;
@@ -1227,6 +1235,14 @@ function runSession(session, course, index, saved = null) {
     // A lesson, review or landing keeps its place: nothing is lost by leaving.
     if (resumePoint(course.key, session, runner) && runner.pos > 0) {
       close();
+      // Learn's envelope says "Carry on lesson N" itself, so bring it into view;
+      // the other modes need the note.
+      // Closing goes back one history step, and the browser restores the old
+      // scroll after it, so scroll once that step has landed.
+      if (session.mode === 'lesson') {
+        scrollTo({ top: 0 });
+        return void window.addEventListener('popstate', () => requestAnimationFrame(() => scrollTo({ top: 0 })), { once: true });
+      }
       return toast(tr('Your place is saved. Open it again to carry on.'));
     }
     quitting = true;

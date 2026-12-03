@@ -6,15 +6,16 @@
    Guardrails live in tests/design.test.mjs. */
 
 :root {
-  --bg: #f3f5f8;
-  --bg-2: #e9edf3;
-  --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --line: #dce1e9;
-  --line-strong: #c4cbd7;
-  --ink: #171b2e;
-  --ink-2: #4b5168;
-  --ink-3: #5e6479;
+  /* Airmail paper: envelope ground, letter sheets, warm ink (see the Airmail block below). */
+  --bg: #f4efe4;
+  --bg-2: #e9e2d2;
+  --surface: #fbf8f1;
+  --surface-2: #f7f2e8;
+  --line: #d6cdbb;
+  --line-strong: #bdb29c;
+  --ink: #22252e;
+  --ink-2: #514e47;
+  --ink-3: #5f5b52;
   --accent: #2f55c4;
   --accent-ink: #ffffff;
   --accent-soft: rgba(47, 85, 196, 0.1);
@@ -75,16 +76,16 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0f1220;
-  --bg-2: #161a2a;
-  --surface: #181c2c;
-  --surface-2: #1d2234;
-  --line: #2a3047;
-  --line-strong: #3a4160;
-  --ink: #eef1f8;
-  --ink-2: #b9c0d4;
-  --ink-3: #9aa2b8;
-  --accent-ink: #0f1220;
+  --bg: #15171d;
+  --bg-2: #1c1f27;
+  --surface: #1f222b;
+  --surface-2: #23262f;
+  --line: #353946;
+  --line-strong: #4a4f5e;
+  --ink: #efeadf;
+  --ink-2: #c3bdb1;
+  --ink-3: #aaa498;
+  --accent-ink: #15171d;
   --good: #5fcf96;
   --good-soft: #14301f;
   --bad: #ff8f86;
@@ -270,6 +271,20 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .next-up .text { font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
 .next-up .gloss { color: var(--ink-2); font-size: 0.9375rem; }
 
+/* Learn: the course arrives as an envelope with the airmail edge and its stamp,
+   the same edge and stamp as a new sentence's letter (Airmail block below). */
+.hero.envelope {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3) var(--space-3); align-items: start;
+  padding: 18px 18px 20px; border-radius: 0; box-shadow: none; background: var(--surface);
+}
+.hero.envelope > .stamp { grid-column: 2; grid-row: 1; }
+.hero.envelope > :is(.lede, .hero-actions) { grid-column: 1 / -1; }
+.hero.envelope .lede { max-width: none; margin: 0; padding-bottom: var(--space-1); border-bottom: 1.5px solid var(--line); }
+/* The script fits the space beside the stamp. */
+.hero.envelope .hero-head { font-size: min(clamp(4.5rem, 22vw, 6.5rem), calc((100vw - 4rem - 64px) / var(--ink-w))); }
+.hero-actions { display: grid; justify-items: center; gap: var(--space-1); }
+.hero-actions .link-btn { min-height: 44px; color: var(--ink-2); }
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
@@ -296,11 +311,11 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 /* ---------- Path: buttons, topics, stairs ---------- */
 .quick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-3); }
 .quick-btn {
-  min-width: 0; min-height: 68px; padding: 10px 12px 14px; border: 0; border-radius: var(--r-lg); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-3); text-align: start;
-  background: var(--surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line), inset 0 -4px 0 var(--line);
+  min-width: 0; min-height: 68px; padding: 12px; border: 0; border-radius: var(--r-sm); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-3); text-align: start;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
   transition: transform var(--d-press) var(--ease-out);
 }
-.quick-btn:active { transform: translateY(2px); }
+.quick-btn:active { transform: scale(0.97); }
 .quick-btn b { font-size: 0.9375rem; line-height: 1.25; overflow-wrap: anywhere; }
 .quick-btn small { grid-column: 2; font-size: 0.8125rem; color: var(--ink-3); }
 .quick-icon { grid-row: span 2; color: var(--accent); line-height: 0; }
@@ -310,19 +325,21 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
   .quick:has(> :nth-child(3)) .quick-btn small { grid-column: 1; }
   .quick:has(> :nth-child(3)) .quick-icon { grid-row: auto; }
 }
-.quick-btn.due { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line), inset 0 -4px 0 var(--accent-line); }
+.quick-btn.due { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .quick-btn.due small { color: var(--ink-2); }
 
 .path { min-width: 0; }
 .topic-head .section-title { margin: 0; }
 .step-go { flex: none; line-height: 0; }
-[dir='rtl'] .step-go, .flight.back .step-go { transform: scaleX(-1); }
-[dir='rtl'] .flight.back .step-go { transform: none; }
-.rail { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 4px 16px; scroll-padding-inline: 16px; }
+[dir='rtl'] .step-go { transform: scaleX(-1); }
+.rail { position: relative; display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 4px 16px; scroll-padding-inline: 16px; }
 .rail::-webkit-scrollbar { display: none; }
-.topic { position: relative; flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--accent); transition: transform var(--d-press) var(--ease-out); }
+.topic { flex: none; width: 5rem; padding: 0 0 var(--space-1); border: 0; border-radius: var(--r-sm); background: none; color: var(--accent); display: grid; justify-items: center; align-content: start; gap: var(--space-1); transition: transform var(--d-press) var(--ease-out); }
 .topic:active { transform: scale(0.95); }
+.topic-dial { position: relative; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .topic .ring { position: absolute; inset: 0; }
+.topic-name { font-size: 0.8125rem; font-weight: 600; line-height: 1.25; color: var(--ink-2); text-align: center; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.topic[aria-pressed='true'] .topic-name { color: var(--ink); font-weight: 700; }
 .topic.none .ring-fill { opacity: 0; }
 .topic-icon { position: absolute; inset: 8px; border-radius: 50%; display: grid; place-items: center; }
 .topic[aria-pressed='true'] .topic-icon { background: var(--accent); color: var(--accent-ink); }
@@ -355,6 +372,12 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .step.current { --face: var(--accent); --edge: rgba(0, 0, 0, 0.22); --text: var(--accent-ink); min-height: 72px; }
 .step.locked { --face: var(--bg-2); --edge: var(--line); --text: var(--ink-3); }
 .step.locked:active { transform: none; }
+/* On Learn the envelope holds the filled main button; the current step is
+   marked with the accent edge instead, so the two never compete. */
+.path .step.current { --face: var(--surface); --edge: var(--accent); --text: var(--ink); box-shadow: inset 0 0 0 2px var(--edge), inset 0 -4px 0 var(--edge); }
+.path .step.current .step-mark { background: var(--accent); color: var(--accent-ink); }
+.path .step.current .step-text small { color: var(--ink-2); }
+.path .step.current .step-go { color: var(--accent); }
 .step-mark { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--bg-2); color: var(--ink-2); }
 .step.done .step-mark { background: var(--accent); color: var(--accent-ink); }
 .step.current .step-mark { background: var(--accent-ink); color: var(--accent); }
@@ -365,7 +388,7 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .step.current .step-text small { color: var(--accent-ink); }
 .climber {
   position: absolute; inset-block-end: calc(100% + 2px); inset-inline-start: 2px; width: 38px; height: 38px; border-radius: 50%; z-index: 1;
-  display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-2), inset 0 0 0 2px var(--accent); pointer-events: none;
+  display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none;
 }
 .flight.back .climber { inset-inline: auto 2px; }
 .fold { justify-self: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: var(--bg-2); color: var(--ink-2); font-weight: 600; font-size: 0.875rem; }
@@ -588,6 +611,8 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
   grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-3);
   text-align: start; justify-items: start; align-items: start;
   padding: 22px 20px 18px; border-radius: 0; box-shadow: none;
+}
+.intro-card.airmail, .hero.envelope {
   border: 6px solid var(--letter);
   border-image: repeating-linear-gradient(-45deg, var(--airmail-red) 0 10px, var(--letter) 10px 15px, var(--airmail-blue) 15px 25px, var(--letter) 25px 30px) 6;
 }
@@ -663,8 +688,8 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
   dialog.sheet { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: env(safe-area-inset-bottom); }
 }
 .toast {
-  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 24px); z-index: var(--z-toast);
-  transform: translate(-50%, 12px); opacity: 0; background: var(--ink); color: var(--bg);
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 72px); z-index: var(--z-toast);
+  transform: translate(-50%, -12px); opacity: 0; background: var(--ink); color: var(--bg);
   padding: 12px 18px; border-radius: var(--r-md); font-weight: 600; max-width: calc(100vw - 32px);
   transition: opacity var(--d-ui) ease, transform var(--d-panel) var(--ease-out);
 }
