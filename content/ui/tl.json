@@ -542,6 +542,9 @@
     },
     "Picking up where you left off.": "Itutuloy mula sa kung saan ka huminto.",
     "Your place is saved. Open it again to carry on.": "Naka-save ang puwesto mo. Buksan ulit para magpatuloy.",
-    "Written by a real person, shared on Tatoeba": "Isinulat ng totoong tao, ibinahagi sa Tatoeba"
+    "Written by a real person, shared on Tatoeba": "Isinulat ng totoong tao, ibinahagi sa Tatoeba",
+    "Start lesson {i}": "Simulan ang aralin {i}",
+    "Carry on lesson {i}": "Ituloy ang aralin {i}",
+    "Start over": "Magsimula ulit"
   }
 }

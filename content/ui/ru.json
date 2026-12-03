@@ -568,6 +568,9 @@
     },
     "Picking up where you left off.": "Продолжаем с того места, где вы остановились.",
     "Your place is saved. Open it again to carry on.": "Место сохранено. Откройте снова, чтобы продолжить.",
-    "Written by a real person, shared on Tatoeba": "Написано живым человеком и опубликовано на Tatoeba"
+    "Written by a real person, shared on Tatoeba": "Написано живым человеком и опубликовано на Tatoeba",
+    "Start lesson {i}": "Начать урок {i}",
+    "Carry on lesson {i}": "Продолжить урок {i}",
+    "Start over": "Начать заново"
   }
 }

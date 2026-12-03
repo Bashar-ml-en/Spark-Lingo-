@@ -21,7 +21,7 @@ test('every course has an accent and a native-script name', () => {
 test('accents reach WCAG AA (4.5:1) in light and dark themes', () => {
   for (const code of Object.keys(ACCENTS)) {
     assert.ok(contrast(accentFor(code), SURFACE_LIGHT) >= 4.5, `${code} light`);
-    assert.ok(contrast(accentFor(code), '#F3F5F8') >= 4.5, `${code} on paper`);
+    assert.ok(contrast(accentFor(code), '#F4EFE4') >= 4.5, `${code} on the envelope paper`);
     assert.ok(contrast(accentFor(code, true), SURFACE_DARK) >= 4.5, `${code} dark`);
   }
 });
@@ -33,7 +33,8 @@ test('core text colours reach AA on their surfaces', () => {
   const dark = vars(css.slice(darkStart, css.indexOf('}', darkStart)));
   for (const t of [light, dark]) {
     for (const fg of ['ink', 'ink-2', 'ink-3', 'good', 'bad']) {
-      for (const bg of ['bg', 'surface']) {
+      // Text sits on every paper; right and wrong only on the ground and the sheets.
+      for (const bg of fg.startsWith('ink') ? ['bg', 'bg-2', 'surface', 'surface-2'] : ['bg', 'surface']) {
         assert.ok(contrast(t[fg], t[bg]) >= 4.5, `${fg} on ${bg}: ${contrast(t[fg], t[bg]).toFixed(2)}`);
       }
     }

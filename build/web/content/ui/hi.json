@@ -542,6 +542,9 @@
     },
     "Picking up where you left off.": "आप जहाँ रुके थे, वहीं से आगे बढ़ते हैं।",
     "Your place is saved. Open it again to carry on.": "आपकी जगह सहेज ली गई है। जारी रखने के लिए इसे फिर से खोलें।",
-    "Written by a real person, shared on Tatoeba": "एक असली व्यक्ति ने लिखा, Tatoeba पर साझा किया"
+    "Written by a real person, shared on Tatoeba": "एक असली व्यक्ति ने लिखा, Tatoeba पर साझा किया",
+    "Start lesson {i}": "पाठ {i} शुरू करें",
+    "Carry on lesson {i}": "पाठ {i} जारी रखें",
+    "Start over": "फिर से शुरू करें"
   }
 }

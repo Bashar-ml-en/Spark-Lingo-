@@ -594,6 +594,9 @@
     },
     "Picking up where you left off.": "نكمل من حيث توقفت.",
     "Your place is saved. Open it again to carry on.": "حُفظ موضعك. افتحه مرة أخرى لتكمل.",
-    "Written by a real person, shared on Tatoeba": "كتبها شخص حقيقي، ونُشرت على Tatoeba"
+    "Written by a real person, shared on Tatoeba": "كتبها شخص حقيقي، ونُشرت على Tatoeba",
+    "Start lesson {i}": "ابدأ الدرس {i}",
+    "Carry on lesson {i}": "تابع الدرس {i}",
+    "Start over": "ابدأ من جديد"
   }
 }

@@ -529,6 +529,9 @@
     },
     "Picking up where you left off.": "前回の続きから始めます。",
     "Your place is saved. Open it again to carry on.": "途中まで保存しました。もう一度開くと続きからできます。",
-    "Written by a real person, shared on Tatoeba": "実在の人が書き、Tatoeba で共有した文"
+    "Written by a real person, shared on Tatoeba": "実在の人が書き、Tatoeba で共有した文",
+    "Start lesson {i}": "レッスン{i}を始める",
+    "Carry on lesson {i}": "レッスン{i}の続きから",
+    "Start over": "最初からやり直す"
   }
 }

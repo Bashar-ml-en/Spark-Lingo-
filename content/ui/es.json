@@ -555,6 +555,9 @@
     },
     "Picking up where you left off.": "Seguimos donde lo dejaste.",
     "Your place is saved. Open it again to carry on.": "Tu lugar está guardado. Ábrela otra vez para continuar.",
-    "Written by a real person, shared on Tatoeba": "Escrita por una persona real, compartida en Tatoeba"
+    "Written by a real person, shared on Tatoeba": "Escrita por una persona real, compartida en Tatoeba",
+    "Start lesson {i}": "Empezar la lección {i}",
+    "Carry on lesson {i}": "Seguir con la lección {i}",
+    "Start over": "Empezar de nuevo"
   }
 }

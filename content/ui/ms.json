@@ -529,6 +529,9 @@
     },
     "Picking up where you left off.": "Menyambung dari tempat anda berhenti.",
     "Your place is saved. Open it again to carry on.": "Tempat anda telah disimpan. Buka semula untuk menyambung.",
-    "Written by a real person, shared on Tatoeba": "Ditulis oleh orang sebenar, dikongsi di Tatoeba"
+    "Written by a real person, shared on Tatoeba": "Ditulis oleh orang sebenar, dikongsi di Tatoeba",
+    "Start lesson {i}": "Mula pelajaran {i}",
+    "Carry on lesson {i}": "Teruskan pelajaran {i}",
+    "Start over": "Mula semula"
   }
 }

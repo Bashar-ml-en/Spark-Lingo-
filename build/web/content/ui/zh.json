@@ -529,6 +529,9 @@
     },
     "Picking up where you left off.": "从你上次停下的地方继续。",
     "Your place is saved. Open it again to carry on.": "你的进度已保存。再次打开即可继续。",
-    "Written by a real person, shared on Tatoeba": "由真人撰写，分享于 Tatoeba"
+    "Written by a real person, shared on Tatoeba": "由真人撰写，分享于 Tatoeba",
+    "Start lesson {i}": "开始第{i}课",
+    "Carry on lesson {i}": "继续第{i}课",
+    "Start over": "重新开始"
   }
 }

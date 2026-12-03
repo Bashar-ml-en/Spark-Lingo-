@@ -529,6 +529,9 @@
     },
     "Picking up where you left off.": "멈춘 곳부터 이어서 합니다.",
     "Your place is saved. Open it again to carry on.": "진행 위치를 저장했어요. 다시 열면 이어서 할 수 있어요.",
-    "Written by a real person, shared on Tatoeba": "실제 사람이 쓰고 Tatoeba에 공유한 문장"
+    "Written by a real person, shared on Tatoeba": "실제 사람이 쓰고 Tatoeba에 공유한 문장",
+    "Start lesson {i}": "{i}과 시작하기",
+    "Carry on lesson {i}": "{i}과 이어서 하기",
+    "Start over": "처음부터 다시"
   }
 }
