@@ -441,6 +441,8 @@
     "{n} steps below": {
       "other": "ด้านล่าง {n} ขั้น"
     },
-    "Steps": "ขั้น"
+    "Steps": "ขั้น",
+    "Reduce motion": "ลดการเคลื่อนไหว",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "ค่อย ๆ จางเข้าแทนการเคลื่อนที่และเด้ง ระบบจะทำตามการตั้งค่าของโทรศัพท์คุณเสมอ"
   }
 }

@@ -7,10 +7,13 @@ export const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 export const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
 // `moment` is the one deliberate long animation (the script writing itself,
 // once per course change). Everything else stays at or under 300 ms.
-export const DUR = Object.freeze({ press: 100, ui: 180, panel: 240, page: 280, moment: 750 });
+// `celebrate` is the expressive tier: only the climber and celebrations use it,
+// through the helpers at the end of this file, and every celebration can be skipped.
+export const DUR = Object.freeze({ press: 100, ui: 180, panel: 240, page: 280, moment: 750, celebrate: 900 });
 
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-export const prefersReducedMotion = () => !!mq?.matches;
+/** The phone's own setting, or the app's "Reduce motion" switch (data-motion="calm"). */
+export const prefersReducedMotion = () => !!mq?.matches || (typeof document !== 'undefined' && document.documentElement?.dataset?.motion === 'calm');
 
 const MOVEMENT = /^(transform|translate|scale|rotate)$/;
 
@@ -136,4 +139,139 @@ export function sweep(el, color) {
     { clipPath: 'inset(0 100% 0 0)', opacity: 0.6 },
     { clipPath: 'inset(0 0 0 0)', opacity: 1 },
   ], { duration: DUR.ui, fill: 'forwards' });
+}
+
+// ---------- Expressive tier ----------
+
+/**
+ * Spring "pop" as keyframes (overshoot, settle), so it needs no spring
+ * library and runs on every WebView. Used on tab and button presses.
+ */
+export const POP = [
+  { transform: 'scale(0.92)' },
+  { transform: 'scale(1.06)', offset: 0.55 },
+  { transform: 'scale(0.99)', offset: 0.8 },
+  { transform: 'scale(1)' },
+];
+export function pop(el, { duration = DUR.page } = {}) {
+  return animate(el, POP, { duration, easing: EASE_OUT });
+}
+
+/** Strips a waving flag is cut into. More strips look smoother but cost more layers. */
+export const WAVE_STRIPS = 12;
+
+/**
+ * Keyframes for strip `i` of `n`: each strip rises and catches the light a
+ * little later than the one before, so one ripple runs across the cloth. Only
+ * transform and filter change, so strips never open gaps between them.
+ */
+export function waveFrames(i, n = WAVE_STRIPS) {
+  const lag = i / n;
+  const at = (a) => ({ transform: `translateY(${(-2.4 * a).toFixed(2)}px) scaleY(${(1 + 0.04 * Math.abs(a)).toFixed(3)})`, filter: `brightness(${(1 + 0.22 * a).toFixed(3)})` });
+  return [
+    { ...at(0), offset: 0 },
+    { ...at(1), offset: Math.min(0.12 + lag * 0.5, 0.58) },
+    { ...at(-0.7), offset: Math.min(0.36 + lag * 0.5, 0.84) },
+    { ...at(0), offset: 1 },
+  ];
+}
+
+/**
+ * Wave a flag once (when its language is chosen). `el` is a `.flag` holding an
+ * <img>; the strips are temporary copies of that image. Under reduced motion it
+ * only brightens for a moment.
+ */
+export async function wave(el) {
+  const img = el?.querySelector?.('img');
+  if (!img) return;
+  // A new <img> may still be decoding: wait briefly, never block on it.
+  if (!img.complete || !img.naturalWidth) {
+    await Promise.race([img.decode?.().catch(() => {}), new Promise((r) => setTimeout(r, 250))]);
+    if (!img.isConnected || !img.naturalWidth) return;
+  }
+  if (prefersReducedMotion()) {
+    await animate(el, [{ opacity: 0.6 }, { opacity: 1 }], { duration: DUR.ui });
+    return;
+  }
+  const strips = document.createElement('span');
+  strips.className = 'flag-strips';
+  for (let i = 0; i < WAVE_STRIPS; i++) {
+    const s = document.createElement('span');
+    s.style.backgroundImage = `url("${img.getAttribute('src')}")`;
+    s.style.backgroundPosition = `${(i / (WAVE_STRIPS - 1)) * 100}% 0`;
+    strips.append(s);
+  }
+  el.classList.add('waving');
+  el.append(strips);
+  try {
+    await Promise.all([
+      // The flag lifts toward you while the ripple runs, then settles.
+      animate(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.3) translateY(-1px)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: DUR.celebrate, easing: EASE_IN_OUT }),
+      ...[...strips.children].map((s, i) => animate(s, waveFrames(i), { duration: DUR.celebrate, easing: EASE_IN_OUT })),
+    ]);
+  } finally {
+    strips.remove();
+    el.classList.remove('waving');
+  }
+}
+
+/** What the moving part of each tab icon does on a tap. */
+export const TAB_MOTION = Object.freeze({
+  learn: [{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)', offset: 0.45 }, { transform: 'rotate(5deg)', offset: 0.75 }, { transform: 'rotate(0)' }],
+  review: [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }],
+  bolt: [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.35, transform: 'scale(1.12)', offset: 0.3 }, { opacity: 1, offset: 0.55 }, { opacity: 0.6, offset: 0.75 }, { opacity: 1, transform: 'scale(1)' }],
+  explore: [{ transform: 'rotate(0)' }, { transform: 'rotate(400deg)', offset: 0.7 }, { transform: 'rotate(360deg)' }],
+  me: [{ transform: 'translateY(0)' }, { transform: 'translateY(-2.5px)', offset: 0.35 }, { transform: 'translateY(1px)', offset: 0.7 }, { transform: 'translateY(0)' }],
+});
+
+/** A tapped tab: the icon pops like a spring and its one part moves. */
+export function tabTap(svg) {
+  if (!svg) return Promise.resolve();
+  const name = [...svg.classList].find((c) => c.startsWith('ti-'))?.slice(3);
+  const part = svg.querySelector('.part');
+  return Promise.all([pop(svg), part && TAB_MOTION[name] ? animate(part, TAB_MOTION[name], { duration: DUR.page }) : null]);
+}
+
+/** Pieces in a celebration burst. */
+export const BURST_PIECES = 14;
+
+/**
+ * Lesson-end celebration: pieces in the course colour burst from `el` and fall
+ * away. It never blocks: Continue works at once, and the pieces ignore taps.
+ * `big` (a new streak day) adds more pieces. Nothing moves under reduced motion.
+ */
+export function celebrate(el, color, { big = false } = {}) {
+  if (!el || prefersReducedMotion()) return Promise.resolve();
+  const layer = document.createElement('span');
+  layer.className = 'burst-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  el.append(layer);
+  const n = big ? BURST_PIECES * 2 : BURST_PIECES;
+  const runs = [];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.style.background = i % 3 === 2 ? 'var(--ink)' : color;
+    layer.append(p);
+    const a = (i / n) * Math.PI * 2 + (i % 2 ? 0.2 : -0.1);
+    const r = (big ? 120 : 90) + (i % 4) * 18;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r * 0.7;
+    runs.push(animate(p, [
+      { transform: 'translate(0, 0) rotate(0) scale(0.4)', opacity: 1 },
+      { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${i * 47}deg) scale(1)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${(x * 1.1).toFixed(1)}px, ${(y + 60).toFixed(1)}px) rotate(${i * 90}deg) scale(0.8)`, opacity: 0 },
+    ], { duration: DUR.celebrate, easing: EASE_OUT, delay: (i % 5) * 18 }));
+  }
+  return Promise.all(runs).finally(() => layer.remove());
+}
+
+/** The climber jumps for joy (lesson end). */
+export function jump(el) {
+  return animate(el, [
+    { transform: 'translateY(0) scale(1, 1)' },
+    { transform: 'translateY(2px) scale(1.12, 0.86)', offset: 0.15 },
+    { transform: 'translateY(-26px) scale(0.92, 1.1)', offset: 0.45 },
+    { transform: 'translateY(0) scale(1.08, 0.92)', offset: 0.75 },
+    { transform: 'translateY(0) scale(1, 1)' },
+  ], { duration: DUR.celebrate, easing: EASE_IN_OUT });
 }

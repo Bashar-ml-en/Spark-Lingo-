@@ -1,6 +1,6 @@
-import { h, icon, brandMark, unitIcon, announce, toast, modal, confirmDialog, ring, onBack, meaningText, meaningAttrs, setMeaningLang } from './ui.js';
+import { h, icon, tabIcon, flag, buzz, brandMark, unitIcon, announce, toast, modal, confirmDialog, ring, onBack, meaningText, meaningAttrs, setMeaningLang } from './ui.js';
 import { accentFor, tint, SCRIPT_NAME } from './theme.js';
-import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, DUR, EASE_OUT } from './motion.js';
+import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, wave, tabTap, pop, celebrate, jump, DUR, EASE_OUT } from './motion.js';
 import { courseKey, parseKey, sentenceCourse, courseUrl, makeCourse, lettersFor } from './pairs.js';
 import { N, comma, deviceLang, isRtl, langName, setUi, tr, trn, trx, uiLang } from './i18n.js';
 import { climb, climberSpot, quickButtons, stairs } from './stairs.js';
@@ -164,6 +164,7 @@ function applyTheme() {
   const pref = store.get().settings.theme;
   const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.motion = store.get().settings.motion === 'calm' ? 'calm' : 'full';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0f1220' : '#f3f5f8');
   applyLanguage(store.get().lang);
   // Android: icons in the status bar must contrast with the app's theme, which
@@ -209,7 +210,7 @@ function targetText(text, course, cls = 'text') {
 /** Own names for both lists: nobody needs to read English to find theirs. */
 function langTile(l, { pressed, note, onclick }) {
   return h('button.lang', { type: 'button', 'aria-pressed': String(pressed), onclick },
-    h('span.f', { 'aria-hidden': 'true' }, l.flag),
+    flag(l, '.f'),
     h('span.grow', {}, h('b', { lang: l.locale, dir: l.dir }, l.nativeName), l.nativeName.toLowerCase() === langName(l).toLowerCase() ? null : h('small', {}, langName(l)), note ? h('small', { style: { display: 'block' } }, note) : null));
 }
 function courseNote(native, target) {
@@ -274,6 +275,7 @@ async function switchCourse(native, lang) {
   applyUi(text);
   applyLanguage(lang);
   state.writeHero = lang;
+  state.waveFlag = true;
   render();
 }
 
@@ -299,15 +301,23 @@ function shell(active, content) {
       h('a.brand', { href: '#/learn', 'aria-label': tr('Spark Lingo home') }, h('span.brand-mark', {}, brandMark(30)), h('span', {}, 'Spark Lingo')),
       h('div.grow'),
       h('button.pill', { type: 'button', onclick: () => langSheet(), 'aria-label': tr('Learning: {target}. You speak: {native}. Change languages', { target: langName(meta), native: langName(langMeta(s.native)) }) },
-        h('span', { 'aria-hidden': 'true' }, meta.flag), h('span', {}, meta.code.toUpperCase())),
+        flag(meta), h('span', {}, meta.code.toUpperCase())),
       h(`span.pill.island${xp ? '' : '.cold'}`, { id: 'streak-pill', title: tr('Day streak'), 'aria-label': trn(st, '{n} day streak', '{n} day streak') },
         h('span.flame', {}, icon('flame', 18)), h('span.num', {}, String(st)), h('span.island-note', { 'aria-hidden': 'true' })),
       h('span.pill', { title: tr("Today's goal"), 'aria-label': tr('{xp} of {goal} XP today', { xp, goal }) }, ring(xp / goal, 22, 4, ''), h('span.num', {}, `${xp}`)),
     ),
     h('main.view', { id: 'main', tabindex: '-1' }, content),
     h('nav.tabbar', { 'aria-label': tr('Main') },
-      TABS.map((t) => h('a.tab', { href: `#/${t.id}`, 'aria-current': t.id === active ? 'page' : null },
-        icon(t.icon, 24), h('span', {}, tr(t.label)),
+      TABS.map((t) => h('a.tab', {
+        href: `#/${t.id}`, 'aria-current': t.id === active ? 'page' : null,
+        // Pointer taps only (detail > 0): keyboard navigation stays still.
+        onclick: (e) => {
+          if (!e.detail) return;
+          if (t.id === active) tabTap(e.currentTarget.querySelector('svg'));
+          else state.tabTap = { id: t.id, at: Date.now() };
+        },
+      },
+        tabIcon(t.icon, 24), h('span', {}, tr(t.label)),
         t.id === 'review' && due ? h('span.badge', { 'aria-label': tr('{n} due', { n: due }) }, String(due > 99 ? '99+' : due)) : null)),
     ),
   );
@@ -712,7 +722,7 @@ function seg(options, value, onPick, label) {
 }
 function setSetting(k, v) {
   store.update((s) => ((s.settings[k] = v), s));
-  if (k === 'theme') applyTheme();
+  if (k === 'theme' || k === 'motion') applyTheme();
   render();
 }
 
@@ -776,6 +786,8 @@ function meView() {
         h('input.switch', { id: 'hap', type: 'checkbox', role: 'switch', checked: s.settings.haptics !== false, onchange: (e) => setSetting('haptics', e.target.checked) })),
       h('div.setting', {}, h('label', { for: 'spv' }, tr("Read Sparky's replies aloud")),
         h('input.switch', { id: 'spv', type: 'checkbox', role: 'switch', checked: s.settings.sparkyVoice !== false, onchange: (e) => setSetting('sparkyVoice', e.target.checked) })),
+      h('div.setting', {}, h('label', { for: 'motion' }, tr('Reduce motion'), h('small', {}, tr('Gentle fades instead of moving and bouncing. Your phone\'s own setting is always followed.'))),
+        h('input.switch', { id: 'motion', type: 'checkbox', role: 'switch', checked: s.settings.motion === 'calm', onchange: (e) => setSetting('motion', e.target.checked ? 'calm' : 'full') })),
       h('div.setting', {}, h('label', { for: 'sfx' }, tr('Sound effects')),
         h('input.switch', { id: 'sfx', type: 'checkbox', role: 'switch', checked: s.settings.sfx, onchange: (e) => setSetting('sfx', e.target.checked) })),
       h('div.setting', {}, h('label', { for: 'spk' }, tr('Speaking practice'),
@@ -980,6 +992,8 @@ function runSession(session, course, index) {
   const rate = settings.rate;
   const play = (text, slow, onend) => speak(text, course.locale, { rate: slow ? 0.6 : rate, onend });
   const sfx = (k) => settings.sfx && chime(k);
+  // Correct answers in a row; 'almost' keeps the run, a wrong answer ends it.
+  let run = 0;
 
   const bar = h('i');
   const progressEl = h('div.progress', { role: 'progressbar', 'aria-label': tr('Lesson progress'), 'aria-valuemin': 0, 'aria-valuemax': 100 }, bar);
@@ -1312,8 +1326,11 @@ function runSession(session, course, index) {
   // --- Feedback after an answer ---
   function feedback(item, card, result, yours = null, note = null, viaKey = false) {
     const good = result !== 'wrong';
-    sfx(good ? 'good' : 'bad');
-    if (good && settings.haptics !== false) navigator.vibrate?.(8);
+    run = result === 'correct' ? run + 1 : good ? run : 0;
+    const combo = result === 'correct' && (run === 3 || run % 5 === 0);
+    sfx(combo ? 'combo' : good ? 'good' : 'bad');
+    if (good) buzz(combo ? [8, 50, 12] : 8, settings);
+    if (combo) pop(progressEl);
     if (!good && !prefersReducedMotion()) body.querySelector('.options, .answer-line, .type-input')?.classList.add('shake');
     const title = result === 'correct' ? pick([tr('Nice!'), tr('Correct!'), tr('Great job!'), tr('Spot on!')]) : result === 'almost' ? tr('Almost!') : tr('Not quite');
     announce(good ? title : tr('{title} Correct answer: {answer}, {meaning}', { title, answer: card.t, meaning: card.g }));
@@ -1328,7 +1345,7 @@ function runSession(session, course, index) {
       h('div.verdict', {},
         h('span.mark', { 'aria-hidden': 'true' }, icon(good ? 'check' : 'cross', 22)),
         h('div.grow.stack-sm', {},
-          h('h3', {}, title),
+          h('h3', {}, title, combo ? h('span.combo', { 'aria-hidden': 'true' }, ` ×${run}`) : null),
           note ? h('span.small', {}, note) : null,
           h('div.row', {}, h('div.grow', {}, targetText(card.letter?.show ?? card.t, course, 'answer'), meaningText('div.small.muted', card.g)), session.letters && !card.say ? null : speakerBtn(card.say ?? card.t, course.locale, { small: true, soft: true })),
           yours && !good ? h('div.small.muted', {}, trx('You wrote: {text}', { text: h('span', { lang: course.locale, dir: course.dir }, yours) })) : null,
@@ -1359,7 +1376,8 @@ function runSession(session, course, index) {
     });
     store.addXp(runner.xp, now);
     const after = streak(store.get().activity, now);
-    sfx('done');
+    const newDay = after > before;
+    sfx(newDay ? 'milestone' : 'done');
     const acc = Math.round(runner.accuracy * 100);
     const learnedIds = (session.newIds.length ? session.newIds : session.reviewIds.length ? session.reviewIds : [...new Set(session.items.map((i) => i.id))]).slice(0, 3);
     const deck = h('div.deck', { 'aria-hidden': 'true' },
@@ -1375,7 +1393,9 @@ function runSession(session, course, index) {
     const lessonNote = [trn(met, 'You met {n} new sentence.', 'You met {n} new sentences.'), acc >= 60
       ? tr("Spark will bring each one back just before you're likely to forget it.")
       : tr('The ones you missed come back sooner, so they stick.')].join(' ');
+    const mark = h('span.complete-mark', { 'aria-hidden': 'true' }, brandMark(44));
     stage = h('div.complete', {},
+      mark,
       deck,
       h('h1', {}, session.mode === 'lesson' ? tr('Lesson complete') : session.letters ? tr('Letters practised') : session.words ? tr('Words practised') : session.mode === 'skill' ? tr('Practice complete') : tr('Review complete')),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
@@ -1395,6 +1415,9 @@ function runSession(session, course, index) {
     );
     latest = stage;
     transition(viaKey).then(() => {
+      // The climber jumps and the course colour bursts: bigger on a new streak day.
+      jump(mark);
+      celebrate(mark, 'var(--accent)', { big: newDay });
       // One orchestrated moment: the session's sentences settle into a deck.
       [...deck.children].reverse().forEach((card, i) => {
         const rest = card.style.transform;
@@ -1405,7 +1428,7 @@ function runSession(session, course, index) {
       });
     });
     setProgress(1);
-    const note = after > before ? tr('+1 day') : tr('+{xp} XP', { xp: runner.xp });
+    const note = newDay ? tr('+1 day') : tr('+{xp} XP', { xp: runner.xp });
     const leave = once(() => (close(), showIsland(note)));
     const done = h('button.btn.primary.big.block', { type: 'button', onclick: leave }, tr('Continue'));
     setFoot('', done);
@@ -1449,6 +1472,14 @@ function render() {
   const before = climberSpot();
   mount(shell(views[r] && r !== 'letters' && r !== 'words' ? r : 'learn', view()));
   requestAnimationFrame(() => climb(before));
+  // Only for the render the tap caused: the tab it named, within a moment.
+  const tapped = state.tabTap;
+  state.tabTap = null;
+  if (tapped && tapped.id === r && Date.now() - tapped.at < 1000) tabTap(document.querySelector('.tab[aria-current="page"] svg'));
+  if (state.waveFlag) {
+    state.waveFlag = false;
+    wave(document.querySelector('.topbar .flag'));
+  }
   document.title = `${{ learn: tr('Learn'), letters: tr('Letters'), words: tr('Vocabulary'), review: tr('Practice'), sparky: tr('Sparky'), explore: tr('Explore'), me: tr('Profile') }[r] ?? tr('Learn')} · Spark Lingo`;
 }
 

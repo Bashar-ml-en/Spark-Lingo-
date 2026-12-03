@@ -441,6 +441,8 @@
     "{n} steps below": {
       "other": "아래로 {n}계단"
     },
-    "Steps": "계단"
+    "Steps": "계단",
+    "Reduce motion": "움직임 줄이기",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "움직이거나 튀는 대신 부드럽게 나타납니다. 휴대폰 자체 설정을 항상 따릅니다."
   }
 }

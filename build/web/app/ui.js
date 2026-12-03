@@ -253,3 +253,80 @@ export function ring(value, size = 44, stroke = 5, label = '') {
   svg.append(mk('ring-track'), mk('ring-fill', Math.max(0.001, Math.min(1, value)) * c));
   return svg;
 }
+
+// ---------- Flags ----------
+
+/**
+ * Flag artwork per language, self-hosted in app/flags (flag-icons, MIT). A
+ * language is not a country, so the language name always stays next to it,
+ * and Arabic, spoken in over twenty countries, gets its own script as a badge.
+ */
+export const FLAG_FILE = Object.freeze({ ms: 'my', de: 'de', en: 'gb', es: 'es', fr: 'fr', it: 'it', pt: 'br', tl: 'ph', ru: 'ru', hi: 'in', th: 'th', ko: 'kr', zh: 'cn', ja: 'jp' });
+export const FLAG_BADGE = Object.freeze({ ar: 'عربي' });
+
+/** A flag for language `l` ({ code, flag }); the emoji is the fallback if the image fails. */
+export function flag(l, cls = '') {
+  const badge = FLAG_BADGE[l.code];
+  if (badge) return h(`span.flag.script${cls}`, { 'aria-hidden': 'true', lang: l.code, dir: 'rtl' }, badge);
+  const file = FLAG_FILE[l.code];
+  if (!file) return h(`span.flag.emoji${cls}`, { 'aria-hidden': 'true' }, l.flag ?? '');
+  const img = h('img', { src: `app/flags/${file}.svg`, alt: '', draggable: 'false', decoding: 'async' });
+  const box = h(`span.flag${cls}`, { 'aria-hidden': 'true' }, img);
+  img.addEventListener('error', () => {
+    box.classList.add('emoji');
+    box.replaceChildren(l.flag ?? '');
+  }, { once: true });
+  return box;
+}
+
+// ---------- Tab icons ----------
+
+/**
+ * The five tab icons, drawn in layers so they read as small 3D objects: a soft
+ * shadow below, the body in the current colour, a light highlight on top, and
+ * one part (`.part`) that moves when the tab is tapped.
+ */
+const TAB_ICONS = {
+  learn: { body: PATHS.learn, part: 'body' },
+  review: { body: PATHS.review, part: 'body' },
+  bolt: { body: PATHS.bolt, part: 'body' },
+  explore: { body: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6Z', part: 'M15.5 8.5l-2 5-5 2 2-5 5-2Z' },
+  me: { body: 'M12 14c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z', part: 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z' },
+};
+// Highlight: the top-left half of the icon, lit.
+const LIT = 'M0 0h24L0 24Z';
+
+export function tabIcon(name, size = 26) {
+  const def = TAB_ICONS[name];
+  if (!def) return icon(name, size);
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+  const svg = el('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', 'aria-hidden': 'true', class: `tab-icon ti-${name}` });
+  const shapes = [def.body, def.part === 'body' ? null : def.part].filter(Boolean);
+  const clipId = `ti-${name}-${Math.random().toString(36).slice(2, 7)}`;
+  const clip = el('clipPath', { id: clipId });
+  shapes.forEach((d) => clip.append(el('path', { d })));
+  const defs = el('defs', {});
+  defs.append(clip);
+  svg.append(defs);
+  const shadow = el('g', { class: 'ti-shadow' });
+  shapes.forEach((d) => shadow.append(el('path', { d })));
+  // The lit layer rides with the body, so the light stays on it while it moves.
+  const main = el('g', { class: def.part === 'body' ? 'ti-main part' : 'ti-main' });
+  main.append(el('path', { d: def.body }));
+  if (def.part !== 'body') {
+    const part = el('g', { class: 'part' });
+    part.append(el('path', { d: def.part }));
+    main.append(part);
+  }
+  main.append(el('path', { d: LIT, class: 'ti-lit', 'clip-path': `url(#${clipId})` }));
+  svg.append(shadow, main);
+  return svg;
+}
+
+/** A short vibration, where the device has one and the learner keeps it on. */
+export const buzz = (pattern, settings) => settings?.haptics !== false && navigator.vibrate?.(pattern);

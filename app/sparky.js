@@ -3,7 +3,7 @@
 // consent before any chat or audio is sent, shows the real daily allowance,
 // and labels pronunciation scores as Azure Speech estimates.
 
-import { h, icon, toast, modal, announce, confirmDialog } from './ui.js';
+import { h, icon, toast, modal, announce, confirmDialog, buzz } from './ui.js';
 import { animate, prefersReducedMotion, DUR, EASE_IN_OUT } from './motion.js';
 import { SPARKY, sparkyConfigured } from './config.js';
 import { createAuth } from './auth.js';
@@ -65,7 +65,7 @@ async function loadThread({ api, auth }, course) {
   }
 }
 
-const vibrate = (ms, settings) => settings.haptics !== false && navigator.vibrate?.(ms);
+const vibrate = (ms, settings) => buzz(ms, settings);
 
 // ---------- Sparky character ----------
 /** The animated spark mark. States: idle, listening (live level), thinking, speaking. */

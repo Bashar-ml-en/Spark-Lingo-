@@ -461,6 +461,8 @@
       "other": "{n} degraus abaixo",
       "many": "{n} de degraus abaixo"
     },
-    "Steps": "Degraus"
+    "Steps": "Degraus",
+    "Reduce motion": "Reduzir movimento",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Transições suaves em vez de movimentos e saltos. A configuração do seu celular é sempre respeitada."
   }
 }

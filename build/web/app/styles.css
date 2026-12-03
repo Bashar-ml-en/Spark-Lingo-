@@ -179,6 +179,19 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .tab > span:not(.badge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
 .tab[aria-current='page'] { color: var(--ink); }
 .tab[aria-current='page'] svg { color: var(--accent); }
+.tab:active .tab-icon { transform: scale(0.97); }
+/* Dimensional tab icons: shadow below, body, light on the top-left half. */
+.tab-icon { overflow: visible; transition: transform var(--d-press) var(--ease-out); }
+.tab-icon .ti-shadow { transform: translate(0.6px, 1.4px); opacity: 0.22; color: var(--ink); }
+.tab-icon .ti-lit { fill: #fff; opacity: 0.28; pointer-events: none; }
+.tab-icon .part { transform-box: fill-box; transform-origin: center; }
+.tab[aria-current='page'] .tab-icon .ti-shadow { color: var(--accent); opacity: 0.35; }
+/* The current tab's icon sits on a raised tile, like a pressed-out key. */
+.tab[aria-current='page'] .tab-icon {
+  padding: 4px; margin: -4px; border-radius: var(--r-sm); background: var(--accent-soft);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 30%, transparent), 0 8px 14px -8px var(--accent);
+}
+:root[data-theme='dark'] .tab-icon .ti-lit { opacity: 0.18; }
 .tab .badge { position: absolute; top: 8px; inset-inline-start: calc(50% + 6px); }
 .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-sm); background: var(--accent); color: var(--accent-ink); font-size: 0.8125rem; font-weight: 700; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
 
@@ -192,6 +205,7 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
   }
   .tab { flex-direction: row; justify-content: flex-start; gap: var(--space-3); padding: 11px 14px; border-radius: var(--r); font-size: 0.9375rem; }
   .tab[aria-current='page'] { background: var(--accent-soft); }
+  .tab[aria-current='page'] .tab-icon { padding: 0; margin: 0; background: none; box-shadow: none; }
   .tab .badge { position: static; margin-inline-start: auto; }
   .topbar { padding-inline: 24px; }
   .topbar .brand { position: fixed; inset-inline-start: 28px; top: 24px; }
@@ -367,7 +381,6 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .lang:active { transform: scale(0.97); }
 .lang .sweep { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
 .lang[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ink); }
-.lang .f { font-size: 1.75rem; line-height: 1; }
 .lang b { display: block; font-size: 1rem; text-align: -webkit-match-parent; text-align: match-parent; }
 .lang small { color: var(--ink-3); font-size: 0.8125rem; }
 .choice-grid { display: grid; gap: var(--space-3); }
@@ -507,9 +520,14 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .skill-row .tiny { grid-column: 2; }
 
 /* Completion: the session's sentences settle into a small deck (CSS 3D depth). */
-.complete { text-align: center; display: grid; gap: var(--space-5); justify-items: center; padding-top: 18px; }
+.complete { overflow-x: clip; text-align: center; display: grid; gap: var(--space-5); justify-items: center; padding-top: 18px; }
 .complete h1 { font-family: var(--display); font-size: clamp(1.875rem, 7vw, 2.5rem); font-weight: 700; letter-spacing: -0.025em; }
 .complete .stats { width: 100%; max-width: 440px; }
+.complete-mark { position: relative; display: inline-grid; place-items: center; width: 56px; height: 56px; transform-origin: 50% 100%; }
+/* Celebration pieces (app/motion.js celebrate): they never catch taps. */
+.burst-layer { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst-layer i { position: absolute; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: var(--r-xs); }
+.verdict .combo { margin-inline-start: var(--space-1); color: var(--accent); font-variant-numeric: tabular-nums; }
 .deck { position: relative; width: min(340px, 86vw); height: 150px; perspective: 900px; }
 .deck-card {
   position: absolute; inset: 0; display: grid; align-content: center; gap: var(--space-2); padding: 18px 20px;
@@ -666,6 +684,28 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
   .chip:hover:not([aria-pressed='true']) { box-shadow: inset 0 0 0 1px var(--line-strong); }
 }
 
+/* ---------- Flags ---------- */
+/* Self-hosted SVG flags (app/flags). A light sheen and a soft shadow make them
+   read as cloth; motion.js cuts one into strips for a single wave when chosen. */
+.flag {
+  position: relative; display: inline-block; flex: none; width: 1.5em; aspect-ratio: 4 / 3; overflow: hidden;
+  border-radius: var(--r-xs); box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  vertical-align: middle;
+}
+.flag img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.flag::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, rgb(255 255 255 / 0.28), transparent 38%, rgb(0 0 0 / 0.08) 62%, rgb(255 255 255 / 0.14) 82%, transparent); }
+.flag.emoji { aspect-ratio: auto; width: auto; overflow: visible; box-shadow: none; }
+.flag.emoji::after { display: none; }
+.lang .flag { font-size: 1.75rem; }
+.pill .flag { font-size: 1rem; }
+/* A language of many countries: its own script on a neutral tile, flag-sized. */
+.flag.script { display: inline-grid; place-items: center; aspect-ratio: auto; width: auto; padding: 3px 5px; font-size: 0.8125rem; font-weight: 700; line-height: 1.2; color: var(--surface); background: var(--ink); }
+.lang .flag.script { min-width: 2.625rem; padding: 6px; font-size: 0.9375rem; }
+.flag.waving img { visibility: hidden; }
+/* WAVE_STRIPS in app/motion.js is 12: each strip shows one twelfth of the image. */
+.flag-strips { position: absolute; inset: 0; display: flex; direction: ltr; }
+.flag-strips > span { flex: 1; margin-inline-end: -0.5px; background-size: 1200% 100%; background-repeat: no-repeat; }
+
 /* Each animation handles reduced motion itself (see app/motion.js); here CSS
    transitions of movement are switched off while colour and opacity remain. */
 @media (prefers-reduced-motion: reduce) {
@@ -678,6 +718,15 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
   .chip:active, .mic:active { transform: none; }
   .skeleton { animation: none; }
 }
+/* The app's own "Reduce motion" switch does the same as the phone setting. */
+:root[data-motion='calm'] .btn, :root[data-motion='calm'] .icon-btn, :root[data-motion='calm'] .step, :root[data-motion='calm'] .quick-btn, :root[data-motion='calm'] .topic, :root[data-motion='calm'] .pick, :root[data-motion='calm'] .lang, :root[data-motion='calm'] .choice, :root[data-motion='calm'] .option, :root[data-motion='calm'] .tile, :root[data-motion='calm'] .speaker, :root[data-motion='calm'] .family .w, :root[data-motion='calm'] .switch::after, :root[data-motion='calm'] .progress > i, :root[data-motion='calm'] .island { transition-property: background-color, box-shadow, color, opacity; }
+:root[data-motion='calm'] .btn:active, :root[data-motion='calm'] .icon-btn:active, :root[data-motion='calm'] .step:active, :root[data-motion='calm'] .quick-btn:active, :root[data-motion='calm'] .topic:active, :root[data-motion='calm'] .pick:active, :root[data-motion='calm'] .lang:active, :root[data-motion='calm'] .choice:active, :root[data-motion='calm'] .option:active, :root[data-motion='calm'] .tile:active, :root[data-motion='calm'] .speaker:active, :root[data-motion='calm'] .family .w:active { transform: none; }
+:root[data-motion='calm'] .toast { transform: translate(-50%, 0); }
+:root[data-motion='calm'] .shake { animation: none; }
+:root[data-motion='calm'] .sparky-avatar .sparky-mark, :root[data-motion='calm'] .sparky-avatar .sparky-dots i { animation: none !important; }
+:root[data-motion='calm'] .mic.recording { transform: none; }
+:root[data-motion='calm'] .chip:active, :root[data-motion='calm'] .mic:active { transform: none; }
+:root[data-motion='calm'] .skeleton { animation: none; }
 
 /* ---------- App text in other scripts ---------- */
 [dir='rtl'] .progress > i { transform-origin: right; }
@@ -688,3 +737,5 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
 [dir='rtl'] :is(.target, .gloss, .option .grow) { text-align: -webkit-match-parent; text-align: match-parent; }
 /* Five labels in 320 px: tighten long ones instead of cutting them off. */
 @media (max-width: 400px) { :root:not(:lang(en), :lang(ar), :lang(hi), :lang(th)) .tab { letter-spacing: -0.035em; } }
+@media (prefers-reduced-motion: reduce) { .tab:active .tab-icon { transform: none; } }
+:root[data-motion='calm'] .tab:active .tab-icon { transform: none; }

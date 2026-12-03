@@ -107,7 +107,7 @@ let ctx;
 export function chime(kind) {
   try {
     ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-    const notes = kind === 'good' ? [660, 880] : kind === 'done' ? [523, 659, 784] : [220, 180];
+    const notes = { good: [660, 880], done: [523, 659, 784], combo: [784, 988, 1175], milestone: [523, 659, 784, 1047] }[kind] ?? [220, 180];
     notes.forEach((f, i) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();

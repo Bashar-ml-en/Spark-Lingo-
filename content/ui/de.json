@@ -451,6 +451,8 @@
       "one": "{n} Stufe darunter",
       "other": "{n} Stufen darunter"
     },
-    "Steps": "Stufen"
+    "Steps": "Stufen",
+    "Reduce motion": "Bewegung reduzieren",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Sanftes Einblenden statt Bewegen und Hüpfen. Die Einstellung deines Telefons gilt immer."
   }
 }

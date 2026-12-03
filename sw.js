@@ -4,7 +4,7 @@
 //  - Course content: stale-while-revalidate (instant, refreshed in the background).
 // Bump VERSION when the list of shell files changes.
 
-const VERSION = 'v10-2026-12-01';
+const VERSION = 'v11-2026-12-03';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v2';
 const SHELL_FILES = [
@@ -45,6 +45,20 @@ const SHELL_FILES = [
   'app/sparky-api.js',
   'app/recorder.js',
   'app/recorder-worklet.js',
+  'app/flags/my.svg',
+  'app/flags/de.svg',
+  'app/flags/gb.svg',
+  'app/flags/es.svg',
+  'app/flags/fr.svg',
+  'app/flags/it.svg',
+  'app/flags/br.svg',
+  'app/flags/ph.svg',
+  'app/flags/ru.svg',
+  'app/flags/in.svg',
+  'app/flags/th.svg',
+  'app/flags/kr.svg',
+  'app/flags/cn.svg',
+  'app/flags/jp.svg',
   'content/catalog.json',
   'content/insights.json',
 ];
