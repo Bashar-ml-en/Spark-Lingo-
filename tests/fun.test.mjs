@@ -155,7 +155,17 @@ test('duels: met sentences first, team steps only when both are right, nothing s
 test('funny tags show only for sentences a person approved', () => {
   assert.equal(funnySet({}, 'es').size, 0);
   assert.equal(funnySet({ es: ['x'] }, 'es').has('x'), true);
-  assert.deepEqual(JSON.parse(read('content/funny.json')), {});
+  // Every approved id is a real sentence in its course, and none is off-limits.
+  const approved = JSON.parse(read('content/funny.json'));
+  assert.ok(Object.keys(approved).length > 0);
+  for (const [code, ids] of Object.entries(approved)) {
+    const cards = new Map(JSON.parse(read(`content/${code}.json`)).units.flatMap((u) => u.lessons.flatMap((l) => l.cards)).map((c) => [c.id, c]));
+    assert.equal(new Set(ids).size, ids.length, code);
+    for (const id of ids) {
+      assert.ok(cards.has(id), `${code} ${id}`);
+      assert.ok(score(cards.get(id).g) > 0, `${code} ${id}`);
+    }
+  }
   assert.equal(score('Hey, look, a three-headed monkey!') > 0, true);
   assert.equal(score('The dog was killed.'), 0);
 });

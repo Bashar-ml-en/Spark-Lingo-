@@ -4,7 +4,7 @@
 //  - Course content: stale-while-revalidate (instant, refreshed in the background).
 // Bump VERSION when the list of shell files changes.
 
-const VERSION = 'v12-2026-12-03';
+const VERSION = 'v13-2026-12-03';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v2';
 const SHELL_FILES = [

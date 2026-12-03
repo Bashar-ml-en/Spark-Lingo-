@@ -1,1 +1,82 @@
-{}
+{
+ "es": [
+  "es_2b8454c0cb",
+  "es_bedd87146c",
+  "es_708fc3adf6",
+  "es_b37e3e1033",
+  "es_294c3a1575"
+ ],
+ "fr": [
+  "fr_a1bdf866e0",
+  "fr_9071163e19",
+  "fr_26894c06e1",
+  "fr_a8ad516f67",
+  "fr_815a220e94",
+  "fr_4936f3b716",
+  "fr_fcb0fe3c31"
+ ],
+ "de": [
+  "de_c657b09bb5",
+  "de_82a3010f3b",
+  "de_75f54ee9a2",
+  "de_b14891037e"
+ ],
+ "it": [
+  "it_c77e78e014",
+  "it_db85b9a6d6",
+  "it_4ac2ce6c04",
+  "it_8f5ec2c8c8",
+  "it_9aa06ddd6b"
+ ],
+ "pt": [
+  "pt_e6a46aaa00",
+  "pt_1bd6fc95e6",
+  "pt_ffdccf0db5",
+  "pt_e15cbfa768"
+ ],
+ "ar": [
+  "ar_8dcc31489e",
+  "ar_46e3dc6621",
+  "ar_b7af1c073c",
+  "ar_bebdbf9be6",
+  "ar_663f94e87f"
+ ],
+ "ja": [
+  "ja_e934b391aa",
+  "ja_15bdcd59b5",
+  "ja_0afc958139",
+  "ja_37e9d5a733"
+ ],
+ "zh": [
+  "zh_8540b9b094",
+  "zh_6c17a43e39",
+  "zh_366a916e4f"
+ ],
+ "ko": [
+  "ko_c511561216"
+ ],
+ "ru": [
+  "ru_a5d9c76203",
+  "ru_21663f69cf",
+  "ru_64cebdfabf",
+  "ru_3db26e48e3",
+  "ru_549c348527",
+  "ru_0fa5dbfece"
+ ],
+ "hi": [
+  "hi_aad2f1f95b",
+  "hi_97efe77f4e"
+ ],
+ "th": [
+  "th_f35e8c5865"
+ ],
+ "ms": [
+  "ms_83e7ae6b0b",
+  "ms_dff440ca79"
+ ],
+ "tl": [
+  "tl_ff91a779fb",
+  "tl_ea6ffd6f40",
+  "tl_f2d16827c6"
+ ]
+}
