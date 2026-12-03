@@ -526,6 +526,9 @@
     },
     "You have been learning for {n} minutes. A short break helps it stick.": {
       "other": "{n}分間学習しています。少し休むと記憶に残りやすくなります。"
-    }
+    },
+    "Picking up where you left off.": "前回の続きから始めます。",
+    "Your place is saved. Open it again to carry on.": "途中まで保存しました。もう一度開くと続きからできます。",
+    "Written by a real person, shared on Tatoeba": "実在の人が書き、Tatoeba で共有した文"
   }
 }

@@ -539,6 +539,9 @@
     "You have been learning for {n} minutes. A short break helps it stick.": {
       "one": "Du lernst schon seit {n} Minute. Eine kurze Pause hilft, dass es hängen bleibt.",
       "other": "Du lernst schon seit {n} Minuten. Eine kurze Pause hilft, dass es hängen bleibt."
-    }
+    },
+    "Picking up where you left off.": "Es geht da weiter, wo du aufgehört hast.",
+    "Your place is saved. Open it again to carry on.": "Deine Stelle ist gespeichert. Öffne sie wieder, um weiterzumachen.",
+    "Written by a real person, shared on Tatoeba": "Von einem echten Menschen geschrieben, geteilt auf Tatoeba"
   }
 }

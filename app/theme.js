@@ -18,7 +18,7 @@ export const ACCENTS = {
   zh: '#A3122F', // Mandarin: lacquer crimson
   ko: '#1D4ED8', // Korean: cobalt (cheong)
   ru: '#3F4FA0', // Russian: Gzhel blue
-  hi: '#B45309', // Hindi: saffron
+  hi: '#AC4F08', // Hindi: saffron (deep enough for the Airmail paper)
   th: '#8A6100', // Thai: temple gold
   ms: '#1F5FA8', // Malay: Jalur Gemilang blue
   tl: '#2549B8', // Tagalog: Philippine blue

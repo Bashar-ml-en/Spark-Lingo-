@@ -244,6 +244,53 @@ export class SessionRunner {
   get accuracy() {
     return this.answered ? this.correct / this.answered : 1;
   }
+
+  /** Everything needed to pick the session up again later, as plain JSON. */
+  snapshot() {
+    return {
+      queue: this.queue, pos: this.pos, total: this.total,
+      mistakes: [...this.mistakes], firstTry: [...this.firstTry], tries: this.tries,
+      cleared: [...this.cleared], correct: this.correct, answered: this.answered, xp: this.xp,
+    };
+  }
+
+  /** A runner for `session` at the point `snap` was taken. */
+  static restore(session, snap) {
+    const run = new SessionRunner(session);
+    Object.assign(run, {
+      queue: snap.queue, pos: snap.pos, total: snap.total,
+      mistakes: new Map(snap.mistakes), firstTry: new Map(snap.firstTry), tries: snap.tries,
+      cleared: new Set(snap.cleared), correct: snap.correct, answered: snap.answered, xp: snap.xp,
+    });
+    return run;
+  }
+}
+
+// ---------- Picking a session up again ----------
+// One unfinished lesson, one review and one landing per device, each kept for 12 hours.
+// Nothing is applied to progress until the session finishes, so a saved place
+// never changes what the learner has learned.
+export const RESUME_KEY = 'sparklingo:resume';
+export const RESUME_MS = 12 * 60 * 60 * 1000;
+export const RESUMABLE = new Set(['lesson', 'review', 'landing']);
+
+/** What to save after an answer, or null when this session is not resumable. */
+export function resumePoint(courseKey, session, runner, now = Date.now()) {
+  if (!RESUMABLE.has(session.mode) || runner.done || !(runner instanceof SessionRunner)) return null;
+  return { v: 1, at: now, key: courseKey, session, runner: runner.snapshot() };
+}
+
+/** The saved place for this course and mode, if it is still usable. */
+export function resumable(saved, courseKey, mode, progress, now = Date.now(), hasCard = () => true) {
+  if (!saved || saved.v !== 1 || saved.key !== courseKey || saved.session?.mode !== mode) return null;
+  if (!(now - saved.at >= 0 && now - saved.at < RESUME_MS)) return null;
+  // A lesson finished some other way since then is not offered again.
+  if (saved.session.lessonId && progress.lessonsDone.includes(saved.session.lessonId)) return null;
+  const r = saved.runner;
+  if (!Array.isArray(r?.queue) || !(r.pos > 0 && r.pos < r.queue.length)) return null;
+  // After a content update a saved sentence may be gone: start fresh instead.
+  if (!r.queue.every((it) => hasCard(it.id))) return null;
+  return saved;
 }
 
 /** Sentences saved from Sparky corrections live in progress.customCards and

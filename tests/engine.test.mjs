@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { schedule, newCard, Rating, retrievability, intervalFor, maturity } from '../app/fsrs.js';
 import { gradeTyped, normalize, tokenize, spokenMatch } from '../app/text.js';
-import { indexCourse, buildSession, SessionRunner, distractors, dueIds, deckStats, rng } from '../app/session.js';
+import { indexCourse, buildSession, SessionRunner, distractors, dueIds, deckStats, rng, resumePoint, resumable, RESUME_MS } from '../app/session.js';
 import { createStore, streak, dayKey, STORAGE_KEY } from '../app/store.js';
 
 const DAY = 86_400_000;
@@ -172,4 +172,52 @@ test('spoken match needs the words in order and does not over-credit', () => {
   assert.equal(m('quiero con leche').hit, 3);
   assert.equal(m('').hit, 0);
   assert.equal(spokenMatch('no no', 'No, no, no', 'es-ES', 'es').hit, 2, 'each word needs its own match');
+});
+
+test('a lesson picked up again ends exactly like one done in a single sitting', () => {
+  const progress = { cards: {}, lessonsDone: [] };
+  const s = buildSession({ course, index, progress, now: T0, seed: 3 });
+  const play = (run, stopAt = Infinity) => {
+    let n = 0;
+    while (!run.done && n++ < stopAt) {
+      const it = run.current;
+      run.answer(it.type === 'intro' ? 'seen' : it.id === s.newIds[1] && !it.retry ? 'wrong' : 'correct');
+    }
+    return run;
+  };
+  const whole = play(new SessionRunner(s));
+  const first = play(new SessionRunner(s), 6);
+  // Saved as JSON, as on the phone, then picked up again.
+  const saved = JSON.parse(JSON.stringify(resumePoint('xx', s, first, T0)));
+  const again = resumable(saved, 'xx', 'lesson', progress, T0 + 60_000);
+  assert.ok(again, 'the saved place is offered');
+  const second = play(SessionRunner.restore(again.session, again.runner));
+  assert.deepEqual(second.commit(progress, T0), whole.commit(progress, T0));
+  assert.equal(second.xp, whole.xp);
+  assert.equal(second.accuracy, whole.accuracy);
+});
+
+test('a saved place is not offered when stale, finished, for another course, or not resumable', () => {
+  const progress = { cards: {}, lessonsDone: [] };
+  const s = buildSession({ course, index, progress, now: T0, seed: 3 });
+  const run = new SessionRunner(s);
+  run.answer('seen');
+  const saved = resumePoint('xx', s, run, T0);
+  assert.ok(resumable(saved, 'xx', 'lesson', progress, T0 + 1000));
+  assert.equal(resumable(saved, 'xx', 'lesson', progress, T0 + RESUME_MS), null, 'stale');
+  assert.equal(resumable(saved, 'yy', 'lesson', progress, T0 + 1000), null, 'other course');
+  assert.equal(resumable(saved, 'xx', 'review', progress, T0 + 1000), null, 'other mode');
+  assert.equal(resumable(saved, 'xx', 'lesson', { ...progress, lessonsDone: [s.lessonId] }, T0 + 1000), null, 'already finished');
+  assert.equal(resumePoint('xx', { ...s, mode: 'practice' }, run, T0), null, 'practice is not kept');
+  assert.equal(resumable(resumePoint('xx', s, new SessionRunner(s), T0), 'xx', 'lesson', progress, T0), null, 'nothing answered yet');
+});
+
+test('a saved place whose sentences are gone after a content update is not offered', () => {
+  const progress = { cards: {}, lessonsDone: [] };
+  const s = buildSession({ course, index, progress, now: T0, seed: 3 });
+  const run = new SessionRunner(s);
+  run.answer('seen');
+  const saved = resumePoint('xx', s, run, T0);
+  assert.ok(resumable(saved, 'xx', 'lesson', progress, T0 + 1000, (id) => index.cards.has(id)));
+  assert.equal(resumable(saved, 'xx', 'lesson', progress, T0 + 1000, (id) => id !== s.newIds[0]), null);
 });

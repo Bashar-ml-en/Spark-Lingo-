@@ -526,6 +526,9 @@
     },
     "You have been learning for {n} minutes. A short break helps it stick.": {
       "other": "คุณเรียนมาแล้ว {n} นาที พักสักครู่จะช่วยให้จำได้ดีขึ้น"
-    }
+    },
+    "Picking up where you left off.": "เริ่มต่อจากที่คุณหยุดไว้",
+    "Your place is saved. Open it again to carry on.": "บันทึกตำแหน่งไว้แล้ว เปิดอีกครั้งเพื่อทำต่อ",
+    "Written by a real person, shared on Tatoeba": "เขียนโดยคนจริง แบ่งปันบน Tatoeba"
   }
 }

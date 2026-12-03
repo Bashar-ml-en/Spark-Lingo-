@@ -42,6 +42,18 @@
   --space-5: 20px;
   --space-6: 24px;
   --flame: #d9661f;
+  /* Airmail (the redesign's world, docs/DESIGN_BASELINE_2026-12-03.md): envelope
+     paper, letter sheets, and the red and blue airmail edge. Applied screen by
+     screen; the lesson session uses it first. */
+  --envelope: #f4efe4;
+  --envelope-deep: #e9e2d2;
+  --letter: #fbf8f1;
+  --letter-line: #d6cdbb;
+  --letter-ink: #22252e;
+  --letter-ink-2: #514e47;
+  --letter-ink-3: #5f5b52;
+  --airmail-red: #c8323c;
+  --airmail-blue: #1f4e9c;
   /* Brand mark (Script burst): one stroke per course accent, from app/theme.js. */
   --burst-1: #b54708; --burst-2: #2f55c4; --burst-3: #0f766e; --burst-4: #a3122f;
   --burst-5: #8a5a00; --burst-6: #1d4ed8; --burst-7: #c2410c; --burst-8: #334155;
@@ -77,6 +89,15 @@
   --good-soft: #14301f;
   --bad: #ff8f86;
   --bad-soft: #3a1b1a;
+  --envelope: #15171d;
+  --envelope-deep: #1c1f27;
+  --letter: #1f222b;
+  --letter-line: #353946;
+  --letter-ink: #efeadf;
+  --letter-ink-2: #c3bdb1;
+  --letter-ink-3: #aaa498;
+  --airmail-red: #e0626a;
+  --airmail-blue: #7d9fe0;
   --burst-1: #f08a4b; --burst-2: #7a9bff; --burst-3: #2fc4b4; --burst-4: #f06a86;
   --burst-5: #e0a83a; --burst-6: #6f9bff; --burst-7: #ff8a5c; --burst-8: #aab4c8;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -263,6 +284,8 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .btn.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .btn.ghost:disabled { color: var(--ink-3); background: var(--bg-2); box-shadow: none; cursor: not-allowed; }
 .btn.danger { background: var(--bad); color: #fff; }
+/* Neutral main action: Continue after a miss never sits in the course colour next to red. */
+.btn.ink { background: var(--ink); color: var(--bg); }
 .btn.block { width: 100%; }
 .btn.big { min-height: 56px; font-size: 1.0625rem; border-radius: var(--r-md); }
 .icon-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: var(--r); border: 0; background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); transition: transform var(--d-press) var(--ease-out); }
@@ -536,6 +559,70 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 }
 .deck-card .text { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .deck-card .gloss { color: var(--ink-2); font-size: 0.9375rem; }
+
+/* ---------- Airmail: the session layer ----------
+   Every sentence arrives as a letter. The paper tokens replace the neutrals
+   inside the session only; no shadows, paper fields and hairlines group. */
+.session {
+  --bg: var(--envelope); --bg-2: var(--envelope-deep);
+  --surface: var(--letter); --surface-2: var(--letter);
+  --line: var(--letter-line); --line-strong: var(--letter-line);
+  --ink: var(--letter-ink); --ink-2: var(--letter-ink-2); --ink-3: var(--letter-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.session .progress { height: 6px; }
+.session :is(.prompt, .option, .tile, .type-input, .special-keys button, .letter-keys button, .letter, .pad) { box-shadow: inset 0 0 0 1px var(--line); }
+.session .option[aria-pressed='true'], .session .type-input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+.session :is(.option, .spot .tile).right { box-shadow: inset 0 0 0 2px var(--good); }
+.session :is(.option, .spot .tile).wrong { box-shadow: inset 0 0 0 2px var(--bad); }
+.session .btn.primary { box-shadow: none; }
+.session-foot { box-shadow: 0 -1px 0 var(--line); }
+/* The sentence sits on a drawn writing line. */
+.session :is(.intro-card, .prompt) .text { padding-bottom: var(--space-1); border-bottom: 1.5px solid var(--line); }
+
+/* A new sentence: a letter sheet with the airmail edge and the course stamp. */
+/* The airmail chevron runs round the whole sheet, as on a real envelope.
+   The stamp has its own grid column in the interface's direction, so a
+   sentence in another direction never runs under it. */
+.intro-card.airmail {
+  grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-3);
+  text-align: start; justify-items: start; align-items: start;
+  padding: 22px 20px 18px; border-radius: 0; box-shadow: none;
+  border: 6px solid var(--letter);
+  border-image: repeating-linear-gradient(-45deg, var(--airmail-red) 0 10px, var(--letter) 10px 15px, var(--airmail-blue) 15px 25px, var(--letter) 25px 30px) 6;
+}
+.intro-card.airmail > * { grid-column: 1; }
+.intro-card.airmail > .stamp { grid-column: 2; grid-row: 1 / span 2; }
+.intro-card.airmail > :is(.gloss, .sender, .options, .guess-note) { grid-column: 1 / -1; }
+/* A new sentence sits in the middle of the screen, not under an empty band. */
+.session-body > .stage:has(> .intro-card.airmail) { min-height: 100%; justify-content: center; }
+.stamp {
+  width: min(2.875rem, 56px); height: min(3.375rem, 66px);
+  display: grid; place-items: center; border-radius: var(--r-xs);
+  background: var(--accent); color: var(--accent-ink);
+  font: 700 min(1.125rem, 22px)/1 var(--display); letter-spacing: -0.02em;
+  outline: 2px dashed var(--letter); outline-offset: -5px;
+}
+.sender { margin: 0; font-size: 0.8125rem; color: var(--ink-3); }
+
+/* Finish: the letters settle, then the postmark lands once. */
+.deck-wrap { position: relative; display: grid; justify-items: center; }
+/* The letters sit lower in the deck, so the postmark only touches the top edge. */
+.session .deck-card { align-content: end; }
+.session .deck-card { border-radius: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.postmark {
+  position: absolute; inset-inline-end: 4px; top: -56px; width: 88px; height: 88px;
+  display: grid; place-content: center; gap: var(--space-1); text-align: center;
+  border-radius: 50%; border: 2.5px solid var(--ink); color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  font-size: 0.8125rem; font-weight: 700; line-height: 1.2;
+  transform: rotate(-12deg); pointer-events: none;
+}
+.postmark::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid var(--ink-3); }
+.records { width: 100%; max-width: 440px; margin: 0; display: grid; border-top: 1px solid var(--line); }
+.records > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.records dt { color: var(--ink-2); font-weight: 600; }
+.records dd { margin: 0; font: 700 1.375rem/1.1 var(--display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Explore ---------- */
 .register { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }

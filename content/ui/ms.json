@@ -526,6 +526,9 @@
     },
     "You have been learning for {n} minutes. A short break helps it stick.": {
       "other": "Anda sudah belajar selama {n} minit. Rehat sekejap membantu ingatan melekat."
-    }
+    },
+    "Picking up where you left off.": "Menyambung dari tempat anda berhenti.",
+    "Your place is saved. Open it again to carry on.": "Tempat anda telah disimpan. Buka semula untuk menyambung.",
+    "Written by a real person, shared on Tatoeba": "Ditulis oleh orang sebenar, dikongsi di Tatoeba"
   }
 }
