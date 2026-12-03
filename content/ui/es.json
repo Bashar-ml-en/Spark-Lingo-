@@ -552,6 +552,9 @@
       "one": "Llevas {n} minuto aprendiendo. Un breve descanso ayuda a fijarlo.",
       "many": "Llevas {n} de minutos aprendiendo. Un breve descanso ayuda a fijarlo.",
       "other": "Llevas {n} minutos aprendiendo. Un breve descanso ayuda a fijarlo."
-    }
+    },
+    "Picking up where you left off.": "Seguimos donde lo dejaste.",
+    "Your place is saved. Open it again to carry on.": "Tu lugar está guardado. Ábrela otra vez para continuar.",
+    "Written by a real person, shared on Tatoeba": "Escrita por una persona real, compartida en Tatoeba"
   }
 }

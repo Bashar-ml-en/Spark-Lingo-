@@ -552,6 +552,9 @@
       "one": "Tu apprends depuis {n} minute. Une petite pause aide à retenir.",
       "many": "Tu apprends depuis {n} de minutes. Une petite pause aide à retenir.",
       "other": "Tu apprends depuis {n} minutes. Une petite pause aide à retenir."
-    }
+    },
+    "Picking up where you left off.": "On reprend là où vous vous étiez arrêté.",
+    "Your place is saved. Open it again to carry on.": "Votre place est enregistrée. Rouvrez la séance pour continuer.",
+    "Written by a real person, shared on Tatoeba": "Écrite par une vraie personne, partagée sur Tatoeba"
   }
 }

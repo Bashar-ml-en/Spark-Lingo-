@@ -552,6 +552,9 @@
       "one": "Você está estudando há {n} minuto. Uma pausa curta ajuda a fixar.",
       "many": "Você está estudando há {n} de minutos. Uma pausa curta ajuda a fixar.",
       "other": "Você está estudando há {n} minutos. Uma pausa curta ajuda a fixar."
-    }
+    },
+    "Picking up where you left off.": "Continuando de onde você parou.",
+    "Your place is saved. Open it again to carry on.": "Seu ponto foi salvo. Abra de novo para continuar.",
+    "Written by a real person, shared on Tatoeba": "Escrita por uma pessoa real, compartilhada no Tatoeba"
   }
 }

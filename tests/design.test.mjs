@@ -120,3 +120,33 @@ test('the one long animation is the script-writing moment', async () => {
 test('the completion screen does not overstate what was learned', () => {
   assert.doesNotMatch(appJs, /You learned \$\{/);
 });
+
+test('Airmail paper keeps every text colour at AA in light and dark', () => {
+  const vars = (scope) => Object.fromEntries([...scope.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+  const light = vars(css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))));
+  const darkStart = css.indexOf(":root[data-theme='dark']");
+  const dark = vars(css.slice(darkStart, css.indexOf('}', darkStart)));
+  for (const [name, t] of [['light', light], ['dark', dark]]) {
+    for (const fg of ['letter-ink', 'letter-ink-2', 'letter-ink-3']) {
+      for (const bg of ['envelope', 'envelope-deep', 'letter']) {
+        assert.ok(contrast(t[fg], t[bg]) >= 4.5, `${name} ${fg} on ${bg}: ${contrast(t[fg], t[bg]).toFixed(2)}`);
+      }
+    }
+    for (const fg of ['good', 'bad']) for (const bg of ['envelope', 'letter']) {
+      assert.ok(contrast(t[fg], t[bg]) >= 4.5, `${name} ${fg} on ${bg}: ${contrast(t[fg], t[bg]).toFixed(2)}`);
+    }
+  }
+  // Every course accent still reads on the paper it sits on.
+  for (const code of Object.keys(ACCENTS)) {
+    assert.ok(contrast(accentFor(code), light.envelope) >= 4.5, `${code} on envelope`);
+    assert.ok(contrast(accentFor(code, true), dark.envelope) >= 4.5, `${code} dark on envelope`);
+  }
+});
+
+test('the session uses Airmail paper and drops card shadows', () => {
+  const block = css.slice(css.indexOf('/* ---------- Airmail: the session layer'), css.indexOf('/* ---------- Explore'));
+  assert.match(block, /\.session \{[^}]*--surface: var\(--letter\)/);
+  assert.doesNotMatch(block, /var\(--shadow-/);
+  // A wrong answer continues with the neutral button, not the course colour.
+  assert.match(appJs, /button\.btn\.big\.block\.\$\{good \? 'primary' : 'ink'\}/);
+});

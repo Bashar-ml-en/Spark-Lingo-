@@ -539,6 +539,9 @@
     "You have been learning for {n} minutes. A short break helps it stick.": {
       "one": "{n} minuto ka nang nag-aaral. Makakatulong ang maikling pahinga para tumatak ito.",
       "other": "{n} minuto ka nang nag-aaral. Makakatulong ang maikling pahinga para tumatak ito."
-    }
+    },
+    "Picking up where you left off.": "Itutuloy mula sa kung saan ka huminto.",
+    "Your place is saved. Open it again to carry on.": "Naka-save ang puwesto mo. Buksan ulit para magpatuloy.",
+    "Written by a real person, shared on Tatoeba": "Isinulat ng totoong tao, ibinahagi sa Tatoeba"
   }
 }

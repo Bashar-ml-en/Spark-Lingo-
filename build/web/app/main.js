@@ -5,7 +5,7 @@ import { courseKey, parseKey, sentenceCourse, courseUrl, makeCourse, lettersFor 
 import { N, comma, deviceLang, isRtl, langName, setUi, tr, trn, trx, uiLang } from './i18n.js';
 import { climb, climberSpot, quickButtons, stairs } from './stairs.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
-import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING } from './session.js';
+import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING, RESUME_KEY, resumePoint, resumable } from './session.js';
 import { tokenize, joinTokens, spokenMatch, UNSPACED } from './text.js';
 import { speak, canSpeak, voicesReady, canListen, listen, chime, stopSpeaking } from './speech.js';
 import { maturity } from './fsrs.js';
@@ -462,6 +462,7 @@ function landingsFor(unit, lessons, progress) {
 }
 
 function startLanding(unitId, f) {
+  if (resumeIfSaved('landing', (saved) => saved.landing === landingKey(unitId, f))) return;
   const course = state.courses.get(ck());
   const index = indexFor(ck());
   const flight = flightsOf(index.lessons.filter((l) => l.unitId === unitId))[f];
@@ -1106,12 +1107,31 @@ async function finishOnboarding({ native, lang, goal }) {
 }
 
 // ---------- Sessions ----------
+// One unfinished lesson, review or landing is kept on the device (app/session.js).
+// One slot per mode, so starting a review never overwrites a lesson's place.
+const savedPlace = (mode) => {
+  try { return JSON.parse(localStorage.getItem(`${RESUME_KEY}:${mode}`) ?? 'null'); } catch { return null; }
+};
+const keepPlace = (mode, point) => {
+  try { point ? localStorage.setItem(`${RESUME_KEY}:${mode}`, JSON.stringify(point)) : localStorage.removeItem(`${RESUME_KEY}:${mode}`); } catch { /* storage full or blocked: the session still works */ }
+};
+/** Carry on a saved session of this mode, if there is one. */
+function resumeIfSaved(mode, matches = () => true) {
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const saved = resumable(savedPlace(mode), ck(), mode, progressOf(ck()), Date.now(), (id) => index.cards.has(id));
+  if (!saved || !matches(saved.session)) return false;
+  toast(tr('Picking up where you left off.'));
+  runSession(saved.session, course, index, saved.runner);
+  return true;
+}
+
 function caps(course) {
   return { tts: canSpeak(course.locale), typing: LATIN_TYPING.has(course.code) };
 }
 
 function startLesson() {
-  const s = store.get();
+  if (resumeIfSaved('lesson')) return;
   const course = state.courses.get(ck());
   const index = indexFor(ck());
   const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'lesson', caps: caps(course) });
@@ -1121,7 +1141,7 @@ function startLesson() {
 }
 
 function startReview() {
-  const s = store.get();
+  if (resumeIfSaved('review')) return;
   const course = state.courses.get(ck());
   const index = indexFor(ck());
   const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'review', caps: caps(course) });
@@ -1141,8 +1161,8 @@ function startPractice(lesson) {
   runSession(session, course, index);
 }
 
-function runSession(session, course, index) {
-  const runner = session.letters ? new LetterRunner(session) : session.words ? new WordRunner(session) : new SessionRunner(session);
+function runSession(session, course, index, saved = null) {
+  const runner = session.letters ? new LetterRunner(session) : session.words ? new WordRunner(session) : saved ? SessionRunner.restore(session, saved) : new SessionRunner(session);
   const pool = [...index.cards.values()];
   const settings = store.get().settings;
   const rate = settings.rate;
@@ -1204,6 +1224,11 @@ function runSession(session, course, index) {
   async function quit() {
     if (quitting) return;
     if (runner.done) return close();
+    // A lesson, review or landing keeps its place: nothing is lost by leaving.
+    if (resumePoint(course.key, session, runner) && runner.pos > 0) {
+      close();
+      return toast(tr('Your place is saved. Open it again to carry on.'));
+    }
     quitting = true;
     const ok = runner.answered === 0 || (await confirmDialog(tr('Quit this session?'), tr('Your answers in this session will not be saved.'), tr('Quit')));
     quitting = false;
@@ -1237,6 +1262,10 @@ function runSession(session, course, index) {
   async function next(viaKey = false) {
     leaveStage();
     setProgress(runner.progress);
+    if (runner.pos > 0) {
+      const point = resumePoint(course.key, session, runner);
+      if (point) keepPlace(session.mode, point);
+    }
     if (runner.done) return finish(viaKey);
     const item = runner.current;
     const card = index.cards.get(item.id);
@@ -1335,8 +1364,16 @@ function runSession(session, course, index) {
       onKey = (e) => e.key === 'Enter' && (e.preventDefault(), go(true));
     };
     play(card.t);
+    // A new sentence arrives as a letter: the course stamp, the sentence on its
+    // writing line, and who it came from.
+    const letter = (...parts) => h('div.intro-card.airmail', {},
+      h('span.stamp', { 'aria-hidden': 'true' }, course.code),
+      funny, targetText(card.t, course),
+      h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })),
+      ...parts,
+      card.custom ? null : h('p.sender', {}, tr('Written by a real person, shared on Tatoeba')));
     if (!item.guess) {
-      put(h('div.intro-card', {}, funny, targetText(card.t, course), h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })), gloss), speakTry(card));
+      put(letter(gloss), speakTry(card));
       return cont();
     }
     // Guess first: curiosity before the answer. Any tap reveals it; nothing is scored.
@@ -1356,7 +1393,7 @@ function runSession(session, course, index) {
     });
     const buttons = options.map((text, i) => h('button.option', { type: 'button', onclick: () => reveal(i) },
       h('span.key', { 'aria-hidden': 'true' }, String(i + 1)), h('span.grow', meaningAttrs(), text)));
-    put(h('div.intro-card', {}, funny, targetText(card.t, course), h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })), gloss),
+    put(letter(gloss),
       h('h2.instruction', {}, tr('What do you think it means? Take a guess')),
       h('div.options', { role: 'group', 'aria-label': tr('Guesses') }, buttons), note);
     setFoot('', h('button.btn.ghost.big.block', { type: 'button', onclick: () => reveal(null) }, tr('Show me')));
@@ -1524,7 +1561,7 @@ function runSession(session, course, index) {
     } }, tr('Report a problem with this sentence'));
     const source = h('a.tiny', { href: tatoebaUrl(card.t, course.code), target: '_blank', rel: 'noopener noreferrer' }, tr('View on Tatoeba'));
     const advance = once((key) => (runner.answer(result), next(key)));
-    const cont = h('button.btn.big.block.primary', { type: 'button', onclick: () => advance(false) }, tr('Continue'));
+    const cont = h(`button.btn.big.block.${good ? 'primary' : 'ink'}`, { type: 'button', onclick: () => advance(false) }, tr('Continue'));
     setFoot(good ? 'good' : 'bad',
       h('div.verdict', {},
         h('span.mark', { 'aria-hidden': 'true' }, icon(good ? 'check' : 'cross', 22)),
@@ -1552,6 +1589,8 @@ function runSession(session, course, index) {
 
   function finish(viaKey = false) {
     onKey = null;
+    // The finished session's saved place is no longer needed.
+    if (savedPlace(session.mode)?.key === course.key) keepPlace(session.mode, null);
     const now = Date.now();
     const before = streak(store.get().activity, now);
     // A landing passed for the first time gives the climber an outfit.
@@ -1581,8 +1620,12 @@ function runSession(session, course, index) {
           targetText(c.t, course), meaningText('span.gloss', c.g));
       }).reverse(),
     );
-    const xpEl = h('b.num', {}, `+${runner.xp}`);
-    const accEl = h('b.num', {}, session.skill === 'speak' ? tr('{done} of {total}', { done: runner.correct, total: runner.answered }) : `${acc}%`);
+    // The signature moment: the session is postmarked with the course name and the day.
+    const postmark = h('div.postmark', { 'aria-hidden': 'true' },
+      h('span', { lang: course.locale, dir: course.dir }, SCRIPT_NAME[course.code] ?? course.nativeName),
+      h('span.num', {}, new Intl.DateTimeFormat(uiLang(), { day: 'numeric', month: 'short' }).format(now)));
+    const xpEl = h('dd.num', { dir: 'ltr' }, `+${runner.xp}`);
+    const accEl = h('dd.num', {}, session.skill === 'speak' ? tr('{done} of {total}', { done: runner.correct, total: runner.answered }) : `${acc}%`);
     const met = session.newIds.length;
     const lessonNote = [trn(met, 'You met {n} new sentence.', 'You met {n} new sentences.'), acc >= 60
       ? tr("Spark will bring each one back just before you're likely to forget it.")
@@ -1606,7 +1649,7 @@ function runSession(session, course, index) {
     );
     stage = h('div.complete', {},
       mark,
-      deck,
+      h('div.deck-wrap', {}, deck, postmark),
       h('h1', {}, landing ? (landing.passed ? tr('Landing passed!') : tr('Not this time')) : session.mode === 'lesson' ? tr('Lesson complete') : session.letters ? tr('Letters practised') : session.words ? tr('Words practised') : session.mode === 'skill' ? tr('Practice complete') : tr('Review complete')),
       h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, landing
         ? (landing.passed ? tr('You built these sentences from memory, with no choices to lean on.') : tr('Missing some costs nothing. Review this flight and try again whenever you like.'))
@@ -1619,10 +1662,10 @@ function runSession(session, course, index) {
           : session.mode === 'skill'
           ? tr('Your review dates stay as they were.')
           : tr('Each sentence was rescheduled from how well you remembered it.')),
-      h('div.stats', {},
-        h('div.stat', {}, xpEl, h('span', {}, tr('XP earned'))),
-        h('div.stat', {}, accEl, h('span', {}, session.skill === 'speak' ? tr('you rated close') : tr('accuracy'))),
-        h('div.stat', {}, h('b.num', {}, String(after)), h('span', {}, tr('day streak'))),
+      h('dl.records', {},
+        h('div', {}, h('dt', {}, tr('XP earned')), xpEl),
+        h('div', {}, h('dt', {}, session.skill === 'speak' ? tr('you rated close') : tr('accuracy')), accEl),
+        h('div', {}, h('dt', {}, tr('day streak')), h('dd.num', {}, String(after))),
       ),
       ahead.childElementCount ? ahead : null,
     );
@@ -1631,6 +1674,11 @@ function runSession(session, course, index) {
       // The climber jumps and the course colour bursts: bigger on a new streak day.
       jump(mark);
       celebrate(mark, 'var(--accent)', { big: newDay || !!landing?.outfit });
+      // The postmark lands once, after the letters settle (a fade with Reduce motion).
+      animate(postmark, [
+        { opacity: 0, transform: 'rotate(-12deg) scale(1.3)' },
+        { opacity: 1, transform: 'rotate(-12deg) scale(1)' },
+      ], { duration: DUR.panel, delay: learnedIds.length * 60 + 200, easing: EASE_OUT, fill: 'backwards' });
       // One orchestrated moment: the session's sentences settle into a deck.
       [...deck.children].reverse().forEach((card, i) => {
         const rest = card.style.transform;
