@@ -193,3 +193,9 @@ test('a failed landing adds nothing to the sentences to try again', () => {
   assert.deepEqual(after.cards, before.cards);
   assert.deepEqual(after.lessonsDone, ['L0']);
 });
+
+test('topic chips keep their size: no bare style for their state classes', () => {
+  // A bare ".ahead" rule once stretched every topic not yet reached to full width.
+  const css = read('app/styles.css');
+  for (const cls of ['none', 'done', 'ahead']) assert.doesNotMatch(css, new RegExp(`^\\.${cls}\\s*[{,]`, 'm'), cls);
+});

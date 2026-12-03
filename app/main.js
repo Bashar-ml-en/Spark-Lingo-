@@ -1598,7 +1598,7 @@ function runSession(session, course, index) {
       && !progressOf(course.key).landings?.[landingKey(lessonFlight[0].unitId, Math.floor(lessonFlight[0].index / FLIGHT))];
     const rest = breakDue(state.sitting, now);
     if (rest) state.sitting.told = true;
-    const ahead = h('div.ahead.stack-sm', {},
+    const ahead = h('div.tomorrow-box.stack-sm', {},
       landing?.outfit ? h('p.ahead-line.prize', {}, brandMark(28, 11, landing.outfit), h('span', {}, tr('New outfit for your climber: {name}', { name: tr(OUTFIT_NAME[landing.outfit]) }))) : null,
       landingNow ? h('p.ahead-line', {}, icon('flag', 18), h('span', {}, tr('A landing is open at the top of this flight.'))) : null,
       tomorrow ? h('p.ahead-line', {}, icon('memory', 18), h('span', {}, trn(tomorrow, 'By the end of tomorrow, {n} sentence will be ready to review.', 'By the end of tomorrow, {n} sentences will be ready to review.'))) : null,
