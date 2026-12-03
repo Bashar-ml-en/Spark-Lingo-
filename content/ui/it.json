@@ -461,6 +461,8 @@
       "other": "{n} gradini sotto",
       "many": "{n} di gradini sotto"
     },
-    "Steps": "Gradini"
+    "Steps": "Gradini",
+    "Reduce motion": "Riduci movimento",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Dissolvenze leggere al posto di movimenti e rimbalzi. L'impostazione del tuo telefono viene sempre rispettata."
   }
 }

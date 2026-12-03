@@ -491,6 +491,8 @@
       "many": "{n} درجة في الأسفل",
       "other": "{n} درجة في الأسفل"
     },
-    "Steps": "الدرجات"
+    "Steps": "الدرجات",
+    "Reduce motion": "تقليل الحركة",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "تلاشٍ هادئ بدل الحركة والارتداد. يُتَّبع إعداد هاتفك دائمًا."
   }
 }

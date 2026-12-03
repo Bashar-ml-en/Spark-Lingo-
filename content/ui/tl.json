@@ -451,6 +451,8 @@
       "one": "{n} baitang sa ibaba",
       "other": "{n} baitang sa ibaba"
     },
-    "Steps": "Mga baitang"
+    "Steps": "Mga baitang",
+    "Reduce motion": "Bawasan ang galaw",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Banayad na paglitaw sa halip na paggalaw at pagtalbog. Laging sinusunod ang sariling setting ng iyong telepono."
   }
 }

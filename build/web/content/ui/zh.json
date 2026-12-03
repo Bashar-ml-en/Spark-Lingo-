@@ -441,6 +441,8 @@
     "{n} steps below": {
       "other": "下面有 {n} 级"
     },
-    "Steps": "台阶"
+    "Steps": "台阶",
+    "Reduce motion": "减少动态效果",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "用柔和的淡入代替移动和弹跳。始终遵循你手机本身的设置。"
   }
 }

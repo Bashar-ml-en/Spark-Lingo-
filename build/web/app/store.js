@@ -12,7 +12,7 @@ export const defaultState = () => ({
   nativeConfirmed: false,
   lang: null, // the language they learn
   onboarded: false,
-  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true, haptics: true, sparkyVoice: true },
+  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true, haptics: true, sparkyVoice: true, motion: 'full' },
   courses: {},
   activity: {}, // 'YYYY-MM-DD' -> xp earned that day
 });

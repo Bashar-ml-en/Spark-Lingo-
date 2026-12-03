@@ -471,6 +471,8 @@
       "many": "Ниже {n} ступеней",
       "other": "Ниже {n} ступени"
     },
-    "Steps": "Ступени"
+    "Steps": "Ступени",
+    "Reduce motion": "Меньше движения",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Плавное появление вместо движения и подпрыгивания. Настройка вашего телефона всегда соблюдается."
   }
 }

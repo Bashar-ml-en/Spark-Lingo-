@@ -441,6 +441,8 @@
     "{n} steps below": {
       "other": "{n} anak tangga di bawah"
     },
-    "Steps": "Anak tangga"
+    "Steps": "Anak tangga",
+    "Reduce motion": "Kurangkan gerakan",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Pudaran lembut menggantikan gerakan dan lantunan. Tetapan telefon anda sendiri sentiasa dipatuhi."
   }
 }

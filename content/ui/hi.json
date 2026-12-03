@@ -451,6 +451,8 @@
       "one": "नीचे {n} सीढ़ी",
       "other": "नीचे {n} सीढ़ियाँ"
     },
-    "Steps": "सीढ़ियाँ"
+    "Steps": "सीढ़ियाँ",
+    "Reduce motion": "गति कम करें",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "हिलने और उछलने की जगह धीरे से उभरना। आपके फ़ोन की अपनी सेटिंग का हमेशा पालन होता है।"
   }
 }

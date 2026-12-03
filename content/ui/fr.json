@@ -461,6 +461,8 @@
       "other": "{n} marches en dessous",
       "many": "{n} de marches en dessous"
     },
-    "Steps": "Marches"
+    "Steps": "Marches",
+    "Reduce motion": "Réduire les animations",
+    "Gentle fades instead of moving and bouncing. Your phone's own setting is always followed.": "Des fondus doux au lieu des mouvements et des rebonds. Le réglage de ton téléphone est toujours respecté."
   }
 }
