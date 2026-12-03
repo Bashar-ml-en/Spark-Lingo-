@@ -772,7 +772,7 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
 .guess-note { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--ink-2); }
 
 /* What comes next, on the finish screen. */
-.ahead { width: min(420px, 100%); text-align: start; }
+.tomorrow-box { width: min(420px, 100%); text-align: start; }
 .ahead-line { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 0.9375rem; color: var(--ink-2); }
 .ahead-line svg { flex: none; color: var(--accent); }
 .ahead-line.prize { font-weight: 700; color: var(--ink); }
