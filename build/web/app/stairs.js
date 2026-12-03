@@ -31,7 +31,7 @@ export function visibleSteps(total, at, { all = false } = {}) {
  * steps: [{ id, title, text, textAttrs, state: 'done'|'current'|'open'|'locked', label, onTap }]
  * in climbing order. `key` names the climb, so the climber only hops within it.
  */
-export function stairs({ key, label, steps }) {
+export function stairs({ key, label, steps, outfit = null, landings = [] }) {
   const root = h('div.stairs', { 'data-climb': key });
   const cur = steps.findIndex((s) => s.state === 'current');
   const at = cur >= 0 ? cur : steps.every((s) => s.state === 'done') ? steps.length - 1 : 0;
@@ -43,7 +43,7 @@ export function stairs({ key, label, steps }) {
       'aria-disabled': s.state === 'locked' ? 'true' : null,
       onclick: s.onTap,
     },
-    s.state === 'current' ? h('span.climber', { 'data-at': s.id, 'aria-hidden': 'true' }, brandMark(24, 12)) : null,
+    s.state === 'current' ? h('span.climber', { 'data-at': s.id, 'aria-hidden': 'true' }, brandMark(24, 12, outfit)) : null,
     h('span.step-mark', { 'aria-hidden': 'true' }, s.state === 'done' ? icon('check', 20) : s.state === 'locked' ? icon('lockclosed', 15) : h('span.num', {}, String(i + 1))),
     h('span.step-text', {}, h('b', {}, s.title), s.text ? h('small', s.textAttrs ?? {}, s.text) : null),
     s.state === 'current' ? h('span.step-go', { 'aria-hidden': 'true' }, icon('chevron', 22)) : null));
@@ -57,6 +57,13 @@ export function stairs({ key, label, steps }) {
       // The climber stands above its step: leave room when nothing narrower is there.
       const top = cur === last - 1 && (cur % FLIGHT === FLIGHT - 1 || cur === v.to - 1);
       flights.push(h(`ol.flight${f % 2 ? '.back' : ''}${top ? '.top' : ''}`, { start: String(first + 1) }, steps.slice(first, last).map((s, k) => step(s, first + k))));
+      // A landing sits at the top of a whole flight: a short test, never a gate.
+      const land = landings[f];
+      if (land && last === Math.min(steps.length, (f + 1) * FLIGHT)) {
+        flights.push(h(`button.landing.${land.state}`, { type: 'button', 'aria-label': land.label, 'aria-disabled': land.state === 'locked' ? 'true' : null, onclick: land.onTap },
+          h('span.landing-mark', { 'aria-hidden': 'true' }, icon(land.state === 'done' ? 'check' : land.state === 'locked' ? 'lockclosed' : 'flag', 18)),
+          h('span.step-text', {}, h('b', {}, land.title), land.text ? h('small', {}, land.text) : null)));
+      }
     }
     const fold = (n, text) => (n ? h('button.fold', { type: 'button', onclick: () => draw(true) }, text) : null);
     root.replaceChildren(...[

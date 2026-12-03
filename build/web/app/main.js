@@ -19,9 +19,11 @@ import { allItems, isMet, buildLetterSession, letterIndex, LetterRunner } from '
 import { lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
 import { sparkyView, sparkySettings } from './sparky.js';
 import { TEST_LETTERS } from './config.js';
+import { FLIGHT, flightsOf, landingKey, landingOpen, landingSession, landingPassed, outfitFor, cleanCosmetics, markGuess, weekView, WEEK_TARGETS, DEFAULT_WEEK_TARGET, dailyPhrase, phraseQuiz, sitting, sittingEnd, breakDue, dueByTomorrow, duelCards, funnySet } from './fun.js';
+import { runDuel } from './duel.js';
 
 const store = createStore();
-const state = { catalog: null, letters: new Map(), words: new Map(), courses: new Map(), indexes: new Map(), insights: null, topic: null, ui: new Map(), voicesLoaded: false };
+const state = { catalog: null, letters: new Map(), words: new Map(), courses: new Map(), indexes: new Map(), insights: null, topic: null, ui: new Map(), voicesLoaded: false, daily: null, funny: null, sitting: null };
 const $root = document.getElementById('app');
 
 // Fonts for non-Latin scripts come from the device (every current OS ships
@@ -142,6 +144,24 @@ function applyUi(dict) {
   document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
   const skip = document.querySelector('a.sr-only[href="#main"]');
   if (skip) skip.textContent = tr('Skip to content');
+}
+
+const loadDaily = async () => (state.daily ??= (await getJSON('content/daily.json')).phrases);
+const loadFunny = async () => (state.funny ??= await getJSON('content/funny.json'));
+const worn = () => cleanCosmetics(store.get().cosmetics).worn;
+const OUTFIT_NAME = {
+  party: N('Party hat'), crown: N('Crown'), headphones: N('Headphones'), glasses: N('Glasses'), bow: N('Bow tie'),
+  flower: N('Flower'), cap: N('Cap'), wizard: N('Wizard hat'), scarf: N('Scarf'), star: N('Star'),
+};
+/** The first day of the week where the learner lives: 1 = Monday … 7 = Sunday. */
+function firstDay() {
+  try {
+    // The device's own locale carries the region (en-GB starts on Monday, en-US on Sunday).
+    const l = new Intl.Locale(navigator.language || uiLang());
+    return (l.getWeekInfo?.() ?? l.weekInfo)?.firstDay ?? 1;
+  } catch {
+    return 1;
+  }
 }
 
 async function loadInsights() {
@@ -412,7 +432,7 @@ function pathView(course, index, progress, next) {
     });
     root.replaceChildren(rail,
       h('div.row.between.topic-head', {}, h('h2.section-title', { id: 'topic-title' }, tr(unit.title)), h('span.small.muted.num', {}, tr('{done} of {total}', { done: doneOf(at), total: lessons.length }))),
-      stairs({ key: `${ck()}:${unit.id}`, label: tr(unit.title), steps }),
+      stairs({ key: `${ck()}:${unit.id}`, label: tr(unit.title), steps, outfit: worn(), landings: landingsFor(unit, lessons, progress) }),
       at !== cur ? h('button.btn.ghost.block', { type: 'button', onclick: () => draw(cur, true) }, tr('Continue learning')) : '');
     requestAnimationFrame(() => {
       const b = rail.children[at];
@@ -422,6 +442,32 @@ function pathView(course, index, progress, next) {
   };
   draw(seen);
   return root;
+}
+
+/** A landing on top of each whole flight: open once its lessons are done, never a gate. */
+function landingsFor(unit, lessons, progress) {
+  return flightsOf(lessons).map((flight, f) => {
+    if (flight.length < 3) return null;
+    const key = landingKey(unit.id, f);
+    const passed = !!progress.landings?.[key];
+    const open = landingOpen(flight, progress.lessonsDone);
+    return {
+      state: passed ? 'done' : open ? 'open' : 'locked',
+      title: tr('Landing'),
+      text: passed ? tr('Passed. Try it again any time') : open ? tr('Test this flight, no choices given') : tr('Opens when this flight is done'),
+      label: passed ? tr('Landing, passed. Try again') : open ? tr('Landing, open. Start') : tr('Landing, locked'),
+      onTap: () => (passed || open ? startLanding(unit.id, f) : toast(tr('Finish the lessons in this flight first.'))),
+    };
+  });
+}
+
+function startLanding(unitId, f) {
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const flight = flightsOf(index.lessons.filter((l) => l.unitId === unitId))[f];
+  const session = flight && landingSession({ course, flight, progress: progressOf(ck()), key: landingKey(unitId, f), caps: caps(course), rand: rng(Date.now()) });
+  if (!session) return toast(tr('Nothing to practise here yet.'));
+  runSession(session, course, index);
 }
 
 /** Vocabulary topics as stairs. Any topic may be taken; the next one is marked. */
@@ -591,6 +637,7 @@ function reviewView() {
         h('button.btn.primary.big.block', { type: 'button', onclick: () => startReview() }, tr('Start review')))
       : h('h1.sr-only', {}, tr('Practice')),
     practiceCard(progress),
+    duelCard(),
     due ? null : h('p.small.muted', { style: { margin: 0 } }, counts.learning + counts.young + counts.mature ? tr('No reviews are due today.') : tr('Reviews of sentences from your lessons will appear here when they are due.')),
     h('section.card.stack', { 'aria-labelledby': 'mem-title' },
       h('h2.card-title', { id: 'mem-title' }, tr('Your memory')),
@@ -638,6 +685,29 @@ function practiceCard(progress) {
       seg([{ value: 'short', label: tr('Short') }, { value: 'normal', label: tr('Normal') }], s.settings.practiceLength ?? 'short', (v) => setSetting('practiceLength', v), tr('Session length'))),
     h('p.tiny.faint', { style: { margin: 0 } }, tr('Uses your weakest sentences first, and new ones when you have few. Review dates and learned sentences never change.')),
   );
+}
+
+/** Pass-and-play with a friend on this phone. */
+function duelCard() {
+  const course = state.courses.get(ck());
+  if (!course.units.length) return null;
+  return h('section.card.stack', { 'aria-labelledby': 'duel-title' },
+    h('h2.card-title', { id: 'duel-title' }, tr('Play with a friend')),
+    h('p.muted', { style: { margin: 0 } }, tr('Two players, one phone, the same sentences. Duels never change your progress or review dates.')),
+    h('button.btn.ghost.block', { type: 'button', onclick: startDuel }, tr('Start a duel')));
+}
+
+function startDuel() {
+  const course = state.courses.get(ck());
+  const index = indexFor(ck());
+  const rand = rng(Date.now());
+  const pool = [...index.cards.values()].filter((c) => !c.custom);
+  const questions = duelCards(index, progressOf(ck()), rand).map((id) => {
+    const c = index.cards.get(id);
+    return { t: c.t, g: c.g, options: shuffle([c.g, ...distractors(c, pool, 3, 'g', course.native, rand)], rand) };
+  });
+  if (questions.length < 3) return toast(tr('Nothing to practise here yet.'));
+  runDuel(questions, { course, speakerBtn, targetText, meaningText, onDone: render });
 }
 
 /** Choose what to do in a skill. */
@@ -693,6 +763,7 @@ function exploreView() {
       h('h1', {}, tr('How {language} really works', { language: langName(meta) })),
       h('p.muted', {}, tr('Short, hand-written guides to the parts textbooks skip: how people actually talk, how words are built, and the habits behind the language.')),
     ),
+    dailyCard(meta),
     uiLang() === 'en' ? null : h('section.notice', {}, icon('info', 18), h('span', {}, tr('These guides are in English for now.'))),
     h('section.card.stack', { 'aria-labelledby': 'reg-title' },
       h('h2.card-title', { id: 'reg-title' }, tr('Two ways to say it')),
@@ -713,6 +784,55 @@ function exploreView() {
     ),
     h('section.notice', {}, icon('info', 18), h('span', EN, state.insights.statusNote)),
   );
+}
+
+/** One everyday sentence a day, in every language a volunteer translated it into. */
+function dailyCard(meta) {
+  if (!state.daily) {
+    loadDaily().then(() => route() === 'explore' && !document.querySelector('.session') && render()).catch(() => {});
+    return null;
+  }
+  const s = store.get();
+  // Only phrases with both the learner's languages: the meaning is always theirs.
+  const phrase = dailyPhrase(state.daily.filter((p) => p[s.lang] && p[s.native]));
+  if (!phrase) return null;
+  const langs = Object.keys(phrase).filter(langMeta);
+  const mCode = s.native;
+  const meaning = phrase[mCode];
+  // Seeded by the day, so a redraw keeps the same order.
+  const quiz = phraseQuiz(phrase, s.lang, rng(Number(dayKey().replaceAll('-', ''))), [s.native]);
+  const textOf = (code) => h('span', { lang: langMeta(code).locale, dir: langMeta(code).dir, class: 'target' }, phrase[code]);
+  const all = h('ul.daily-list');
+  const showAll = () => all.replaceChildren(...langs.map((code) => {
+    const m = langMeta(code);
+    return h('li', {}, flag(m), h('div.grow', {}, h('b', {}, m.nativeName), textOf(code)), speakerBtn(phrase[code], m.locale, { small: true, soft: true }));
+  }));
+  const note = h('p.guess-note', { 'aria-live': 'polite' });
+  const buttons = quiz.map((code, i) => h('button.option', { type: 'button', onclick: () => {
+    buttons.forEach((b, j) => {
+      b.disabled = true;
+      if (quiz[j] === s.lang) b.classList.add('right');
+      else if (j === i) b.classList.add('wrong');
+    });
+    note.textContent = code === s.lang ? tr('Good guess!') : tr('Now you know.');
+    showAll();
+  } }, h('span.key', { 'aria-hidden': 'true' }, String(i + 1)), h('span.grow', {}, textOf(code))));
+  const copy = h('button.btn.ghost', { type: 'button', onclick: async () => {
+    const text = [meaning, ...langs.map((c) => `${langMeta(c).nativeName}: ${phrase[c]}`), 'Spark Lingo'].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(tr('Copied.'));
+    } catch {
+      toast(tr('Could not copy on this device.'));
+    }
+  } }, tr('Copy all'));
+  return h('section.card.stack.daily', { 'aria-labelledby': 'daily-title' },
+    h('h2.card-title', { id: 'daily-title' }, tr('Phrase of the day')),
+    h('p.daily-meaning', { lang: langMeta(mCode)?.locale ?? 'en', dir: langMeta(mCode)?.dir ?? 'ltr' }, meaning),
+    h('p.small.muted', { style: { margin: 0 } }, trn(langs.length, 'The same sentence in {n} language, each translated by a volunteer at Tatoeba.', 'The same sentence in {n} languages, each translated by a volunteer at Tatoeba.')),
+    h('h3.daily-q', {}, tr('Which one is {language}?', { language: langName(meta) })),
+    h('div.options', { role: 'group', 'aria-label': tr('Guesses') }, buttons),
+    note, all, h('div.row.wrap', {}, copy));
 }
 
 // ---------- Profile & settings ----------
@@ -762,7 +882,9 @@ function meView() {
       ),
       h('p.tiny.faint', {}, tr('Lessons need no account: your progress is stored only on this device. Export a backup to move it. Only Sparky, the optional AI partner, uses an account.')),
     ),
+    weekCard(s),
     skillCard(progressOf(ck()), state.courses.get(ck())),
+    wardrobeCard(s),
     started.some((c) => c.key !== ck()) ? h('section.card.stack', {},
       h('h2.card-title', {}, tr('Your courses')),
       h('div.lang-grid', {}, started.map((c) => langTile(langMeta(c.target), {
@@ -778,6 +900,8 @@ function meView() {
         seg([{ value: 'native', label: langMeta(s.native).nativeName }, { value: 'en', label: 'English' }], s.settings.ui ?? 'native', setAppLanguage, tr('App language'))),
       h('div.setting', {}, h('div', {}, h('span.lbl', {}, tr('Daily goal')), h('small', {}, tr(GOALS.find((g) => g.xp === s.settings.goal)?.note ?? ''))),
         seg(GOALS.map((g) => ({ value: g.xp, label: tr(g.label) })), s.settings.goal, (v) => setSetting('goal', v), tr('Daily goal'))),
+      h('div.setting', {}, h('div', {}, h('span.lbl', {}, tr('Weekly target')), h('small', {}, tr('Days a week you aim to learn. Days off within it are rest days.'))),
+        seg(WEEK_TARGETS.map((n) => ({ value: n, label: String(n) })), s.settings.weekTarget ?? DEFAULT_WEEK_TARGET, (v) => setSetting('weekTarget', v), tr('Weekly target'))),
       h('div.setting', {}, h('span.lbl', {}, tr('Appearance')),
         seg([{ value: 'system', label: tr('Auto') }, { value: 'light', label: tr('Light') }, { value: 'dark', label: tr('Dark') }], s.settings.theme, (v) => setSetting('theme', v), tr('Appearance'))),
       h('div.setting', {}, h('label', { for: 'rate' }, tr('Speech speed'), h('small', {}, tr('{percent}% of normal', { percent: Math.round(s.settings.rate * 100) }))),
@@ -815,6 +939,37 @@ function meView() {
         h('a', { href: 'legal/ai-notice.html' }, tr('Sparky AI notice')), h('a', { href: 'legal/voice-notice.html' }, tr('Voice & speech')), h('a', { href: 'legal/data-export.html' }, tr('Your data')), h('a', { href: 'legal/credits.html' }, tr('Credits & licences')), h('a', { href: 'legal/account-deletion.html' }, tr('Deletion'))),
     ),
   );
+}
+
+/** This week against the learner's own target. Rest days never break the day streak. */
+function weekCard(s) {
+  const w = weekView(s.activity, s.settings.weekTarget ?? DEFAULT_WEEK_TARGET, Date.now(), firstDay());
+  const STATE = { done: N('practised'), rest: N('rest day'), off: N('day off'), today: N('today'), ahead: N('still to come') };
+  return h('section.card.stack', { 'aria-labelledby': 'week-title' },
+    h('div.row.between', {}, h('h2.card-title', { id: 'week-title' }, tr('This week')), h('span.small.muted.num', {}, tr('{done} of {target} days', { done: w.done, target: w.target }))),
+    h('ol.week', {}, w.days.map((d) => {
+      const day = new Date(d.ts);
+      return h(`li.${d.state}`, { 'aria-label': `${day.toLocaleDateString(uiLang(), { weekday: 'long' })}: ${tr(STATE[d.state])}` },
+        h('span.week-dot', { 'aria-hidden': 'true' }, d.state === 'done' ? icon('check', 16) : null),
+        h('small', { 'aria-hidden': 'true' }, day.toLocaleDateString(uiLang(), { weekday: 'narrow' })));
+    })),
+    h('p.small.muted', { style: { margin: 0 } }, w.met ? tr('Target reached this week. Anything more is a bonus.') : tr('Days off within your target are rest days. Your day streak is counted as before.')));
+}
+
+/** Outfits won at landings. Wearing one is the only thing they do. */
+function wardrobeCard(s) {
+  const { owned, worn: on } = cleanCosmetics(s.cosmetics);
+  const wear = (o) => (store.update((st) => ((st.cosmetics = { ...cleanCosmetics(st.cosmetics), worn: o }), st)), render());
+  return h('section.card.stack', { 'aria-labelledby': 'wardrobe-title' },
+    h('h2.card-title', { id: 'wardrobe-title' }, tr('Wardrobe')),
+    owned.length
+      ? h('div.wardrobe', { role: 'group', 'aria-label': tr('Wardrobe') },
+        [null, ...owned].map((o) => h('button.outfit-pick', { type: 'button', 'aria-pressed': String(on === o), onclick: () => wear(o) },
+          h('span.outfit-art', { 'aria-hidden': 'true' }, brandMark(36, 11, o)), h('small', {}, o ? tr(OUTFIT_NAME[o]) : tr('None')))))
+      : null,
+    h('p.small.muted', { style: { margin: 0 } }, owned.length
+      ? tr('Each landing you pass adds one more.')
+      : tr('Pass a landing at the top of a flight of stairs to win your first outfit for the climber.')));
 }
 
 const isNativeApp = () => !!window.Capacitor?.isNativePlatform?.();
@@ -961,6 +1116,7 @@ function startLesson() {
   const index = indexFor(ck());
   const session = buildSession({ course, index, progress: progressOf(ck()), mode: 'lesson', caps: caps(course) });
   if (!session) return toast(tr('Course complete. Try a review!'));
+  markGuess(session, index.lessons.find((l) => l.id === session.lessonId)?.index ?? 0);
   runSession(session, course, index);
 }
 
@@ -994,6 +1150,7 @@ function runSession(session, course, index) {
   const sfx = (k) => settings.sfx && chime(k);
   // Correct answers in a row; 'almost' keeps the run, a wrong answer ends it.
   let run = 0;
+  state.sitting = sitting(state.sitting);
 
   const bar = h('i');
   const progressEl = h('div.progress', { role: 'progressbar', 'aria-label': tr('Lesson progress'), 'aria-valuemin': 0, 'aria-valuemax': 100 }, bar);
@@ -1012,7 +1169,7 @@ function runSession(session, course, index) {
     kindEl.classList.toggle('retry', el.dataset.retry === '1');
   };
   const foot = h('div.session-foot');
-  const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? tr('Lesson') : session.mode === 'review' ? tr('Review') : tr('Practice') },
+  const root = h('div.session', { role: 'dialog', 'aria-modal': 'true', 'aria-label': session.mode === 'lesson' ? tr('Lesson') : session.mode === 'review' ? tr('Review') : session.mode === 'landing' ? tr('Landing') : tr('Practice') },
     h('div.session-top', {},
       h('button.icon-btn.plain', { type: 'button', 'aria-label': tr('Quit'), onclick: quit }, icon('close', 24)),
       progressEl,
@@ -1168,19 +1325,46 @@ function runSession(session, course, index) {
   // --- Exercise: introduce a new sentence ---
   function intro(item, card) {
     setKind(tr('New sentence'));
-    put(
-      h('div.intro-card', {},
-        targetText(card.t, course),
-        h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })),
-        meaningText('div.gloss', card.g),
-      ),
-      speakTry(card),
-    );
-    play(card.t);
+    const funny = funnySet(state.funny, course.code).has(card.id) ? h('span.tag.funny', {}, tr('A funny one')) : null;
+    const gloss = meaningText('div.gloss', card.g);
     const go = once((viaKey) => (runner.answer('seen'), next(viaKey)));
-    setFoot('', h('button.btn.primary.big.block', { type: 'button', onclick: () => go(false) }, tr('Continue')));
-    foot.querySelector('button').focus({ preventScroll: true });
-    onKey = (e) => e.key === 'Enter' && (e.preventDefault(), go(true));
+    const cont = (said) => {
+      if (said) stage.append(said);
+      setFoot('', h('button.btn.primary.big.block', { type: 'button', onclick: () => go(false) }, tr('Continue')));
+      foot.querySelector('button').focus({ preventScroll: true });
+      onKey = (e) => e.key === 'Enter' && (e.preventDefault(), go(true));
+    };
+    play(card.t);
+    if (!item.guess) {
+      put(h('div.intro-card', {}, funny, targetText(card.t, course), h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })), gloss), speakTry(card));
+      return cont();
+    }
+    // Guess first: curiosity before the answer. Any tap reveals it; nothing is scored.
+    const options = optionSet(card, 'g');
+    const note = h('p.guess-note', { 'aria-live': 'polite' });
+    gloss.hidden = true;
+    const reveal = once((picked) => {
+      buttons.forEach((b, j) => {
+        b.disabled = true;
+        if (options[j] === card.g) b.classList.add('right');
+        else if (j === picked) b.classList.add('wrong');
+      });
+      gloss.hidden = false;
+      note.textContent = picked == null ? tr('Here it is.') : options[picked] === card.g ? tr('Good guess!') : tr('Now you know.');
+      if (picked != null && options[picked] === card.g) sfx('good');
+      cont(speakTry(card));
+    });
+    const buttons = options.map((text, i) => h('button.option', { type: 'button', onclick: () => reveal(i) },
+      h('span.key', { 'aria-hidden': 'true' }, String(i + 1)), h('span.grow', meaningAttrs(), text)));
+    put(h('div.intro-card', {}, funny, targetText(card.t, course), h('div.row', {}, speakerBtn(card.t, course.locale), speakerBtn(card.t, course.locale, { slow: true })), gloss),
+      h('h2.instruction', {}, tr('What do you think it means? Take a guess')),
+      h('div.options', { role: 'group', 'aria-label': tr('Guesses') }, buttons), note);
+    setFoot('', h('button.btn.ghost.big.block', { type: 'button', onclick: () => reveal(null) }, tr('Show me')));
+    onKey = (e) => {
+      if (/^[1-4]$/.test(e.key) && options[Number(e.key) - 1] != null) reveal(Number(e.key) - 1);
+      // Enter on a focused guess or speaker button acts on that button.
+      else if (e.key === 'Enter' && !e.target.closest?.('button')) (e.preventDefault(), reveal(null));
+    };
   }
 
   // --- Multiple choice (shared) ---
@@ -1370,10 +1554,20 @@ function runSession(session, course, index) {
     onKey = null;
     const now = Date.now();
     const before = streak(store.get().activity, now);
+    // A landing passed for the first time gives the climber an outfit.
+    const landing = session.landing ? { passed: landingPassed(session.items.length, runner.mistakes.size), outfit: null } : null;
     store.update((st) => {
       st.courses[course.key] = runner.commit(st.courses[course.key] ?? emptyProgress(), now);
+      const p = st.courses[course.key];
+      if (landing?.passed && !p.landings?.[session.landing]) {
+        p.landings = { ...(p.landings ?? {}), [session.landing]: now };
+        const wardrobe = cleanCosmetics(st.cosmetics);
+        landing.outfit = outfitFor(wardrobe.owned, `${course.key}:${session.landing}`);
+        st.cosmetics = landing.outfit ? { owned: [...wardrobe.owned, landing.outfit], worn: landing.outfit } : wardrobe;
+      }
       return st;
     });
+    state.sitting = sittingEnd(state.sitting, now);
     store.addXp(runner.xp, now);
     const after = streak(store.get().activity, now);
     const newDay = after > before;
@@ -1393,12 +1587,30 @@ function runSession(session, course, index) {
     const lessonNote = [trn(met, 'You met {n} new sentence.', 'You met {n} new sentences.'), acc >= 60
       ? tr("Spark will bring each one back just before you're likely to forget it.")
       : tr('The ones you missed come back sooner, so they stick.')].join(' ');
-    const mark = h('span.complete-mark', { 'aria-hidden': 'true' }, brandMark(44));
+    const mark = h('span.complete-mark', { 'aria-hidden': 'true' }, brandMark(44, 11, worn()));
+    // What comes next, from the learner's own schedule; and a break after a long sitting.
+    const sentences = !session.letters && !session.words;
+    const tomorrow = sentences ? dueByTomorrow(progressOf(course.key), now) : 0;
+    const lessonFlight = session.mode === 'lesson' && session.lessonId
+      ? flightsOf(index.lessons.filter((l) => l.unitId === index.lessons.find((x) => x.id === session.lessonId)?.unitId)).find((fl) => fl.some((l) => l.id === session.lessonId))
+      : null;
+    const landingNow = lessonFlight && lessonFlight.length >= 3 && lessonFlight.at(-1).id === session.lessonId && landingOpen(lessonFlight, progressOf(course.key).lessonsDone)
+      && !progressOf(course.key).landings?.[landingKey(lessonFlight[0].unitId, Math.floor(lessonFlight[0].index / FLIGHT))];
+    const rest = breakDue(state.sitting, now);
+    if (rest) state.sitting.told = true;
+    const ahead = h('div.ahead.stack-sm', {},
+      landing?.outfit ? h('p.ahead-line.prize', {}, brandMark(28, 11, landing.outfit), h('span', {}, tr('New outfit for your climber: {name}', { name: tr(OUTFIT_NAME[landing.outfit]) }))) : null,
+      landingNow ? h('p.ahead-line', {}, icon('flag', 18), h('span', {}, tr('A landing is open at the top of this flight.'))) : null,
+      tomorrow ? h('p.ahead-line', {}, icon('memory', 18), h('span', {}, trn(tomorrow, 'By the end of tomorrow, {n} sentence will be ready to review.', 'By the end of tomorrow, {n} sentences will be ready to review.'))) : null,
+      rest ? h('p.ahead-line', {}, icon('info', 18), h('span', {}, trn(rest, 'You have been learning for {n} minute. A short break helps it stick.', 'You have been learning for {n} minutes. A short break helps it stick.'))) : null,
+    );
     stage = h('div.complete', {},
       mark,
       deck,
-      h('h1', {}, session.mode === 'lesson' ? tr('Lesson complete') : session.letters ? tr('Letters practised') : session.words ? tr('Words practised') : session.mode === 'skill' ? tr('Practice complete') : tr('Review complete')),
-      h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, session.mode === 'lesson'
+      h('h1', {}, landing ? (landing.passed ? tr('Landing passed!') : tr('Not this time')) : session.mode === 'lesson' ? tr('Lesson complete') : session.letters ? tr('Letters practised') : session.words ? tr('Words practised') : session.mode === 'skill' ? tr('Practice complete') : tr('Review complete')),
+      h('p.muted', { style: { margin: 0, maxWidth: '40ch' } }, landing
+        ? (landing.passed ? tr('You built these sentences from memory, with no choices to lean on.') : tr('Missing some costs nothing. Review this flight and try again whenever you like.'))
+        : session.mode === 'lesson'
         ? lessonNote
         : session.words
           ? tr('Words you met come back for review on the Learn page.')
@@ -1412,12 +1624,13 @@ function runSession(session, course, index) {
         h('div.stat', {}, accEl, h('span', {}, session.skill === 'speak' ? tr('you rated close') : tr('accuracy'))),
         h('div.stat', {}, h('b.num', {}, String(after)), h('span', {}, tr('day streak'))),
       ),
+      ahead.childElementCount ? ahead : null,
     );
     latest = stage;
     transition(viaKey).then(() => {
       // The climber jumps and the course colour bursts: bigger on a new streak day.
       jump(mark);
-      celebrate(mark, 'var(--accent)', { big: newDay });
+      celebrate(mark, 'var(--accent)', { big: newDay || !!landing?.outfit });
       // One orchestrated moment: the session's sentences settle into a deck.
       [...deck.children].reverse().forEach((card, i) => {
         const rest = card.style.transform;
@@ -1502,6 +1715,7 @@ async function boot() {
     }
     render();
     loadInsights().then(() => route() === 'explore' && render()).catch(() => {});
+    loadFunny().catch(() => {});
     voicesReady().then(() => {
       state.voicesLoaded = true;
       if (!document.querySelector('.session')) render();
