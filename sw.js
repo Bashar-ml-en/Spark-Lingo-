@@ -4,7 +4,7 @@
 //  - Course content: stale-while-revalidate (instant, refreshed in the background).
 // Bump VERSION when the list of shell files changes.
 
-const VERSION = 'v11-2026-12-03';
+const VERSION = 'v12-2026-12-03';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = 'runtime-v2';
 const SHELL_FILES = [
@@ -25,6 +25,8 @@ const SHELL_FILES = [
   'app/pairs.js',
   'app/i18n.js',
   'app/stairs.js',
+  'app/fun.js',
+  'app/duel.js',
   'app/session.js',
   'app/practice.js',
   'app/exercises.js',
@@ -61,6 +63,8 @@ const SHELL_FILES = [
   'app/flags/jp.svg',
   'content/catalog.json',
   'content/insights.json',
+  'content/daily.json',
+  'content/funny.json',
 ];
 
 self.addEventListener('install', (event) => {

@@ -12,14 +12,15 @@ export const defaultState = () => ({
   nativeConfirmed: false,
   lang: null, // the language they learn
   onboarded: false,
-  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true, haptics: true, sparkyVoice: true, motion: 'full' },
+  settings: { goal: 50, theme: 'system', rate: 0.9, speaking: false, sfx: true, haptics: true, sparkyVoice: true, motion: 'full', weekTarget: 5 },
+  cosmetics: { owned: [], worn: null }, // climber outfits from landings
   courses: {},
   activity: {}, // 'YYYY-MM-DD' -> xp earned that day
 });
 
 // Words and letters have their own maps so they can never inflate the number
 // of sentences a learner is said to know.
-export const emptyProgress = () => ({ cards: {}, customCards: {}, words: {}, letters: {}, skills: {}, mistakes: {}, lessonsDone: [], started: Date.now() });
+export const emptyProgress = () => ({ cards: {}, customCards: {}, words: {}, letters: {}, skills: {}, mistakes: {}, landings: {}, lessonsDone: [], started: Date.now() });
 
 // structuredClone is missing in Android browsers older than version 98.
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
@@ -30,7 +31,7 @@ const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 function upgradeProgress(p) {
   const base = emptyProgress();
   const out = { ...base, ...p };
-  for (const k of ['cards', 'customCards', 'words', 'letters', 'skills', 'mistakes']) if (!isMap(out[k])) out[k] = {};
+  for (const k of ['cards', 'customCards', 'words', 'letters', 'skills', 'mistakes', 'landings']) if (!isMap(out[k])) out[k] = {};
   if (!Array.isArray(out.lessonsDone)) out.lessonsDone = [];
   return out;
 }
@@ -63,6 +64,7 @@ export function validate(raw) {
     nativeConfirmed: raw.nativeConfirmed === true,
     settings: { ...base.settings, ...(raw.settings ?? {}) },
     courses: isMap(raw.courses) ? Object.fromEntries(Object.entries(raw.courses).filter(([, p]) => isMap(p)).map(([code, p]) => [code, upgradeProgress(p)])) : {},
+    cosmetics: { owned: Array.isArray(raw.cosmetics?.owned) ? raw.cosmetics.owned.filter((o) => typeof o === 'string') : [], worn: typeof raw.cosmetics?.worn === 'string' ? raw.cosmetics.worn : null },
     activity: typeof raw.activity === 'object' && raw.activity ? raw.activity : {},
   };
 }

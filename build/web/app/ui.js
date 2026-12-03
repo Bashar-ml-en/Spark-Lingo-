@@ -89,7 +89,23 @@ export const BURST = [
   [50, 34, 50, 6], [61.3, 38.7, 74, 26], [66, 50, 94, 50], [61.3, 61.3, 74, 74],
   [50, 66, 50, 94], [38.7, 61.3, 26, 74], [34, 50, 6, 50], [38.7, 38.7, 26, 26],
 ];
-export function brandMark(size = 30, strokeWidth = 11) {
+// Climber outfits (app/fun.js OUTFITS), drawn in the burst's 0–100 space.
+// Parts above the burst overflow its box. Colours come from the stylesheet.
+const OUTFIT_ART = {
+  party: [['polygon', { points: '30,4 70,4 50,-40', class: 'o-violet' }], ['path', { d: 'M38 -14 H62 M44 -27 H56', class: 'o-stripe' }], ['circle', { cx: 50, cy: -42, r: 8, class: 'o-gold' }]],
+  crown: [['polygon', { points: '26,6 26,-24 38,-10 50,-30 62,-10 74,-24 74,6', class: 'o-gold' }]],
+  headphones: [['path', { d: 'M20 52 A30 32 0 0 1 80 52', class: 'o-line' }], ['rect', { x: 10, y: 40, width: 16, height: 24, rx: 5, class: 'o-ink' }], ['rect', { x: 74, y: 40, width: 16, height: 24, rx: 5, class: 'o-ink' }]],
+  glasses: [['circle', { cx: 38, cy: 50, r: 11, class: 'o-line' }], ['circle', { cx: 62, cy: 50, r: 11, class: 'o-line' }], ['path', { d: 'M49 50 H51', class: 'o-line' }]],
+  bow: [['polygon', { points: '50,76 30,64 30,88', class: 'o-main' }], ['polygon', { points: '50,76 70,64 70,88', class: 'o-main' }], ['circle', { cx: 50, cy: 76, r: 6, class: 'o-ink' }]],
+  flower: [['circle', { cx: 78, cy: 12, r: 8, class: 'o-pink' }], ['circle', { cx: 92, cy: 22, r: 8, class: 'o-pink' }], ['circle', { cx: 64, cy: 22, r: 8, class: 'o-pink' }], ['circle', { cx: 72, cy: 36, r: 8, class: 'o-pink' }], ['circle', { cx: 86, cy: 36, r: 8, class: 'o-pink' }], ['circle', { cx: 78, cy: 25, r: 7, class: 'o-gold' }]],
+  cap: [['path', { d: 'M26 6 A24 26 0 0 1 74 6 Z', class: 'o-violet' }], ['rect', { x: 60, y: 0, width: 34, height: 9, rx: 4, class: 'o-violet' }]],
+  wizard: [['polygon', { points: '24,6 76,6 42,-50', class: 'o-violet' }], ['circle', { cx: 50, cy: -12, r: 6, class: 'o-gold' }]],
+  scarf: [['path', { d: 'M28 68 Q50 82 72 68 L72 80 Q50 94 28 80 Z', class: 'o-main' }], ['rect', { x: 56, y: 78, width: 12, height: 22, rx: 4, class: 'o-main' }]],
+  star: [['polygon', { points: '50,-44 57,-28 74,-28 60,-18 65,-2 50,-11 35,-2 40,-18 26,-28 43,-28', class: 'o-gold' }]],
+};
+
+/** The brand burst, wearing an outfit when one is given. */
+export function brandMark(size = 30, strokeWidth = 11, outfit = null) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
@@ -105,8 +121,20 @@ export function brandMark(size = 30, strokeWidth = 11) {
     l.setAttribute('stroke-linecap', 'round');
     svg.append(l);
   });
+  if (OUTFIT_ART[outfit]) {
+    svg.classList.add('dressed');
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', `outfit o-${outfit}`);
+    for (const [tag, attrs] of OUTFIT_ART[outfit]) {
+      const el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      g.append(el);
+    }
+    svg.append(g);
+  }
   return svg;
 }
+export const OUTFIT_IDS = Object.keys(OUTFIT_ART);
 
 export function icon(name, size = 22, label) {
   const ns = 'http://www.w3.org/2000/svg';

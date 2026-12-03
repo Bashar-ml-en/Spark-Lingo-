@@ -236,7 +236,8 @@ export class SessionRunner {
     // Sentences to try again: added on a miss, removed once right first time.
     const mistakes = { ...(progress.mistakes ?? {}) };
     for (const id of this.cleared) if (!this.mistakes.has(id)) delete mistakes[id];
-    for (const id of this.mistakes.keys()) mistakes[id] = now;
+    // A landing costs nothing: its misses are not added to the list to try again.
+    if (this.session.mode !== 'landing') for (const id of this.mistakes.keys()) mistakes[id] = now;
     return { ...progress, cards, lessonsDone, mistakes, skills: mergeSkills(progress.skills, this.tries, now) };
   }
 

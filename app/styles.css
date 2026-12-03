@@ -739,3 +739,82 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
 @media (max-width: 400px) { :root:not(:lang(en), :lang(ar), :lang(hi), :lang(th)) .tab { letter-spacing: -0.035em; } }
 @media (prefers-reduced-motion: reduce) { .tab:active .tab-icon { transform: none; } }
 :root[data-motion='calm'] .tab:active .tab-icon { transform: none; }
+
+/* ---------- Fun layer (app/fun.js) ---------- */
+/* Outfits sit on the climber and may rise above its box. */
+.burst.dressed { overflow: visible; }
+.outfit .o-main { fill: var(--accent); }
+.outfit .o-gold { fill: #f5b301; }
+.outfit .o-ink { fill: var(--ink); }
+.outfit .o-pink { fill: var(--burst-4); }
+.outfit .o-violet { fill: #6e56cf; }
+.outfit .o-line { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+/* A thin outline in the page colour keeps each piece apart from the rays. */
+.outfit :is(.o-main, .o-gold, .o-ink, .o-pink, .o-violet) { stroke: var(--surface); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
+.outfit .o-stripe { fill: none; stroke: #f5b301; stroke-width: 5; stroke-linecap: round; }
+.climber .burst.dressed { margin-block-start: 8px; }
+
+/* A landing: a wide platform at the top of a whole flight. */
+.landing {
+  width: 100%; min-height: 56px; padding: 8px 14px; border: 0; border-radius: var(--r-md);
+  display: flex; align-items: center; gap: var(--space-3); text-align: start; color: var(--ink);
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent-line);
+  transition: background-color var(--d-press) var(--ease-out);
+}
+.landing.open { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.landing.done { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+.landing.locked { background: var(--bg-2); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line); }
+.landing:active:not(.locked) { background: var(--accent-soft); }
+.landing-mark { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); }
+.landing.locked .landing-mark { background: none; color: var(--ink-3); }
+
+.tag.funny { justify-self: start; background: var(--accent-soft); color: var(--ink); }
+.guess-note { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--ink-2); }
+
+/* What comes next, on the finish screen. */
+.ahead { width: min(420px, 100%); text-align: start; }
+.ahead-line { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 0.9375rem; color: var(--ink-2); }
+.ahead-line svg { flex: none; color: var(--accent); }
+.ahead-line.prize { font-weight: 700; color: var(--ink); }
+.ahead-line.prize .burst { margin-inline-end: var(--space-1); }
+
+/* Phrase of the day. */
+.daily-meaning { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+.daily-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.daily-list:empty { display: none; }
+.daily-list li { display: flex; align-items: center; gap: var(--space-3); padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-2); }
+.daily-list li .grow { display: grid; min-width: 0; }
+.daily-list li b { font-size: 0.8125rem; color: var(--ink-2); }
+.daily-list li .target { overflow-wrap: anywhere; }
+
+/* This week: one dot per day. */
+.week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); text-align: center; }
+.week li { display: grid; justify-items: center; gap: var(--space-1); }
+.week small { font-size: 0.8125rem; color: var(--ink-3); }
+.week-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--line); color: var(--accent-ink); }
+.week .done .week-dot { background: var(--accent); box-shadow: none; }
+.week .rest .week-dot { background: var(--bg-2); box-shadow: inset 0 0 0 2px var(--bg-2); }
+.week .today .week-dot { box-shadow: inset 0 0 0 2px var(--accent); }
+.week .today small { color: var(--ink); font-weight: 700; }
+.week .off .week-dot { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Wardrobe. */
+.wardrobe { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-2); }
+.outfit-pick { min-height: 88px; padding: 10px 6px; border: 0; border-radius: var(--r-md); display: grid; justify-items: center; align-content: center; gap: var(--space-2); background: var(--bg-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.outfit-pick small { font-size: 0.8125rem; font-weight: 600; }
+.outfit-pick[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
+.outfit-art { height: 44px; display: grid; place-items: end center; }
+
+/* Pass-and-play duel. */
+.duel-stair { flex: 1; display: flex; align-items: flex-end; gap: var(--space-1); height: 28px; }
+.duel-stair i { flex: 1; border-radius: var(--r-xs); background: var(--bg-2); transition: background-color var(--d-press) var(--ease-out); }
+.duel-stair i.on { background: var(--accent); }
+.duel-pass { min-height: 50vh; align-content: center; justify-items: center; text-align: center; }
+.duel-pass h1, .duel-pass h2 { margin: 0; }
+.duel-who { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.75rem; font-weight: 800; background: var(--accent); color: var(--accent-ink); }
+.duel-turn { margin: 0; font-weight: 700; color: var(--accent); }
+.duel-result { display: flex; align-items: center; gap: var(--space-2); padding: 10px 12px; border-radius: var(--r-sm); }
+.duel-result.good { background: var(--good-soft); color: var(--good); }
+.duel-result.bad { background: var(--bg-2); color: var(--ink-2); }
+.duel-result b { color: var(--ink); }
+.daily-q { margin: var(--space-2) 0 0; font-size: 1rem; font-weight: 700; }
