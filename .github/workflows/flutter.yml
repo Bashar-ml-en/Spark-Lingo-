@@ -1,0 +1,72 @@
+name: Flutter app
+
+# Checks and builds the Flutter app (repo root). Runs beside the web-app
+# workflows until the web/Capacitor app is removed (docs/FLUTTER_PLAN.md).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'android/**'
+      - 'web/**'
+      - 'content/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - '.github/workflows/flutter.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'android/**'
+      - 'web/**'
+      - 'content/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Analyze, test and build a debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      # actions/setup-java v4.7.1
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      # subosito/flutter-action v2.23.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - name: Install packages
+        run: flutter pub get --enforce-lockfile
+      - name: Analyze
+        run: flutter analyze
+      - name: Tests (engine, honesty, interface strings, design, widgets)
+        run: flutter test
+      # Web resources (CanvasKit) are bundled, never fetched from a CDN.
+      - name: Build web
+        run: flutter build web --no-web-resources-cdn -o build/flutter_web
+      - name: Build debug APK
+        run: flutter build apk --debug
+      # actions/upload-artifact v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spark-lingo-flutter-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
