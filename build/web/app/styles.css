@@ -663,15 +663,35 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .records dd { margin: 0; font: 700 1.375rem/1.1 var(--display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Explore ---------- */
-.register { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }
-.register .label { font-size: 0.875rem; font-weight: 600; color: var(--ink-3); }
-.register .text { font-size: 1.25rem; font-weight: 700; }
+/* Airmail: flat letter sheets with hairlines, as on Learn and Practice. */
+.explore :is(.hero.post, .card) { border-radius: 0; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+.explore .hero.post .lede { margin: 0; }
+.explore .note { margin: 0; }
+/* Small phones: the postcard's question starts on the first screen. */
+@media (max-width: 360px) { .explore .hero.post .lede { display: none; } }
+/* Two ways to say it: two letters, each signed with where it is said; side by side when there is room. */
+.registers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4) var(--space-5); }
+.register { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.register .text { font-size: 1.25rem; font-weight: 700; padding-bottom: var(--space-1); border-bottom: 1.5px solid var(--line); }
 .register .roman { font-style: italic; color: var(--ink-3); font-size: 0.9375rem; }
-.family { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
-.family .w { padding: 14px; border-radius: var(--r); border: 0; background: var(--surface); text-align: start; display: grid; gap: var(--space-1); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line); transition: transform var(--d-press) var(--ease-out); }
-.family .w:active { transform: scale(0.97); }
+/* One root, many words: the root on its writing line, the words on ruled lines. */
+.root { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; font-size: 2rem; font-weight: 700; line-height: 1.2; padding-bottom: var(--space-1); border-bottom: 1.5px solid var(--line); }
+.root small { font-family: var(--font); font-size: 0.9375rem; font-weight: 600; color: var(--ink-3); }
+.family { list-style: none; margin: 0; padding: 0; display: grid; }
+.family li { border-bottom: 1px solid var(--line); }
+.family .w { width: 100%; min-height: 52px; padding: 10px 2px; border: 0; background: none; color: var(--ink); text-align: start; display: flex; align-items: center; gap: var(--space-3); transition: background-color 150ms ease; }
+.family .w .word { display: grid; flex: 0 1 auto; min-width: min(8rem, 40%); }
 .family .w b { font-size: 1.25rem; font-family: var(--target-font); }
-.root-chip { display: inline-flex; gap: var(--space-3); align-items: baseline; padding: 10px 16px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 1.5rem; }
+/* Each line only as wide as its text, so a word and its romanisation start together in either direction. */
+.family .w .word > * { justify-self: start; }
+.family .w .grow { text-align: end; }
+[dir='rtl'] .family .w .grow { text-align: left; }
+.family .w .play { flex: none; color: var(--ink-3); display: grid; }
+.family .w:active { background: var(--bg-2); }
+/* Good to know: numbered notes on ruled lines. */
+.notes { margin: 0; padding: 0; list-style: none; counter-reset: note; display: grid; border-top: 1px solid var(--line); }
+.notes li { counter-increment: note; display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding: 12px 2px; border-bottom: 1px solid var(--line); }
+.notes li::before { content: counter(note); font: 700 1rem/1.5 var(--display); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .notice { display: flex; gap: var(--space-3); align-items: flex-start; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); font-size: 0.875rem; }
 .notice svg { flex: none; margin-top: 2px; color: var(--ink-3); }
 
@@ -804,7 +824,7 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
   .choice:hover { box-shadow: var(--shadow-2), inset 0 0 0 1px var(--line-strong); }
   .option:hover:not(:disabled):not([aria-pressed='true']) { box-shadow: var(--shadow-2), inset 0 0 0 1px var(--line-strong); }
   .step:hover:not(.locked), .quick-btn:hover { filter: brightness(1.02); }
-  .family .w:hover { box-shadow: var(--shadow-2), inset 0 0 0 1px var(--line-strong); }
+  .family .w:hover { background: var(--bg-2); }
   .footer-links a:hover { color: var(--ink); }
   .chip:hover:not([aria-pressed='true']) { box-shadow: inset 0 0 0 1px var(--line-strong); }
 }
@@ -903,11 +923,34 @@ dialog.sheet::backdrop { background: rgba(10, 12, 24, 0.45); }
 .ahead-line.prize { font-weight: 700; color: var(--ink); }
 .ahead-line.prize .burst { margin-inline-end: var(--space-1); }
 
-/* Phrase of the day. */
-.daily-meaning { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
-.daily-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+/* Phrase of the day: a postcard with the airmail edge and the course stamp. */
+.postcard {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: start;
+  padding: 18px 18px 20px; background: var(--surface);
+  border: 6px solid var(--letter);
+  border-image: repeating-linear-gradient(-45deg, var(--airmail-red) 0 10px, var(--letter) 10px 15px, var(--airmail-blue) 15px 25px, var(--letter) 25px 30px) 6;
+}
+.postcard > * { grid-column: 1 / -1; }
+.postcard > h2.sender { grid-column: 1; align-self: center; font-weight: 700; color: var(--ink-2); }
+.postcard > .stamp { grid-column: 2; grid-row: 1 / span 2; }
+.postcard > .daily-meaning { grid-column: 1; }
+.daily-meaning { margin: 0; font: 700 clamp(1.5rem, 6vw, 1.875rem)/1.25 var(--display); letter-spacing: -0.02em; padding-bottom: var(--space-1); border-bottom: 1.5px solid var(--line); }
+.postcard .option { border-radius: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.postcard .option .key { border-radius: 0; }
+/* The accent is kept for the result and the stamp: every speaker here is plain ink on the paper. */
+.explore .speaker { background: none; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.explore .speaker:disabled { color: var(--ink-3); }
+.guess-note:focus { outline: none; }
+.postcard .option.right { box-shadow: inset 0 0 0 2px var(--good); }
+.postcard .option.wrong { box-shadow: inset 0 0 0 2px var(--bad); }
+.postcard .link-btn { justify-self: start; min-height: 44px; }
+/* Before the guess the note is empty: no band at the foot of the postcard. */
+.postcard .guess-note:empty { min-height: 0; margin-top: calc(-1 * var(--space-3)); }
+.daily-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
 .daily-list:empty { display: none; }
-.daily-list li { display: flex; align-items: center; gap: var(--space-3); padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-2); }
+.daily-list li { display: flex; align-items: center; gap: var(--space-3); padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.daily-list li.mine b { color: var(--ink); }
+.daily-list li.mine .target { font-weight: 700; }
 .daily-list li .grow { display: grid; min-width: 0; }
 .daily-list li b { font-size: 0.8125rem; color: var(--ink-2); }
 .daily-list li .target { overflow-wrap: anywhere; }

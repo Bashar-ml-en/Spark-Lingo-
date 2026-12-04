@@ -19,7 +19,7 @@ import { allItems, isMet, buildLetterSession, letterIndex, LetterRunner } from '
 import { lettersPage, letterIntro, hearTap, seeSound, readWord, buildWord, writeLetter } from './letters-view.js';
 import { sparkyView, sparkySettings } from './sparky.js';
 import { TEST_LETTERS } from './config.js';
-import { FLIGHT, flightsOf, landingKey, landingOpen, landingSession, landingPassed, outfitFor, cleanCosmetics, markGuess, weekView, WEEK_TARGETS, DEFAULT_WEEK_TARGET, dailyPhrase, phraseQuiz, sitting, sittingEnd, breakDue, dueByTomorrow, duelCards, funnySet } from './fun.js';
+import { FLIGHT, flightsOf, landingKey, landingOpen, landingSession, landingPassed, outfitFor, cleanCosmetics, markGuess, weekView, WEEK_TARGETS, DEFAULT_WEEK_TARGET, dailyPhrase, phraseQuiz, sameScript, meaningQuiz, sitting, sittingEnd, breakDue, dueByTomorrow, duelCards, funnySet } from './fun.js';
 import { runDuel } from './duel.js';
 
 const store = createStore();
@@ -777,41 +777,46 @@ function exploreView() {
   const meta = langMeta(s.lang);
   const data = state.insights?.languages?.[s.lang];
   if (!data) return h('div.skeleton');
-  const reg = (r) => h('div.register', {},
-    h('div.row', {}, h('div.grow.stack-sm', {}, targetText(r.text, course), r.roman ? h('span.roman', {}, r.roman) : null), speakerBtn(r.text, course.locale, { small: true })),
+  const play = (text) => speak(text, course.locale, { rate: store.get().settings.rate });
+  // One way to say it: where it is said, the sentence on its writing line, what it means.
+  const reg = (r) => h('article.register', {},
+    h('p.sender', EN, r.label),
+    h('div.row', {}, h('div.grow.stack-sm', {}, targetText(r.text, course), r.roman ? h('span.roman', {}, r.roman) : null), speakerBtn(r.text, course.locale, { small: true, soft: true })),
     h('span.muted', EN, r.meaning),
-    h('span.label', EN, r.label),
   );
-  return h('div.stack', {},
-    h('section.hero.stack', {},
-      h('h1', {}, tr('How {language} really works', { language: langName(meta) })),
-      h('p.muted', {}, tr('Short, hand-written guides to the parts textbooks skip: how people actually talk, how words are built, and the habits behind the language.')),
+  return h('div.stack.explore', {},
+    h('section.hero.post', { 'aria-labelledby': 'explore-title' },
+      h('h1', { id: 'explore-title' }, tr('How {language} really works', { language: langName(meta) })),
+      h('p.lede', {}, tr('Short, hand-written guides to the parts textbooks skip: how people actually talk, how words are built, and the habits behind the language.')),
+      // Who wrote these guides, and that they are not yet checked: said first, not in a footnote.
+      h('p.sender', EN, state.insights.statusNote),
+      uiLang() === 'en' ? null : h('p.sender', {}, tr('These guides are in English for now.')),
     ),
-    dailyCard(meta),
-    uiLang() === 'en' ? null : h('section.notice', {}, icon('info', 18), h('span', {}, tr('These guides are in English for now.'))),
+    dailyCard(meta, course),
     h('section.card.stack', { 'aria-labelledby': 'reg-title' },
       h('h2.card-title', { id: 'reg-title' }, tr('Two ways to say it')),
-      reg(data.registers.formal), reg(data.registers.casual),
-      h('p.muted', EN, data.registers.note),
+      h('div.registers', {}, reg(data.registers.formal), reg(data.registers.casual)),
+      h('p.muted.note', EN, data.registers.note),
     ),
     h('section.card.stack', { 'aria-labelledby': 'fam-title' },
       h('h2.card-title', { id: 'fam-title' }, tr('One root, many words: “{meaning}”', { meaning: data.family.gloss })),
-      h('div', {}, h('span.root-chip.target', { lang: course.locale, dir: course.dir }, data.family.root, data.family.roman ? h('small', { style: { fontSize: '0.9rem', fontWeight: 600 } }, data.family.roman) : null)),
-      h('div.family', {},
-        data.family.words.map((w) => h('button.w', { type: 'button', onclick: () => speak(w.w, course.locale, { rate: store.get().settings.rate }), 'aria-label': tr('{word}, {meaning}. Play', { word: w.w, meaning: w.m }) },
-          h('b', { lang: course.locale, dir: course.dir }, w.w), w.r ? h('span.tiny.faint', {}, w.r) : null, h('span.small.muted', EN, w.m)))),
-      h('p.muted', EN, data.family.note),
+      h('p.root.target', { lang: course.locale, dir: course.dir }, data.family.root, data.family.roman ? h('small', {}, data.family.roman) : null),
+      h('ul.family', {},
+        data.family.words.map((w) => h('li', {}, h('button.w', { type: 'button', onclick: () => play(w.w), 'aria-label': tr('{word}, {meaning}. Play', { word: w.w, meaning: w.m }) },
+          h('span.word', {}, h('b', { lang: course.locale, dir: course.dir }, w.w), w.r ? h('span.tiny.faint', {}, w.r) : null),
+          h('span.small.muted.grow', EN, w.m),
+          h('span.play', { 'aria-hidden': 'true' }, icon('sound', 18)))))),
+      h('p.muted.note', EN, data.family.note),
     ),
     h('section.card.stack', { 'aria-labelledby': 'cul-title' },
       h('h2.card-title', { id: 'cul-title' }, tr('Good to know')),
-      h('ul.stack-sm', { ...EN, style: { margin: 0, paddingInlineStart: '20px' } }, data.culture.map((c) => h('li', {}, c))),
+      h('ol.notes', EN, data.culture.map((c) => h('li', {}, c))),
     ),
-    h('section.notice', {}, icon('info', 18), h('span', EN, state.insights.statusNote)),
   );
 }
 
-/** One everyday sentence a day, in every language a volunteer translated it into. */
-function dailyCard(meta) {
+/** One everyday sentence a day, in every language a volunteer translated it into: a postcard. */
+function dailyCard(meta, course) {
   if (!state.daily) {
     loadDaily().then(() => route() === 'explore' && !document.querySelector('.session') && render()).catch(() => {});
     return null;
@@ -824,24 +829,25 @@ function dailyCard(meta) {
   const mCode = s.native;
   const meaning = phrase[mCode];
   // Seeded by the day, so a redraw keeps the same order.
-  const quiz = phraseQuiz(phrase, s.lang, rng(Number(dayKey().replaceAll('-', ''))), [s.native]);
-  const textOf = (code) => h('span', { lang: langMeta(code).locale, dir: langMeta(code).dir, class: 'target' }, phrase[code]);
+  const rand = rng(Number(dayKey().replaceAll('-', '')));
+  const scriptOf = (c) => langMeta(c)?.script;
+  const textOf = (code, p = phrase) => h('span', { lang: langMeta(code).locale, dir: langMeta(code).dir, class: 'target' }, p[code]);
+  // Guesses share the course's script. Where too few languages do (Thai, Arabic, Hindi...),
+  // "which one is Thai?" is answered by the script alone, so the learner instead finds
+  // today's meaning among four sentences in their course language.
+  const byMeaning = sameScript(phrase, s.lang, scriptOf, [s.native]) < 3;
+  const pool = state.daily.filter((p) => p[s.lang] && p[s.native]);
+  const mq = byMeaning ? meaningQuiz(pool, phrase, s.lang, rand) : null;
+  const choices = mq ? mq.map((p) => ({ right: p === phrase, text: textOf(s.lang, p) }))
+    : (phraseQuiz(phrase, s.lang, rand, [s.native], scriptOf) ?? []).map((code) => ({ right: code === s.lang, text: textOf(code) }));
   const all = h('ul.daily-list');
   const showAll = () => all.replaceChildren(...langs.map((code) => {
     const m = langMeta(code);
-    return h('li', {}, flag(m), h('div.grow', {}, h('b', {}, m.nativeName), textOf(code)), speakerBtn(phrase[code], m.locale, { small: true, soft: true }));
+    return h(`li${code === s.lang ? '.mine' : ''}`, {}, flag(m), h('div.grow', {}, h('b', {}, m.nativeName), textOf(code)), speakerBtn(phrase[code], m.locale, { small: true, soft: true }));
   }));
-  const note = h('p.guess-note', { 'aria-live': 'polite' });
-  const buttons = quiz.map((code, i) => h('button.option', { type: 'button', onclick: () => {
-    buttons.forEach((b, j) => {
-      b.disabled = true;
-      if (quiz[j] === s.lang) b.classList.add('right');
-      else if (j === i) b.classList.add('wrong');
-    });
-    note.textContent = code === s.lang ? tr('Good guess!') : tr('Now you know.');
-    showAll();
-  } }, h('span.key', { 'aria-hidden': 'true' }, String(i + 1)), h('span.grow', {}, textOf(code))));
-  const copy = h('button.btn.ghost', { type: 'button', onclick: async () => {
+  // After a guess the buttons are disabled, so focus moves to the result instead of being lost.
+  const note = h('p.guess-note', { 'aria-live': 'polite', tabindex: '-1' });
+  const copy = h('button.link-btn', { type: 'button', hidden: true, onclick: async () => {
     const text = [meaning, ...langs.map((c) => `${langMeta(c).nativeName}: ${phrase[c]}`), 'Spark Lingo'].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -850,13 +856,25 @@ function dailyCard(meta) {
       toast(tr('Could not copy on this device.'));
     }
   } }, tr('Copy all'));
-  return h('section.card.stack.daily', { 'aria-labelledby': 'daily-title' },
-    h('h2.card-title', { id: 'daily-title' }, tr('Phrase of the day')),
+  const buttons = choices.map((c, i) => h('button.option', { type: 'button', onclick: () => {
+    buttons.forEach((b, j) => {
+      b.disabled = true;
+      if (choices[j].right) b.classList.add('right');
+      else if (j === i) b.classList.add('wrong');
+    });
+    note.textContent = c.right ? tr('Good guess!') : tr('Now you know.');
+    showAll();
+    copy.hidden = false;
+    note.focus({ preventScroll: true });
+  } }, h('span.key', { 'aria-hidden': 'true' }, String(i + 1)), h('span.grow', {}, c.text)));
+  return h('section.daily.postcard', { 'aria-labelledby': 'daily-title' },
+    h('h2.sender', { id: 'daily-title' }, tr('Phrase of the day')),
+    h('span.stamp', { 'aria-hidden': 'true' }, meta.code.toUpperCase()),
     h('p.daily-meaning', { lang: langMeta(mCode)?.locale ?? 'en', dir: langMeta(mCode)?.dir ?? 'ltr' }, meaning),
-    h('p.small.muted', { style: { margin: 0 } }, trn(langs.length, 'The same sentence in {n} language, each translated by a volunteer at Tatoeba.', 'The same sentence in {n} languages, each translated by a volunteer at Tatoeba.')),
-    h('h3.daily-q', {}, tr('Which one is {language}?', { language: langName(meta) })),
+    h('p.sender', {}, trn(langs.length, 'The same sentence in {n} language, each translated by a volunteer at Tatoeba.', 'The same sentence in {n} languages, each translated by a volunteer at Tatoeba.')),
+    h('h3.daily-q', {}, mq ? tr('Which one says this in {language}?', { language: langName(meta) }) : tr('Which one is {language}?', { language: langName(meta) })),
     h('div.options', { role: 'group', 'aria-label': tr('Guesses') }, buttons),
-    note, all, h('div.row.wrap', {}, copy));
+    note, all, copy);
 }
 
 // ---------- Profile & settings ----------

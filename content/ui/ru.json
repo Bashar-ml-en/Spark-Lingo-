@@ -517,6 +517,7 @@
     "Copy all": "Копировать всё",
     "Phrase of the day": "Фраза дня",
     "Which one is {language}?": "Где {language}?",
+    "Which one says this in {language}?": "{language}: какая фраза значит это?",
     "Guesses": "Догадки",
     "Weekly target": "Цель на неделю",
     "Days a week you aim to learn. Days off within it are rest days.": "Сколько дней в неделю ты хочешь заниматься. Свободные дни в пределах цели — дни отдыха.",

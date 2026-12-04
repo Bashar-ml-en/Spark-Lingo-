@@ -123,12 +123,48 @@ export function dailyPhrase(phrases, now = Date.now()) {
   return phrases[order[day % order.length]];
 }
 
-/** Which language is which: the learner's target and three others from the phrase. */
-export function phraseQuiz(phrase, target, rand = Math.random, skip = []) {
+/**
+ * Which language is which: the learner's target and three others from the phrase.
+ * Guesses in the target's own script come first, then other non-Latin scripts for
+ * a non-Latin target, so the answer is not simply the one line in a different script.
+ */
+export function phraseQuiz(phrase, target, rand = Math.random, skip = [], scriptOf = () => null) {
   if (!phrase?.[target]) return null;
+  const own = scriptOf(target);
+  const tier = (c) => {
+    const sc = scriptOf(c);
+    if (own && sc === own) return 0;
+    if (own && own !== 'latin' && sc && sc !== 'latin') return 1;
+    return 2;
+  };
   // The learner's own language would give the answer away.
-  const others = shuffle(Object.keys(phrase).filter((c) => c !== target && !skip.includes(c)), rand).slice(0, 3);
+  const pool = shuffle(Object.keys(phrase).filter((c) => c !== target && !skip.includes(c)), rand);
+  const others = pool.map((c, i) => [tier(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 3).map((x) => x[2]);
   return shuffle([target, ...others], rand);
+}
+
+/** How many other languages in the phrase share the target's script (the learner's own language left out). */
+export function sameScript(phrase, target, scriptOf, skip = []) {
+  const own = scriptOf(target);
+  return Object.keys(phrase).filter((c) => c !== target && !skip.includes(c) && own && scriptOf(c) === own).length;
+}
+
+/**
+ * For a course with its own script, "which one is Thai?" is answered by the script alone.
+ * Instead: today's sentence and three other days' sentences, all in the target language;
+ * the learner finds the one that means today's phrase. Returns phrases, today's among them.
+ */
+export function meaningQuiz(phrases, today, target, rand = Math.random) {
+  if (!today?.[target]) return null;
+  const seen = new Set([today[target]]);
+  const others = [];
+  for (const p of shuffle(phrases.filter((p) => p !== today && p[target]), rand)) {
+    if (seen.has(p[target])) continue;
+    seen.add(p[target]);
+    others.push(p);
+    if (others.length === 3) break;
+  }
+  return others.length ? shuffle([today, ...others], rand) : null;
 }
 
 // ---------- Session shape ----------

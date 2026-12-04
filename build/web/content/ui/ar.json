@@ -537,6 +537,7 @@
     "Copy all": "نسخ الكل",
     "Phrase of the day": "عبارة اليوم",
     "Which one is {language}?": "أيّ الجمل لغتها {language}؟",
+    "Which one says this in {language}?": "أيّ هذه الجمل تعني ذلك في اللغة {language}؟",
     "Guesses": "التخمينات",
     "Weekly target": "الهدف الأسبوعي",
     "Days a week you aim to learn. Days off within it are rest days.": "عدد أيام الأسبوع التي تنوي التعلّم فيها. أيام الإجازة ضمن هذا الهدف هي أيام راحة.",

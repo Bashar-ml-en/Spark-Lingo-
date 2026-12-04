@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   FLIGHT, weekView, flightsOf, landingOpen, landingSession, landingPassed, LANDING_SIZE, OUTFITS, outfitFor, cleanCosmetics,
-  markGuess, dailyPhrase, phraseQuiz, sitting, sittingEnd, breakDue, BREAK_AFTER, SITTING_GAP, dueByTomorrow, duelCards, duelScore, DUEL_SIZE, funnySet,
+  markGuess, dailyPhrase, phraseQuiz, sameScript, meaningQuiz, sitting, sittingEnd, breakDue, BREAK_AFTER, SITTING_GAP, dueByTomorrow, duelCards, duelScore, DUEL_SIZE, funnySet,
 } from '../app/fun.js';
 import { FLIGHT as STAIRS_FLIGHT } from '../app/stairs.js';
 import { validate, streak, dayKey } from '../app/store.js';
@@ -108,6 +108,38 @@ test('the daily phrase is the same all day and changes the next', () => {
   const q = phraseQuiz({ es: 'a', fr: 'b', de: 'c', it: 'd', en: 'e', pt: 'f' }, 'es', () => 0.5, ['en']);
   assert.equal(q.length, 4);
   assert.ok(q.includes('es') && !q.includes('en'));
+});
+
+test('phrase guesses are not given away by the script', () => {
+  const script = { es: 'latin', fr: 'latin', it: 'latin', pt: 'latin', de: 'latin', en: 'latin', ru: 'cyrillic', th: 'thai', ja: 'cjk', zh: 'cjk', ar: 'arabic', hi: 'devanagari' };
+  const phrase = Object.fromEntries(Object.keys(script).map((c) => [c, c]));
+  for (let seed = 1; seed < 20; seed++) {
+    let x = seed;
+    const rand = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+    // A Latin course: every guess is Latin too.
+    const es = phraseQuiz(phrase, 'es', rand, ['en'], (c) => script[c]);
+    assert.deepEqual(es.map((c) => script[c]), ['latin', 'latin', 'latin', 'latin']);
+    // Japanese: Chinese shares the script and comes first; the rest are other non-Latin scripts.
+    const ja = phraseQuiz(phrase, 'ja', rand, ['en'], (c) => script[c]);
+    assert.ok(ja.includes('zh'));
+    assert.ok(ja.every((c) => script[c] !== 'latin'));
+  }
+  // Thai has no other language in its script: the meaning guess is used instead.
+  assert.equal(sameScript(phrase, 'th', (c) => script[c], ['en']), 0);
+  assert.equal(sameScript(phrase, 'es', (c) => script[c], ['en']), 4);
+  const days = Array.from({ length: 8 }, (_, i) => ({ en: `e${i}`, th: i === 5 ? 't1' : `t${i}` }));
+  for (let seed = 1; seed < 20; seed++) {
+    let x = seed;
+    const rand = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+    const q = meaningQuiz(days, days[1], 'th', rand);
+    assert.equal(q.length, 4);
+    assert.ok(q.includes(days[1]));
+    // Four different Thai sentences: a repeat of today's text is never offered.
+    assert.equal(new Set(q.map((p) => p.th)).size, 4);
+  }
+  assert.equal(meaningQuiz([days[0]], days[0], 'th'), null);
+  // Without script information it still works as before.
+  assert.equal(phraseQuiz(phrase, 'th', () => 0.3, ['en']).length, 4);
 });
 
 test('daily phrases use only direct translations already in the courses', () => {
