@@ -487,6 +487,7 @@
     "Copy all": "すべてコピー",
     "Phrase of the day": "今日のフレーズ",
     "Which one is {language}?": "{language}はどれ？",
+    "Which one says this in {language}?": "{language}でこの意味になるのはどれ？",
     "Guesses": "推理",
     "Weekly target": "週の目標",
     "Days a week you aim to learn. Days off within it are rest days.": "1週間に学習したい日数です。その範囲内の休みは休養日になります。",

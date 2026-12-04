@@ -507,6 +507,7 @@
     "Copy all": "Tout copier",
     "Phrase of the day": "Phrase du jour",
     "Which one is {language}?": "Quelle phrase est en {language} ?",
+    "Which one says this in {language}?": "Quelle phrase dit cela en {language} ?",
     "Guesses": "Essais",
     "Weekly target": "Objectif de la semaine",
     "Days a week you aim to learn. Days off within it are rest days.": "Le nombre de jours par semaine où tu veux apprendre. Les jours sans dans cet objectif sont des jours de repos.",
