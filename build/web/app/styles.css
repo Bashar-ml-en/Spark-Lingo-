@@ -180,6 +180,9 @@ p { text-wrap: pretty; }
 .island.open { max-width: 320px; }
 .island.open .island-note { opacity: 1; max-width: 240px; transform: none; }
 
+/* The main area takes focus after a tab change so screen readers start there;
+   it is not a control, so it draws no focus frame (baseline F15). */
+main.view:focus { outline: none; }
 main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 28px); }
 
 .tabbar {
@@ -562,6 +565,16 @@ main.view { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 12p
 .skill:disabled { cursor: not-allowed; }
 .skill:disabled .skill-icon, .skill:disabled b { opacity: 0.5; }
 .skill-icon { color: var(--accent); display: grid; flex: none; }
+/* Practice: today's post on a flat letter sheet; cards are paper with hairlines. */
+.practice :is(.hero.post, .card) { border-radius: 0; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+.hero.post { display: grid; gap: var(--space-3); }
+.hero.post h1 { font-family: var(--display); font-size: clamp(1.75rem, 6vw, 2.25rem); font-weight: 700; letter-spacing: -0.025em; }
+.hero.post .lede { max-width: none; margin: 0; color: var(--ink-2); padding-bottom: var(--space-1); border-bottom: 1.5px solid var(--line); font-variant-numeric: tabular-nums; }
+.practice .skill { border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line); }
+.practice .skill-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); }
+.practice .skill b { overflow-wrap: anywhere; }
+.practice .records { max-width: none; }
+.practice .bar i { border-radius: 0; }
 .skill-row { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: baseline; padding: 8px 0; }
 .skill-row .tiny { grid-column: 2; }
 

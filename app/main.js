@@ -2,7 +2,7 @@ import { h, icon, tabIcon, flag, buzz, brandMark, unitIcon, announce, toast, mod
 import { accentFor, tint, SCRIPT_NAME } from './theme.js';
 import { animate, flipDelta, swap, prefersReducedMotion, writeScript, revealOnView, sweep, wave, tabTap, pop, celebrate, jump, DUR, EASE_OUT } from './motion.js';
 import { courseKey, parseKey, sentenceCourse, courseUrl, makeCourse, lettersFor } from './pairs.js';
-import { N, comma, deviceLang, isRtl, langName, setUi, tr, trn, trx, uiLang } from './i18n.js';
+import { N, deviceLang, isRtl, langName, setUi, tr, trn, trx, uiLang } from './i18n.js';
 import { climb, climberSpot, quickButtons, stairs } from './stairs.js';
 import { createStore, emptyProgress, streak, dayKey } from './store.js';
 import { indexCourse, mergeCustomCards, addCustomCard, nextLesson, dueIds, buildSession, SessionRunner, distractors, deckStats, buildTiles, shuffle, rng, reviewType, LATIN_TYPING, RESUME_KEY, resumePoint, resumable } from './session.js';
@@ -638,23 +638,31 @@ function reviewView() {
     d.setDate(d.getDate() + i);
     return { n, today: i === 0, label: d.toLocaleDateString(uiLang(), { weekday: 'short' }), date: d.getDate(), full: d.toLocaleDateString(uiLang(), { weekday: 'long', day: 'numeric', month: 'long' }) };
   });
-  return h('div.stack', {},
-    due
-      ? h('section.hero.stack', {},
-        h('h1', {}, trn(due, '{n} sentence is ready', '{n} sentences are ready')),
-        h('p.muted', {}, tr('These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.')),
-        h('button.btn.primary.big.block', { type: 'button', onclick: () => startReview() }, tr('Start review')))
-      : h('h1.sr-only', {}, tr('Practice')),
+  const course = state.courses.get(ck());
+  const seen = counts.learning + counts.young + counts.mature;
+  // The chart counts the whole of today; "due" counts only what is due now.
+  const later = Math.max(0, forecast[0] - due);
+  const nextDay = days.findIndex((d, i) => i > 0 && d.n);
+  const status = !seen ? tr('Reviews of sentences from your lessons will appear here when they are due.')
+    : [tr('Nothing is due right now.'), later ? tr('Later today: {n}', { n: later }) : nextDay > 0 ? tr('Next: {n} on {date}', { date: days[nextDay].full, n: days[nextDay].n }) : null].filter(Boolean).join(' ');
+  const skill = course.units.length ? suggestedSkill(progress, course) : null;
+  return h('div.stack.practice', {},
+    // Today's post: what is waiting, and the one button for it.
+    h('section.hero.post', { 'aria-labelledby': 'post-title' },
+      due
+        ? [h('h1', { id: 'post-title' }, trn(due, '{n} sentence is ready', '{n} sentences are ready')),
+          h('p.lede', {}, tr('These are the sentences you are most likely to forget right now. Reviewing them today locks them in for longer.')),
+          h('button.btn.primary.big.block', { type: 'button', onclick: () => startReview() }, tr('Start review'))]
+        : [h('h1', { id: 'post-title' }, tr('Practice')),
+          h('p.lede', {}, status),
+          skill ? h('button.btn.primary.big.block', { type: 'button', onclick: () => startSkill(skill) }, tr('Practise now: {skill}', { skill: tr(SKILL_LABEL[skill]) })) : null]),
     practiceCard(progress),
     duelCard(),
-    due ? null : h('p.small.muted', { style: { margin: 0 } }, counts.learning + counts.young + counts.mature ? tr('No reviews are due today.') : tr('Reviews of sentences from your lessons will appear here when they are due.')),
     h('section.card.stack', { 'aria-labelledby': 'mem-title' },
       h('h2.card-title', { id: 'mem-title' }, tr('Your memory')),
-      h('div.legend', {},
-        [['learning', tr('Learning')], ['young', tr('Young')], ['mature', tr('Mature')], ['new', tr('Not started')]].map(([k, label]) =>
-          h('div', {}, h('b', {}, String(k === 'new' ? Math.max(0, indexFor(ck()).cards.size - (counts.learning + counts.young + counts.mature)) : counts[k])), h('span.tiny.faint', {}, label))),
-      ),
-      h('p.tiny.faint', {}, tr('Young: remembered for under 3 weeks. Mature: stable for 3 weeks or more.')),
+      h('dl.records', {},
+        [['learning', tr('Learning')], ['young', tr('Under 3 weeks')], ['mature', tr('3 weeks or more')], ['new', tr('Not started')]].map(([k, label]) =>
+          h('div', {}, h('dt', {}, label), h('dd', {}, String(k === 'new' ? Math.max(0, indexFor(ck()).cards.size - seen) : counts[k]))))),
     ),
     h('section.card.stack', { 'aria-labelledby': 'fc-title' },
       h('h2.card-title', { id: 'fc-title' }, tr('Reviews in the next 7 days')),
@@ -664,8 +672,15 @@ function reviewView() {
           h('b', {}, String(d.n)), h('i', { style: { height: `${(d.n / max) * 80}px` } }), h('small', {}, d.label, h('br'), h('span.num', {}, String(d.date)))))),
     ),
     h('section.notice', {}, icon('info', 18),
-      h('span', {}, tr('Spark schedules reviews with FSRS, an open-source memory model. It aims for a 90% chance you still remember each sentence when it comes back. Every number here comes from your own answers on this device.'))),
+      h('span', {}, tr('Each sentence comes back just before you are likely to forget it, aiming for a 90% chance you still remember it. Every number here comes from your own answers on this device.'))),
   );
+}
+
+/** The skill to practise now: the one with the fewest first tries this device can run. Speaking asks for the microphone, so it is never picked for the learner. */
+function suggestedSkill(progress, course) {
+  const dev = deviceCaps(course);
+  const open = SKILLS.filter((k) => k !== 'speak' && !unavailable(k, dev));
+  return open.sort((a, b) => skillSummary(progress.skills?.[a]).n - skillSummary(progress.skills?.[b]).n)[0] ?? null;
 }
 
 const SKILL_ICON = { read: 'book', listen: 'sound', write: 'pencil', speak: 'mic' };
@@ -687,7 +702,7 @@ function practiceCard(progress) {
         const why = pairWhy ?? unavailable(k, dev);
         return h('button.lang.skill', { type: 'button', disabled: !!why, onclick: () => pickActivity(k) },
           h('span.skill-icon', {}, icon(SKILL_ICON[k], 24)),
-          h('span', {}, h('b', {}, tr(SKILL_LABEL[k])), h('small', {}, why ? tr(why) : activitiesFor(k, course.code).map((a) => tr(a.title)).join(comma()))));
+          h('span', {}, h('b', {}, tr(SKILL_LABEL[k])), why ? h('small', {}, tr(why)) : null));
       })),
     missed ? h('button.btn.ghost.block', { type: 'button', onclick: () => startSkill('mistakes') }, trn(missed, 'Try {n} missed sentence again', 'Try {n} missed sentences again')) : null,
     h('div.setting', {}, h('span.lbl', {}, tr('Session length')),
