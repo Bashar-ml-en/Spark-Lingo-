@@ -103,9 +103,24 @@
   - **Webhook:** the existing `revenuecat-webhook` stays.
   - **Honesty rule:** Pro unlocks only things that really exist.
 - **Policy updates:** privacy and terms (`legal/`, `scripts/build_legal.py`) are rewritten, and I draft the new Play Data-safety answers for you to enter.
+- **No ads at launch (your decision, 2026-12-06):**
+  - No AdMob and no consent SDK (UMP) are added in this step.
+  - Ads come later, once learners have settled into the app. See "Later: ads" below.
 
 ## Step 5: Web build, signing and release
-- **Web:** `flutter build web` is deployed to Vercel in place of the PWA. `vercel.json` is updated (output `build/web`), and the deploy happens only with your OK.
+- **Hosting (decided 2026-12-06): Cloudflare Workers static assets, not Vercel.**
+  - **Why:** Vercel Hobby allows only personal, non-commercial use, and a Pro tier makes the app commercial. On Cloudflare's free plan static requests are free and unlimited, and commercial use is allowed.
+  - **Domain:** the site moves together with a custom domain you own. That domain is also needed later for AdMob's `app-ads.txt`.
+  - **Keep it movable:** Cloudflare can end free services at its discretion, so the build stays portable (headers in `_headers`, no Cloudflare-only code).
+  - **Cutover:** first verify on `*.workers.dev`, then move the domain. Vercel stays until the cutover is verified. Every deploy and the DNS change happen only with your OK.
+- **Website (decided 2026-12-06): a static companion site plus the Flutter web app.**
+  - **Static site:** plain HTML pages that search engines can index:
+    - home;
+    - "how to say X in Y" phrase pages generated from the Tatoeba content, with attribution;
+    - course pages;
+    - privacy, accessibility, AI use and how it works.
+  - **Flutter web build:** the app only, served under its own path and linked from the static pages. Flutter's web FAQ says canvas output is not suited to search-indexed text pages.
+  - **No ads and no reminders on the web.**
 - **Release signing:**
   - You create an upload keystore. Its passwords and the file go into GitHub secrets, entered by you.
   - The release workflow signs the AAB for Play App Signing.
@@ -116,6 +131,16 @@
   4. Import the backup.
 
   The uninstall is needed because the debug signing key changes, and the old WebView storage does not carry over.
+
+## Later: ads (only after launch, with their own plan)
+- **When:** after real learners have used the app. The trigger is decided then from real retention data, not now.
+- **Rules from the research** (`reports/Spark Lingo world class plan.md`), kept for that plan:
+  - an interstitial only after a finished lesson, at most one per two lessons;
+  - no banners inside lessons, and no rewarded ads that unlock learning;
+  - consent (UMP) first, and non-personalised ads by default where the rules allow;
+  - a 13+ general audience (no Families opt-in while ads run);
+  - an ad-free purchase, and an ad-free mode for schools and NGOs.
+- **Same commit as the ads:** update the Play Data safety form, the legal pages, the honesty test and the README.
 
 ## Step 6: Remove the web/Capacitor app (only after Flutter parity, with your explicit confirmation)
 - **To delete:**
