@@ -443,8 +443,13 @@ class SessionRunner {
         'xp': xp,
       };
 
-  /// A runner for [session] at the point [snap] was taken.
+  /// A runner for [session] at the point [snap] was taken. Lessons, reviews and
+  /// practice only: word and letter sessions save through their own runners
+  /// (words.dart, letters.dart), and the web app never resumes them either.
   factory SessionRunner.restore(Session session, Map<String, Object?> snap) {
+    if (session.mode == 'words' || session.mode == 'letters') {
+      throw ArgumentError.value(session.mode, 'session.mode', 'word and letter sessions are not resumed');
+    }
     final run = SessionRunner(session)
       ..queue = [for (final i in (snap['queue']! as List)) SessionItem.fromJson((i as Map).cast())]
       ..pos = (snap['pos']! as num).toInt()
