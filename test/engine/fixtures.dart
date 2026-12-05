@@ -28,3 +28,31 @@ bool sameJson(Object? a, Object? b) {
   }
   return a == b;
 }
+
+/// Like [sameJson], but doubles may differ in the last digits (V8 and Dart
+/// compute pow and exp to within one binary digit); whole numbers stay exact.
+bool nearJson(Object? a, Object? b) {
+  if (a is num && b is num) {
+    if (a == b) return true;
+    if (a is int && b is int) return false;
+    return (a - b).abs() <= (b.abs() > a.abs() ? b.abs() : a.abs()) * 1e-12;
+  }
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final k in a.keys) {
+      if (!b.containsKey(k) || !nearJson(a[k], b[k])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!nearJson(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+/// The value as the web app would serialise it: JSON, without null-valued gaps.
+Object? asJson(Object? v) => jsonDecode(jsonEncode(v));

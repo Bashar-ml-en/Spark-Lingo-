@@ -30,10 +30,14 @@ bool sparkyAllowed(String path) =>
     path == 'lib/app/router.dart' ||
     path == 'lib/features/shell/tab_shell.dart';
 
-/// The saved settings keep the web app's `sparkyVoice` key so backups
-/// round-trip; only that key is exempt, not the rest of the file.
-String withoutSaveKeys(String path, String src) =>
-    path == 'lib/engine/store.dart' ? src.replaceAll("'sparkyVoice'", '') : src;
+/// Saves keep the web app's own values so backups round-trip: the
+/// `sparkyVoice` setting, and `'sparky'` as the source and unit of a saved
+/// sentence. Only those exact values are exempt, not the rest of the file.
+String withoutSaveKeys(String path, String src) => switch (path) {
+      'lib/engine/store.dart' => src.replaceAll("'sparkyVoice'", ''),
+      'lib/engine/session.dart' => src.replaceAll("'sparky'", ''),
+      _ => src,
+    };
 
 void main() {
   final files = shipped();
