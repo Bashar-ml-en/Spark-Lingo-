@@ -30,6 +30,11 @@ bool sparkyAllowed(String path) =>
     path == 'lib/app/router.dart' ||
     path == 'lib/features/shell/tab_shell.dart';
 
+/// The saved settings keep the web app's `sparkyVoice` key so backups
+/// round-trip; only that key is exempt, not the rest of the file.
+String withoutSaveKeys(String path, String src) =>
+    path == 'lib/engine/store.dart' ? src.replaceAll("'sparkyVoice'", '') : src;
+
 void main() {
   final files = shipped();
 
@@ -87,7 +92,7 @@ void main() {
     final problems = <String>[];
     for (final f in files) {
       final path = rel(f);
-      final src = f.readAsStringSync();
+      final src = withoutSaveKeys(path, f.readAsStringSync());
       for (final (re, allowed) in banned) {
         if (re.hasMatch(src) && !allowed(path)) problems.add('$path: ${re.pattern}');
       }
