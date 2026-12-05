@@ -3,17 +3,18 @@
 
 import { h, icon, meaningText } from './ui.js';
 import { shuffle } from './session.js';
-import { tokenize, gradeTyped, normalize } from './text.js';
+import { tokenize } from './text.js';
 import { swapWord, splitHalf } from './practice.js';
 import { recorderBox } from './exercises.js';
 import { langName, tr, trx } from './i18n.js';
+import { roundResult, orderScore, otherSentence, finishItGrade, fixItGrade } from './rules.js';
 
 const big = (label, onclick, extra = {}) => h('button.btn.primary.big.block', { type: 'button', onclick, ...extra }, label);
 const sentence = (ctx, t, cls = 'text') => ctx.targetText(t, ctx.course, cls);
 
 /** End a round of several sentences: show the score in words and continue. */
 function endRound(ctx, ok, n, text) {
-  ctx.setFoot(ok === n ? 'good' : '', h('p.small', { role: 'status', style: { margin: 0 } }, text ?? tr('Right first time: {ok} of {n}.', { ok, n })), big(tr('Continue'), () => ctx.advance(ok === n ? 'correct' : ok * 2 >= n ? 'almost' : 'wrong', false, { n, ok })));
+  ctx.setFoot(ok === n ? 'good' : '', h('p.small', { role: 'status', style: { margin: 0 } }, text ?? tr('Right first time: {ok} of {n}.', { ok, n })), big(tr('Continue'), () => ctx.advance(roundResult(ok, n), false, { n, ok })));
   ctx.foot().querySelector('button').focus({ preventScroll: true });
 }
 
@@ -124,7 +125,7 @@ export function order(ctx, item) {
     if (picked.length === cards.length) finish();
   } }, h('span.grow.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t)));
   function finish() {
-    const ok = picked.filter((c, i) => c === cards[i]).length;
+    const ok = orderScore(picked, cards);
     ctx.put(h('div.stack-sm', {}, h('b', {}, tr('The order was:')), cards.map((c, i) => h('div.small', {}, `${i + 1}. `, h('span.target', { lang: ctx.course.locale, dir: ctx.course.dir }, c.t), ' ', meaningText('span.muted', c.g)))));
     endRound(ctx, ok, cards.length, tr('In the right place: {ok} of {n}.', { ok, n: cards.length }));
   }
@@ -140,7 +141,7 @@ export function order(ctx, item) {
 /** Hear a sentence; does this meaning fit it? */
 export function trueFalse(ctx, item, card) {
   const same = Math.random() < 0.5;
-  const other = same ? null : shuffle(ctx.pool.filter((c) => normalize(c.g, ctx.course.native) !== normalize(card.g, ctx.course.native) && normalize(c.t, ctx.course.code) !== normalize(card.t, ctx.course.code)))[0];
+  const other = same ? null : otherSentence(ctx.pool, card, ctx.course.native, ctx.course.code);
   const answer = (say, el) => {
     if (done) return;
     done = true;
@@ -165,10 +166,7 @@ export function finishIt(ctx, item, card) {
     kind: tr('Finish it'), instruction: tr('Write the rest'), specialKeys: ctx.specialKeys,
     prompt: h('div.prompt', {}, h('div.grow.stack-sm', {}, h('div.target.text', { lang: ctx.course.locale, dir: ctx.course.dir }, `${half.start} …`), meaningText('div.small.muted', card.g))),
     // Accept only the rest, or the whole sentence.
-    grade: (v) => {
-      const rest = gradeTyped(v, half.rest, ctx.course.code);
-      return rest !== 'wrong' ? rest : gradeTyped(v, card.t, ctx.course.code);
-    },
+    grade: (v) => finishItGrade(v, half.rest, card.t, ctx.course.code),
   });
 }
 
@@ -180,7 +178,7 @@ export function fixIt(ctx, item, card) {
     kind: tr('Fix it'), instruction: tr('One word is wrong. Correct the sentence.'), specialKeys: ctx.specialKeys, value: s.text,
     prompt: h('div.prompt', {}, meaningText('div.gloss', card.g)),
     // Leaving it unchanged can never pass as a typo.
-    grade: (v) => (normalize(v, ctx.course.code) === normalize(s.text, ctx.course.code) ? 'wrong' : gradeTyped(v, card.t, ctx.course.code)),
+    grade: (v) => fixItGrade(v, s.text, card.t, ctx.course.code),
   });
 }
 

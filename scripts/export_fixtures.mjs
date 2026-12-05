@@ -20,6 +20,9 @@ import * as pairs from '../app/pairs.js';
 import * as session from '../app/session.js';
 import * as practice from '../app/practice.js';
 import { visibleSteps } from '../app/stairs.js';
+import * as fun from '../app/fun.js';
+import * as keyboard from '../app/keyboard.js';
+import * as rules from '../app/rules.js';
 
 if (new Date(0).getTimezoneOffset() !== 0) {
   console.error('Run with TZ=UTC so day keys match the Dart tests.');
@@ -444,4 +447,238 @@ function sentences() {
   Date.now = realNow;
   write('lessons.json', { lessons, helpers, rngs, shuffles, ids, custom, steps, skills: skillsIn, summaries, resume, point });
   write('practice.json', { practices });
+}
+
+// ---------- Fun, keyboard and exercise rules ----------
+// Each case calls the web app's own functions (fun.js, keyboard.js, rules.js).
+{
+  const catalog = JSON.parse(readFileSync(join(root, 'content/catalog.json'), 'utf8'));
+  const scriptOf = (c) => catalog.languages.find((l) => l.code === c)?.script;
+  const scripts = Object.fromEntries(catalog.languages.map((l) => [l.code, l.script]));
+  const daily = JSON.parse(readFileSync(join(root, 'content/daily.json'), 'utf8')).phrases;
+  const funnyData = JSON.parse(readFileSync(join(root, 'content/funny.json'), 'utf8'));
+  const courseFile = (c) => JSON.parse(readFileSync(join(root, `content/${c}.json`), 'utf8'));
+  const sentencesOf = (file) => file.units.flatMap((u) => u.lessons.flatMap((l) => l.cards.map((c) => c.t)));
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+
+  // The week: every weekday as "now", every target and first day, odd stored values too.
+  const pickA = rng(11);
+  const activity = {};
+  for (let d = -20; d < 20; d++) {
+    const x = pickA();
+    activity[store.dayKey(T0 + d * DAY)] = x < 0.45 ? 0 : Math.round(x * 40);
+  }
+  // Damaged saves: numbers as text, flags and gaps, as JavaScript's `> 0` reads them.
+  [String(5), ' 2 ', 'x', '', true, false, null].forEach((v, i) => (activity[store.dayKey(T0 + (i * 3 - 9) * DAY)] = v));
+  const weeks = [];
+  for (let d = -9; d < 9; d++) {
+    for (const target of [3, 5, 7]) {
+      for (const firstDay of [1, 6, 7]) {
+        const now = T0 + d * DAY + (d % 3) * 5 * 3600_000;
+        weeks.push({ now, target, firstDay, out: fun.weekView(activity, target, now, firstDay) });
+      }
+    }
+  }
+  weeks.push({ now: T0, target: 5, firstDay: 1, empty: true, out: fun.weekView(undefined, 5, T0, 1) });
+
+  // Landings over three courses: a seeded learner has finished some lessons.
+  const landings = [];
+  const duels = [];
+  const dues = [];
+  const others = [];
+  for (const code of ['es', 'ja', 'ar']) {
+    const file = courseFile(code);
+    const index = session.indexCourse({ code, units: file.units });
+    const pick = rng(code.charCodeAt(0) * 7 + code.charCodeAt(1));
+    const progress = { cards: {}, lessonsDone: [] };
+    const units = [...new Set(index.lessons.map((l) => l.unitId))].slice(0, 3);
+    for (const l of index.lessons.filter((x) => units.includes(x.unitId))) {
+      const x = pick();
+      if (x < 0.25) continue;
+      if (x > 0.4) progress.lessonsDone.push(l.id);
+      for (const id of l.cards) {
+        const y = pick();
+        progress.cards[id] = y < 0.2 ? { state: 'new', due: T0 } : { state: 'review', due: T0 + Math.round((y - 0.5) * 6 * DAY) };
+      }
+    }
+    for (const unitId of units) {
+      const flights = fun.flightsOf(index.lessons.filter((l) => l.unitId === unitId));
+      flights.forEach((flight, f) => {
+        const key = fun.landingKey(unitId, f);
+        for (const typing of [false, true]) {
+          const seed = landings.length + 3;
+          landings.push({
+            code, unitId, f, key, typing, seed,
+            flight: flight.map((l) => l.id),
+            open: fun.landingOpen(flight, progress.lessonsDone),
+            session: plain(fun.landingSession({ course: { code }, flight, progress, key, caps: { tts: true, typing }, rand: rng(seed) })),
+          });
+        }
+      });
+    }
+    for (let k = 0; k < 4; k++) dues.push({ code, now: T0 + k * 17 * 3600_000, out: fun.dueByTomorrow(progress, T0 + k * 17 * 3600_000) });
+    for (const seed of [1, 2, 3]) duels.push({ code, seed, few: false, out: fun.duelCards(index, progress, rng(seed)) });
+    const few = { cards: Object.fromEntries(Object.entries(progress.cards).slice(0, 4)), lessonsDone: [] };
+    duels.push({ code, seed: 9, few: true, out: fun.duelCards(index, few, rng(9)) });
+
+    // True or false: the other sentence, from pools of different sizes.
+    const pool = [...index.cards.values()].slice(0, 30);
+    for (let i = 0; i < 12; i++) {
+      const card = pool[(i * 7) % pool.length];
+      const size = [1, 2, 5, 30][i % 4];
+      const seed = 100 + i;
+      const got = rules.otherSentence(pool.slice(0, size), card, 'en', code, rng(seed));
+      others.push({ code, card: card.id, size, seed, out: got ? got.id : null });
+    }
+    landings.push({ progressOf: code, progress });
+  }
+  const passed = [];
+  for (let total = 0; total <= 8; total++) for (let missed = 0; missed <= total; missed++) passed.push({ total, missed, out: fun.landingPassed(total, missed) });
+
+  // Outfits and the wardrobe.
+  const outfits = [];
+  for (let n = 0; n <= fun.OUTFITS.length; n++) {
+    for (const key of ['u1#0', 'u2#3', 'unit-ö#1', '😀#2', '']) outfits.push({ owned: fun.OUTFITS.slice(0, n), key, out: fun.outfitFor(fun.OUTFITS.slice(0, n), key) });
+  }
+  const cosmetics = [null, undefined, {}, { owned: 'crown' }, { owned: ['crown', 'crown', 'nope', 3, 'star'], worn: 'star' }, { owned: ['cap'], worn: 'crown' }, { owned: [], worn: null }]
+    .map((c) => ({ input: c ?? null, out: fun.cleanCosmetics(c) }));
+
+  // Guess first: one lesson in each flight.
+  const lessonPlan = { mode: 'lesson', lessonId: 'l1', code: 'es', items: [{ type: 'meaning', id: 'a' }, { type: 'intro', id: 'b' }, { type: 'intro', id: 'c' }], newIds: ['b', 'c'], reviewIds: [], caps: { tts: true, typing: true }, seed: 4 };
+  const guesses = [0, 1, 2, 3, 7, 12, 13].map((i) => {
+    const out = fun.markGuess(plain(lessonPlan), i);
+    // The runner keeps the mark on its own copy of each step.
+    return { index: i, session: lessonPlan, out, runner: plain(new session.SessionRunner(out).snapshot()) };
+  });
+  guesses.push({ index: 2, session: { ...lessonPlan, items: [{ type: 'meaning', id: 'a' }] }, out: fun.markGuess(plain({ ...lessonPlan, items: [{ type: 'meaning', id: 'a' }] }), 2) });
+
+  // The daily phrase over two months, and its two quizzes.
+  const days = [];
+  for (let d = 0; d < 60; d++) {
+    const now = T0 + d * DAY + (d % 5) * 4 * 3600_000;
+    const p = fun.dailyPhrase(daily, now);
+    days.push({ now, out: daily.indexOf(p) });
+  }
+  for (const n of [1, 3, 7]) days.push({ now: T0, first: n, out: fun.dailyPhrase(daily.slice(0, n), T0) === null ? -1 : daily.indexOf(fun.dailyPhrase(daily.slice(0, n), T0)) });
+  const quizzes = [];
+  const meanings = [];
+  const codes = catalog.languages.map((l) => l.code);
+  codes.forEach((target, i) => {
+    const phrase = daily[(i * 5) % daily.length];
+    for (const withScripts of [false, true]) {
+      const skip = i % 2 ? ['en'] : [];
+      const seed = 200 + i * 2 + (withScripts ? 1 : 0);
+      quizzes.push({
+        phrase: daily.indexOf(phrase), target, skip, withScripts, seed,
+        out: fun.phraseQuiz(phrase, target, rng(seed), skip, withScripts ? scriptOf : undefined),
+        same: fun.sameScript(phrase, target, scriptOf, skip),
+      });
+    }
+    const seed = 300 + i;
+    const got = fun.meaningQuiz(daily, phrase, target, rng(seed));
+    meanings.push({ today: daily.indexOf(phrase), target, seed, out: got && got.map((p) => daily.indexOf(p)) });
+  });
+  quizzes.push({ phrase: -1, target: 'es', skip: [], withScripts: false, seed: 1, out: fun.phraseQuiz(null, 'es', rng(1)) });
+  // Two days with the same sentence in the target language are offered once.
+  const twin = [{ es: 'Hola.' }, { es: 'Hola.' }, { es: 'Adiós.' }];
+  meanings.push({ custom: twin, today: 0, target: 'es', seed: 5, out: fun.meaningQuiz(twin, twin[0], 'es', rng(5))?.map((p) => twin.indexOf(p)) ?? null });
+
+  // Sittings and the break note, through a day of sessions.
+  const sittings = [];
+  let s = null;
+  let now = T0;
+  const pickS = rng(77);
+  for (let i = 0; i < 40; i++) {
+    const before = s;
+    now += Math.round(pickS() * 14 * MIN);
+    const started = fun.sitting(before, now);
+    const due = fun.breakDue(started, now);
+    const told = due > 0 && pickS() < 0.5;
+    const end = now + Math.round(pickS() * 8 * MIN);
+    const ended = fun.sittingEnd(told ? { ...started, told: true } : started, end);
+    sittings.push({ before, now, started, due, told, end, ended });
+    s = ended;
+  }
+  for (const odd of [null, {}, { start: 'x', last: 'y' }, { start: T0, last: T0, told: 1 }, { start: T0, last: null }, { start: null, last: T0 }, { start: String(T0), last: ` ${T0 + 25 * MIN} ` }, { start: T0, last: '' }, { start: T0, last: true }, 0, '']) {
+    const started = fun.sitting(odd, T0 + 30 * MIN);
+    sittings.push({ before: odd, now: T0 + 30 * MIN, started, due: fun.breakDue(started, T0 + 30 * MIN), told: false, end: T0, ended: fun.sittingEnd(started, T0), oddDue: fun.breakDue(odd, T0 + 30 * MIN), oddEnded: fun.sittingEnd(odd, T0) });
+  }
+
+  const scores = [];
+  const pickD = rng(5);
+  for (let n = 0; n < 12; n++) {
+    const rounds = Array.from({ length: n }, () => [pickD() < 0.6, pickD() < 0.5]);
+    scores.push({ rounds, out: fun.duelScore(rounds) });
+  }
+  const funny = ['es', 'ja', 'ko', 'xx'].map((code) => ({ code, out: [...fun.funnySet(funnyData, code)] }));
+  funny.push({ code: 'es', none: true, out: [...fun.funnySet(null, 'es')] });
+
+  write('fun.json', { activity, weeks, landings, passed, outfits, cosmetics, guesses, days, quizzes, meanings, scripts, sittings, dues, duels, scores, funny });
+
+  // Keyboard: Korean typed jamo by jamo, then erased, and every course's keys.
+  const jamo = [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖ'];
+  const typing = [];
+  const pickK = rng(3);
+  for (let n = 0; n < 60; n++) {
+    let t = ['', 'a', '😀', '한', '닭', '와'][n % 6];
+    const start = t;
+    const keys = Array.from({ length: 2 + (n % 11) }, () => jamo[Math.floor(pickK() * jamo.length)]);
+    const after = keys.map((k) => (t = keyboard.press(t, k, 'ko')));
+    const erased = [];
+    while (t) erased.push((t = keyboard.backspace(t)));
+    typing.push({ start, keys, after, erased });
+  }
+  const pairs2 = ['ㅗㅏ', 'ㅗㅐ', 'ㅗㅣ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅡㅣ', 'ㄱㅅ', 'ㄴㅈ', 'ㄴㅎ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅂㅅ'];
+  for (const p of pairs2) {
+    for (const head of ['ㄱ', '가', '고', '구', '그', '갈', '갑', '간']) {
+      let t = head;
+      const keys = [...p, 'ㅏ'];
+      const after = keys.map((k) => (t = keyboard.press(t, k, 'ko')));
+      const erased = [];
+      while (t) erased.push((t = keyboard.backspace(t)));
+      typing.push({ start: head, keys, after, erased });
+    }
+  }
+  const other = [['abc', 'd', 'es'], ['สวัส', 'ดี', 'th'], ['', 'ب', 'ar']].map(([t, k, code]) => ({ t, k, code, out: keyboard.press(t, k, code), back: keyboard.backspace(t + k) }));
+  const keys = [];
+  for (const code of ['ar', 'ru', 'hi', 'th', 'ko', 'es', 'ja', 'zh', 'xx']) {
+    let list = [];
+    try { list = sentencesOf(courseFile(code)); } catch { list = ['abc']; }
+    const got = keyboard.keysFor(code, list);
+    keys.push({ code, out: got, labels: got && got.map(keyboard.keyLabel) });
+  }
+  write('keyboard.json', { typing, other, keys });
+
+  // Exercise rules.
+  const rounds = [];
+  for (let n = 0; n <= 6; n++) for (let ok = 0; ok <= n; ok++) rounds.push({ ok, n, out: rules.roundResult(ok, n) });
+  const typed = ['exact', 'accent', 'typo', 'article', 'wrong', 'close', ''].map((g) => ({ g, out: rules.typedResult(g) }));
+  const spells = [];
+  const grades = [];
+  const orders = [];
+  for (const code of ['es', 'ja', 'ar', 'ko']) {
+    const list = sentencesOf(courseFile(code)).filter((_, i) => i % 97 === 0).slice(0, 12);
+    list.forEach((t, i) => {
+      const answer = [...t];
+      for (const mine of [t, t.toUpperCase(), answer.slice(1).join(''), t + '!', ` ${t} `, '']) spells.push({ code, answer, mine, out: rules.spellCorrect(mine, answer, code) });
+      const words = t.split(' ');
+      const cut = Math.max(1, Math.floor(words.length / 2));
+      const shown = words.slice(0, cut).join(' ');
+      const rest = words.slice(cut).join(' ');
+      const wrongShown = [...words.slice(0, -1), 'xyz'].join(' ');
+      const chars = [...rest];
+      const mid = Math.floor(chars.length / 2);
+      const typo = chars.map((c, j) => (j === mid ? 'q' : c)).join('');
+      const swapped = chars.map((c, j) => (j === mid ? chars[mid + 1] ?? c : j === mid + 1 ? chars[mid] : c)).join('');
+      const bare = t.normalize('NFD').replace(/\p{M}/gu, '');
+      for (const value of [rest, t, rest.slice(0, -1), t.toLowerCase(), typo, swapped, bare, wrongShown, 'nada', '', shown]) {
+        grades.push({ code, value, rest, whole: t, shown: wrongShown, finish: rules.finishItGrade(value, rest, t, code), fix: rules.fixItGrade(value, wrongShown, t, code) });
+      }
+      const heard = ['a', 'b', 'c', 'd', 'e'].slice(0, 2 + (i % 4));
+      const picked = session.shuffle(heard, rng(i + 50));
+      orders.push({ picked, heard, out: rules.orderScore(picked, heard) });
+    });
+  }
+  orders.push({ picked: ['a', 'b', 'c'], heard: ['a', 'b'], out: rules.orderScore(['a', 'b', 'c'], ['a', 'b']) });
+  write('rules.json', { rounds, typed, spells, grades, orders, others });
 }
