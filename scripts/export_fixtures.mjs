@@ -17,6 +17,9 @@ import * as fsrs from '../app/fsrs.js';
 import * as text from '../app/text.js';
 import * as store from '../app/store.js';
 import * as pairs from '../app/pairs.js';
+import * as session from '../app/session.js';
+import * as practice from '../app/practice.js';
+import { visibleSteps } from '../app/stairs.js';
 
 if (new Date(0).getTimezoneOffset() !== 0) {
   console.error('Run with TZ=UTC so day keys match the Dart tests.');
@@ -270,4 +273,175 @@ function sentences() {
   const letters = { code: 'ja', words: [{ t: 'あ', g: 'ah' }], groups: [{ items: [{ c: 'あ', ex: { t: 'あめ', g: 'rain' } }, { c: 'い' }] }] };
   const lettersFor = ['en', 'ar', 'es'].map((native) => ({ native, out: pairs.lettersFor(letters, native) }));
   write('pairs.json', { keys, parsed, letters, lettersFor, nulls: [pairs.courseKey(null, 'es'), pairs.courseKey('en', '')] });
+}
+
+// ---------- Lessons, reviews and practice ----------
+// A simulated learner takes lessons and reviews over several days. Each step
+// records the progress it started from, so the Dart replay of one step never
+// depends on its own earlier results.
+{
+  const realNow = Date.now;
+  Date.now = () => T0;
+  const courses = [
+    { name: 'es', file: 'content/es.json', code: 'es', locale: 'es-ES' },
+    { name: 'ja', file: 'content/ja.json', code: 'ja', locale: 'ja-JP' },
+    { name: 'ar', file: 'content/ar.json', code: 'ar', locale: 'ar' },
+    { name: 'ar-ja', file: 'content/pairs/ar-ja.json', code: 'ja', locale: 'ja-JP' },
+  ].map((c) => ({ ...c, locale: localeOf[c.code] }));
+
+  const lessons = [];
+  const practices = [];
+  const helpers = [];
+  for (const c of courses) {
+    const file = JSON.parse(readFileSync(join(root, c.file), 'utf8'));
+    const course = { code: c.code, locale: c.locale, units: file.units };
+    const index = session.indexCourse(course);
+    const pick = rng(c.name.length * 31 + 7);
+    let progress = store.emptyProgress();
+    let now = T0;
+    const states = [];
+    for (let step = 0; step < 14; step++) {
+      const mode = step % 4 === 3 ? 'review' : 'lesson';
+      const tts = step % 2 === 0;
+      const seed = now + step;
+      const before = progress;
+      const s = session.buildSession({ course, index, progress, mode, now, caps: { tts }, seed });
+      const record = { course: c.name, step, mode, tts, now, seed, progress: before, session: s };
+      if (s) {
+        const runner = new session.SessionRunner(s);
+        const answers = [];
+        let mid = null;
+        while (!runner.done) {
+          const it = runner.current;
+          const x = pick();
+          const r = it.type === 'intro' ? 'seen' : x < 0.6 ? 'correct' : x < 0.75 ? 'almost' : 'wrong';
+          answers.push(r);
+          runner.answer(r);
+          // snapshot() shares the live queue, so copy it as it is now.
+          if (answers.length === 5) mid = JSON.parse(JSON.stringify(runner.snapshot()));
+        }
+        const at = now + 5 * 60_000;
+        Object.assign(record, { answers, mid, ratings: runner.ratings(), end: runner.snapshot(), progressAfter: null, at });
+        record.progressAfter = runner.commit(before, at);
+        Object.assign(record, { xp: runner.xp, accuracy: runner.accuracy });
+        progress = record.progressAfter;
+      }
+      lessons.push(record);
+      states.push(progress);
+      now += [10 * MIN, 5 * 3600_000, DAY, 3 * DAY][step % 4];
+    }
+    // Deck figures and lesson practice on the final state.
+    const last = states[states.length - 1];
+    helpers.push({ kind: 'deck', course: c.name, progress: last, now, out: session.deckStats(last, now) });
+    const done = index.lessons[0];
+    helpers.push({ kind: 'lessonPractice', course: c.name, lesson: done.id, progress: last, seed: 77, tts: true, out: (() => {
+      const rand = rng(77);
+      const caps = { tts: true, typing: session.LATIN_TYPING.has(c.code) };
+      const ids = session.shuffle(done.cards, rand);
+      return { mode: 'practice', lessonId: null, code: c.code, items: ids.map((id) => ({ type: session.reviewType(last.cards[id], { ...caps, typing: caps.typing }, rand), id, review: true })), newIds: [], reviewIds: ids, caps };
+    })() });
+
+    // Practice on three states: early, middle and last.
+    for (const [k, p] of [[1, states[1]], [6, states[6]], [13, last]]) {
+      for (const skill of ['read', 'listen', 'write', 'speak', 'mistakes']) {
+        const acts = skill === 'mistakes' ? ['mix'] : ['mix', ...practice.activitiesFor(skill, c.code).map((a) => a.id)];
+        for (const activity of acts) {
+          for (const length of ['short', 'normal']) {
+            for (const caps of [{ tts: true, typing: true, recorder: true }, { tts: false, typing: false, recorder: false }]) {
+              const seed = 1000 + k * 7 + practices.length;
+              const s = practice.buildPractice({ course, index, progress: p, skill, activity, length, caps, seed });
+              const rec = { course: c.name, state: k, skill, activity, length, caps, seed, now, session: s };
+              if (s && length === 'short' && caps.tts) {
+                const runner = new session.SessionRunner(s);
+                const answers = [];
+                while (!runner.done) {
+                  const x = pick();
+                  const r = x < 0.6 ? 'correct' : x < 0.75 ? 'almost' : 'wrong';
+                  const tally = s.items[runner.pos]?.ids && x > 0.5 ? { n: 4, ok: 3 } : null;
+                  answers.push([r, tally]);
+                  runner.answer(r, tally);
+                }
+                Object.assign(rec, { answers, end: runner.snapshot(), committed: runner.commit(p, now) });
+              }
+              practices.push(rec);
+            }
+          }
+        }
+      }
+      practices.push({ course: c.name, state: k, progressOnly: true, progress: p });
+    }
+
+    // Word-level helpers on real sentences.
+    const cards = [...index.cards.values()];
+    const rand = rng(5);
+    for (const card of cards.filter((_, i) => i % 23 === 0).slice(0, 40)) {
+      const toks = text.tokenize(card.t, c.locale, c.code);
+      const pool = cards.filter((x) => x.unitId === card.unitId && x.id !== card.id);
+      const seed = Math.floor(rand() * 1e9);
+      const r = () => rng(seed);
+      helpers.push({
+        kind: 'card', course: c.name, id: card.id, seed,
+        gapIndex: practice.gapIndex(toks, r()),
+        gapParts: practice.gapParts(card.t, toks, Math.floor(toks.length / 2)),
+        wordOptions: toks.length ? practice.wordOptions(toks[0], pool, course, r()) : null,
+        spellTiles: practice.spellTiles(card.t, pool, r()),
+        swapWord: practice.swapWord(card, pool, course, r()),
+        splitHalf: practice.splitHalf(card.t, course),
+        distractorsT: session.distractors(card, pool, 3, 't', c.code, r()),
+        distractorsG: session.distractors(card, pool, 3, 'g', c.code, r()),
+        // main.js: what a build item shows, and its tiles (decoys from the same unit).
+        shownBuild: toks.length < 2 ? 'recall' : 'build',
+        tiles: (() => {
+          const decoyPool = [...new Set(pool.flatMap((x) => text.tokenize(x.t, c.locale, c.code)))];
+          return session.buildTiles(toks, decoyPool, r(), toks.length > 6 ? 1 : 2);
+        })(),
+      });
+    }
+  }
+
+  const rngs = [0, 1, 42, T0, 2 ** 32 + 5, 2 ** 40 + 3, -1].map((seed) => {
+    const r = rng(seed);
+    const ours = session.rng(seed);
+    return { seed, values: Array.from({ length: 50 }, () => ours()), check: r() };
+  });
+  const shuffles = [0, 3, 99].map((seed) => ({ seed, out: session.shuffle(Array.from({ length: 20 }, (_, i) => i), session.rng(seed)) }));
+  const ids = [['es', 'Hola'], ['ja', '日本語を話します。'], ['th', 'สวัสดี'], ['en', '😀 emoji 𝄞'], ['ar', 'مرحبا'], ['es', '']].map(([code, t]) => ({ code, t, id: session.customCardId(code, t) }));
+  const custom = [
+    [store.emptyProgress(), 'es', { t: '  Hola amigo  ', g: 'Hi friend' }],
+    [store.emptyProgress(), 'es', { t: '   ', g: 'x' }],
+    [store.emptyProgress(), 'ja', { t: 'あ'.repeat(250), g: 'g'.repeat(400) }],
+  ].map(([p, code, card]) => ({ progress: p, code, card, out: session.addCustomCard(p, code, card, T0) }));
+  const again = custom[0].out.progress;
+  custom.push({ progress: again, code: 'es', card: { t: 'Hola amigo', g: 'other' }, out: session.addCustomCard(again, 'es', { t: 'Hola amigo', g: 'other' }, T0) });
+
+  const steps = [];
+  for (const total of [0, 1, 4, 5, 6, 12, 40]) for (const at of [0, 1, 3, 5, 11, 39]) for (const all of [false, true]) steps.push({ total, at, all, out: visibleSteps(total, at, { all }) });
+
+  const skillsIn = [
+    [null, { read: { n: 3, ok: 2 } }],
+    [{ read: { n: 9, ok: 9, last: 5 } }, { read: { n: 2, ok: 1 }, write: { n: 0, ok: 0 }, bogus: { n: 3, ok: 3 } }],
+    [{ listen: { n: 'x' } }, { listen: { n: 1, ok: 1 } }],
+  ].map(([stored, tries]) => ({ stored, tries, out: practice.mergeSkills(stored, tries, T0) }));
+  const summaries = [null, {}, { n: 9, ok: 9 }, { n: 10, ok: 7 }, { n: 15, ok: 11, last: 3 }, { n: 3, ok: 1 }].map((e) => ({ entry: e, out: practice.skillSummary(e) }));
+
+  // A saved place, checked as the app checks it before offering to continue.
+  const firstLesson = lessons.find((l) => l.session && l.mode === 'lesson' && l.answers.length > 6);
+  const resumeRunner = session.SessionRunner.restore(firstLesson.session, firstLesson.mid);
+  const point = session.resumePoint('es', firstLesson.session, resumeRunner, T0);
+  const resume = [
+    [point, 'es', 'lesson', firstLesson.progress, T0 + 1000],
+    [point, 'es', 'review', firstLesson.progress, T0 + 1000],
+    [point, 'fr', 'lesson', firstLesson.progress, T0 + 1000],
+    [point, 'es', 'lesson', firstLesson.progress, T0 + 13 * 3600_000],
+    [point, 'es', 'lesson', firstLesson.progress, T0 - 1],
+    [point, 'es', 'lesson', { ...firstLesson.progress, lessonsDone: [firstLesson.session.lessonId] }, T0 + 1000],
+    [{ ...point, runner: { ...point.runner, pos: 0 } }, 'es', 'lesson', firstLesson.progress, T0 + 1000],
+    [{ ...point, v: 2 }, 'es', 'lesson', firstLesson.progress, T0 + 1000],
+    [null, 'es', 'lesson', firstLesson.progress, T0],
+  ].map(([saved, key, mode, p, at], i) => ({ saved, key, mode, progress: p, now: at, gone: i === 0 ? null : undefined, out: !!session.resumable(saved, key, mode, p, at) }));
+  resume.push({ saved: point, key: 'es', mode: 'lesson', progress: firstLesson.progress, now: T0 + 1000, gone: point.runner.queue[0].id, out: !!session.resumable(point, 'es', 'lesson', firstLesson.progress, T0 + 1000, (id) => id !== point.runner.queue[0].id) });
+
+  Date.now = realNow;
+  write('lessons.json', { lessons, helpers, rngs, shuffles, ids, custom, steps, skills: skillsIn, summaries, resume, point });
+  write('practice.json', { practices });
 }
