@@ -24,6 +24,7 @@ flutter:
   assets:
     # Interface strings for 14 languages; English is the key itself.
     - content/ui/
+    - assets/tokens/
   # The web app's brand fonts as variable TTFs (SIL OFL 1.1, licences beside them).
   fonts:
     - family: PlusJakartaSans

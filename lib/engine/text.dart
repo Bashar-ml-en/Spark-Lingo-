@@ -9,6 +9,8 @@
 // in the content (what the learner said) is cut with those words as the
 // dictionary, see [tokensUsing].
 
+import 'dart:math' as math;
+
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
 /// Languages written without spaces between words.
@@ -89,52 +91,88 @@ List<String> _byScript(String word) {
 
 final _letterOrDigit = RegExp(r'[\p{L}\p{Nd}\p{Nl}]', unicode: true);
 
-/// Cuts unspaced text into known words, choosing the cut that leaves the
-/// fewest characters outside a known word (then the fewest pieces). Other
-/// characters are taken one at a time, except runs of other scripts and
-/// digits ("anne", "1000"), which stay whole; spaces and punctuation are
-/// dropped. Used for what the learner said in ja, zh and th, with the
-/// expected sentence's tokens as [known]. Case is ignored.
-List<String> tokensUsing(String text, Iterable<String> known) {
-  final words = {for (final w in known) if (w.isNotEmpty) w.toLowerCase()};
-  final longest = words.fold<int>(0, (n, w) => w.length > n ? w.length : n);
-  final chars = text.toLowerCase();
-  final n = chars.length;
-  // best[i]: (characters outside known words, pieces, previous cut, kept) for chars[0, i).
-  final unknown = List<int>.filled(n + 1, 1 << 30)..[0] = 0;
-  final pieces = List<int>.filled(n + 1, 0);
-  final from = List<int>.filled(n + 1, -1);
-  final keep = List<bool>.filled(n + 1, false);
-  void offer(int i, int j, int cost, bool kept) {
-    final u = unknown[i] + cost;
-    final p = pieces[i] + (kept ? 1 : 0);
-    if (u < unknown[j] || (u == unknown[j] && p < pieces[j])) {
-      unknown[j] = u;
-      pieces[j] = p;
-      from[j] = i;
-      keep[j] = kept;
+/// Words known for a language written without spaces, with how often each
+/// appears, for cutting text that has no stored tokens.
+class Dictionary {
+  Dictionary(Iterable<String> words) {
+    for (final w in words) {
+      if (w.isEmpty) continue;
+      final k = w.toLowerCase();
+      _counts[k] = (_counts[k] ?? 0) + 1;
+      _total++;
+      if (k.length > _longest) _longest = k.length;
     }
   }
 
-  for (var i = 0; i < n; i++) {
-    if (unknown[i] == 1 << 30) continue;
-    for (var len = 1; len <= longest && i + len <= n; len++) {
-      if (words.contains(chars.substring(i, i + len))) offer(i, i + len, 0, true);
+  final _counts = <String, int>{};
+  var _total = 0;
+  var _longest = 0;
+
+  /// The cut with the fewest characters outside a known word; among those,
+  /// the most likely one (common words like "し", "ます" before rare ones).
+  /// Unknown kanji, katakana or Thai stay together as one piece; spaces and
+  /// punctuation are dropped. Case is ignored, but words keep their case.
+  List<String> cut(String text) {
+    final lower = text.toLowerCase();
+    final s = lower.length == text.length ? lower : text;
+    final n = s.length;
+    // Cost of a known word: -log of its share; an unknown piece costs more than any word.
+    final unknownCost = math.log(_total + 2) + 1;
+    final unknown = List<int>.filled(n + 1, 1 << 30)..[0] = 0;
+    final cost = List<double>.filled(n + 1, double.infinity)..[0] = 0;
+    final from = List<int>.filled(n + 1, -1);
+    final keep = List<bool>.filled(n + 1, false);
+    // Never cut before a mark (Thai tones, vowel signs) or after a Thai
+    // leading vowel (เ แ โ ใ ไ): those belong to the letter next to them.
+    final canCut = [
+      for (var j = 0; j <= n; j++)
+        j == 0 || j == n || !(_mark.hasMatch(s[j]) || _thaiLeading.hasMatch(s[j - 1])),
+    ];
+    void offer(int i, int j, int u, double c, bool kept) {
+      if (!canCut[j]) return;
+      final uu = unknown[i] + u;
+      final cc = cost[i] + c;
+      if (uu < unknown[j] || (uu == unknown[j] && cc < cost[j] - 1e-9)) {
+        unknown[j] = uu;
+        cost[j] = cc;
+        from[j] = i;
+        keep[j] = kept;
+      }
     }
-    final run = _otherRun.matchAsPrefix(chars, i);
-    if (run != null) offer(i, run.end, run.end - i, true);
-    // One whole code point, never half a surrogate pair.
-    final step = chars.codeUnitAt(i) >= 0xD800 && chars.codeUnitAt(i) <= 0xDBFF && i + 1 < n ? 2 : 1;
-    final skip = _skip.hasMatch(chars.substring(i, i + step));
-    offer(i, i + step, skip ? 0 : step, !skip);
+
+    for (var i = 0; i < n; i++) {
+      if (unknown[i] == 1 << 30) continue;
+      for (var len = 1; len <= _longest && i + len <= n; len++) {
+        final count = _counts[s.substring(i, i + len)];
+        if (count != null) offer(i, i + len, 0, -math.log(count / (_total + 1)), true);
+      }
+      final run = _otherRun.matchAsPrefix(s, i) ?? _scriptRun.matchAsPrefix(s, i);
+      if (run != null) offer(i, run.end, run.end - i, unknownCost, true);
+      // One letter with its marks, never half a surrogate pair.
+      final one = _oneLetter.matchAsPrefix(s, i)!;
+      final skip = _skip.hasMatch(s.substring(i, i + 1));
+      offer(i, skip ? i + 1 : one.end, skip ? 0 : one.end - i, skip ? 0 : unknownCost, !skip);
+    }
+    final out = <String>[];
+    for (var j = n; j > 0; j = from[j]) {
+      if (keep[j]) out.add(text.substring(from[j], j));
+    }
+    return out.reversed.toList();
   }
-  final out = <String>[];
-  for (var j = n; j > 0; j = from[j]) {
-    if (keep[j]) out.add(chars.substring(from[j], j));
-  }
-  return out.reversed.toList();
 }
 
+/// Cuts unspaced text with [known] as the dictionary (see [Dictionary.cut]).
+/// Used for what the learner said in ja, zh and th, with the expected
+/// sentence's tokens as [known].
+List<String> tokensUsing(String text, Iterable<String> known) => Dictionary(known).cut(text);
+
+final _mark = RegExp(r'^\p{M}$', unicode: true);
+final _thaiLeading = RegExp('^[\u0E40-\u0E44]\$');
+final _oneLetter = RegExp(r'[\s\S]\p{M}*', unicode: true);
+final _scriptRun = RegExp(
+  r'(?:\p{Script=Han}\p{M}*)+|(?:[\p{Script=Katakana}\u30FC]\p{M}*)+|(?:\p{Script=Thai})+',
+  unicode: true,
+);
 final _skip = RegExp(r'^[\p{P}\p{S}\s]$', unicode: true);
 final _otherRun = RegExp(
   r'(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])[\p{L}\p{Nd}][\p{M}]*)+',
