@@ -23,6 +23,8 @@ import { visibleSteps } from '../app/stairs.js';
 import * as fun from '../app/fun.js';
 import * as keyboard from '../app/keyboard.js';
 import * as rules from '../app/rules.js';
+import * as words from '../app/words.js';
+import * as letters from '../app/letters.js';
 
 if (new Date(0).getTimezoneOffset() !== 0) {
   console.error('Run with TZ=UTC so day keys match the Dart tests.');
@@ -681,4 +683,169 @@ function sentences() {
   }
   orders.push({ picked: ['a', 'b', 'c'], heard: ['a', 'b'], out: rules.orderScore(['a', 'b', 'c'], ['a', 'b']) });
   write('rules.json', { rounds, typed, spells, grades, orders, others });
+}
+
+// ---------- Words and letters ----------
+// Seeded learners go through word groups and letter groups with the web app's
+// own words.js and letters.js; every plan, run and saved result is recorded.
+{
+  const realNow = Date.now;
+  Date.now = () => T0;
+  const catalog = JSON.parse(readFileSync(join(root, 'content/catalog.json'), 'utf8'));
+  const localeOf = (c) => catalog.languages.find((l) => l.code === c).locale;
+  const read = (f) => JSON.parse(readFileSync(join(root, f), 'utf8'));
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  const answerAll = (runner, pick, intro) => {
+    const answers = [];
+    while (!runner.done) {
+      const x = pick();
+      const r = intro(runner.current.type) ? 'seen' : x < 0.6 ? 'correct' : x < 0.78 ? 'almost' : 'wrong';
+      answers.push(r);
+      runner.answer(r);
+    }
+    return answers;
+  };
+
+  const oddDues = [1000.9, 1000.2, '999', 'x', 1000.9, null, 1000, ' 998 ', undefined, '', true];
+  // Words: four courses for an English speaker, and one pair (Arabic speaker learning Japanese).
+  const pairsW = [['en', 'es', 'content/es.json'], ['en', 'ja', 'content/ja.json'], ['en', 'ar', 'content/ar.json'], ['en', 'ko', 'content/ko.json'], ['ar', 'ja', 'content/pairs/ar-ja.json']];
+  const lists = [];
+  const wordRuns = [];
+  const wordOpts = [];
+  const wordEnds = [];
+  for (const [native, target, file] of pairsW) {
+    const course = { ...read(file), locale: localeOf(target) };
+    const list = words.composeWords(read(`content/words/${target}.json`), read(`content/words/${native}.json`), course);
+    const name = `${native}-${target}`;
+    lists.push({ name, native, target, file, out: list });
+    const pick = rng(name.length * 13 + target.charCodeAt(0));
+    let progress = store.emptyProgress();
+    let now = T0;
+    for (let step = 0; step < 14; step++) {
+      const tts = step % 3 !== 1;
+      const caps = { tts, typing: true };
+      const again = step === 12;
+      const group = again ? list.groups[0] : step % 2 === 0 ? words.nextWordGroup(list, progress) : null;
+      const seed = now + step;
+      const before = progress;
+      const s = words.buildWordSession({ words: list, progress, group, caps, now, seed });
+      // Each step starts from the progress the step before saved (step 0: empty).
+      const rec = { name, step, group: group ? list.groups.indexOf(group) : null, caps, now, seed, ...(step ? {} : { progress: before }), session: plain(s) };
+      if (s) {
+        const runner = new words.WordRunner(s);
+        rec.answers = answerAll(runner, pick, (t) => t === 'wordIntro');
+        rec.end = plain(runner.snapshot());
+        rec.committed = runner.commit(before, now + 4 * MIN);
+        rec.xp = runner.xp;
+        progress = rec.committed;
+      }
+      wordRuns.push(rec);
+      now += Math.round((0.5 + pick() * 2.5) * DAY);
+    }
+    const items = words.allWords(list);
+    items.filter((_, i) => i % 9 === 0).forEach((item, i) => {
+      for (const field of ['t', 'g']) wordOpts.push({ name, id: item.id, field, seed: i * 2 + (field === 'g' ? 1 : 0), out: words.wordOptions(item, list, field, rng(i * 2 + (field === 'g' ? 1 : 0))).map((o) => o.id) });
+    });
+    wordEnds.push({
+      name, now, progress,
+      states: items.map((i) => [i.id, words.wordState(progress, i), words.understood(progress, i), words.canProduce(progress, i)]),
+      groups: list.groups.map((g) => words.groupDone(g, progress)),
+      next: words.nextWordGroup(list, progress) ? list.groups.indexOf(words.nextWordGroup(list, progress)) : null,
+      due: words.dueWords(list, progress, now).map((x) => [x.id, x.produce]),
+      index: [...words.wordIndex(list).cards.values()].filter((_, i) => i % 7 === 0).map((c) => ({ id: c.id, t: c.t, g: c.g, say: c.say, word: c.word.id })),
+    });
+  }
+
+  // Grading typed words, and where a word stands on its own.
+  const grades = [];
+  const gradeCases = { es: ['el perro', 'perro', 'la perro', 'El Perro', 'pero', 'gato', ''], fr: ["l'eau", 'eau', 'le eau', "l’eau", 'eaux'], de: ['der Hund', 'Hund', 'die Hund', 'Hunt'], it: ['il cane', 'cane', 'lo cane'], pt: ['o cão', 'cão', 'a cão'], ja: ['一', 'いち', 'いち。', 'に'], ko: ['하나', '하너', ''] };
+  for (const [code, answers] of Object.entries(gradeCases)) {
+    const list = read(`content/words/${code}.json`);
+    const sample = list.groups.flatMap((g) => g.items).filter((_, i) => i % 11 === 0).slice(0, 6);
+    for (const item of [...sample, { id: 'x', t: answers[0], ...(code === 'ja' ? { r: answers[1] } : {}) }]) {
+      for (const a of [...answers, item.t, item.t.toUpperCase(), item.r ?? '']) grades.push({ code, item, answer: a, bare: words.bareWord(a, code), out: words.gradeWord(a, item, code) });
+    }
+  }
+  const at = [['J’aimerais manger.', 'mer', 'fr'], ['La mer est belle.', 'mer', 'fr'], ['Semata-mata kerana dia.', 'mata', 'ms'], ['Mata saya sakit.', 'mata', 'ms'], ['私は水を飲む。', '水', 'ja'], ['İstanbul', 'stan', 'en'], ['Ein Haus, ein Hund.', 'hund', 'de'], ['El perro-lobo', 'perro', 'es'], ['ab', 'abc', 'en']]
+    .map(([text, word, code]) => ({ text, word, code, out: words.wordAt(text, word, code) }));
+  for (const { out: list, target } of lists) {
+    for (const item of words.allWords(list).filter((i) => i.ex).slice(0, 8)) for (const x of item.ex) at.push({ text: x.t, word: words.bareWord(item.t, target), code: target, out: words.wordAt(x.t, words.bareWord(item.t, target), target) });
+  }
+  // Odd saved due times: fractions, text and gaps, sorted as JavaScript sorts them.
+  const dueOrder = [];
+  {
+    const list = lists[0].out;
+    const ids = words.allWords(list).slice(0, oddDues.length).map((i) => i.id);
+    const progress = { words: Object.fromEntries(ids.map((id, k) => [id, k === 8 ? { state: 'review' } : { state: 'review', due: oddDues[k] }])) };
+    dueOrder.push({ kind: 'words', name: lists[0].name, progress, now: 2000, out: words.dueWords(list, progress, 2000).map((x) => x.id) });
+  }
+  write('words.json', { lists, runs: wordRuns, options: wordOpts, ends: wordEnds, grades, at, dueOrder });
+
+  // Letters: every set's parts, and seeded learners in seven scripts (and one Latin course).
+  const sets = {};
+  for (const code of catalog.languages.map((l) => l.code)) {
+    const native = code === 'en' ? 'ms' : 'en';
+    sets[code] = { native, out: pairs.lettersFor(read(`content/letters/${code}.json`), native) };
+  }
+  const parts = [];
+  for (const [code, { out: set }] of Object.entries(sets)) {
+    const texts = new Set([...letters.allItems(set).flatMap((i) => [i.l, ...(typeof i.say === 'string' ? [i.say] : []), ...(i.ex?.w ? [i.ex.w] : [])]), ...set.words.map((w) => w.w)]);
+    parts.push({ code, texts: [...texts], out: [...texts].map((t) => letters.partsOf(t, code)) });
+  }
+  parts.push({ code: 'ar', texts: ['بِ', 'كِتَاب', 'Hi! 1+1'], out: ['بِ', 'كِتَاب', 'Hi! 1+1'].map((t) => letters.partsOf(t, 'ar')) });
+  const letterRuns = [];
+  const letterOpts = [];
+  const letterEnds = [];
+  const alike = [];
+  for (const code of ['ko', 'ar', 'ja', 'zh', 'th', 'hi', 'ru', 'es']) {
+    const set = sets[code].out;
+    const pick = rng(code.charCodeAt(0) * 31 + code.charCodeAt(1));
+    let progress = store.emptyProgress();
+    let now = T0;
+    for (let step = 0; step < 14; step++) {
+      const caps = { tts: step % 4 !== 2, typing: false };
+      const again = step === 12;
+      const group = again ? set.groups[0] : step % 2 === 0 ? letters.nextGroup(set, progress) : null;
+      const seed = now + step;
+      const before = progress;
+      const s = letters.buildLetterSession({ letters: set, progress, group, caps, now, seed });
+      const rec = { code, step, group: group ? set.groups.indexOf(group) : null, caps, now, seed, ...(step ? {} : { progress: before }), session: plain(s) };
+      if (s) {
+        const runner = new letters.LetterRunner(s);
+        rec.answers = answerAll(runner, pick, (t) => t === 'letterIntro');
+        rec.end = plain(runner.snapshot());
+        rec.committed = runner.commit(before, now + 3 * MIN);
+        rec.xp = runner.xp;
+        progress = rec.committed;
+      }
+      letterRuns.push(rec);
+      now += Math.round((0.5 + pick() * 2.5) * DAY);
+    }
+    const items = letters.allItems(set);
+    items.filter((_, i) => i % 5 === 0).forEach((item, i) => {
+      for (const by of ['sound', 'shape']) letterOpts.push({ code, l: item.l, by, seed: i * 2 + (by === 'shape' ? 1 : 0), out: letters.letterOptions(item, set, code, by, rng(i * 2 + (by === 'shape' ? 1 : 0))).map((o) => o.l) });
+    });
+    const g0 = set.groups[0].items;
+    for (const a of g0) for (const b of g0) alike.push({ code, a: a.l, b: b.l, out: letters.soundsAlike(a, b, code) });
+    const extra = set.groups[1]?.items.map((i) => i.l) ?? [];
+    letterEnds.push({
+      code, now, progress,
+      groups: set.groups.map((g) => letters.groupProgress(g, progress)),
+      next: letters.nextGroup(set, progress) ? set.groups.indexOf(letters.nextGroup(set, progress)) : null,
+      due: letters.dueLetters(set, progress, now).map((i) => i.l),
+      met: items.map((i) => letters.isMet(progress, i.l)),
+      readable: letters.readableWords(set, progress, code).map((w) => w.w),
+      readableWith: { extra, out: letters.readableWords(set, store.emptyProgress(), code, extra).map((w) => w.w) },
+      index: [...letters.letterIndex(set).cards.values()].filter((_, i) => i % 5 === 0).map((c) => ({ id: c.id, t: c.t, g: c.g, say: c.say ?? null })),
+    });
+  }
+  Date.now = realNow;
+  const letterDue = [];
+  {
+    const set = sets.ko.out;
+    const ls = letters.allItems(set).slice(0, oddDues.length).map((i) => i.l);
+    const progress = { letters: Object.fromEntries(ls.map((l, k) => [l, k === 8 ? { state: 'review' } : { state: 'review', due: oddDues[k] }])) };
+    letterDue.push({ code: 'ko', progress, now: 2000, out: letters.dueLetters(set, progress, 2000).map((i) => i.l) });
+  }
+  write('letters.json', { sets, parts, runs: letterRuns, options: letterOpts, alike, ends: letterEnds, dueOrder: letterDue });
 }
