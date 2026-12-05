@@ -4,6 +4,7 @@
 // The expected values are copied from test/fixtures/engine/lessons.json.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spark_lingo/engine/fun.dart';
 import 'package:spark_lingo/engine/random.dart';
 import 'package:spark_lingo/engine/session.dart';
 
@@ -43,6 +44,50 @@ void main() {
       ("es", "", "sp_es_1cg1t49"),
     ]) {
       expect(customCardId(code, text), id);
+    }
+  });
+
+  test('outfits and the daily phrase use the web app\'s 32-bit hash', () {
+    for (final (key, owned, out) in const [
+      ('u1#0', 0, 'bow'),
+      ('u2#3', 0, 'party'),
+      ('unit-ö#1', 0, 'party'),
+      ('😀#2', 0, 'scarf'),
+      ('', 0, 'crown'),
+      ('u1#0', 3, 'flower'),
+      ('u2#3', 3, 'bow'),
+      ('unit-ö#1', 3, 'wizard'),
+      ('😀#2', 3, 'glasses'),
+      ('', 3, 'flower'),
+      ('u1#0', 7, 'wizard'),
+      ('u2#3', 7, 'star'),
+      ('unit-ö#1', 7, 'scarf'),
+      ('😀#2', 7, 'scarf'),
+      ('', 7, 'scarf'),
+    ]) {
+      expect(outfitFor(outfits.sublist(0, owned), key), out, reason: '$key $owned');
+    }
+    // 82 phrases, as in content/daily.json; only the picked position matters.
+    final phrases = [
+      for (var i = 0; i < 82; i++) <String, Object?>{'i': i},
+    ];
+    for (final (now, out) in const [
+      (1768469400000, 31),
+      (1768570200000, 25),
+      (1768671000000, 6),
+      (1768771800000, 80),
+      (1768872600000, 32),
+      (1768901400000, 32),
+      (1769002200000, 24),
+      (1769103000000, 5),
+      (1769203800000, 33),
+      (1769304600000, 4),
+      (1769333400000, 4),
+      (1769434200000, 22),
+      (1769535000000, 18),
+      (1769635800000, 3),
+    ]) {
+      expect(dailyPhrase(phrases, DateTime.fromMillisecondsSinceEpoch(now, isUtc: true))!['i'], out, reason: '$now');
     }
   });
 }

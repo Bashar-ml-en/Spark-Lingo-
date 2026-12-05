@@ -2,11 +2,12 @@
 // current stage through `ctx` (see runSession in main.js).
 
 import { h, icon, confirmDialog, meaningText } from './ui.js';
-import { tokenize, gradeTyped, normalize } from './text.js';
+import { tokenize, gradeTyped } from './text.js';
 import { gapIndex, gapParts, wordOptions, spellTiles } from './practice.js';
 import { keysFor, keyLabel, press, backspace } from './keyboard.js';
 import { canRecord, startRecording } from './recorder.js';
 import { langName, tr } from './i18n.js';
+import { typedResult, spellCorrect } from './rules.js';
 
 const button = (label, onclick, extra = {}) => h('button.btn.primary.big.block', { type: 'button', onclick, ...extra }, label);
 
@@ -51,7 +52,7 @@ export function typed(ctx, item, card, { kind, instruction, prompt, specialKeys,
     input.disabled = true;
     check.disabled = true;
     const note = g === 'accent' ? tr('Watch the accents.') : g === 'typo' ? tr('Check the spelling.') : g === 'article' ? tr('Check the article.') : null;
-    ctx.feedback(item, card, g === 'exact' ? 'correct' : g === 'wrong' ? 'wrong' : 'almost', g === 'wrong' ? input.value : null, note, viaKey);
+    ctx.feedback(item, card, typedResult(g), g === 'wrong' ? input.value : null, note, viaKey);
   }
   ctx.setKind(kind, !!item.retry);
   ctx.put(h('h2.instruction', {}, instruction), prompt, input, special, keys);
@@ -111,7 +112,7 @@ export function spell(ctx, item, card, heard = false) {
     done = true;
     check.disabled = true;
     const mine = chosen.map((t) => t.text).join('');
-    const ok = normalize(mine, course.code) === normalize(answer.join(''), course.code);
+    const ok = spellCorrect(mine, answer, course.code);
     ctx.feedback(item, card, ok ? 'correct' : 'wrong', ok ? null : mine, null, viaKey);
   }
   bank.append(...tileBtns);

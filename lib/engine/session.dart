@@ -143,7 +143,7 @@ String reviewType(Card? card, Caps caps, double Function() rand) {
 
 /// One step of a session. [key] is a number for planned steps and `r<n>` for retries.
 class SessionItem {
-  SessionItem({required this.type, required this.id, this.review = false, this.retry = false, this.retryType, this.ids, this.key});
+  SessionItem({required this.type, required this.id, this.review = false, this.retry = false, this.retryType, this.ids, this.key, this.guess = false});
   String type;
   final String id;
   final bool review;
@@ -154,6 +154,9 @@ class SessionItem {
   final List<String>? ids;
   Object? key;
 
+  /// A new sentence that opens with a guess instead of its meaning (fun.dart's markGuess).
+  bool guess;
+
   Json toJson() => {
         'type': type,
         'id': id,
@@ -162,6 +165,7 @@ class SessionItem {
         if (retryType != null) 'retryType': retryType,
         if (ids != null) 'ids': ids,
         if (key != null) 'key': key,
+        if (guess) 'guess': true,
       };
 
   factory SessionItem.fromJson(Map<String, Object?> j) => SessionItem(
@@ -172,6 +176,7 @@ class SessionItem {
         retryType: j['retryType'] as String?,
         ids: (j['ids'] as List?)?.cast<String>(),
         key: j['key'],
+        guess: j['guess'] == true,
       );
 }
 
@@ -311,7 +316,7 @@ class SessionRunner {
   SessionRunner(this.session)
       : queue = [
           for (final (i, it) in session.items.indexed)
-            SessionItem(type: it.type, id: it.id, review: it.review, retry: it.retry, retryType: it.retryType, ids: it.ids, key: i),
+            SessionItem(type: it.type, id: it.id, review: it.review, retry: it.retry, retryType: it.retryType, ids: it.ids, key: i, guess: it.guess),
         ],
         total = session.items.length;
 
