@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spark_lingo/app/providers.dart';
-import 'package:spark_lingo/data/ui_strings.dart';
 import 'package:spark_lingo/design/tab_bar.dart';
 import 'package:spark_lingo/design/tokens.dart';
 import 'package:spark_lingo/design/widgets.dart';

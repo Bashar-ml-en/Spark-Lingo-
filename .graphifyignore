@@ -1,0 +1,17 @@
+# Graphify: keep the graph to code and docs (gitignore syntax)
+content/
+build/
+archive/
+node_modules/
+test/fixtures/
+assets/
+android/
+ios/
+mobile/
+web/icons/
+reports/
+research_notes/
+outputs/
+.dart_tool/
+.impeccable/
+graphify-out/

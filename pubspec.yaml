@@ -12,6 +12,9 @@ dependencies:
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.5
   material_ui: ^1.1.0
+  # Clean web URLs (lib/platform/url_strategy.dart).
+  flutter_web_plugins:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

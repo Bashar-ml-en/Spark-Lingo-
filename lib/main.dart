@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app/locales.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
 import 'design/theme.dart';
+import 'platform/url_strategy.dart';
 
 void main() {
+  useCleanUrls();
   runApp(const ProviderScope(child: SparkLingoApp()));
 }
 
@@ -23,19 +26,18 @@ class _SparkLingoAppState extends ConsumerState<SparkLingoApp> {
   @override
   Widget build(BuildContext context) {
     final course = ref.watch(courseProvider);
-    // Direction comes from the language code, so Arabic never flashes left to right.
-    final rtl = ref.watch(uiLanguageProvider) == 'ar';
+    // The interface language's locale: Flutter's own labels and the text
+    // direction follow it (Arabic is right to left from the first frame).
+    final locale = interfaceLocale(ref.watch(uiLanguageProvider));
     return MaterialApp.router(
       title: 'Spark Lingo',
       debugShowCheckedModeBanner: false,
       theme: airmailTheme(dark: false, lang: course),
       darkTheme: airmailTheme(dark: true, lang: course),
       routerConfig: _router,
-      // The interface follows its language's direction (Arabic is right to left).
-      builder: (context, child) => Directionality(
-        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-        child: child!,
-      ),
+      locale: locale,
+      supportedLocales: supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
   }
 }

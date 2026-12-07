@@ -87,6 +87,9 @@ ThreatHunter.ps1
 # Local agent tooling: commit shared skills, not local state
 .claude/*
 !.claude/skills/
+!.claude/settings.json
+!.claude/agents/
+!.claude/hooks/
 .playwright-cli/
 build/mobile/
 
@@ -103,3 +106,6 @@ app.*.map.json
 /android/app/release
 .widget_preview/
 /build/flutter_web/
+
+# Graphify knowledge graph (local)
+graphify-out/

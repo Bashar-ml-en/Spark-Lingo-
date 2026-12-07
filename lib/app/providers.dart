@@ -3,6 +3,13 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/ui_strings.dart';
+import '../platform/app_environment.dart';
+
+export '../data/ui_strings.dart' show UiStrings;
+export '../platform/app_environment.dart' show AppEnvironment;
+
+/// What this build can do (haptics, reminders, web). Tests override it.
+final appEnvironmentProvider = Provider<AppEnvironment>((ref) => AppEnvironment.current);
 
 /// The interface language: the device language when a translation exists,
 /// otherwise English. (Onboarding will let the learner choose; see Step 3.)

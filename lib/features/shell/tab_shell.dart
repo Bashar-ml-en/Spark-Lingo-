@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/router.dart';
-import '../../data/ui_strings.dart';
 import '../../design/tab_bar.dart';
 import '../../design/theme.dart';
 import '../../design/tokens.dart';
