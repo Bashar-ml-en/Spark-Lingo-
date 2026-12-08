@@ -1,0 +1,10 @@
+# Graphify: keep the graph to code and docs (gitignore syntax)
+build/
+android/
+ios/
+web/icons/
+reports/
+research_notes/
+outputs/
+.dart_tool/
+graphify-out/

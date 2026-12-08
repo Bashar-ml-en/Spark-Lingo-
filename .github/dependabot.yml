@@ -6,14 +6,14 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
 
-  - package-ecosystem: npm
+  - package-ecosystem: pub
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
 
   - package-ecosystem: gradle
-    directory: /mobile/android
+    directory: /android
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
