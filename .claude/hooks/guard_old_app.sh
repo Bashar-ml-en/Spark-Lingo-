@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# PreToolUse (Read|Grep|Glob): opening the old JS app is how copying starts.
-# The new Flutter app is built from docs/SPEC.md, never from app/*.js, so the
-# owner is asked each time the old app's code or course files are opened.
+# PreToolUse (Read|Grep|Glob): the old JS app was removed on 2026-12-09.
+# If its code or course files come back (from git history or another
+# checkout), the owner is asked before they are opened: the new Flutter app
+# is built from docs/SPEC.md, never by copying the old one.
 input="$(cat)"
 target="$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.path // .tool_input.pattern // empty')"
 [ -z "$target" ] && exit 0

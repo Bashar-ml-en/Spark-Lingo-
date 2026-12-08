@@ -7,30 +7,20 @@ import 'package:spark_lingo/app/providers.dart';
 import 'package:spark_lingo/main.dart';
 
 void main() {
-  test('every interface language is a supported locale with Material translations', () {
+  test('the 11 interface languages in the spec, each with Material translations', () {
+    expect(interfaceLanguages, ['en', 'es', 'pt', 'fr', 'it', 'de', 'id', 'nl', 'tr', 'sv', 'ru']);
     for (final l in supportedLocales) {
       expect(GlobalMaterialLocalizations.delegate.isSupported(l), isTrue, reason: '$l');
     }
-    expect(interfaceLocale('zh').scriptCode, 'Hans');
   });
 
-  Future<BuildContext> boot(WidgetTester tester, String ui) async {
+  testWidgets('a Russian interface gets Russian system labels', (tester) async {
     await tester.pumpWidget(
-      ProviderScope(overrides: [uiLanguageProvider.overrideWithValue(ui)], child: const SparkLingoApp()),
+      ProviderScope(overrides: [uiLanguageProvider.overrideWithValue('ru')], child: const SparkLingoApp()),
     );
     await tester.pumpAndSettle();
-    return tester.element(find.byType(Scaffold).first);
-  }
-
-  testWidgets('an Arabic interface is right to left with Arabic system labels', (tester) async {
-    final context = await boot(tester, 'ar');
-    expect(Localizations.localeOf(context).languageCode, 'ar');
-    expect(Directionality.of(context), TextDirection.rtl);
-    expect(RegExp(r'[؀-ۿ]').hasMatch(MaterialLocalizations.of(context).backButtonTooltip), isTrue);
-  });
-
-  testWidgets('a Japanese interface is left to right with Japanese system labels', (tester) async {
-    final context = await boot(tester, 'ja');
+    final context = tester.element(find.byType(Scaffold).first);
+    expect(Localizations.localeOf(context).languageCode, 'ru');
     expect(Directionality.of(context), TextDirection.ltr);
     expect(MaterialLocalizations.of(context).backButtonTooltip, isNot('Back'));
   });

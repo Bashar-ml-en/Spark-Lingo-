@@ -8,7 +8,7 @@ description: Scaffold or extend a Spark Lingo Flutter screen the standard way (v
 Follow this order. Plan and get the owner's approval before starting (they approve every stage).
 
 ## 1. Data first
-- The data the screen shows must already exist in the engine (`lib/engine/`) or the content (`content/`). If it doesn't, stop and ask: never invent numbers (honesty rule, `test/honesty_test.dart`).
+- The data the screen shows must already exist in the engine (`lib/engine/`) or the content built in Stage 4. If it doesn't, stop and ask: never invent numbers (honesty rule, `test/honesty_test.dart`).
 - Read and write saved state only through the repositories in `lib/data/repositories/`, using the typed models of the new data model in `docs/SPEC.md`. Add a repository method rather than touching JSON keys.
 
 ## 2. View model: `lib/features/<name>/<name>_view_model.dart`
@@ -28,10 +28,10 @@ Follow this order. Plan and get the owner's approval before starting (they appro
   - respect for reduced motion.
 
 ## 4. Route
-Add it to `lib/app/router.dart` (and the tab shell if it is a tab).
+Add it to `lib/app/router.dart` (the screens and navigation are in `docs/SPEC.md`, section 8).
 
 ## 5. Strings
-Add every new key in every interface language (the launch set from the spec; today's `content/ui/` files are a temporary leftover). Plural strings are maps with `one`/`other`, plus `zero`/`two`/`few`/`many` where the language needs them. Run `flutter test test/ui_strings_test.dart`.
+Add every new string in every interface language (the 11 in `lib/app/locales.dart`). Stage 4 sets up the string files; until then a screen has no translatable text. Plural strings need `one`/`other`, plus `zero`/`two`/`few`/`many` where the language needs them.
 
 ## 6. Tests
 - `test/features/<name>_view_model_test.dart`: unit tests using `ProviderContainer` with `MemorySlot` and a disk asset source; no widgets.

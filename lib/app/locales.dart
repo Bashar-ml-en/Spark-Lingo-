@@ -3,11 +3,7 @@
 
 import 'dart:ui' show Locale;
 
-import '../data/ui_strings.dart' show uiLanguages;
+/// The 11 interface languages in docs/SPEC.md: English and the 10 launch languages.
+const interfaceLanguages = ['en', 'es', 'pt', 'fr', 'it', 'de', 'id', 'nl', 'tr', 'sv', 'ru'];
 
-/// Chinese in the app is Simplified (zh-CN), so its glyphs are the mainland forms.
-Locale interfaceLocale(String code) =>
-    code == 'zh' ? const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN') : Locale(code);
-
-/// English plus every language with a translation file: the 15 languages.
-final supportedLocales = [interfaceLocale('en'), for (final c in uiLanguages) interfaceLocale(c)];
+final supportedLocales = [for (final c in interfaceLanguages) Locale(c)];

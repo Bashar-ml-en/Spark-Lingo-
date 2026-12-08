@@ -6,7 +6,4 @@ analyzer:
     - android/**
     - ios/**
     - web/**
-    - archive/**
-    - node_modules/**
-    - mobile/**
     - supabase/**

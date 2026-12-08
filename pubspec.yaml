@@ -1,5 +1,5 @@
 name: spark_lingo
-description: "Spark Lingo: learn 15 languages from real Tatoeba sentences."
+description: "Spark Lingo: learn a language from real sentences, with honest progress."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -23,14 +23,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    # Interface strings for 14 languages; English is the key itself.
-    - content/ui/
-  # The web app's brand fonts as variable TTFs (SIL OFL 1.1, licences beside them).
-  fonts:
-    - family: PlusJakartaSans
-      fonts:
-        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
-    - family: BricolageGrotesque
-      fonts:
-        - asset: assets/fonts/BricolageGrotesque-Variable.ttf

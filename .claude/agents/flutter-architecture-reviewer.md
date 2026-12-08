@@ -10,14 +10,14 @@ Start with `git diff` for the range or files you were given (default: `git diff 
 
 ## Rules to check
 
-**No copying of the old app (most important).** The Flutter app is a new app built from the research and `docs/SPEC.md`; it is not a port of the old JS app (`app/*.js`, `content/*.json`, the `sparklingo:v2` save). Flag any change that:
+**No copying of the old app (most important).** The Flutter app is a new app built from the research and `docs/SPEC.md`; it is not a port of the old JS app, which was removed on 2026-12-09 (`app/*.js`, `content/*.json`, the `sparklingo:v2` save, the Airmail look). Flag any change that:
 - reproduces old-app behaviour, data shapes, content files, language lists or screen flow;
 - uses old-app files or fixtures as a spec or test oracle;
-- extends the temporary leftovers (Airmail theme in `lib/design/`, `content/ui/` strings) instead of replacing them.
+- restores any old file or look from git history.
 
 Say what is new and what is reused, file by file. `test/no_old_app_test.dart` must pass.
 
-**Spec:** the change does what `docs/SPEC.md` says (once it exists); behaviour beyond the spec is a finding.
+**Spec:** the change does what `docs/SPEC.md` says; behaviour beyond the spec is a finding.
 
 **Layers** (Flutter's official MVVM guide):
 - `lib/engine/` is pure Dart, written test-first from the spec. It imports nothing from Flutter, `app/`, `data/` or `features/`. FSRS is tested against its published reference examples.

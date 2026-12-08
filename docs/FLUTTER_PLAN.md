@@ -51,6 +51,13 @@ From `reports/Spark Lingo Stage 1 research.md` (notes in `research_notes/Spark L
   - fuzz seeded from the card and review-log ids.
 - **Design:** Seed packet: pine band, sage ground, marigold actions, Bitter and Golos Text, the week drawn as a sowing calendar.
 
+## Old app removed (owner, 2026-12-09)
+Done early instead of waiting for the last stage. The old app was used only for tests.
+- Removed from the repo: the JS web app, its build and service worker, its course content and interface strings, the Capacitor Android app, the archived Flutter attempt, the old docs, legal pages, scripts, CI workflows, design notes and research, and the Airmail theme and five-tab shell in `lib/`.
+- Backend: the `sparky-ai` and `revenuecat-webhook` functions and the 21 old migrations were removed. `config.toml` and `delete-account` stay. The live database is unchanged.
+- GitHub: every open PR was closed and the old branches deleted. Vercel stops building the old site; the owner switches that project off.
+- The app now opens on a Seed packet placeholder until Stage 5.
+
 ## Why this replaces the 2026-12-04 plan
 - That plan made a 1:1 port of the old engine, the old save format, the same 15 courses and "parity" with the old app. The owner never asked for that.
 - The engine copy (PRs 53–57) and the copied onboarding were never merged, and they are dropped.
@@ -78,11 +85,7 @@ From `reports/Spark Lingo Stage 1 research.md` (notes in `research_notes/Spark L
    - native-speaker review;
    - every interface string in each launch language.
 5. **Screens:** one PR each, built from the spec, with screenshots in the browser preview and the iOS simulator, plus the reviewer agents.
-6. **Remove the old app** when the new app is ready to release. The file list is confirmed first.
-
-## Leftovers from the old app on `main` (replace, do not extend)
-- The Airmail theme in `lib/design/`: Stage 2 designs anew.
-- The interface strings in `content/ui/`: Stage 4 replaces them.
+6. **Remove the old app:** done early, on 2026-12-09 (see above).
 
 ## Every PR
 - `flutter analyze` clean and `flutter test` green, including `test/no_old_app_test.dart` and `test/architecture_test.dart`.

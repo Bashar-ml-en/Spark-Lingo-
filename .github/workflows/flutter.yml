@@ -1,7 +1,6 @@
 name: Flutter app
 
-# Checks and builds the Flutter app (repo root). Runs beside the web-app
-# workflows until the web/Capacitor app is removed (docs/FLUTTER_PLAN.md).
+# Checks and builds the Flutter app (repo root).
 on:
   workflow_dispatch:
   pull_request:
@@ -10,8 +9,6 @@ on:
       - 'test/**'
       - 'android/**'
       - 'web/**'
-      - 'content/**'
-      - 'assets/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - 'analysis_options.yaml'
@@ -26,10 +23,13 @@ on:
       - 'test/**'
       - 'android/**'
       - 'web/**'
-      - 'content/**'
-      - 'assets/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - '.github/workflows/flutter.yml'
+      - 'scripts/build_flutter_web.sh'
+      - 'scripts/*fallback_fonts.mjs'
+      - 'scripts/check_flutter_web.mjs'
 
 permissions:
   contents: read
@@ -60,7 +60,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Analyze
         run: flutter analyze
-      - name: Tests (engine, honesty, interface strings, design, widgets)
+      - name: Tests (architecture, honesty, old-app guard, design, widgets)
         run: flutter test
       # Fallback fonts are mirrored at build time (scripts/fetch_fallback_fonts.mjs);
       # the cache keeps them between runs, keyed by the Flutter version.

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/locales.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
-import 'design/theme.dart';
+import 'design/seed_packet.dart';
 import 'platform/url_strategy.dart';
 
 void main() {
@@ -25,17 +25,14 @@ class _SparkLingoAppState extends ConsumerState<SparkLingoApp> {
 
   @override
   Widget build(BuildContext context) {
-    final course = ref.watch(courseProvider);
-    // The interface language's locale: Flutter's own labels and the text
-    // direction follow it (Arabic is right to left from the first frame).
-    final locale = interfaceLocale(ref.watch(uiLanguageProvider));
     return MaterialApp.router(
       title: 'Spark Lingo',
       debugShowCheckedModeBanner: false,
-      theme: airmailTheme(dark: false, lang: course),
-      darkTheme: airmailTheme(dark: true, lang: course),
+      theme: seedPacketTheme(dark: false),
+      darkTheme: seedPacketTheme(dark: true),
       routerConfig: _router,
-      locale: locale,
+      // Flutter's own labels follow the interface language.
+      locale: Locale(ref.watch(uiLanguageProvider)),
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );

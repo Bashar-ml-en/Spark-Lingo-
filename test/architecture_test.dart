@@ -64,6 +64,7 @@ void main() {
   test(
     'data never depends on screens, design or the app wiring',
     () => expectOnly('data', {'data', 'core', 'engine', 'flutter'}),
+    skip: Directory('lib/data').existsSync() ? false : 'lib/data has no files yet',
   );
 
   test(
@@ -78,8 +79,17 @@ void main() {
     () => expectOnly('features', {'features', 'app', 'core', 'design', 'flutter'}),
   );
 
+  test('the only app file screens import is lib/app/providers.dart', () {
+    final bad = <String>[
+      for (final f in files.where((f) => f.path.startsWith('lib/features/')))
+        for (final m in RegExp(r'''^import\s+'([^']*app/[^']+)';''', multiLine: true).allMatches(f.readAsStringSync()))
+          if (!m[1]!.endsWith('app/providers.dart')) '${f.path}: ${m[1]}',
+    ];
+    expect(bad, isEmpty);
+  });
+
   test('the import check sees relative and package imports', () {
-    expect(importedLayers(File('lib/features/shell/tab_shell.dart')), containsAll(['app', 'design', 'flutter']));
+    expect(importedLayers(File('lib/features/home/placeholder_screen.dart')), containsAll(['design', 'flutter']));
     expect(importedLayers(File('lib/main.dart')), containsAll(['app', 'platform']));
   });
 }
