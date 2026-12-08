@@ -28,6 +28,29 @@ From `reports/Spark Lingo Stage 1 research.md` (notes in `research_notes/Spark L
   - Stage 2 specifies the rest from the report: recall-first cards, locate-then-retry feedback, a forgiving weekly rhythm, can-do checks, reading at about 95% known words, and speaking checks at word or sound level only. Each comes with its honest number and its minimum sample.
   - Still open for Stage 2: how FSRS grades a success after a retry or hint, and whether desired retention is fixed at 0.90 or chosen by the learner.
 
+## Stage 2 decisions (owner, 2026-12-08 and 2026-12-09)
+`docs/SPEC.md` is approved (2026-12-09), including the defaults in its section 13. It is the contract for Stages 3–5. In short:
+- **Learner and scope:**
+  - adult beginners, A1–A2;
+  - an account is required: Apple, Google or an email link;
+  - progress lives on the device first and syncs to the account;
+  - free at launch;
+  - Sparky comes after v1.
+- **Journey:**
+  - a first lesson of about 3 minutes;
+  - the weekly rhythm is set after the first lesson;
+  - a consent screen for crash reports and usage statistics, both off by default.
+- **Curriculum:**
+  - units ordered by word frequency, each under one can-do goal;
+  - about 20 sentences per unit, plus 3–5 reserved task sentences;
+  - 10 new sentences a day by default;
+  - reading shelves unlock at 95% known words.
+- **Engine:**
+  - FSRS grade: Hard after a located retry, Again after a hint or reveal;
+  - retention fixed at 0.90;
+  - fuzz seeded from the card and review-log ids.
+- **Design:** Seed packet: pine band, sage ground, marigold actions, Bitter and Golos Text, the week drawn as a sowing calendar.
+
 ## Why this replaces the 2026-12-04 plan
 - That plan made a 1:1 port of the old engine, the old save format, the same 15 courses and "parity" with the old app. The owner never asked for that.
 - The engine copy (PRs 53–57) and the copied onboarding were never merged, and they are dropped.

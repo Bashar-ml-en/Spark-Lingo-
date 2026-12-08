@@ -2,7 +2,8 @@
 
 ## Direction (owner's decisions, 2026-12-04 and 2026-12-07)
 - **A new Flutter app, not a port.** It replaces the old JS app entirely. Do not port or match the old app's behaviour, engine, data model (`sparklingo:v2`), content files, language list or screen flow; never use `app/*.js`, `content/*.json` or old fixtures as a spec or test oracle. Reusing anything from the old app needs the owner's yes first. `test/no_old_app_test.dart` enforces this.
-- **Plan:** `docs/FLUTTER_PLAN.md`: research (content source, launch languages, learning engine) → product spec (`docs/SPEC.md`, owner approves) → engine test-first → content pipeline → screens → delete the old app when the new one is ready to release.
+- **Spec:** `docs/SPEC.md` (approved 2026-12-09) is the contract for every Flutter change: build what it says, test against it, and get the owner's yes (then add it to the spec) for anything it does not cover.
+- **Plan:** `docs/FLUTTER_PLAN.md`: research (done) → product spec (done) → engine test-first → content pipeline → screens → delete the old app when the new one is ready to release.
 - **Stack:** Flutter at the repo root, Riverpod 3, go_router, `material_ui`; layers `core` / `data` / `platform` / `design` / `features` / `app` (+ `engine` from Stage 3), checked by `test/architecture_test.dart`. Android first, then iOS; web is its own environment (`lib/platform/`), self-hosted.
 - **Engine:** rebuilt from the research; FSRS is used as its published algorithm, tested against its reference examples.
 - **Saves:** a new versioned data model; no import of old-app backups.
@@ -28,7 +29,7 @@
 - Before each test APK: remind the owner to export a backup, uninstall, install, restore.
 
 ## Design
-- The new app's design comes from the Stage 2 spec (`docs/SPEC.md`). The Airmail notes (docs/DESIGN_BASELINE_2026-12-03.md, `.impeccable/surfaces/*.md`) describe the old app's look: reference only, not the target.
+- The new app's design is "Seed packet", in section 10 of `docs/SPEC.md`. The Airmail notes (docs/DESIGN_BASELINE_2026-12-03.md, `.impeccable/surfaces/*.md`) describe the old app's look: reference only, not the target.
 
 ## Codebase map (Graphify)
 - Before a broad search, ask the graph: `graphify query "<question>"` (`graphify path A B`, `graphify explain X`); skill in `.claude/skills/graphify/`.
