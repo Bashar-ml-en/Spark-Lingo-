@@ -13,6 +13,21 @@
   - no ads at launch;
   - Supabase, Firebase (consent-gated) and RevenueCat.
 
+## Stage 1 decisions (owner, 2026-12-08)
+From `reports/Spark Lingo Stage 1 research.md` (notes in `research_notes/Spark Lingo Stage 1 research/`).
+- **Content source: package A.**
+  - Sentences and translations: Tatoeba only (CC BY 2.0 FR or CC0). Direct translations only, from owners who say they are native speakers, with no negative review.
+  - Audio: Tatoeba sentence audio and Lingua Libre word audio, only clips whose own licence allows commercial use (CC0, CC BY, CC BY-SA). Clips marked non-commercial, no-derivatives or with no licence are dropped.
+  - Word glosses: Kaikki (English Wiktionary), CC-CEDICT and JMdict, shipped as a separate CC BY-SA data file.
+  - Attribution: both sentence authors and the sentence ID on every pair; each recorder and licence on every clip; Wiktionary, CC-CEDICT and EDRDG credited; the gloss file offered as a CC BY-SA download; no encryption of CC assets.
+  - Excluded: machine-made or machine-translated text, Leipzig, TED2020, QED, Global Voices, and **Mozilla Common Voice (dropped)**.
+- **Launch languages: "easiest to learn" set.** Spanish, Portuguese, French, Italian, German, Indonesian, Dutch, Turkish, Swedish and Russian, plus English. Each is taught both ways: learn it from English, and English for its speakers (20 courses). The interface is translated into all 11. Picked with learnability weighted highest (learnability 40, demand 15, English-for-speakers 15, content 15, voices 15). Every language has a Google voice on Android and a system voice on iOS.
+- **Later, in score order:** Malay, Hindi, Arabic, then the rest of the report's ranking. Bengali, Tagalog, Swahili, Urdu and Persian each wait until a commercially licensed voice exists on both platforms.
+- **Engine:**
+  - FSRS-6 (21 parameters), written from the py-fsrs v6.3.4 formulas and tested against its published vectors. Do not use the pub.dev `fsrs` package. Store raw review logs so FSRS-7 or fitted parameters can come later.
+  - Stage 2 specifies the rest from the report: recall-first cards, locate-then-retry feedback, a forgiving weekly rhythm, can-do checks, reading at about 95% known words, and speaking checks at word or sound level only. Each comes with its honest number and its minimum sample.
+  - Still open for Stage 2: how FSRS grades a success after a retry or hint, and whether desired retention is fixed at 0.90 or chosen by the learner.
+
 ## Why this replaces the 2026-12-04 plan
 - That plan made a 1:1 port of the old engine, the old save format, the same 15 courses and "parity" with the old app. The owner never asked for that.
 - The engine copy (PRs 53–57) and the copied onboarding were never merged, and they are dropped.

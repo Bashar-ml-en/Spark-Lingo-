@@ -20,7 +20,7 @@
 ## Rules
 - Before every PR: run the `flutter-architecture-reviewer` agent (and `design-a11y-reviewer` for screens), then the `flutter-web-check` skill. Report plainly what is new and what is reused.
 - Honesty: no number the learner did not earn, no fake AI or scores (see docs/FAKES_REMOVED.md); the archived Flutter code still contains these and must not ship them.
-- Content: sentences come only from Tatoeba volunteers; never generate or edit them.
+- Content: sentences and translations come only from Tatoeba volunteers (CC BY 2.0 FR / CC0, credit both authors); audio only from Tatoeba and Lingua Libre clips whose licence allows commercial use; glosses from Kaikki, CC-CEDICT and JMdict (CC BY-SA, separate file). Never generate or edit sentences (owner, 2026-12-08; `docs/FLUTTER_PLAN.md`).
 - Every new interface string in every interface language; remove unused ones (the ui test fails otherwise).
 - Bump `VERSION` in `sw.js` on every web change.
 - Commit, push, merge, deploy or change settings only with the owner's OK; stage explicit paths.
