@@ -29,6 +29,10 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-09 | This spec | Approved, including the section 13 defaults. |
 | 2026-12-09 | Storage | Learner data on the device lives in SQLite through drift (not shared_preferences), so the review log can grow past the browser's ~5 MB key-value cap without rewriting the whole history. |
 | 2026-12-09 | Listening drills | A drill-result record (synced, union) stores each "which did you hear?" answer, so *heard correctly X of N* (5.7) comes from saved answers. |
+| 2026-12-09 | Speaking skip | "I said it, skip" is saved in the review log with no grade: it does not move the card's next review and counts in no measure. |
+| 2026-12-09 | Can-do task answers | Stored only in the can-do result, never in the review log, so task sentences never become cards or change any measure. |
+| 2026-12-09 | Daily new limit | One limit per learner, shared by all courses. |
+| 2026-12-09 | Recall accuracy | "First-try correct" means right on the first try without a hint or the reveal. |
 | 2026-12-09 | Weekly target history | A target-change record (synced, union) stores every change of the weekly target, so each past week is judged against the target set at that time (5.4). |
 
 ## 2. Product
@@ -84,7 +88,7 @@ First-exposure multiple choice never counts toward any measure.
 ### 5.1 Recall-first cards
 - **Rule:** first exposure is receptive (hear, see, one multiple-choice answer). Every later meeting gives the cue in the learner's language or as audio, and the learner builds (tiles), types or says the target before the reveal.
 - **Format ladder:** tiles until two first-try tile successes, then typing. Speaking is offered where speech recognition exists (5.7). The ladder is a bet; Stage 5 logs format per attempt so it can be measured.
-- **Honest numbers:** *Recall accuracy, last 7 days* = first-try correct productive attempts ÷ all productive attempts, per format, shown after 20 attempts, labelled "not a fluency measure". *Sentences you can produce* = cards answered correctly on the first try, without a hint, in a productive format more than a day after first exposure, with no Again since; all time; shown after 10 such cards; labelled "sentences you have produced from memory, not every sentence you could say".
+- **Honest numbers:** *Recall accuracy, last 7 days* = productive attempts right on the first try without a hint or the reveal ÷ all graded productive attempts (skipped speaking answers excluded), per format, shown after 20 attempts, labelled "not a fluency measure". *Sentences you can produce* = cards answered correctly on the first try, without a hint, in a productive format more than a day after first exposure, with no Again since; all time; shown after 10 such cards; labelled "sentences you have produced from memory, not every sentence you could say".
 - **Do not build:** multiple choice as the main review format; a "words learned" count of cards merely seen.
 
 ### 5.2 Feedback: locate, one retry, then reveal
@@ -113,6 +117,7 @@ First-exposure multiple choice never counts toward any measure.
 
 ### 5.5 Can-do checks with a task
 - **Rule:** at the end of a unit, show 1–3 concrete statements for its goal and ask *Yes* / *Not yet*. Then a 3–5 item task on the unit's reserved task sentences: each unit's content sets aside 3–5 sentences that are never taught before the check, so the task is always on unseen sentences. Show both side by side: "You said yes. Task: 4 of 5."
+- **Task answers** are stored only in the can-do result (task correct, task total), never in the review log.
 - **Wording:** "content aligned to A1 can-do goals", never "you are A1".
 - **Honest numbers:** task score (X of N unseen sentences, first try, no hints), labelled "one short task, not a test of your level"; the self-rating in the learner's own words; *matches* (units where "yes" came with at least 4 of 5, or "not yet" with fewer) out of units checked, all time, shown after 5 units, labelled "how well your own sense matches the tasks".
 - **Do not build:** level badges; placement from self-rating alone.
@@ -130,8 +135,10 @@ First-exposure multiple choice never counts toward any measure.
 
 ### 5.8 Session rules
 - Due reviews first, oldest due first, capped at 50 per session (the rest wait for the next session).
-- Then new sentences up to the daily limit (default 10, setting 5–20), 5 per lesson.
+- Then new sentences up to the daily limit (default 10, setting 5–20; one limit shared by all the learner's courses), 5 per lesson.
 - A session can be left at any card; answers already given are kept.
+- A sentence shown (multiple choice) but left before its recall round is not yet a card: it comes back first in the next lesson, and is not counted against the daily limit a second time (the limit counts sentences first shown on that local date).
+- The new-sentence order is the course's teaching order from its content files, without the unit's reserved can-do task sentences.
 
 ## 6. Accounts and sync
 
@@ -152,7 +159,7 @@ Every record belongs to one learner. The schema has a version number, starting a
 | Learner | id, interface language, created at |
 | Settings (synced, last-write-wins) | daily new limit, reminder on/off and time, weekly target, sound on/off, reduce motion, analytics consent, crash-report consent, updated at |
 | Course enrolment (synced, union) | unique id, course id (target + learner language), started at |
-| Review log (synced, union) | unique id, course, item id, timestamp (UTC), UTC offset at answer time, format (multiple choice / tiles / typing / speaking), first try correct, retried, hint used, revealed, grade (Again / Hard / Good; none for multiple choice), response time |
+| Review log (synced, union) | unique id, course, item id, timestamp (UTC, whole milliseconds), UTC offset at answer time, format (multiple choice / tiles / typing / speaking), first try correct, retried, hint used, revealed, skipped (speaking only), grade (Again / Hard / Good, stored as given at answer time; none for multiple choice or a skip), response time. Can-do task answers are not review logs. |
 | Can-do result (synced, union) | unique id, course, unit, self-rating, task correct, task total, timestamp, UTC offset |
 | Drill result (synced, union) | unique id, course, sound contrast, item played, item chosen, correct, timestamp (UTC), UTC offset |
 | Target change (synced, union) | unique id, weekly target (3–7), timestamp (UTC), UTC offset |
