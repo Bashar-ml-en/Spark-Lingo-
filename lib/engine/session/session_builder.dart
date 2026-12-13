@@ -28,7 +28,13 @@ class NewItem {
 
 /// What one session holds (5.8).
 class Session {
-  const Session({required this.reviews, required this.dueCount, required this.lessons, required this.newToday});
+  const Session({
+    required this.reviews,
+    required this.dueCount,
+    required this.lessons,
+    required this.newToday,
+    required this.newLeftToday,
+  });
 
   /// Due cards, oldest due first, at most [maxReviewsPerSession].
   final List<CardRecord> reviews;
@@ -42,7 +48,22 @@ class Session {
   /// New sentences already introduced today in any course, on the learner's
   /// local date; the daily limit is shared by all courses.
   final int newToday;
+
+  /// New sentences still to come today: the daily limit left, capped by the
+  /// sentences the course still has (Today screen).
+  final int newLeftToday;
 }
+
+/// Cards of [courseId] that fall due after [from] and no later than [to]
+/// (Today: "reviews due in the next 3 days").
+int reviewsDueBetween(
+  ReplayResult replayed, {
+  required String courseId,
+  required DateTime from,
+  required DateTime to,
+}) => replayed.cards.values
+    .where((c) => c.key.courseId == courseId && c.memory.due.isAfter(from) && !c.memory.due.isAfter(to))
+    .length;
 
 /// Builds the session for [courseId] at [now] (UTC), with the learner at
 /// [utcOffsetMinutes]. [itemOrder] is the course's teaching order from the
@@ -92,5 +113,6 @@ Session buildSession({
         List<NewItem>.unmodifiable(queue.sublist(i, (i + newPerLesson).clamp(0, queue.length))),
     ]),
     newToday: introducedToday,
+    newLeftToday: fresh.length,
   );
 }
