@@ -1,6 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
+/** Every table holding learner data (supabase/migrations/*_learner_data_v1.sql). */
+const LEARNER_TABLES = [
+  "review_logs",
+  "enrolments",
+  "can_do_results",
+  "drill_results",
+  "target_changes",
+  "settings",
+] as const;
+
 const JSON_CONTENT_TYPE = "application/json; charset=utf-8";
 const MAX_BODY_BYTES = 4 * 1024;
 
@@ -157,6 +167,17 @@ serve(async (req) => {
       configuredValue("SUPABASE_SERVICE_ROLE_KEY"),
       { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } },
     );
+    // The learner's rows (docs/SPEC.md section 6). Every table also cascades
+    // from auth.users; deleting them first keeps deletion complete even if a
+    // cascade is ever dropped. Settings go last: union tables never refer to it.
+    for (const table of LEARNER_TABLES) {
+      const { error: tableError } = await adminClient.from(table).delete().eq("user_id", user.id);
+      if (tableError) {
+        console.error(JSON.stringify({ event: "account_delete_error", request_id: requestId, table, code: tableError.code ?? "unknown" }));
+        throw new HttpError(503, "account_delete_failed", "Account deletion could not be completed.");
+      }
+    }
+
     const { error } = await adminClient.auth.admin.deleteUser(user.id);
     if (error) {
       console.error(JSON.stringify({ event: "account_delete_error", request_id: requestId, code: error.code ?? "unknown" }));

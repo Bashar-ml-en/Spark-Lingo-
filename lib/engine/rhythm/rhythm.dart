@@ -1,3 +1,5 @@
+import '../model/text_limits.dart';
+import '../model/union.dart';
 import '../review/review_log.dart';
 import '../time/local_date.dart';
 
@@ -13,7 +15,7 @@ const int recentDaysWindow = 66;
 /// week is judged against the target in force when that week ended.
 class TargetChange {
   TargetChange({required this.id, required this.weeklyTarget, required this.at, required this.utcOffsetMinutes}) {
-    if (id.isEmpty) throw ArgumentError('id must not be empty');
+    checkText(id, 'id');
     if (weeklyTarget < minWeeklyTarget || weeklyTarget > maxWeeklyTarget) {
       throw ArgumentError.value(weeklyTarget, 'weeklyTarget', 'must be $minWeeklyTarget–$maxWeeklyTarget');
     }
@@ -28,6 +30,9 @@ class TargetChange {
   final int weeklyTarget;
   final DateTime at;
   final int utcOffsetMinutes;
+
+  /// Every field in a fixed order, for a deterministic union (spec 6).
+  String get canonical => [id, weeklyTarget, at.millisecondsSinceEpoch, utcOffsetMinutes].join('\u0000');
 
   /// The learner's local date when the target was set.
   LocalDate get localDate => LocalDate.of(at, utcOffsetMinutes);
@@ -154,16 +159,8 @@ Rhythm weeklyRhythm({
 
 /// Target changes merged by id, in time order (ties by id), so every device
 /// reads the same history.
-List<TargetChange> _sortedUnion(Iterable<TargetChange> targets) {
-  final byId = <String, TargetChange>{};
-  for (final t in targets) {
-    final kept = byId[t.id];
-    if (kept == null || _key(t).compareTo(_key(kept)) < 0) byId[t.id] = t;
-  }
-  return byId.values.toList()..sort((a, b) {
-    final byTime = a.at.compareTo(b.at);
-    return byTime != 0 ? byTime : a.id.compareTo(b.id);
-  });
-}
-
-String _key(TargetChange t) => '${t.at.millisecondsSinceEpoch}\u0000${t.utcOffsetMinutes}\u0000${t.weeklyTarget}';
+List<TargetChange> _sortedUnion(Iterable<TargetChange> targets) =>
+    unionById(targets, (t) => t.id, (t) => t.canonical).values.toList()..sort((a, b) {
+      final byTime = a.at.compareTo(b.at);
+      return byTime != 0 ? byTime : a.id.compareTo(b.id);
+    });

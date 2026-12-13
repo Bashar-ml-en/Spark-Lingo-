@@ -1,3 +1,4 @@
+import '../model/text_limits.dart';
 import '../fsrs/rating.dart';
 
 /// How the learner answered (spec 7). Multiple choice is first exposure
@@ -109,9 +110,9 @@ class ReviewLog {
     required this.responseTimeMs,
     this.skipped = false,
   }) {
-    if (id.isEmpty || courseId.isEmpty || itemId.isEmpty) {
-      throw ArgumentError('id, courseId and itemId must not be empty');
-    }
+    checkText(id, 'id');
+    checkText(courseId, 'courseId', max: maxCourseIdLength);
+    checkText(itemId, 'itemId');
     if (!at.isUtc) throw ArgumentError.value(at, 'at', 'must be UTC');
     if (at.microsecond != 0) throw ArgumentError.value(at, 'at', 'must be whole milliseconds');
     if (utcOffsetMinutes.abs() > maxUtcOffsetMinutes) {

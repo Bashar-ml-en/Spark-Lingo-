@@ -2,7 +2,7 @@
 
 The new app's backend (docs/SPEC.md, section 6): Apple, Google and email-link
 sign-in, and tables with row-level security for synced progress. Its tables
-are written in a later stage, from the spec.
+come from the spec (Stage 3, PR 3d).
 
 The old app's functions (`sparky-ai`, `revenuecat-webhook`) and its 21
 migrations were removed from the repo on 2026-12-09. That did not change the
@@ -10,7 +10,14 @@ live database; clearing or replacing its old tables is a separate step for the
 owner.
 
 - `config.toml`: local Supabase settings.
-- `functions/delete-account/`: deletes the signed-in learner's account. The
-  spec says to rewrite it for the new tables.
+- `migrations/20261213120000_learner_data_v1.sql`: the learner tables (schema
+  version 1), one per synced entity, with row-level security: a learner reads
+  and inserts only their own rows; records are append-only; settings update by
+  last write wins. Checked by `test/supabase_migration_test.dart`. Not yet
+  applied to the live project: applying it is a separate step with the
+  owner's OK.
+- `functions/delete-account/`: deletes the signed-in learner's rows in every
+  learner table, then the account (the tables also cascade from
+  `auth.users`). The app then clears its local database.
 - `.env.example`: copy to an ignored `.env` for local function runs. Never
   commit a filled-in `.env`.
