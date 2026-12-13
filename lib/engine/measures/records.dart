@@ -1,7 +1,10 @@
+import '../model/text_limits.dart';
 import '../review/review_log.dart';
 
 void _checkRecord(String id, String courseId, DateTime at, int utcOffsetMinutes) {
-  if (id.isEmpty || courseId.isEmpty) throw ArgumentError('id and courseId must not be empty');
+  checkText(id, 'id');
+  checkText(courseId, 'courseId', max: maxCourseIdLength);
+  if (courseId.contains('/')) throw ArgumentError.value(courseId, 'courseId', 'must not contain "/"');
   if (!at.isUtc) throw ArgumentError.value(at, 'at', 'must be UTC');
   if (at.microsecond != 0) throw ArgumentError.value(at, 'at', 'must be whole milliseconds');
   if (utcOffsetMinutes.abs() > ReviewLog.maxUtcOffsetMinutes) {
@@ -26,7 +29,7 @@ class CanDoResult {
     required this.utcOffsetMinutes,
   }) {
     _checkRecord(id, courseId, at, utcOffsetMinutes);
-    if (unitId.isEmpty) throw ArgumentError('unitId must not be empty');
+    checkText(unitId, 'unitId');
     if (taskTotal < minTaskSentences || taskTotal > maxTaskSentences) {
       throw ArgumentError.value(taskTotal, 'taskTotal', 'must be $minTaskSentences–$maxTaskSentences');
     }
@@ -68,9 +71,9 @@ class DrillResult {
     required this.utcOffsetMinutes,
   }) {
     _checkRecord(id, courseId, at, utcOffsetMinutes);
-    if (contrast.isEmpty || itemPlayed.isEmpty || itemChosen.isEmpty) {
-      throw ArgumentError('contrast and items must not be empty');
-    }
+    checkText(contrast, 'contrast');
+    checkText(itemPlayed, 'itemPlayed');
+    checkText(itemChosen, 'itemChosen');
   }
 
   final String id;

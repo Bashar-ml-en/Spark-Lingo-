@@ -2,6 +2,7 @@ import '../fsrs/rating.dart';
 import '../fsrs/scheduler.dart';
 import '../review/replay.dart';
 import '../review/review_log.dart';
+import '../model/union.dart';
 import 'honest_numbers.dart';
 
 /// A word stays known while a card that proves it is likely remembered (5).

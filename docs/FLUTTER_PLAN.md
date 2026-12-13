@@ -85,6 +85,7 @@ Done early instead of waiting for the last stage. The old app was used only for 
    - native-speaker review;
    - every interface string in each launch language.
 5. **Screens:** one PR each, built from the spec, with screenshots in the browser preview and the iOS simulator, plus the reviewer agents.
+   - **Sync client** (owner, 2026-12-13), in the sign-in PR or right after it: sends unsynced records to the Supabase tables and pulls the other devices' records, under the rules in `docs/SPEC.md` section 6. Uploads skip records the server already has (it refuses updates); settings are read back after every push and merged by last write wins; pulled records are saved as already synced; pulls go by `sync_seq` with an overlap; sign-out waits for unsynced answers.
 6. **Remove the old app:** done early, on 2026-12-09 (see above).
 
 ## Every PR

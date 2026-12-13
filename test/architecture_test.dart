@@ -56,6 +56,18 @@ void main() {
     skip: Directory('lib/engine').existsSync() ? false : 'lib/engine is not written yet',
   );
 
+  test('the engine imports no package at all, only dart: libraries', () {
+    final bad = <String>[
+      for (final f in files.where((f) => f.path.startsWith('lib/engine/')))
+        for (final m in RegExp(
+          r'''^(?:import|export)\s+'([^']+)';''',
+          multiLine: true,
+        ).allMatches(f.readAsStringSync()))
+          if (m[1]!.startsWith('package:') || m[1]!.startsWith('dart:ui')) '${f.path}: ${m[1]}',
+    ];
+    expect(bad, isEmpty);
+  });
+
   test(
     'core holds models and building blocks, over the engine only',
     () => expectOnly('core', {'core', 'engine', 'flutter'}),
