@@ -1,0 +1,96 @@
+import '../review/replay.dart';
+import '../review/review_log.dart';
+import '../time/local_date.dart';
+
+/// Due reviews shown in one session at most (5.8, 13.4).
+const int maxReviewsPerSession = 50;
+
+/// New sentences per lesson (5.8).
+const int newPerLesson = 5;
+
+/// The daily new-sentence setting: default and range (5.8).
+const int defaultDailyNewLimit = 10;
+const int minDailyNewLimit = 5;
+const int maxDailyNewLimit = 20;
+
+/// A sentence for a lesson. [alreadySeen] is true when it was shown before
+/// but the learner left before its recall round; it comes back first and
+/// is not counted against today's limit again.
+class NewItem {
+  const NewItem(this.itemId, {required this.alreadySeen});
+
+  final String itemId;
+  final bool alreadySeen;
+
+  @override
+  String toString() => 'NewItem($itemId${alreadySeen ? ', seen' : ''})';
+}
+
+/// What one session holds (5.8).
+class Session {
+  const Session({required this.reviews, required this.dueCount, required this.lessons, required this.newToday});
+
+  /// Due cards, oldest due first, at most [maxReviewsPerSession].
+  final List<CardRecord> reviews;
+
+  /// All cards due now; the ones past the cap wait for the next session.
+  final int dueCount;
+
+  /// New sentences in lessons of [newPerLesson]; the last may be shorter.
+  final List<List<NewItem>> lessons;
+
+  /// New sentences already introduced today in any course, on the learner's
+  /// local date; the daily limit is shared by all courses.
+  final int newToday;
+}
+
+/// Builds the session for [courseId] at [now] (UTC), with the learner at
+/// [utcOffsetMinutes]. [itemOrder] is the course's teaching order from the
+/// content files, without the reserved can-do task sentences.
+Session buildSession({
+  required String courseId,
+  required ReplayResult replayed,
+  required List<String> itemOrder,
+  required DateTime now,
+  required int utcOffsetMinutes,
+  int dailyNewLimit = defaultDailyNewLimit,
+}) {
+  if (!now.isUtc) throw ArgumentError.value(now, 'now', 'must be UTC');
+  if (dailyNewLimit < minDailyNewLimit || dailyNewLimit > maxDailyNewLimit) {
+    throw ArgumentError.value(dailyNewLimit, 'dailyNewLimit', 'must be $minDailyNewLimit–$maxDailyNewLimit');
+  }
+
+  final due = replayed.cards.values.where((c) => c.key.courseId == courseId && !c.memory.due.isAfter(now)).toList()
+    ..sort((a, b) {
+      final byDue = a.memory.due.compareTo(b.memory.due);
+      return byDue != 0 ? byDue : a.key.itemId.compareTo(b.key.itemId);
+    });
+
+  final today = LocalDate.of(now, utcOffsetMinutes);
+  // The limit is one learner setting, shared by all courses (owner, 2026-12-09).
+  final introducedToday = replayed.firstLog.values.where((l) => LocalDate.of(l.at, l.utcOffsetMinutes) == today).length;
+
+  final seenOnly = <NewItem>[];
+  final fresh = <NewItem>[];
+  final remaining = dailyNewLimit - introducedToday;
+  for (final itemId in itemOrder) {
+    final key = CardKey(courseId, itemId);
+    if (replayed.cards.containsKey(key)) continue;
+    if (replayed.firstLog.containsKey(key)) {
+      seenOnly.add(NewItem(itemId, alreadySeen: true));
+    } else if (fresh.length < remaining) {
+      fresh.add(NewItem(itemId, alreadySeen: false));
+    }
+  }
+
+  final queue = [...seenOnly, ...fresh];
+  return Session(
+    reviews: List.unmodifiable(due.take(maxReviewsPerSession)),
+    dueCount: due.length,
+    lessons: List.unmodifiable([
+      for (var i = 0; i < queue.length; i += newPerLesson)
+        List<NewItem>.unmodifiable(queue.sublist(i, (i + newPerLesson).clamp(0, queue.length))),
+    ]),
+    newToday: introducedToday,
+  );
+}
