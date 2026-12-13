@@ -3,7 +3,8 @@
 part of 'learner_database.dart';
 
 // ignore_for_file: type=lint
-class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, ReviewLogRow> {
+class $ReviewLogsTable extends ReviewLogs
+    with TableInfo<$ReviewLogsTable, ReviewLogRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -17,7 +18,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _courseIdMeta = const VerificationMeta('courseId');
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
   @override
   late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
     'course_id',
@@ -44,7 +47,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta('utcOffsetMinutes');
+  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta(
+    'utcOffsetMinutes',
+  );
   @override
   late final GeneratedColumn<int> utcOffsetMinutes = GeneratedColumn<int>(
     'utc_offset_minutes',
@@ -62,7 +67,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _firstTryCorrectMeta = const VerificationMeta('firstTryCorrect');
+  static const VerificationMeta _firstTryCorrectMeta = const VerificationMeta(
+    'firstTryCorrect',
+  );
   @override
   late final GeneratedColumn<bool> firstTryCorrect = GeneratedColumn<bool>(
     'first_try_correct',
@@ -70,9 +77,13 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("first_try_correct" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("first_try_correct" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _retriedMeta = const VerificationMeta('retried');
+  static const VerificationMeta _retriedMeta = const VerificationMeta(
+    'retried',
+  );
   @override
   late final GeneratedColumn<bool> retried = GeneratedColumn<bool>(
     'retried',
@@ -80,9 +91,13 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("retried" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retried" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _hintUsedMeta = const VerificationMeta('hintUsed');
+  static const VerificationMeta _hintUsedMeta = const VerificationMeta(
+    'hintUsed',
+  );
   @override
   late final GeneratedColumn<bool> hintUsed = GeneratedColumn<bool>(
     'hint_used',
@@ -90,9 +105,13 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("hint_used" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hint_used" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _revealedMeta = const VerificationMeta('revealed');
+  static const VerificationMeta _revealedMeta = const VerificationMeta(
+    'revealed',
+  );
   @override
   late final GeneratedColumn<bool> revealed = GeneratedColumn<bool>(
     'revealed',
@@ -100,9 +119,13 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("revealed" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("revealed" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _skippedMeta = const VerificationMeta('skipped');
+  static const VerificationMeta _skippedMeta = const VerificationMeta(
+    'skipped',
+  );
   @override
   late final GeneratedColumn<bool> skipped = GeneratedColumn<bool>(
     'skipped',
@@ -110,7 +133,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("skipped" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("skipped" IN (0, 1))',
+    ),
   );
   static const VerificationMeta _gradeMeta = const VerificationMeta('grade');
   @override
@@ -121,7 +146,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _responseTimeMsMeta = const VerificationMeta('responseTimeMs');
+  static const VerificationMeta _responseTimeMsMeta = const VerificationMeta(
+    'responseTimeMs',
+  );
   @override
   late final GeneratedColumn<int> responseTimeMs = GeneratedColumn<int>(
     'response_time_ms',
@@ -130,7 +157,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pendingSyncMeta = const VerificationMeta('pendingSync');
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
   @override
   late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
     'pending_sync',
@@ -138,7 +167,9 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pending_sync" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
@@ -164,7 +195,10 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
   String get actualTableName => $name;
   static const String $name = 'review_logs';
   @override
-  VerificationContext validateIntegrity(Insertable<ReviewLogRow> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<ReviewLogRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -173,74 +207,116 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
       context.missing(_idMeta);
     }
     if (data.containsKey('course_id')) {
-      context.handle(_courseIdMeta, courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta));
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_courseIdMeta);
     }
     if (data.containsKey('item_id')) {
-      context.handle(_itemIdMeta, itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta));
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_itemIdMeta);
     }
     if (data.containsKey('at_ms')) {
-      context.handle(_atMsMeta, atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta));
+      context.handle(
+        _atMsMeta,
+        atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta),
+      );
     } else if (isInserting) {
       context.missing(_atMsMeta);
     }
     if (data.containsKey('utc_offset_minutes')) {
       context.handle(
         _utcOffsetMinutesMeta,
-        utcOffsetMinutes.isAcceptableOrUnknown(data['utc_offset_minutes']!, _utcOffsetMinutesMeta),
+        utcOffsetMinutes.isAcceptableOrUnknown(
+          data['utc_offset_minutes']!,
+          _utcOffsetMinutesMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_utcOffsetMinutesMeta);
     }
     if (data.containsKey('format')) {
-      context.handle(_formatMeta, format.isAcceptableOrUnknown(data['format']!, _formatMeta));
+      context.handle(
+        _formatMeta,
+        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
+      );
     } else if (isInserting) {
       context.missing(_formatMeta);
     }
     if (data.containsKey('first_try_correct')) {
       context.handle(
         _firstTryCorrectMeta,
-        firstTryCorrect.isAcceptableOrUnknown(data['first_try_correct']!, _firstTryCorrectMeta),
+        firstTryCorrect.isAcceptableOrUnknown(
+          data['first_try_correct']!,
+          _firstTryCorrectMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_firstTryCorrectMeta);
     }
     if (data.containsKey('retried')) {
-      context.handle(_retriedMeta, retried.isAcceptableOrUnknown(data['retried']!, _retriedMeta));
+      context.handle(
+        _retriedMeta,
+        retried.isAcceptableOrUnknown(data['retried']!, _retriedMeta),
+      );
     } else if (isInserting) {
       context.missing(_retriedMeta);
     }
     if (data.containsKey('hint_used')) {
-      context.handle(_hintUsedMeta, hintUsed.isAcceptableOrUnknown(data['hint_used']!, _hintUsedMeta));
+      context.handle(
+        _hintUsedMeta,
+        hintUsed.isAcceptableOrUnknown(data['hint_used']!, _hintUsedMeta),
+      );
     } else if (isInserting) {
       context.missing(_hintUsedMeta);
     }
     if (data.containsKey('revealed')) {
-      context.handle(_revealedMeta, revealed.isAcceptableOrUnknown(data['revealed']!, _revealedMeta));
+      context.handle(
+        _revealedMeta,
+        revealed.isAcceptableOrUnknown(data['revealed']!, _revealedMeta),
+      );
     } else if (isInserting) {
       context.missing(_revealedMeta);
     }
     if (data.containsKey('skipped')) {
-      context.handle(_skippedMeta, skipped.isAcceptableOrUnknown(data['skipped']!, _skippedMeta));
+      context.handle(
+        _skippedMeta,
+        skipped.isAcceptableOrUnknown(data['skipped']!, _skippedMeta),
+      );
     } else if (isInserting) {
       context.missing(_skippedMeta);
     }
     if (data.containsKey('grade')) {
-      context.handle(_gradeMeta, grade.isAcceptableOrUnknown(data['grade']!, _gradeMeta));
+      context.handle(
+        _gradeMeta,
+        grade.isAcceptableOrUnknown(data['grade']!, _gradeMeta),
+      );
     }
     if (data.containsKey('response_time_ms')) {
       context.handle(
         _responseTimeMsMeta,
-        responseTimeMs.isAcceptableOrUnknown(data['response_time_ms']!, _responseTimeMsMeta),
+        responseTimeMs.isAcceptableOrUnknown(
+          data['response_time_ms']!,
+          _responseTimeMsMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_responseTimeMsMeta);
     }
     if (data.containsKey('pending_sync')) {
-      context.handle(_pendingSyncMeta, pendingSync.isAcceptableOrUnknown(data['pending_sync']!, _pendingSyncMeta));
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
     }
     return context;
   }
@@ -251,26 +327,62 @@ class $ReviewLogsTable extends ReviewLogs with TableInfo<$ReviewLogsTable, Revie
   ReviewLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ReviewLogRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      courseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}course_id'])!,
-      itemId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}item_id'])!,
-      atMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}at_ms'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      atMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at_ms'],
+      )!,
       utcOffsetMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}utc_offset_minutes'],
       )!,
-      format: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}format'])!,
+      format: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}format'],
+      )!,
       firstTryCorrect: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}first_try_correct'],
       )!,
-      retried: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}retried'])!,
-      hintUsed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}hint_used'])!,
-      revealed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}revealed'])!,
-      skipped: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}skipped'])!,
-      grade: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}grade']),
-      responseTimeMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}response_time_ms'])!,
-      pendingSync: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pending_sync'])!,
+      retried: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retried'],
+      )!,
+      hintUsed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hint_used'],
+      )!,
+      revealed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}revealed'],
+      )!,
+      skipped: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}skipped'],
+      )!,
+      grade: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grade'],
+      ),
+      responseTimeMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}response_time_ms'],
+      )!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -346,13 +458,18 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
       hintUsed: Value(hintUsed),
       revealed: Value(revealed),
       skipped: Value(skipped),
-      grade: grade == null && nullToAbsent ? const Value.absent() : Value(grade),
+      grade: grade == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grade),
       responseTimeMs: Value(responseTimeMs),
       pendingSync: Value(pendingSync),
     );
   }
 
-  factory ReviewLogRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory ReviewLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReviewLogRow(
       id: serializer.fromJson<String>(json['id']),
@@ -429,16 +546,24 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
       courseId: data.courseId.present ? data.courseId.value : this.courseId,
       itemId: data.itemId.present ? data.itemId.value : this.itemId,
       atMs: data.atMs.present ? data.atMs.value : this.atMs,
-      utcOffsetMinutes: data.utcOffsetMinutes.present ? data.utcOffsetMinutes.value : this.utcOffsetMinutes,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
       format: data.format.present ? data.format.value : this.format,
-      firstTryCorrect: data.firstTryCorrect.present ? data.firstTryCorrect.value : this.firstTryCorrect,
+      firstTryCorrect: data.firstTryCorrect.present
+          ? data.firstTryCorrect.value
+          : this.firstTryCorrect,
       retried: data.retried.present ? data.retried.value : this.retried,
       hintUsed: data.hintUsed.present ? data.hintUsed.value : this.hintUsed,
       revealed: data.revealed.present ? data.revealed.value : this.revealed,
       skipped: data.skipped.present ? data.skipped.value : this.skipped,
       grade: data.grade.present ? data.grade.value : this.grade,
-      responseTimeMs: data.responseTimeMs.present ? data.responseTimeMs.value : this.responseTimeMs,
-      pendingSync: data.pendingSync.present ? data.pendingSync.value : this.pendingSync,
+      responseTimeMs: data.responseTimeMs.present
+          ? data.responseTimeMs.value
+          : this.responseTimeMs,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -707,7 +832,8 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
   }
 }
 
-class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, EnrolmentRow> {
+class $EnrolmentsTable extends Enrolments
+    with TableInfo<$EnrolmentsTable, EnrolmentRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -721,7 +847,9 @@ class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, Enrol
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _courseIdMeta = const VerificationMeta('courseId');
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
   @override
   late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
     'course_id',
@@ -730,7 +858,9 @@ class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, Enrol
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _startedAtMsMeta = const VerificationMeta('startedAtMs');
+  static const VerificationMeta _startedAtMsMeta = const VerificationMeta(
+    'startedAtMs',
+  );
   @override
   late final GeneratedColumn<int> startedAtMs = GeneratedColumn<int>(
     'started_at_ms',
@@ -739,7 +869,9 @@ class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, Enrol
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pendingSyncMeta = const VerificationMeta('pendingSync');
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
   @override
   late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
     'pending_sync',
@@ -747,18 +879,28 @@ class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, Enrol
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pending_sync" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, courseId, startedAtMs, pendingSync];
+  List<GeneratedColumn> get $columns => [
+    id,
+    courseId,
+    startedAtMs,
+    pendingSync,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'enrolments';
   @override
-  VerificationContext validateIntegrity(Insertable<EnrolmentRow> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<EnrolmentRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -767,17 +909,32 @@ class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, Enrol
       context.missing(_idMeta);
     }
     if (data.containsKey('course_id')) {
-      context.handle(_courseIdMeta, courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta));
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_courseIdMeta);
     }
     if (data.containsKey('started_at_ms')) {
-      context.handle(_startedAtMsMeta, startedAtMs.isAcceptableOrUnknown(data['started_at_ms']!, _startedAtMsMeta));
+      context.handle(
+        _startedAtMsMeta,
+        startedAtMs.isAcceptableOrUnknown(
+          data['started_at_ms']!,
+          _startedAtMsMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_startedAtMsMeta);
     }
     if (data.containsKey('pending_sync')) {
-      context.handle(_pendingSyncMeta, pendingSync.isAcceptableOrUnknown(data['pending_sync']!, _pendingSyncMeta));
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
     }
     return context;
   }
@@ -788,10 +945,22 @@ class $EnrolmentsTable extends Enrolments with TableInfo<$EnrolmentsTable, Enrol
   EnrolmentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return EnrolmentRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      courseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}course_id'])!,
-      startedAtMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}started_at_ms'])!,
-      pendingSync: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pending_sync'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      )!,
+      startedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at_ms'],
+      )!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -806,7 +975,12 @@ class EnrolmentRow extends DataClass implements Insertable<EnrolmentRow> {
   final String courseId;
   final int startedAtMs;
   final bool pendingSync;
-  const EnrolmentRow({required this.id, required this.courseId, required this.startedAtMs, required this.pendingSync});
+  const EnrolmentRow({
+    required this.id,
+    required this.courseId,
+    required this.startedAtMs,
+    required this.pendingSync,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -826,7 +1000,10 @@ class EnrolmentRow extends DataClass implements Insertable<EnrolmentRow> {
     );
   }
 
-  factory EnrolmentRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory EnrolmentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return EnrolmentRow(
       id: serializer.fromJson<String>(json['id']),
@@ -846,7 +1023,12 @@ class EnrolmentRow extends DataClass implements Insertable<EnrolmentRow> {
     };
   }
 
-  EnrolmentRow copyWith({String? id, String? courseId, int? startedAtMs, bool? pendingSync}) => EnrolmentRow(
+  EnrolmentRow copyWith({
+    String? id,
+    String? courseId,
+    int? startedAtMs,
+    bool? pendingSync,
+  }) => EnrolmentRow(
     id: id ?? this.id,
     courseId: courseId ?? this.courseId,
     startedAtMs: startedAtMs ?? this.startedAtMs,
@@ -856,8 +1038,12 @@ class EnrolmentRow extends DataClass implements Insertable<EnrolmentRow> {
     return EnrolmentRow(
       id: data.id.present ? data.id.value : this.id,
       courseId: data.courseId.present ? data.courseId.value : this.courseId,
-      startedAtMs: data.startedAtMs.present ? data.startedAtMs.value : this.startedAtMs,
-      pendingSync: data.pendingSync.present ? data.pendingSync.value : this.pendingSync,
+      startedAtMs: data.startedAtMs.present
+          ? data.startedAtMs.value
+          : this.startedAtMs,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -972,7 +1158,8 @@ class EnrolmentsCompanion extends UpdateCompanion<EnrolmentRow> {
   }
 }
 
-class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable, CanDoResultRow> {
+class $CanDoResultsTable extends CanDoResults
+    with TableInfo<$CanDoResultsTable, CanDoResultRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -986,7 +1173,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _courseIdMeta = const VerificationMeta('courseId');
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
   @override
   late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
     'course_id',
@@ -1004,7 +1193,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _selfRatingMeta = const VerificationMeta('selfRating');
+  static const VerificationMeta _selfRatingMeta = const VerificationMeta(
+    'selfRating',
+  );
   @override
   late final GeneratedColumn<String> selfRating = GeneratedColumn<String>(
     'self_rating',
@@ -1013,7 +1204,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _taskCorrectMeta = const VerificationMeta('taskCorrect');
+  static const VerificationMeta _taskCorrectMeta = const VerificationMeta(
+    'taskCorrect',
+  );
   @override
   late final GeneratedColumn<int> taskCorrect = GeneratedColumn<int>(
     'task_correct',
@@ -1022,7 +1215,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _taskTotalMeta = const VerificationMeta('taskTotal');
+  static const VerificationMeta _taskTotalMeta = const VerificationMeta(
+    'taskTotal',
+  );
   @override
   late final GeneratedColumn<int> taskTotal = GeneratedColumn<int>(
     'task_total',
@@ -1040,7 +1235,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta('utcOffsetMinutes');
+  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta(
+    'utcOffsetMinutes',
+  );
   @override
   late final GeneratedColumn<int> utcOffsetMinutes = GeneratedColumn<int>(
     'utc_offset_minutes',
@@ -1049,7 +1246,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pendingSyncMeta = const VerificationMeta('pendingSync');
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
   @override
   late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
     'pending_sync',
@@ -1057,7 +1256,9 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pending_sync" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
@@ -1078,7 +1279,10 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
   String get actualTableName => $name;
   static const String $name = 'can_do_results';
   @override
-  VerificationContext validateIntegrity(Insertable<CanDoResultRow> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<CanDoResultRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1087,45 +1291,75 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
       context.missing(_idMeta);
     }
     if (data.containsKey('course_id')) {
-      context.handle(_courseIdMeta, courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta));
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_courseIdMeta);
     }
     if (data.containsKey('unit_id')) {
-      context.handle(_unitIdMeta, unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta));
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_unitIdMeta);
     }
     if (data.containsKey('self_rating')) {
-      context.handle(_selfRatingMeta, selfRating.isAcceptableOrUnknown(data['self_rating']!, _selfRatingMeta));
+      context.handle(
+        _selfRatingMeta,
+        selfRating.isAcceptableOrUnknown(data['self_rating']!, _selfRatingMeta),
+      );
     } else if (isInserting) {
       context.missing(_selfRatingMeta);
     }
     if (data.containsKey('task_correct')) {
-      context.handle(_taskCorrectMeta, taskCorrect.isAcceptableOrUnknown(data['task_correct']!, _taskCorrectMeta));
+      context.handle(
+        _taskCorrectMeta,
+        taskCorrect.isAcceptableOrUnknown(
+          data['task_correct']!,
+          _taskCorrectMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_taskCorrectMeta);
     }
     if (data.containsKey('task_total')) {
-      context.handle(_taskTotalMeta, taskTotal.isAcceptableOrUnknown(data['task_total']!, _taskTotalMeta));
+      context.handle(
+        _taskTotalMeta,
+        taskTotal.isAcceptableOrUnknown(data['task_total']!, _taskTotalMeta),
+      );
     } else if (isInserting) {
       context.missing(_taskTotalMeta);
     }
     if (data.containsKey('at_ms')) {
-      context.handle(_atMsMeta, atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta));
+      context.handle(
+        _atMsMeta,
+        atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta),
+      );
     } else if (isInserting) {
       context.missing(_atMsMeta);
     }
     if (data.containsKey('utc_offset_minutes')) {
       context.handle(
         _utcOffsetMinutesMeta,
-        utcOffsetMinutes.isAcceptableOrUnknown(data['utc_offset_minutes']!, _utcOffsetMinutesMeta),
+        utcOffsetMinutes.isAcceptableOrUnknown(
+          data['utc_offset_minutes']!,
+          _utcOffsetMinutesMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_utcOffsetMinutesMeta);
     }
     if (data.containsKey('pending_sync')) {
-      context.handle(_pendingSyncMeta, pendingSync.isAcceptableOrUnknown(data['pending_sync']!, _pendingSyncMeta));
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
     }
     return context;
   }
@@ -1136,18 +1370,42 @@ class $CanDoResultsTable extends CanDoResults with TableInfo<$CanDoResultsTable,
   CanDoResultRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CanDoResultRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      courseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}course_id'])!,
-      unitId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit_id'])!,
-      selfRating: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}self_rating'])!,
-      taskCorrect: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}task_correct'])!,
-      taskTotal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}task_total'])!,
-      atMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}at_ms'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      )!,
+      selfRating: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}self_rating'],
+      )!,
+      taskCorrect: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}task_correct'],
+      )!,
+      taskTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}task_total'],
+      )!,
+      atMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at_ms'],
+      )!,
       utcOffsetMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}utc_offset_minutes'],
       )!,
-      pendingSync: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pending_sync'])!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -1207,7 +1465,10 @@ class CanDoResultRow extends DataClass implements Insertable<CanDoResultRow> {
     );
   }
 
-  factory CanDoResultRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory CanDoResultRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CanDoResultRow(
       id: serializer.fromJson<String>(json['id']),
@@ -1263,12 +1524,20 @@ class CanDoResultRow extends DataClass implements Insertable<CanDoResultRow> {
       id: data.id.present ? data.id.value : this.id,
       courseId: data.courseId.present ? data.courseId.value : this.courseId,
       unitId: data.unitId.present ? data.unitId.value : this.unitId,
-      selfRating: data.selfRating.present ? data.selfRating.value : this.selfRating,
-      taskCorrect: data.taskCorrect.present ? data.taskCorrect.value : this.taskCorrect,
+      selfRating: data.selfRating.present
+          ? data.selfRating.value
+          : this.selfRating,
+      taskCorrect: data.taskCorrect.present
+          ? data.taskCorrect.value
+          : this.taskCorrect,
       taskTotal: data.taskTotal.present ? data.taskTotal.value : this.taskTotal,
       atMs: data.atMs.present ? data.atMs.value : this.atMs,
-      utcOffsetMinutes: data.utcOffsetMinutes.present ? data.utcOffsetMinutes.value : this.utcOffsetMinutes,
-      pendingSync: data.pendingSync.present ? data.pendingSync.value : this.pendingSync,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -1289,8 +1558,17 @@ class CanDoResultRow extends DataClass implements Insertable<CanDoResultRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, courseId, unitId, selfRating, taskCorrect, taskTotal, atMs, utcOffsetMinutes, pendingSync);
+  int get hashCode => Object.hash(
+    id,
+    courseId,
+    unitId,
+    selfRating,
+    taskCorrect,
+    taskTotal,
+    atMs,
+    utcOffsetMinutes,
+    pendingSync,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1454,7 +1732,8 @@ class CanDoResultsCompanion extends UpdateCompanion<CanDoResultRow> {
   }
 }
 
-class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable, DrillResultRow> {
+class $DrillResultsTable extends DrillResults
+    with TableInfo<$DrillResultsTable, DrillResultRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1468,7 +1747,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _courseIdMeta = const VerificationMeta('courseId');
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
   @override
   late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
     'course_id',
@@ -1477,7 +1758,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _contrastMeta = const VerificationMeta('contrast');
+  static const VerificationMeta _contrastMeta = const VerificationMeta(
+    'contrast',
+  );
   @override
   late final GeneratedColumn<String> contrast = GeneratedColumn<String>(
     'contrast',
@@ -1486,7 +1769,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _itemPlayedMeta = const VerificationMeta('itemPlayed');
+  static const VerificationMeta _itemPlayedMeta = const VerificationMeta(
+    'itemPlayed',
+  );
   @override
   late final GeneratedColumn<String> itemPlayed = GeneratedColumn<String>(
     'item_played',
@@ -1495,7 +1780,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _itemChosenMeta = const VerificationMeta('itemChosen');
+  static const VerificationMeta _itemChosenMeta = const VerificationMeta(
+    'itemChosen',
+  );
   @override
   late final GeneratedColumn<String> itemChosen = GeneratedColumn<String>(
     'item_chosen',
@@ -1513,7 +1800,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta('utcOffsetMinutes');
+  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta(
+    'utcOffsetMinutes',
+  );
   @override
   late final GeneratedColumn<int> utcOffsetMinutes = GeneratedColumn<int>(
     'utc_offset_minutes',
@@ -1522,7 +1811,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pendingSyncMeta = const VerificationMeta('pendingSync');
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
   @override
   late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
     'pending_sync',
@@ -1530,7 +1821,9 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pending_sync" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
@@ -1550,7 +1843,10 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
   String get actualTableName => $name;
   static const String $name = 'drill_results';
   @override
-  VerificationContext validateIntegrity(Insertable<DrillResultRow> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<DrillResultRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1559,40 +1855,64 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
       context.missing(_idMeta);
     }
     if (data.containsKey('course_id')) {
-      context.handle(_courseIdMeta, courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta));
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_courseIdMeta);
     }
     if (data.containsKey('contrast')) {
-      context.handle(_contrastMeta, contrast.isAcceptableOrUnknown(data['contrast']!, _contrastMeta));
+      context.handle(
+        _contrastMeta,
+        contrast.isAcceptableOrUnknown(data['contrast']!, _contrastMeta),
+      );
     } else if (isInserting) {
       context.missing(_contrastMeta);
     }
     if (data.containsKey('item_played')) {
-      context.handle(_itemPlayedMeta, itemPlayed.isAcceptableOrUnknown(data['item_played']!, _itemPlayedMeta));
+      context.handle(
+        _itemPlayedMeta,
+        itemPlayed.isAcceptableOrUnknown(data['item_played']!, _itemPlayedMeta),
+      );
     } else if (isInserting) {
       context.missing(_itemPlayedMeta);
     }
     if (data.containsKey('item_chosen')) {
-      context.handle(_itemChosenMeta, itemChosen.isAcceptableOrUnknown(data['item_chosen']!, _itemChosenMeta));
+      context.handle(
+        _itemChosenMeta,
+        itemChosen.isAcceptableOrUnknown(data['item_chosen']!, _itemChosenMeta),
+      );
     } else if (isInserting) {
       context.missing(_itemChosenMeta);
     }
     if (data.containsKey('at_ms')) {
-      context.handle(_atMsMeta, atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta));
+      context.handle(
+        _atMsMeta,
+        atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta),
+      );
     } else if (isInserting) {
       context.missing(_atMsMeta);
     }
     if (data.containsKey('utc_offset_minutes')) {
       context.handle(
         _utcOffsetMinutesMeta,
-        utcOffsetMinutes.isAcceptableOrUnknown(data['utc_offset_minutes']!, _utcOffsetMinutesMeta),
+        utcOffsetMinutes.isAcceptableOrUnknown(
+          data['utc_offset_minutes']!,
+          _utcOffsetMinutesMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_utcOffsetMinutesMeta);
     }
     if (data.containsKey('pending_sync')) {
-      context.handle(_pendingSyncMeta, pendingSync.isAcceptableOrUnknown(data['pending_sync']!, _pendingSyncMeta));
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
     }
     return context;
   }
@@ -1603,17 +1923,38 @@ class $DrillResultsTable extends DrillResults with TableInfo<$DrillResultsTable,
   DrillResultRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DrillResultRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      courseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}course_id'])!,
-      contrast: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}contrast'])!,
-      itemPlayed: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}item_played'])!,
-      itemChosen: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}item_chosen'])!,
-      atMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}at_ms'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      )!,
+      contrast: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contrast'],
+      )!,
+      itemPlayed: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_played'],
+      )!,
+      itemChosen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_chosen'],
+      )!,
+      atMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at_ms'],
+      )!,
       utcOffsetMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}utc_offset_minutes'],
       )!,
-      pendingSync: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pending_sync'])!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -1669,7 +2010,10 @@ class DrillResultRow extends DataClass implements Insertable<DrillResultRow> {
     );
   }
 
-  factory DrillResultRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory DrillResultRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DrillResultRow(
       id: serializer.fromJson<String>(json['id']),
@@ -1721,11 +2065,19 @@ class DrillResultRow extends DataClass implements Insertable<DrillResultRow> {
       id: data.id.present ? data.id.value : this.id,
       courseId: data.courseId.present ? data.courseId.value : this.courseId,
       contrast: data.contrast.present ? data.contrast.value : this.contrast,
-      itemPlayed: data.itemPlayed.present ? data.itemPlayed.value : this.itemPlayed,
-      itemChosen: data.itemChosen.present ? data.itemChosen.value : this.itemChosen,
+      itemPlayed: data.itemPlayed.present
+          ? data.itemPlayed.value
+          : this.itemPlayed,
+      itemChosen: data.itemChosen.present
+          ? data.itemChosen.value
+          : this.itemChosen,
       atMs: data.atMs.present ? data.atMs.value : this.atMs,
-      utcOffsetMinutes: data.utcOffsetMinutes.present ? data.utcOffsetMinutes.value : this.utcOffsetMinutes,
-      pendingSync: data.pendingSync.present ? data.pendingSync.value : this.pendingSync,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -1745,7 +2097,16 @@ class DrillResultRow extends DataClass implements Insertable<DrillResultRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, courseId, contrast, itemPlayed, itemChosen, atMs, utcOffsetMinutes, pendingSync);
+  int get hashCode => Object.hash(
+    id,
+    courseId,
+    contrast,
+    itemPlayed,
+    itemChosen,
+    atMs,
+    utcOffsetMinutes,
+    pendingSync,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1896,7 +2257,8 @@ class DrillResultsCompanion extends UpdateCompanion<DrillResultRow> {
   }
 }
 
-class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTable, TargetChangeRow> {
+class $TargetChangesTable extends TargetChanges
+    with TableInfo<$TargetChangesTable, TargetChangeRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1910,7 +2272,9 @@ class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTab
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _weeklyTargetMeta = const VerificationMeta('weeklyTarget');
+  static const VerificationMeta _weeklyTargetMeta = const VerificationMeta(
+    'weeklyTarget',
+  );
   @override
   late final GeneratedColumn<int> weeklyTarget = GeneratedColumn<int>(
     'weekly_target',
@@ -1928,7 +2292,9 @@ class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTab
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta('utcOffsetMinutes');
+  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta(
+    'utcOffsetMinutes',
+  );
   @override
   late final GeneratedColumn<int> utcOffsetMinutes = GeneratedColumn<int>(
     'utc_offset_minutes',
@@ -1937,7 +2303,9 @@ class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTab
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pendingSyncMeta = const VerificationMeta('pendingSync');
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
   @override
   late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
     'pending_sync',
@@ -1945,18 +2313,29 @@ class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTab
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pending_sync" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, weeklyTarget, atMs, utcOffsetMinutes, pendingSync];
+  List<GeneratedColumn> get $columns => [
+    id,
+    weeklyTarget,
+    atMs,
+    utcOffsetMinutes,
+    pendingSync,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'target_changes';
   @override
-  VerificationContext validateIntegrity(Insertable<TargetChangeRow> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<TargetChangeRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1965,25 +2344,43 @@ class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTab
       context.missing(_idMeta);
     }
     if (data.containsKey('weekly_target')) {
-      context.handle(_weeklyTargetMeta, weeklyTarget.isAcceptableOrUnknown(data['weekly_target']!, _weeklyTargetMeta));
+      context.handle(
+        _weeklyTargetMeta,
+        weeklyTarget.isAcceptableOrUnknown(
+          data['weekly_target']!,
+          _weeklyTargetMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_weeklyTargetMeta);
     }
     if (data.containsKey('at_ms')) {
-      context.handle(_atMsMeta, atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta));
+      context.handle(
+        _atMsMeta,
+        atMs.isAcceptableOrUnknown(data['at_ms']!, _atMsMeta),
+      );
     } else if (isInserting) {
       context.missing(_atMsMeta);
     }
     if (data.containsKey('utc_offset_minutes')) {
       context.handle(
         _utcOffsetMinutesMeta,
-        utcOffsetMinutes.isAcceptableOrUnknown(data['utc_offset_minutes']!, _utcOffsetMinutesMeta),
+        utcOffsetMinutes.isAcceptableOrUnknown(
+          data['utc_offset_minutes']!,
+          _utcOffsetMinutesMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_utcOffsetMinutesMeta);
     }
     if (data.containsKey('pending_sync')) {
-      context.handle(_pendingSyncMeta, pendingSync.isAcceptableOrUnknown(data['pending_sync']!, _pendingSyncMeta));
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
     }
     return context;
   }
@@ -1994,14 +2391,26 @@ class $TargetChangesTable extends TargetChanges with TableInfo<$TargetChangesTab
   TargetChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TargetChangeRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      weeklyTarget: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}weekly_target'])!,
-      atMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}at_ms'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      weeklyTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekly_target'],
+      )!,
+      atMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at_ms'],
+      )!,
       utcOffsetMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}utc_offset_minutes'],
       )!,
-      pendingSync: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pending_sync'])!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -2045,7 +2454,10 @@ class TargetChangeRow extends DataClass implements Insertable<TargetChangeRow> {
     );
   }
 
-  factory TargetChangeRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory TargetChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TargetChangeRow(
       id: serializer.fromJson<String>(json['id']),
@@ -2067,21 +2479,32 @@ class TargetChangeRow extends DataClass implements Insertable<TargetChangeRow> {
     };
   }
 
-  TargetChangeRow copyWith({String? id, int? weeklyTarget, int? atMs, int? utcOffsetMinutes, bool? pendingSync}) =>
-      TargetChangeRow(
-        id: id ?? this.id,
-        weeklyTarget: weeklyTarget ?? this.weeklyTarget,
-        atMs: atMs ?? this.atMs,
-        utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
-        pendingSync: pendingSync ?? this.pendingSync,
-      );
+  TargetChangeRow copyWith({
+    String? id,
+    int? weeklyTarget,
+    int? atMs,
+    int? utcOffsetMinutes,
+    bool? pendingSync,
+  }) => TargetChangeRow(
+    id: id ?? this.id,
+    weeklyTarget: weeklyTarget ?? this.weeklyTarget,
+    atMs: atMs ?? this.atMs,
+    utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+    pendingSync: pendingSync ?? this.pendingSync,
+  );
   TargetChangeRow copyWithCompanion(TargetChangesCompanion data) {
     return TargetChangeRow(
       id: data.id.present ? data.id.value : this.id,
-      weeklyTarget: data.weeklyTarget.present ? data.weeklyTarget.value : this.weeklyTarget,
+      weeklyTarget: data.weeklyTarget.present
+          ? data.weeklyTarget.value
+          : this.weeklyTarget,
       atMs: data.atMs.present ? data.atMs.value : this.atMs,
-      utcOffsetMinutes: data.utcOffsetMinutes.present ? data.utcOffsetMinutes.value : this.utcOffsetMinutes,
-      pendingSync: data.pendingSync.present ? data.pendingSync.value : this.pendingSync,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -2098,7 +2521,8 @@ class TargetChangeRow extends DataClass implements Insertable<TargetChangeRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, weeklyTarget, atMs, utcOffsetMinutes, pendingSync);
+  int get hashCode =>
+      Object.hash(id, weeklyTarget, atMs, utcOffsetMinutes, pendingSync);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2210,7 +2634,8 @@ class TargetChangesCompanion extends UpdateCompanion<TargetChangeRow> {
   }
 }
 
-class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSettingsTable, SettingsRow> {
+class $LearnerSettingsTable extends LearnerSettings
+    with TableInfo<$LearnerSettingsTable, SettingsRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2225,7 +2650,21 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dailyNewLimitMeta = const VerificationMeta('dailyNewLimit');
+  static const VerificationMeta _interfaceLanguageMeta = const VerificationMeta(
+    'interfaceLanguage',
+  );
+  @override
+  late final GeneratedColumn<String> interfaceLanguage =
+      GeneratedColumn<String>(
+        'interface_language',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _dailyNewLimitMeta = const VerificationMeta(
+    'dailyNewLimit',
+  );
   @override
   late final GeneratedColumn<int> dailyNewLimit = GeneratedColumn<int>(
     'daily_new_limit',
@@ -2234,7 +2673,9 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _reminderOnMeta = const VerificationMeta('reminderOn');
+  static const VerificationMeta _reminderOnMeta = const VerificationMeta(
+    'reminderOn',
+  );
   @override
   late final GeneratedColumn<bool> reminderOn = GeneratedColumn<bool>(
     'reminder_on',
@@ -2242,9 +2683,12 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("reminder_on" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_on" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _reminderMinuteOfDayMeta = const VerificationMeta('reminderMinuteOfDay');
+  static const VerificationMeta _reminderMinuteOfDayMeta =
+      const VerificationMeta('reminderMinuteOfDay');
   @override
   late final GeneratedColumn<int> reminderMinuteOfDay = GeneratedColumn<int>(
     'reminder_minute_of_day',
@@ -2253,7 +2697,9 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _weeklyTargetMeta = const VerificationMeta('weeklyTarget');
+  static const VerificationMeta _weeklyTargetMeta = const VerificationMeta(
+    'weeklyTarget',
+  );
   @override
   late final GeneratedColumn<int> weeklyTarget = GeneratedColumn<int>(
     'weekly_target',
@@ -2262,7 +2708,9 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _soundOnMeta = const VerificationMeta('soundOn');
+  static const VerificationMeta _soundOnMeta = const VerificationMeta(
+    'soundOn',
+  );
   @override
   late final GeneratedColumn<bool> soundOn = GeneratedColumn<bool>(
     'sound_on',
@@ -2270,9 +2718,13 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("sound_on" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sound_on" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _reduceMotionMeta = const VerificationMeta('reduceMotion');
+  static const VerificationMeta _reduceMotionMeta = const VerificationMeta(
+    'reduceMotion',
+  );
   @override
   late final GeneratedColumn<bool> reduceMotion = GeneratedColumn<bool>(
     'reduce_motion',
@@ -2280,9 +2732,13 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("reduce_motion" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reduce_motion" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _analyticsConsentMeta = const VerificationMeta('analyticsConsent');
+  static const VerificationMeta _analyticsConsentMeta = const VerificationMeta(
+    'analyticsConsent',
+  );
   @override
   late final GeneratedColumn<bool> analyticsConsent = GeneratedColumn<bool>(
     'analytics_consent',
@@ -2290,9 +2746,12 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("analytics_consent" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("analytics_consent" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _crashReportConsentMeta = const VerificationMeta('crashReportConsent');
+  static const VerificationMeta _crashReportConsentMeta =
+      const VerificationMeta('crashReportConsent');
   @override
   late final GeneratedColumn<bool> crashReportConsent = GeneratedColumn<bool>(
     'crash_report_consent',
@@ -2300,9 +2759,13 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("crash_report_consent" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("crash_report_consent" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta('updatedAtMs');
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
   @override
   late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
     'updated_at_ms',
@@ -2311,7 +2774,9 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pendingSyncMeta = const VerificationMeta('pendingSync');
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
   @override
   late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
     'pending_sync',
@@ -2319,12 +2784,15 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pending_sync" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
   List<GeneratedColumn> get $columns => [
     slot,
+    interfaceLanguage,
     dailyNewLimit,
     reminderOn,
     reminderMinuteOfDay,
@@ -2342,50 +2810,94 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
   String get actualTableName => $name;
   static const String $name = 'learner_settings';
   @override
-  VerificationContext validateIntegrity(Insertable<SettingsRow> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<SettingsRow> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('slot')) {
-      context.handle(_slotMeta, slot.isAcceptableOrUnknown(data['slot']!, _slotMeta));
+      context.handle(
+        _slotMeta,
+        slot.isAcceptableOrUnknown(data['slot']!, _slotMeta),
+      );
+    }
+    if (data.containsKey('interface_language')) {
+      context.handle(
+        _interfaceLanguageMeta,
+        interfaceLanguage.isAcceptableOrUnknown(
+          data['interface_language']!,
+          _interfaceLanguageMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_interfaceLanguageMeta);
     }
     if (data.containsKey('daily_new_limit')) {
       context.handle(
         _dailyNewLimitMeta,
-        dailyNewLimit.isAcceptableOrUnknown(data['daily_new_limit']!, _dailyNewLimitMeta),
+        dailyNewLimit.isAcceptableOrUnknown(
+          data['daily_new_limit']!,
+          _dailyNewLimitMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_dailyNewLimitMeta);
     }
     if (data.containsKey('reminder_on')) {
-      context.handle(_reminderOnMeta, reminderOn.isAcceptableOrUnknown(data['reminder_on']!, _reminderOnMeta));
+      context.handle(
+        _reminderOnMeta,
+        reminderOn.isAcceptableOrUnknown(data['reminder_on']!, _reminderOnMeta),
+      );
     } else if (isInserting) {
       context.missing(_reminderOnMeta);
     }
     if (data.containsKey('reminder_minute_of_day')) {
       context.handle(
         _reminderMinuteOfDayMeta,
-        reminderMinuteOfDay.isAcceptableOrUnknown(data['reminder_minute_of_day']!, _reminderMinuteOfDayMeta),
+        reminderMinuteOfDay.isAcceptableOrUnknown(
+          data['reminder_minute_of_day']!,
+          _reminderMinuteOfDayMeta,
+        ),
       );
     }
     if (data.containsKey('weekly_target')) {
-      context.handle(_weeklyTargetMeta, weeklyTarget.isAcceptableOrUnknown(data['weekly_target']!, _weeklyTargetMeta));
+      context.handle(
+        _weeklyTargetMeta,
+        weeklyTarget.isAcceptableOrUnknown(
+          data['weekly_target']!,
+          _weeklyTargetMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_weeklyTargetMeta);
     }
     if (data.containsKey('sound_on')) {
-      context.handle(_soundOnMeta, soundOn.isAcceptableOrUnknown(data['sound_on']!, _soundOnMeta));
+      context.handle(
+        _soundOnMeta,
+        soundOn.isAcceptableOrUnknown(data['sound_on']!, _soundOnMeta),
+      );
     } else if (isInserting) {
       context.missing(_soundOnMeta);
     }
     if (data.containsKey('reduce_motion')) {
-      context.handle(_reduceMotionMeta, reduceMotion.isAcceptableOrUnknown(data['reduce_motion']!, _reduceMotionMeta));
+      context.handle(
+        _reduceMotionMeta,
+        reduceMotion.isAcceptableOrUnknown(
+          data['reduce_motion']!,
+          _reduceMotionMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_reduceMotionMeta);
     }
     if (data.containsKey('analytics_consent')) {
       context.handle(
         _analyticsConsentMeta,
-        analyticsConsent.isAcceptableOrUnknown(data['analytics_consent']!, _analyticsConsentMeta),
+        analyticsConsent.isAcceptableOrUnknown(
+          data['analytics_consent']!,
+          _analyticsConsentMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_analyticsConsentMeta);
@@ -2393,18 +2905,33 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
     if (data.containsKey('crash_report_consent')) {
       context.handle(
         _crashReportConsentMeta,
-        crashReportConsent.isAcceptableOrUnknown(data['crash_report_consent']!, _crashReportConsentMeta),
+        crashReportConsent.isAcceptableOrUnknown(
+          data['crash_report_consent']!,
+          _crashReportConsentMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_crashReportConsentMeta);
     }
     if (data.containsKey('updated_at_ms')) {
-      context.handle(_updatedAtMsMeta, updatedAtMs.isAcceptableOrUnknown(data['updated_at_ms']!, _updatedAtMsMeta));
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_updatedAtMsMeta);
     }
     if (data.containsKey('pending_sync')) {
-      context.handle(_pendingSyncMeta, pendingSync.isAcceptableOrUnknown(data['pending_sync']!, _pendingSyncMeta));
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
     }
     return context;
   }
@@ -2415,16 +2942,38 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
   SettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SettingsRow(
-      slot: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}slot'])!,
-      dailyNewLimit: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}daily_new_limit'])!,
-      reminderOn: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}reminder_on'])!,
+      slot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slot'],
+      )!,
+      interfaceLanguage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interface_language'],
+      )!,
+      dailyNewLimit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_new_limit'],
+      )!,
+      reminderOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_on'],
+      )!,
       reminderMinuteOfDay: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}reminder_minute_of_day'],
       ),
-      weeklyTarget: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}weekly_target'])!,
-      soundOn: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}sound_on'])!,
-      reduceMotion: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}reduce_motion'])!,
+      weeklyTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekly_target'],
+      )!,
+      soundOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sound_on'],
+      )!,
+      reduceMotion: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reduce_motion'],
+      )!,
       analyticsConsent: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}analytics_consent'],
@@ -2433,8 +2982,14 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
         DriftSqlType.bool,
         data['${effectivePrefix}crash_report_consent'],
       )!,
-      updatedAtMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at_ms'])!,
-      pendingSync: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pending_sync'])!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
     );
   }
 
@@ -2446,6 +3001,7 @@ class $LearnerSettingsTable extends LearnerSettings with TableInfo<$LearnerSetti
 
 class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int slot;
+  final String interfaceLanguage;
   final int dailyNewLimit;
   final bool reminderOn;
   final int? reminderMinuteOfDay;
@@ -2458,6 +3014,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final bool pendingSync;
   const SettingsRow({
     required this.slot,
+    required this.interfaceLanguage,
     required this.dailyNewLimit,
     required this.reminderOn,
     this.reminderMinuteOfDay,
@@ -2473,6 +3030,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['slot'] = Variable<int>(slot);
+    map['interface_language'] = Variable<String>(interfaceLanguage);
     map['daily_new_limit'] = Variable<int>(dailyNewLimit);
     map['reminder_on'] = Variable<bool>(reminderOn);
     if (!nullToAbsent || reminderMinuteOfDay != null) {
@@ -2491,6 +3049,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   LearnerSettingsCompanion toCompanion(bool nullToAbsent) {
     return LearnerSettingsCompanion(
       slot: Value(slot),
+      interfaceLanguage: Value(interfaceLanguage),
       dailyNewLimit: Value(dailyNewLimit),
       reminderOn: Value(reminderOn),
       reminderMinuteOfDay: reminderMinuteOfDay == null && nullToAbsent
@@ -2506,13 +3065,19 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     );
   }
 
-  factory SettingsRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory SettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SettingsRow(
       slot: serializer.fromJson<int>(json['slot']),
+      interfaceLanguage: serializer.fromJson<String>(json['interfaceLanguage']),
       dailyNewLimit: serializer.fromJson<int>(json['dailyNewLimit']),
       reminderOn: serializer.fromJson<bool>(json['reminderOn']),
-      reminderMinuteOfDay: serializer.fromJson<int?>(json['reminderMinuteOfDay']),
+      reminderMinuteOfDay: serializer.fromJson<int?>(
+        json['reminderMinuteOfDay'],
+      ),
       weeklyTarget: serializer.fromJson<int>(json['weeklyTarget']),
       soundOn: serializer.fromJson<bool>(json['soundOn']),
       reduceMotion: serializer.fromJson<bool>(json['reduceMotion']),
@@ -2527,6 +3092,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'slot': serializer.toJson<int>(slot),
+      'interfaceLanguage': serializer.toJson<String>(interfaceLanguage),
       'dailyNewLimit': serializer.toJson<int>(dailyNewLimit),
       'reminderOn': serializer.toJson<bool>(reminderOn),
       'reminderMinuteOfDay': serializer.toJson<int?>(reminderMinuteOfDay),
@@ -2542,6 +3108,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
 
   SettingsRow copyWith({
     int? slot,
+    String? interfaceLanguage,
     int? dailyNewLimit,
     bool? reminderOn,
     Value<int?> reminderMinuteOfDay = const Value.absent(),
@@ -2554,9 +3121,12 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     bool? pendingSync,
   }) => SettingsRow(
     slot: slot ?? this.slot,
+    interfaceLanguage: interfaceLanguage ?? this.interfaceLanguage,
     dailyNewLimit: dailyNewLimit ?? this.dailyNewLimit,
     reminderOn: reminderOn ?? this.reminderOn,
-    reminderMinuteOfDay: reminderMinuteOfDay.present ? reminderMinuteOfDay.value : this.reminderMinuteOfDay,
+    reminderMinuteOfDay: reminderMinuteOfDay.present
+        ? reminderMinuteOfDay.value
+        : this.reminderMinuteOfDay,
     weeklyTarget: weeklyTarget ?? this.weeklyTarget,
     soundOn: soundOn ?? this.soundOn,
     reduceMotion: reduceMotion ?? this.reduceMotion,
@@ -2568,16 +3138,37 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   SettingsRow copyWithCompanion(LearnerSettingsCompanion data) {
     return SettingsRow(
       slot: data.slot.present ? data.slot.value : this.slot,
-      dailyNewLimit: data.dailyNewLimit.present ? data.dailyNewLimit.value : this.dailyNewLimit,
-      reminderOn: data.reminderOn.present ? data.reminderOn.value : this.reminderOn,
-      reminderMinuteOfDay: data.reminderMinuteOfDay.present ? data.reminderMinuteOfDay.value : this.reminderMinuteOfDay,
-      weeklyTarget: data.weeklyTarget.present ? data.weeklyTarget.value : this.weeklyTarget,
+      interfaceLanguage: data.interfaceLanguage.present
+          ? data.interfaceLanguage.value
+          : this.interfaceLanguage,
+      dailyNewLimit: data.dailyNewLimit.present
+          ? data.dailyNewLimit.value
+          : this.dailyNewLimit,
+      reminderOn: data.reminderOn.present
+          ? data.reminderOn.value
+          : this.reminderOn,
+      reminderMinuteOfDay: data.reminderMinuteOfDay.present
+          ? data.reminderMinuteOfDay.value
+          : this.reminderMinuteOfDay,
+      weeklyTarget: data.weeklyTarget.present
+          ? data.weeklyTarget.value
+          : this.weeklyTarget,
       soundOn: data.soundOn.present ? data.soundOn.value : this.soundOn,
-      reduceMotion: data.reduceMotion.present ? data.reduceMotion.value : this.reduceMotion,
-      analyticsConsent: data.analyticsConsent.present ? data.analyticsConsent.value : this.analyticsConsent,
-      crashReportConsent: data.crashReportConsent.present ? data.crashReportConsent.value : this.crashReportConsent,
-      updatedAtMs: data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
-      pendingSync: data.pendingSync.present ? data.pendingSync.value : this.pendingSync,
+      reduceMotion: data.reduceMotion.present
+          ? data.reduceMotion.value
+          : this.reduceMotion,
+      analyticsConsent: data.analyticsConsent.present
+          ? data.analyticsConsent.value
+          : this.analyticsConsent,
+      crashReportConsent: data.crashReportConsent.present
+          ? data.crashReportConsent.value
+          : this.crashReportConsent,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
     );
   }
 
@@ -2585,6 +3176,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   String toString() {
     return (StringBuffer('SettingsRow(')
           ..write('slot: $slot, ')
+          ..write('interfaceLanguage: $interfaceLanguage, ')
           ..write('dailyNewLimit: $dailyNewLimit, ')
           ..write('reminderOn: $reminderOn, ')
           ..write('reminderMinuteOfDay: $reminderMinuteOfDay, ')
@@ -2602,6 +3194,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   @override
   int get hashCode => Object.hash(
     slot,
+    interfaceLanguage,
     dailyNewLimit,
     reminderOn,
     reminderMinuteOfDay,
@@ -2618,6 +3211,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       identical(this, other) ||
       (other is SettingsRow &&
           other.slot == this.slot &&
+          other.interfaceLanguage == this.interfaceLanguage &&
           other.dailyNewLimit == this.dailyNewLimit &&
           other.reminderOn == this.reminderOn &&
           other.reminderMinuteOfDay == this.reminderMinuteOfDay &&
@@ -2632,6 +3226,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
 
 class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> slot;
+  final Value<String> interfaceLanguage;
   final Value<int> dailyNewLimit;
   final Value<bool> reminderOn;
   final Value<int?> reminderMinuteOfDay;
@@ -2644,6 +3239,7 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<bool> pendingSync;
   const LearnerSettingsCompanion({
     this.slot = const Value.absent(),
+    this.interfaceLanguage = const Value.absent(),
     this.dailyNewLimit = const Value.absent(),
     this.reminderOn = const Value.absent(),
     this.reminderMinuteOfDay = const Value.absent(),
@@ -2657,6 +3253,7 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
   });
   LearnerSettingsCompanion.insert({
     this.slot = const Value.absent(),
+    required String interfaceLanguage,
     required int dailyNewLimit,
     required bool reminderOn,
     this.reminderMinuteOfDay = const Value.absent(),
@@ -2667,7 +3264,8 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
     required bool crashReportConsent,
     required int updatedAtMs,
     this.pendingSync = const Value.absent(),
-  }) : dailyNewLimit = Value(dailyNewLimit),
+  }) : interfaceLanguage = Value(interfaceLanguage),
+       dailyNewLimit = Value(dailyNewLimit),
        reminderOn = Value(reminderOn),
        weeklyTarget = Value(weeklyTarget),
        soundOn = Value(soundOn),
@@ -2677,6 +3275,7 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
        updatedAtMs = Value(updatedAtMs);
   static Insertable<SettingsRow> custom({
     Expression<int>? slot,
+    Expression<String>? interfaceLanguage,
     Expression<int>? dailyNewLimit,
     Expression<bool>? reminderOn,
     Expression<int>? reminderMinuteOfDay,
@@ -2690,14 +3289,17 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
   }) {
     return RawValuesInsertable({
       if (slot != null) 'slot': slot,
+      if (interfaceLanguage != null) 'interface_language': interfaceLanguage,
       if (dailyNewLimit != null) 'daily_new_limit': dailyNewLimit,
       if (reminderOn != null) 'reminder_on': reminderOn,
-      if (reminderMinuteOfDay != null) 'reminder_minute_of_day': reminderMinuteOfDay,
+      if (reminderMinuteOfDay != null)
+        'reminder_minute_of_day': reminderMinuteOfDay,
       if (weeklyTarget != null) 'weekly_target': weeklyTarget,
       if (soundOn != null) 'sound_on': soundOn,
       if (reduceMotion != null) 'reduce_motion': reduceMotion,
       if (analyticsConsent != null) 'analytics_consent': analyticsConsent,
-      if (crashReportConsent != null) 'crash_report_consent': crashReportConsent,
+      if (crashReportConsent != null)
+        'crash_report_consent': crashReportConsent,
       if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
       if (pendingSync != null) 'pending_sync': pendingSync,
     });
@@ -2705,6 +3307,7 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
 
   LearnerSettingsCompanion copyWith({
     Value<int>? slot,
+    Value<String>? interfaceLanguage,
     Value<int>? dailyNewLimit,
     Value<bool>? reminderOn,
     Value<int?>? reminderMinuteOfDay,
@@ -2718,6 +3321,7 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
   }) {
     return LearnerSettingsCompanion(
       slot: slot ?? this.slot,
+      interfaceLanguage: interfaceLanguage ?? this.interfaceLanguage,
       dailyNewLimit: dailyNewLimit ?? this.dailyNewLimit,
       reminderOn: reminderOn ?? this.reminderOn,
       reminderMinuteOfDay: reminderMinuteOfDay ?? this.reminderMinuteOfDay,
@@ -2736,6 +3340,9 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
     final map = <String, Expression>{};
     if (slot.present) {
       map['slot'] = Variable<int>(slot.value);
+    }
+    if (interfaceLanguage.present) {
+      map['interface_language'] = Variable<String>(interfaceLanguage.value);
     }
     if (dailyNewLimit.present) {
       map['daily_new_limit'] = Variable<int>(dailyNewLimit.value);
@@ -2774,6 +3381,7 @@ class LearnerSettingsCompanion extends UpdateCompanion<SettingsRow> {
   String toString() {
     return (StringBuffer('LearnerSettingsCompanion(')
           ..write('slot: $slot, ')
+          ..write('interfaceLanguage: $interfaceLanguage, ')
           ..write('dailyNewLimit: $dailyNewLimit, ')
           ..write('reminderOn: $reminderOn, ')
           ..write('reminderMinuteOfDay: $reminderMinuteOfDay, ')
@@ -2797,9 +3405,12 @@ abstract class _$LearnerDatabase extends GeneratedDatabase {
   late final $CanDoResultsTable canDoResults = $CanDoResultsTable(this);
   late final $DrillResultsTable drillResults = $DrillResultsTable(this);
   late final $TargetChangesTable targetChanges = $TargetChangesTable(this);
-  late final $LearnerSettingsTable learnerSettings = $LearnerSettingsTable(this);
+  late final $LearnerSettingsTable learnerSettings = $LearnerSettingsTable(
+    this,
+  );
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     reviewLogs,
@@ -2846,7 +3457,8 @@ typedef $$ReviewLogsTableUpdateCompanionBuilder = ReviewLogsCompanion Function({
   Value<int> rowid,
 });
 
-class $$ReviewLogsTableFilterComposer extends Composer<_$LearnerDatabase, $ReviewLogsTable> {
+class $$ReviewLogsTableFilterComposer
+    extends Composer<_$LearnerDatabase, $ReviewLogsTable> {
   $$ReviewLogsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2854,48 +3466,79 @@ class $$ReviewLogsTableFilterComposer extends Composer<_$LearnerDatabase, $Revie
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get itemId =>
-      $composableBuilder(column: $table.itemId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get format =>
-      $composableBuilder(column: $table.format, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get firstTryCorrect =>
-      $composableBuilder(column: $table.firstTryCorrect, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get firstTryCorrect => $composableBuilder(
+    column: $table.firstTryCorrect,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get retried =>
-      $composableBuilder(column: $table.retried, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get retried => $composableBuilder(
+    column: $table.retried,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get hintUsed =>
-      $composableBuilder(column: $table.hintUsed, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get hintUsed => $composableBuilder(
+    column: $table.hintUsed,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get revealed =>
-      $composableBuilder(column: $table.revealed, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get revealed => $composableBuilder(
+    column: $table.revealed,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get skipped =>
-      $composableBuilder(column: $table.skipped, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get skipped => $composableBuilder(
+    column: $table.skipped,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get grade =>
-      $composableBuilder(column: $table.grade, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get responseTimeMs =>
-      $composableBuilder(column: $table.responseTimeMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get responseTimeMs => $composableBuilder(
+    column: $table.responseTimeMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$ReviewLogsTableOrderingComposer extends Composer<_$LearnerDatabase, $ReviewLogsTable> {
+class $$ReviewLogsTableOrderingComposer
+    extends Composer<_$LearnerDatabase, $ReviewLogsTable> {
   $$ReviewLogsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2903,49 +3546,79 @@ class $$ReviewLogsTableOrderingComposer extends Composer<_$LearnerDatabase, $Rev
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get itemId =>
-      $composableBuilder(column: $table.itemId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get atMs =>
-      $composableBuilder(column: $table.atMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get format =>
-      $composableBuilder(column: $table.format, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get firstTryCorrect =>
-      $composableBuilder(column: $table.firstTryCorrect, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get firstTryCorrect => $composableBuilder(
+    column: $table.firstTryCorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get retried =>
-      $composableBuilder(column: $table.retried, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get retried => $composableBuilder(
+    column: $table.retried,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get hintUsed =>
-      $composableBuilder(column: $table.hintUsed, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get hintUsed => $composableBuilder(
+    column: $table.hintUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get revealed =>
-      $composableBuilder(column: $table.revealed, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get revealed => $composableBuilder(
+    column: $table.revealed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get skipped =>
-      $composableBuilder(column: $table.skipped, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get skipped => $composableBuilder(
+    column: $table.skipped,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get grade =>
-      $composableBuilder(column: $table.grade, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get responseTimeMs =>
-      $composableBuilder(column: $table.responseTimeMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get responseTimeMs => $composableBuilder(
+    column: $table.responseTimeMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$ReviewLogsTableAnnotationComposer extends Composer<_$LearnerDatabase, $ReviewLogsTable> {
+class $$ReviewLogsTableAnnotationComposer
+    extends Composer<_$LearnerDatabase, $ReviewLogsTable> {
   $$ReviewLogsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2953,36 +3626,55 @@ class $$ReviewLogsTableAnnotationComposer extends Composer<_$LearnerDatabase, $R
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get courseId => $composableBuilder(column: $table.courseId, builder: (column) => column);
+  GeneratedColumn<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => column);
 
-  GeneratedColumn<String> get itemId => $composableBuilder(column: $table.itemId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
-  GeneratedColumn<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => column);
+  GeneratedColumn<int> get atMs =>
+      $composableBuilder(column: $table.atMs, builder: (column) => column);
 
-  GeneratedColumn<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => column);
+  GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get format => $composableBuilder(column: $table.format, builder: (column) => column);
+  GeneratedColumn<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => column);
 
-  GeneratedColumn<bool> get firstTryCorrect =>
-      $composableBuilder(column: $table.firstTryCorrect, builder: (column) => column);
+  GeneratedColumn<bool> get firstTryCorrect => $composableBuilder(
+    column: $table.firstTryCorrect,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get retried => $composableBuilder(column: $table.retried, builder: (column) => column);
+  GeneratedColumn<bool> get retried =>
+      $composableBuilder(column: $table.retried, builder: (column) => column);
 
-  GeneratedColumn<bool> get hintUsed => $composableBuilder(column: $table.hintUsed, builder: (column) => column);
+  GeneratedColumn<bool> get hintUsed =>
+      $composableBuilder(column: $table.hintUsed, builder: (column) => column);
 
-  GeneratedColumn<bool> get revealed => $composableBuilder(column: $table.revealed, builder: (column) => column);
+  GeneratedColumn<bool> get revealed =>
+      $composableBuilder(column: $table.revealed, builder: (column) => column);
 
-  GeneratedColumn<bool> get skipped => $composableBuilder(column: $table.skipped, builder: (column) => column);
+  GeneratedColumn<bool> get skipped =>
+      $composableBuilder(column: $table.skipped, builder: (column) => column);
 
-  GeneratedColumn<String> get grade => $composableBuilder(column: $table.grade, builder: (column) => column);
+  GeneratedColumn<String> get grade =>
+      $composableBuilder(column: $table.grade, builder: (column) => column);
 
-  GeneratedColumn<int> get responseTimeMs =>
-      $composableBuilder(column: $table.responseTimeMs, builder: (column) => column);
+  GeneratedColumn<int> get responseTimeMs => $composableBuilder(
+    column: $table.responseTimeMs,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pendingSync => $composableBuilder(column: $table.pendingSync, builder: (column) => column);
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$ReviewLogsTableTableManager
@@ -2996,7 +3688,10 @@ class $$ReviewLogsTableTableManager
           $$ReviewLogsTableAnnotationComposer,
           $$ReviewLogsTableCreateCompanionBuilder,
           $$ReviewLogsTableUpdateCompanionBuilder,
-          (ReviewLogRow, BaseReferences<_$LearnerDatabase, $ReviewLogsTable, ReviewLogRow>),
+          (
+            ReviewLogRow,
+            BaseReferences<_$LearnerDatabase, $ReviewLogsTable, ReviewLogRow>,
+          ),
           ReviewLogRow,
           PrefetchHooks Function()
         > {
@@ -3005,9 +3700,12 @@ class $$ReviewLogsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$ReviewLogsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$ReviewLogsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$ReviewLogsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$ReviewLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReviewLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReviewLogsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3080,7 +3778,11 @@ class $$ReviewLogsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$ReviewLogsTable, ReviewLogRow>(table),
-                  BaseReferences<_$LearnerDatabase, $ReviewLogsTable, ReviewLogRow>(db, table, e),
+                  BaseReferences<
+                    _$LearnerDatabase,
+                    $ReviewLogsTable,
+                    ReviewLogRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -3099,7 +3801,10 @@ typedef $$ReviewLogsTableProcessedTableManager =
       $$ReviewLogsTableAnnotationComposer,
       $$ReviewLogsTableCreateCompanionBuilder,
       $$ReviewLogsTableUpdateCompanionBuilder,
-      (ReviewLogRow, BaseReferences<_$LearnerDatabase, $ReviewLogsTable, ReviewLogRow>),
+      (
+        ReviewLogRow,
+        BaseReferences<_$LearnerDatabase, $ReviewLogsTable, ReviewLogRow>,
+      ),
       ReviewLogRow,
       PrefetchHooks Function()
     >;
@@ -3118,7 +3823,8 @@ typedef $$EnrolmentsTableUpdateCompanionBuilder = EnrolmentsCompanion Function({
   Value<int> rowid,
 });
 
-class $$EnrolmentsTableFilterComposer extends Composer<_$LearnerDatabase, $EnrolmentsTable> {
+class $$EnrolmentsTableFilterComposer
+    extends Composer<_$LearnerDatabase, $EnrolmentsTable> {
   $$EnrolmentsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3126,19 +3832,29 @@ class $$EnrolmentsTableFilterComposer extends Composer<_$LearnerDatabase, $Enrol
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get startedAtMs =>
-      $composableBuilder(column: $table.startedAtMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$EnrolmentsTableOrderingComposer extends Composer<_$LearnerDatabase, $EnrolmentsTable> {
+class $$EnrolmentsTableOrderingComposer
+    extends Composer<_$LearnerDatabase, $EnrolmentsTable> {
   $$EnrolmentsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3146,19 +3862,29 @@ class $$EnrolmentsTableOrderingComposer extends Composer<_$LearnerDatabase, $Enr
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get startedAtMs =>
-      $composableBuilder(column: $table.startedAtMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$EnrolmentsTableAnnotationComposer extends Composer<_$LearnerDatabase, $EnrolmentsTable> {
+class $$EnrolmentsTableAnnotationComposer
+    extends Composer<_$LearnerDatabase, $EnrolmentsTable> {
   $$EnrolmentsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3166,13 +3892,21 @@ class $$EnrolmentsTableAnnotationComposer extends Composer<_$LearnerDatabase, $E
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get courseId => $composableBuilder(column: $table.courseId, builder: (column) => column);
+  GeneratedColumn<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => column);
 
-  GeneratedColumn<int> get startedAtMs => $composableBuilder(column: $table.startedAtMs, builder: (column) => column);
+  GeneratedColumn<int> get startedAtMs => $composableBuilder(
+    column: $table.startedAtMs,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pendingSync => $composableBuilder(column: $table.pendingSync, builder: (column) => column);
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$EnrolmentsTableTableManager
@@ -3186,7 +3920,10 @@ class $$EnrolmentsTableTableManager
           $$EnrolmentsTableAnnotationComposer,
           $$EnrolmentsTableCreateCompanionBuilder,
           $$EnrolmentsTableUpdateCompanionBuilder,
-          (EnrolmentRow, BaseReferences<_$LearnerDatabase, $EnrolmentsTable, EnrolmentRow>),
+          (
+            EnrolmentRow,
+            BaseReferences<_$LearnerDatabase, $EnrolmentsTable, EnrolmentRow>,
+          ),
           EnrolmentRow,
           PrefetchHooks Function()
         > {
@@ -3195,9 +3932,12 @@ class $$EnrolmentsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$EnrolmentsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$EnrolmentsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$EnrolmentsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$EnrolmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EnrolmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EnrolmentsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3230,7 +3970,11 @@ class $$EnrolmentsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$EnrolmentsTable, EnrolmentRow>(table),
-                  BaseReferences<_$LearnerDatabase, $EnrolmentsTable, EnrolmentRow>(db, table, e),
+                  BaseReferences<
+                    _$LearnerDatabase,
+                    $EnrolmentsTable,
+                    EnrolmentRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -3249,36 +3993,42 @@ typedef $$EnrolmentsTableProcessedTableManager =
       $$EnrolmentsTableAnnotationComposer,
       $$EnrolmentsTableCreateCompanionBuilder,
       $$EnrolmentsTableUpdateCompanionBuilder,
-      (EnrolmentRow, BaseReferences<_$LearnerDatabase, $EnrolmentsTable, EnrolmentRow>),
+      (
+        EnrolmentRow,
+        BaseReferences<_$LearnerDatabase, $EnrolmentsTable, EnrolmentRow>,
+      ),
       EnrolmentRow,
       PrefetchHooks Function()
     >;
-typedef $$CanDoResultsTableCreateCompanionBuilder = CanDoResultsCompanion Function({
-  required String id,
-  required String courseId,
-  required String unitId,
-  required String selfRating,
-  required int taskCorrect,
-  required int taskTotal,
-  required int atMs,
-  required int utcOffsetMinutes,
-  Value<bool> pendingSync,
-  Value<int> rowid,
-});
-typedef $$CanDoResultsTableUpdateCompanionBuilder = CanDoResultsCompanion Function({
-  Value<String> id,
-  Value<String> courseId,
-  Value<String> unitId,
-  Value<String> selfRating,
-  Value<int> taskCorrect,
-  Value<int> taskTotal,
-  Value<int> atMs,
-  Value<int> utcOffsetMinutes,
-  Value<bool> pendingSync,
-  Value<int> rowid,
-});
+typedef $$CanDoResultsTableCreateCompanionBuilder =
+    CanDoResultsCompanion Function({
+      required String id,
+      required String courseId,
+      required String unitId,
+      required String selfRating,
+      required int taskCorrect,
+      required int taskTotal,
+      required int atMs,
+      required int utcOffsetMinutes,
+      Value<bool> pendingSync,
+      Value<int> rowid,
+    });
+typedef $$CanDoResultsTableUpdateCompanionBuilder =
+    CanDoResultsCompanion Function({
+      Value<String> id,
+      Value<String> courseId,
+      Value<String> unitId,
+      Value<String> selfRating,
+      Value<int> taskCorrect,
+      Value<int> taskTotal,
+      Value<int> atMs,
+      Value<int> utcOffsetMinutes,
+      Value<bool> pendingSync,
+      Value<int> rowid,
+    });
 
-class $$CanDoResultsTableFilterComposer extends Composer<_$LearnerDatabase, $CanDoResultsTable> {
+class $$CanDoResultsTableFilterComposer
+    extends Composer<_$LearnerDatabase, $CanDoResultsTable> {
   $$CanDoResultsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3286,33 +4036,54 @@ class $$CanDoResultsTableFilterComposer extends Composer<_$LearnerDatabase, $Can
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get unitId =>
-      $composableBuilder(column: $table.unitId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get selfRating =>
-      $composableBuilder(column: $table.selfRating, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get selfRating => $composableBuilder(
+    column: $table.selfRating,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get taskCorrect =>
-      $composableBuilder(column: $table.taskCorrect, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get taskCorrect => $composableBuilder(
+    column: $table.taskCorrect,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get taskTotal =>
-      $composableBuilder(column: $table.taskTotal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get taskTotal => $composableBuilder(
+    column: $table.taskTotal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$CanDoResultsTableOrderingComposer extends Composer<_$LearnerDatabase, $CanDoResultsTable> {
+class $$CanDoResultsTableOrderingComposer
+    extends Composer<_$LearnerDatabase, $CanDoResultsTable> {
   $$CanDoResultsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3320,34 +4091,54 @@ class $$CanDoResultsTableOrderingComposer extends Composer<_$LearnerDatabase, $C
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get unitId =>
-      $composableBuilder(column: $table.unitId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get unitId => $composableBuilder(
+    column: $table.unitId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get selfRating =>
-      $composableBuilder(column: $table.selfRating, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get selfRating => $composableBuilder(
+    column: $table.selfRating,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get taskCorrect =>
-      $composableBuilder(column: $table.taskCorrect, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get taskCorrect => $composableBuilder(
+    column: $table.taskCorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get taskTotal =>
-      $composableBuilder(column: $table.taskTotal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get taskTotal => $composableBuilder(
+    column: $table.taskTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get atMs =>
-      $composableBuilder(column: $table.atMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$CanDoResultsTableAnnotationComposer extends Composer<_$LearnerDatabase, $CanDoResultsTable> {
+class $$CanDoResultsTableAnnotationComposer
+    extends Composer<_$LearnerDatabase, $CanDoResultsTable> {
   $$CanDoResultsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3355,24 +4146,40 @@ class $$CanDoResultsTableAnnotationComposer extends Composer<_$LearnerDatabase, 
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get courseId => $composableBuilder(column: $table.courseId, builder: (column) => column);
+  GeneratedColumn<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => column);
 
-  GeneratedColumn<String> get unitId => $composableBuilder(column: $table.unitId, builder: (column) => column);
+  GeneratedColumn<String> get unitId =>
+      $composableBuilder(column: $table.unitId, builder: (column) => column);
 
-  GeneratedColumn<String> get selfRating => $composableBuilder(column: $table.selfRating, builder: (column) => column);
+  GeneratedColumn<String> get selfRating => $composableBuilder(
+    column: $table.selfRating,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get taskCorrect => $composableBuilder(column: $table.taskCorrect, builder: (column) => column);
+  GeneratedColumn<int> get taskCorrect => $composableBuilder(
+    column: $table.taskCorrect,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get taskTotal => $composableBuilder(column: $table.taskTotal, builder: (column) => column);
+  GeneratedColumn<int> get taskTotal =>
+      $composableBuilder(column: $table.taskTotal, builder: (column) => column);
 
-  GeneratedColumn<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => column);
+  GeneratedColumn<int> get atMs =>
+      $composableBuilder(column: $table.atMs, builder: (column) => column);
 
-  GeneratedColumn<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => column);
+  GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pendingSync => $composableBuilder(column: $table.pendingSync, builder: (column) => column);
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$CanDoResultsTableTableManager
@@ -3386,18 +4193,30 @@ class $$CanDoResultsTableTableManager
           $$CanDoResultsTableAnnotationComposer,
           $$CanDoResultsTableCreateCompanionBuilder,
           $$CanDoResultsTableUpdateCompanionBuilder,
-          (CanDoResultRow, BaseReferences<_$LearnerDatabase, $CanDoResultsTable, CanDoResultRow>),
+          (
+            CanDoResultRow,
+            BaseReferences<
+              _$LearnerDatabase,
+              $CanDoResultsTable,
+              CanDoResultRow
+            >,
+          ),
           CanDoResultRow,
           PrefetchHooks Function()
         > {
-  $$CanDoResultsTableTableManager(_$LearnerDatabase db, $CanDoResultsTable table)
-    : super(
+  $$CanDoResultsTableTableManager(
+    _$LearnerDatabase db,
+    $CanDoResultsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$CanDoResultsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$CanDoResultsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$CanDoResultsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$CanDoResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CanDoResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CanDoResultsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3450,7 +4269,11 @@ class $$CanDoResultsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$CanDoResultsTable, CanDoResultRow>(table),
-                  BaseReferences<_$LearnerDatabase, $CanDoResultsTable, CanDoResultRow>(db, table, e),
+                  BaseReferences<
+                    _$LearnerDatabase,
+                    $CanDoResultsTable,
+                    CanDoResultRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -3469,34 +4292,40 @@ typedef $$CanDoResultsTableProcessedTableManager =
       $$CanDoResultsTableAnnotationComposer,
       $$CanDoResultsTableCreateCompanionBuilder,
       $$CanDoResultsTableUpdateCompanionBuilder,
-      (CanDoResultRow, BaseReferences<_$LearnerDatabase, $CanDoResultsTable, CanDoResultRow>),
+      (
+        CanDoResultRow,
+        BaseReferences<_$LearnerDatabase, $CanDoResultsTable, CanDoResultRow>,
+      ),
       CanDoResultRow,
       PrefetchHooks Function()
     >;
-typedef $$DrillResultsTableCreateCompanionBuilder = DrillResultsCompanion Function({
-  required String id,
-  required String courseId,
-  required String contrast,
-  required String itemPlayed,
-  required String itemChosen,
-  required int atMs,
-  required int utcOffsetMinutes,
-  Value<bool> pendingSync,
-  Value<int> rowid,
-});
-typedef $$DrillResultsTableUpdateCompanionBuilder = DrillResultsCompanion Function({
-  Value<String> id,
-  Value<String> courseId,
-  Value<String> contrast,
-  Value<String> itemPlayed,
-  Value<String> itemChosen,
-  Value<int> atMs,
-  Value<int> utcOffsetMinutes,
-  Value<bool> pendingSync,
-  Value<int> rowid,
-});
+typedef $$DrillResultsTableCreateCompanionBuilder =
+    DrillResultsCompanion Function({
+      required String id,
+      required String courseId,
+      required String contrast,
+      required String itemPlayed,
+      required String itemChosen,
+      required int atMs,
+      required int utcOffsetMinutes,
+      Value<bool> pendingSync,
+      Value<int> rowid,
+    });
+typedef $$DrillResultsTableUpdateCompanionBuilder =
+    DrillResultsCompanion Function({
+      Value<String> id,
+      Value<String> courseId,
+      Value<String> contrast,
+      Value<String> itemPlayed,
+      Value<String> itemChosen,
+      Value<int> atMs,
+      Value<int> utcOffsetMinutes,
+      Value<bool> pendingSync,
+      Value<int> rowid,
+    });
 
-class $$DrillResultsTableFilterComposer extends Composer<_$LearnerDatabase, $DrillResultsTable> {
+class $$DrillResultsTableFilterComposer
+    extends Composer<_$LearnerDatabase, $DrillResultsTable> {
   $$DrillResultsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3504,30 +4333,49 @@ class $$DrillResultsTableFilterComposer extends Composer<_$LearnerDatabase, $Dri
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get contrast =>
-      $composableBuilder(column: $table.contrast, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get contrast => $composableBuilder(
+    column: $table.contrast,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get itemPlayed =>
-      $composableBuilder(column: $table.itemPlayed, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get itemPlayed => $composableBuilder(
+    column: $table.itemPlayed,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get itemChosen =>
-      $composableBuilder(column: $table.itemChosen, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get itemChosen => $composableBuilder(
+    column: $table.itemChosen,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$DrillResultsTableOrderingComposer extends Composer<_$LearnerDatabase, $DrillResultsTable> {
+class $$DrillResultsTableOrderingComposer
+    extends Composer<_$LearnerDatabase, $DrillResultsTable> {
   $$DrillResultsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3535,31 +4383,49 @@ class $$DrillResultsTableOrderingComposer extends Composer<_$LearnerDatabase, $D
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get courseId =>
-      $composableBuilder(column: $table.courseId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get contrast =>
-      $composableBuilder(column: $table.contrast, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get contrast => $composableBuilder(
+    column: $table.contrast,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get itemPlayed =>
-      $composableBuilder(column: $table.itemPlayed, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get itemPlayed => $composableBuilder(
+    column: $table.itemPlayed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get itemChosen =>
-      $composableBuilder(column: $table.itemChosen, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get itemChosen => $composableBuilder(
+    column: $table.itemChosen,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get atMs =>
-      $composableBuilder(column: $table.atMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$DrillResultsTableAnnotationComposer extends Composer<_$LearnerDatabase, $DrillResultsTable> {
+class $$DrillResultsTableAnnotationComposer
+    extends Composer<_$LearnerDatabase, $DrillResultsTable> {
   $$DrillResultsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3567,22 +4433,37 @@ class $$DrillResultsTableAnnotationComposer extends Composer<_$LearnerDatabase, 
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get courseId => $composableBuilder(column: $table.courseId, builder: (column) => column);
+  GeneratedColumn<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => column);
 
-  GeneratedColumn<String> get contrast => $composableBuilder(column: $table.contrast, builder: (column) => column);
+  GeneratedColumn<String> get contrast =>
+      $composableBuilder(column: $table.contrast, builder: (column) => column);
 
-  GeneratedColumn<String> get itemPlayed => $composableBuilder(column: $table.itemPlayed, builder: (column) => column);
+  GeneratedColumn<String> get itemPlayed => $composableBuilder(
+    column: $table.itemPlayed,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get itemChosen => $composableBuilder(column: $table.itemChosen, builder: (column) => column);
+  GeneratedColumn<String> get itemChosen => $composableBuilder(
+    column: $table.itemChosen,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => column);
+  GeneratedColumn<int> get atMs =>
+      $composableBuilder(column: $table.atMs, builder: (column) => column);
 
-  GeneratedColumn<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => column);
+  GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pendingSync => $composableBuilder(column: $table.pendingSync, builder: (column) => column);
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$DrillResultsTableTableManager
@@ -3596,18 +4477,30 @@ class $$DrillResultsTableTableManager
           $$DrillResultsTableAnnotationComposer,
           $$DrillResultsTableCreateCompanionBuilder,
           $$DrillResultsTableUpdateCompanionBuilder,
-          (DrillResultRow, BaseReferences<_$LearnerDatabase, $DrillResultsTable, DrillResultRow>),
+          (
+            DrillResultRow,
+            BaseReferences<
+              _$LearnerDatabase,
+              $DrillResultsTable,
+              DrillResultRow
+            >,
+          ),
           DrillResultRow,
           PrefetchHooks Function()
         > {
-  $$DrillResultsTableTableManager(_$LearnerDatabase db, $DrillResultsTable table)
-    : super(
+  $$DrillResultsTableTableManager(
+    _$LearnerDatabase db,
+    $DrillResultsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$DrillResultsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$DrillResultsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$DrillResultsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$DrillResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DrillResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DrillResultsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3656,7 +4549,11 @@ class $$DrillResultsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$DrillResultsTable, DrillResultRow>(table),
-                  BaseReferences<_$LearnerDatabase, $DrillResultsTable, DrillResultRow>(db, table, e),
+                  BaseReferences<
+                    _$LearnerDatabase,
+                    $DrillResultsTable,
+                    DrillResultRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -3675,28 +4572,34 @@ typedef $$DrillResultsTableProcessedTableManager =
       $$DrillResultsTableAnnotationComposer,
       $$DrillResultsTableCreateCompanionBuilder,
       $$DrillResultsTableUpdateCompanionBuilder,
-      (DrillResultRow, BaseReferences<_$LearnerDatabase, $DrillResultsTable, DrillResultRow>),
+      (
+        DrillResultRow,
+        BaseReferences<_$LearnerDatabase, $DrillResultsTable, DrillResultRow>,
+      ),
       DrillResultRow,
       PrefetchHooks Function()
     >;
-typedef $$TargetChangesTableCreateCompanionBuilder = TargetChangesCompanion Function({
-  required String id,
-  required int weeklyTarget,
-  required int atMs,
-  required int utcOffsetMinutes,
-  Value<bool> pendingSync,
-  Value<int> rowid,
-});
-typedef $$TargetChangesTableUpdateCompanionBuilder = TargetChangesCompanion Function({
-  Value<String> id,
-  Value<int> weeklyTarget,
-  Value<int> atMs,
-  Value<int> utcOffsetMinutes,
-  Value<bool> pendingSync,
-  Value<int> rowid,
-});
+typedef $$TargetChangesTableCreateCompanionBuilder =
+    TargetChangesCompanion Function({
+      required String id,
+      required int weeklyTarget,
+      required int atMs,
+      required int utcOffsetMinutes,
+      Value<bool> pendingSync,
+      Value<int> rowid,
+    });
+typedef $$TargetChangesTableUpdateCompanionBuilder =
+    TargetChangesCompanion Function({
+      Value<String> id,
+      Value<int> weeklyTarget,
+      Value<int> atMs,
+      Value<int> utcOffsetMinutes,
+      Value<bool> pendingSync,
+      Value<int> rowid,
+    });
 
-class $$TargetChangesTableFilterComposer extends Composer<_$LearnerDatabase, $TargetChangesTable> {
+class $$TargetChangesTableFilterComposer
+    extends Composer<_$LearnerDatabase, $TargetChangesTable> {
   $$TargetChangesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3704,21 +4607,34 @@ class $$TargetChangesTableFilterComposer extends Composer<_$LearnerDatabase, $Ta
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get weeklyTarget =>
-      $composableBuilder(column: $table.weeklyTarget, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get weeklyTarget => $composableBuilder(
+    column: $table.weeklyTarget,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$TargetChangesTableOrderingComposer extends Composer<_$LearnerDatabase, $TargetChangesTable> {
+class $$TargetChangesTableOrderingComposer
+    extends Composer<_$LearnerDatabase, $TargetChangesTable> {
   $$TargetChangesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3726,22 +4642,34 @@ class $$TargetChangesTableOrderingComposer extends Composer<_$LearnerDatabase, $
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get weeklyTarget =>
-      $composableBuilder(column: $table.weeklyTarget, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get weeklyTarget => $composableBuilder(
+    column: $table.weeklyTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get atMs =>
-      $composableBuilder(column: $table.atMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get atMs => $composableBuilder(
+    column: $table.atMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$TargetChangesTableAnnotationComposer extends Composer<_$LearnerDatabase, $TargetChangesTable> {
+class $$TargetChangesTableAnnotationComposer
+    extends Composer<_$LearnerDatabase, $TargetChangesTable> {
   $$TargetChangesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3749,16 +4677,26 @@ class $$TargetChangesTableAnnotationComposer extends Composer<_$LearnerDatabase,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get weeklyTarget => $composableBuilder(column: $table.weeklyTarget, builder: (column) => column);
+  GeneratedColumn<int> get weeklyTarget => $composableBuilder(
+    column: $table.weeklyTarget,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get atMs => $composableBuilder(column: $table.atMs, builder: (column) => column);
+  GeneratedColumn<int> get atMs =>
+      $composableBuilder(column: $table.atMs, builder: (column) => column);
 
-  GeneratedColumn<int> get utcOffsetMinutes =>
-      $composableBuilder(column: $table.utcOffsetMinutes, builder: (column) => column);
+  GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pendingSync => $composableBuilder(column: $table.pendingSync, builder: (column) => column);
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$TargetChangesTableTableManager
@@ -3772,18 +4710,30 @@ class $$TargetChangesTableTableManager
           $$TargetChangesTableAnnotationComposer,
           $$TargetChangesTableCreateCompanionBuilder,
           $$TargetChangesTableUpdateCompanionBuilder,
-          (TargetChangeRow, BaseReferences<_$LearnerDatabase, $TargetChangesTable, TargetChangeRow>),
+          (
+            TargetChangeRow,
+            BaseReferences<
+              _$LearnerDatabase,
+              $TargetChangesTable,
+              TargetChangeRow
+            >,
+          ),
           TargetChangeRow,
           PrefetchHooks Function()
         > {
-  $$TargetChangesTableTableManager(_$LearnerDatabase db, $TargetChangesTable table)
-    : super(
+  $$TargetChangesTableTableManager(
+    _$LearnerDatabase db,
+    $TargetChangesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$TargetChangesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$TargetChangesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$TargetChangesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$TargetChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TargetChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TargetChangesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3820,7 +4770,11 @@ class $$TargetChangesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$TargetChangesTable, TargetChangeRow>(table),
-                  BaseReferences<_$LearnerDatabase, $TargetChangesTable, TargetChangeRow>(db, table, e),
+                  BaseReferences<
+                    _$LearnerDatabase,
+                    $TargetChangesTable,
+                    TargetChangeRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -3839,38 +4793,46 @@ typedef $$TargetChangesTableProcessedTableManager =
       $$TargetChangesTableAnnotationComposer,
       $$TargetChangesTableCreateCompanionBuilder,
       $$TargetChangesTableUpdateCompanionBuilder,
-      (TargetChangeRow, BaseReferences<_$LearnerDatabase, $TargetChangesTable, TargetChangeRow>),
+      (
+        TargetChangeRow,
+        BaseReferences<_$LearnerDatabase, $TargetChangesTable, TargetChangeRow>,
+      ),
       TargetChangeRow,
       PrefetchHooks Function()
     >;
-typedef $$LearnerSettingsTableCreateCompanionBuilder = LearnerSettingsCompanion Function({
-  Value<int> slot,
-  required int dailyNewLimit,
-  required bool reminderOn,
-  Value<int?> reminderMinuteOfDay,
-  required int weeklyTarget,
-  required bool soundOn,
-  required bool reduceMotion,
-  required bool analyticsConsent,
-  required bool crashReportConsent,
-  required int updatedAtMs,
-  Value<bool> pendingSync,
-});
-typedef $$LearnerSettingsTableUpdateCompanionBuilder = LearnerSettingsCompanion Function({
-  Value<int> slot,
-  Value<int> dailyNewLimit,
-  Value<bool> reminderOn,
-  Value<int?> reminderMinuteOfDay,
-  Value<int> weeklyTarget,
-  Value<bool> soundOn,
-  Value<bool> reduceMotion,
-  Value<bool> analyticsConsent,
-  Value<bool> crashReportConsent,
-  Value<int> updatedAtMs,
-  Value<bool> pendingSync,
-});
+typedef $$LearnerSettingsTableCreateCompanionBuilder =
+    LearnerSettingsCompanion Function({
+      Value<int> slot,
+      required String interfaceLanguage,
+      required int dailyNewLimit,
+      required bool reminderOn,
+      Value<int?> reminderMinuteOfDay,
+      required int weeklyTarget,
+      required bool soundOn,
+      required bool reduceMotion,
+      required bool analyticsConsent,
+      required bool crashReportConsent,
+      required int updatedAtMs,
+      Value<bool> pendingSync,
+    });
+typedef $$LearnerSettingsTableUpdateCompanionBuilder =
+    LearnerSettingsCompanion Function({
+      Value<int> slot,
+      Value<String> interfaceLanguage,
+      Value<int> dailyNewLimit,
+      Value<bool> reminderOn,
+      Value<int?> reminderMinuteOfDay,
+      Value<int> weeklyTarget,
+      Value<bool> soundOn,
+      Value<bool> reduceMotion,
+      Value<bool> analyticsConsent,
+      Value<bool> crashReportConsent,
+      Value<int> updatedAtMs,
+      Value<bool> pendingSync,
+    });
 
-class $$LearnerSettingsTableFilterComposer extends Composer<_$LearnerDatabase, $LearnerSettingsTable> {
+class $$LearnerSettingsTableFilterComposer
+    extends Composer<_$LearnerDatabase, $LearnerSettingsTable> {
   $$LearnerSettingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3878,40 +4840,69 @@ class $$LearnerSettingsTableFilterComposer extends Composer<_$LearnerDatabase, $
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get slot => $composableBuilder(column: $table.slot, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get slot => $composableBuilder(
+    column: $table.slot,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get dailyNewLimit =>
-      $composableBuilder(column: $table.dailyNewLimit, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get interfaceLanguage => $composableBuilder(
+    column: $table.interfaceLanguage,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get reminderOn =>
-      $composableBuilder(column: $table.reminderOn, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get dailyNewLimit => $composableBuilder(
+    column: $table.dailyNewLimit,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get reminderMinuteOfDay =>
-      $composableBuilder(column: $table.reminderMinuteOfDay, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get reminderOn => $composableBuilder(
+    column: $table.reminderOn,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get weeklyTarget =>
-      $composableBuilder(column: $table.weeklyTarget, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get reminderMinuteOfDay => $composableBuilder(
+    column: $table.reminderMinuteOfDay,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get soundOn =>
-      $composableBuilder(column: $table.soundOn, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get weeklyTarget => $composableBuilder(
+    column: $table.weeklyTarget,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get reduceMotion =>
-      $composableBuilder(column: $table.reduceMotion, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get soundOn => $composableBuilder(
+    column: $table.soundOn,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get analyticsConsent =>
-      $composableBuilder(column: $table.analyticsConsent, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get crashReportConsent =>
-      $composableBuilder(column: $table.crashReportConsent, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get analyticsConsent => $composableBuilder(
+    column: $table.analyticsConsent,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get updatedAtMs =>
-      $composableBuilder(column: $table.updatedAtMs, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get crashReportConsent => $composableBuilder(
+    column: $table.crashReportConsent,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LearnerSettingsTableOrderingComposer extends Composer<_$LearnerDatabase, $LearnerSettingsTable> {
+class $$LearnerSettingsTableOrderingComposer
+    extends Composer<_$LearnerDatabase, $LearnerSettingsTable> {
   $$LearnerSettingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3919,41 +4910,69 @@ class $$LearnerSettingsTableOrderingComposer extends Composer<_$LearnerDatabase,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get slot =>
-      $composableBuilder(column: $table.slot, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get slot => $composableBuilder(
+    column: $table.slot,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get dailyNewLimit =>
-      $composableBuilder(column: $table.dailyNewLimit, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get interfaceLanguage => $composableBuilder(
+    column: $table.interfaceLanguage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get reminderOn =>
-      $composableBuilder(column: $table.reminderOn, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get dailyNewLimit => $composableBuilder(
+    column: $table.dailyNewLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get reminderMinuteOfDay =>
-      $composableBuilder(column: $table.reminderMinuteOfDay, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get reminderOn => $composableBuilder(
+    column: $table.reminderOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get weeklyTarget =>
-      $composableBuilder(column: $table.weeklyTarget, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get reminderMinuteOfDay => $composableBuilder(
+    column: $table.reminderMinuteOfDay,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get soundOn =>
-      $composableBuilder(column: $table.soundOn, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get weeklyTarget => $composableBuilder(
+    column: $table.weeklyTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get reduceMotion =>
-      $composableBuilder(column: $table.reduceMotion, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get soundOn => $composableBuilder(
+    column: $table.soundOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get analyticsConsent =>
-      $composableBuilder(column: $table.analyticsConsent, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get crashReportConsent =>
-      $composableBuilder(column: $table.crashReportConsent, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get analyticsConsent => $composableBuilder(
+    column: $table.analyticsConsent,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get updatedAtMs =>
-      $composableBuilder(column: $table.updatedAtMs, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get crashReportConsent => $composableBuilder(
+    column: $table.crashReportConsent,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pendingSync =>
-      $composableBuilder(column: $table.pendingSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LearnerSettingsTableAnnotationComposer extends Composer<_$LearnerDatabase, $LearnerSettingsTable> {
+class $$LearnerSettingsTableAnnotationComposer
+    extends Composer<_$LearnerDatabase, $LearnerSettingsTable> {
   $$LearnerSettingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3961,32 +4980,61 @@ class $$LearnerSettingsTableAnnotationComposer extends Composer<_$LearnerDatabas
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get slot => $composableBuilder(column: $table.slot, builder: (column) => column);
+  GeneratedColumn<int> get slot =>
+      $composableBuilder(column: $table.slot, builder: (column) => column);
 
-  GeneratedColumn<int> get dailyNewLimit =>
-      $composableBuilder(column: $table.dailyNewLimit, builder: (column) => column);
+  GeneratedColumn<String> get interfaceLanguage => $composableBuilder(
+    column: $table.interfaceLanguage,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get reminderOn => $composableBuilder(column: $table.reminderOn, builder: (column) => column);
+  GeneratedColumn<int> get dailyNewLimit => $composableBuilder(
+    column: $table.dailyNewLimit,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get reminderMinuteOfDay =>
-      $composableBuilder(column: $table.reminderMinuteOfDay, builder: (column) => column);
+  GeneratedColumn<bool> get reminderOn => $composableBuilder(
+    column: $table.reminderOn,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get weeklyTarget => $composableBuilder(column: $table.weeklyTarget, builder: (column) => column);
+  GeneratedColumn<int> get reminderMinuteOfDay => $composableBuilder(
+    column: $table.reminderMinuteOfDay,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get soundOn => $composableBuilder(column: $table.soundOn, builder: (column) => column);
+  GeneratedColumn<int> get weeklyTarget => $composableBuilder(
+    column: $table.weeklyTarget,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get reduceMotion =>
-      $composableBuilder(column: $table.reduceMotion, builder: (column) => column);
+  GeneratedColumn<bool> get soundOn =>
+      $composableBuilder(column: $table.soundOn, builder: (column) => column);
 
-  GeneratedColumn<bool> get analyticsConsent =>
-      $composableBuilder(column: $table.analyticsConsent, builder: (column) => column);
+  GeneratedColumn<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get crashReportConsent =>
-      $composableBuilder(column: $table.crashReportConsent, builder: (column) => column);
+  GeneratedColumn<bool> get analyticsConsent => $composableBuilder(
+    column: $table.analyticsConsent,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get updatedAtMs => $composableBuilder(column: $table.updatedAtMs, builder: (column) => column);
+  GeneratedColumn<bool> get crashReportConsent => $composableBuilder(
+    column: $table.crashReportConsent,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pendingSync => $composableBuilder(column: $table.pendingSync, builder: (column) => column);
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
 }
 
 class $$LearnerSettingsTableTableManager
@@ -4000,21 +5048,34 @@ class $$LearnerSettingsTableTableManager
           $$LearnerSettingsTableAnnotationComposer,
           $$LearnerSettingsTableCreateCompanionBuilder,
           $$LearnerSettingsTableUpdateCompanionBuilder,
-          (SettingsRow, BaseReferences<_$LearnerDatabase, $LearnerSettingsTable, SettingsRow>),
+          (
+            SettingsRow,
+            BaseReferences<
+              _$LearnerDatabase,
+              $LearnerSettingsTable,
+              SettingsRow
+            >,
+          ),
           SettingsRow,
           PrefetchHooks Function()
         > {
-  $$LearnerSettingsTableTableManager(_$LearnerDatabase db, $LearnerSettingsTable table)
-    : super(
+  $$LearnerSettingsTableTableManager(
+    _$LearnerDatabase db,
+    $LearnerSettingsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LearnerSettingsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$LearnerSettingsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$LearnerSettingsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LearnerSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LearnerSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LearnerSettingsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> slot = const Value.absent(),
+                Value<String> interfaceLanguage = const Value.absent(),
                 Value<int> dailyNewLimit = const Value.absent(),
                 Value<bool> reminderOn = const Value.absent(),
                 Value<int?> reminderMinuteOfDay = const Value.absent(),
@@ -4027,6 +5088,7 @@ class $$LearnerSettingsTableTableManager
                 Value<bool> pendingSync = const Value.absent(),
               }) => LearnerSettingsCompanion(
                 slot: slot,
+                interfaceLanguage: interfaceLanguage,
                 dailyNewLimit: dailyNewLimit,
                 reminderOn: reminderOn,
                 reminderMinuteOfDay: reminderMinuteOfDay,
@@ -4041,6 +5103,7 @@ class $$LearnerSettingsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> slot = const Value.absent(),
+                required String interfaceLanguage,
                 required int dailyNewLimit,
                 required bool reminderOn,
                 Value<int?> reminderMinuteOfDay = const Value.absent(),
@@ -4053,6 +5116,7 @@ class $$LearnerSettingsTableTableManager
                 Value<bool> pendingSync = const Value.absent(),
               }) => LearnerSettingsCompanion.insert(
                 slot: slot,
+                interfaceLanguage: interfaceLanguage,
                 dailyNewLimit: dailyNewLimit,
                 reminderOn: reminderOn,
                 reminderMinuteOfDay: reminderMinuteOfDay,
@@ -4068,7 +5132,11 @@ class $$LearnerSettingsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LearnerSettingsTable, SettingsRow>(table),
-                  BaseReferences<_$LearnerDatabase, $LearnerSettingsTable, SettingsRow>(db, table, e),
+                  BaseReferences<
+                    _$LearnerDatabase,
+                    $LearnerSettingsTable,
+                    SettingsRow
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -4087,7 +5155,10 @@ typedef $$LearnerSettingsTableProcessedTableManager =
       $$LearnerSettingsTableAnnotationComposer,
       $$LearnerSettingsTableCreateCompanionBuilder,
       $$LearnerSettingsTableUpdateCompanionBuilder,
-      (SettingsRow, BaseReferences<_$LearnerDatabase, $LearnerSettingsTable, SettingsRow>),
+      (
+        SettingsRow,
+        BaseReferences<_$LearnerDatabase, $LearnerSettingsTable, SettingsRow>,
+      ),
       SettingsRow,
       PrefetchHooks Function()
     >;
@@ -4095,11 +5166,16 @@ typedef $$LearnerSettingsTableProcessedTableManager =
 class $LearnerDatabaseManager {
   final _$LearnerDatabase _db;
   $LearnerDatabaseManager(this._db);
-  $$ReviewLogsTableTableManager get reviewLogs => $$ReviewLogsTableTableManager(_db, _db.reviewLogs);
-  $$EnrolmentsTableTableManager get enrolments => $$EnrolmentsTableTableManager(_db, _db.enrolments);
-  $$CanDoResultsTableTableManager get canDoResults => $$CanDoResultsTableTableManager(_db, _db.canDoResults);
-  $$DrillResultsTableTableManager get drillResults => $$DrillResultsTableTableManager(_db, _db.drillResults);
-  $$TargetChangesTableTableManager get targetChanges => $$TargetChangesTableTableManager(_db, _db.targetChanges);
+  $$ReviewLogsTableTableManager get reviewLogs =>
+      $$ReviewLogsTableTableManager(_db, _db.reviewLogs);
+  $$EnrolmentsTableTableManager get enrolments =>
+      $$EnrolmentsTableTableManager(_db, _db.enrolments);
+  $$CanDoResultsTableTableManager get canDoResults =>
+      $$CanDoResultsTableTableManager(_db, _db.canDoResults);
+  $$DrillResultsTableTableManager get drillResults =>
+      $$DrillResultsTableTableManager(_db, _db.drillResults);
+  $$TargetChangesTableTableManager get targetChanges =>
+      $$TargetChangesTableTableManager(_db, _db.targetChanges);
   $$LearnerSettingsTableTableManager get learnerSettings =>
       $$LearnerSettingsTableTableManager(_db, _db.learnerSettings);
 }

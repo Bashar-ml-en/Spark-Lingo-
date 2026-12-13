@@ -1,10 +1,14 @@
 import '../rhythm/rhythm.dart';
 import '../session/session_builder.dart';
 import 'checks.dart';
+import 'interface_languages.dart';
 
 /// The learner's settings (spec 7): synced as one record, last write wins.
+/// The interface language lives here, so it follows the learner to every
+/// device; the learner's id is their sign-in account (owner, 2026-12-13).
 class Settings {
   Settings({
+    required this.interfaceLanguage,
     required this.dailyNewLimit,
     required this.reminderOn,
     required this.reminderMinuteOfDay,
@@ -15,6 +19,9 @@ class Settings {
     required this.crashReportConsent,
     required this.updatedAt,
   }) {
+    if (!interfaceLanguages.contains(interfaceLanguage)) {
+      throw ArgumentError.value(interfaceLanguage, 'interfaceLanguage', 'must be one of $interfaceLanguages');
+    }
     if (dailyNewLimit < minDailyNewLimit || dailyNewLimit > maxDailyNewLimit) {
       throw ArgumentError.value(dailyNewLimit, 'dailyNewLimit', 'must be $minDailyNewLimit–$maxDailyNewLimit');
     }
@@ -29,8 +36,10 @@ class Settings {
   }
 
   /// The defaults (5.4, 5.8, 13.2, 13.14). The reminder time is set when the
-  /// first lesson ends, so it starts empty.
-  factory Settings.defaults(DateTime at) => Settings(
+  /// first lesson ends, so it starts empty. The interface language is the
+  /// one the learner chose (or the device's, if offered) at first launch.
+  factory Settings.defaults(DateTime at, {required String interfaceLanguage}) => Settings(
+    interfaceLanguage: interfaceLanguage,
     dailyNewLimit: defaultDailyNewLimit,
     reminderOn: true,
     reminderMinuteOfDay: null,
@@ -44,6 +53,8 @@ class Settings {
 
   static const int minutesPerDay = 24 * 60;
 
+  /// One of [interfaceLanguages].
+  final String interfaceLanguage;
   final int dailyNewLimit;
   final bool reminderOn;
 
@@ -60,6 +71,7 @@ class Settings {
 
   /// A changed copy. Every change carries its own time, for last-write-wins.
   Settings copyWith({
+    String? interfaceLanguage,
     int? dailyNewLimit,
     bool? reminderOn,
     int? reminderMinuteOfDay,
@@ -71,6 +83,7 @@ class Settings {
     bool? crashReportConsent,
     required DateTime updatedAt,
   }) => Settings(
+    interfaceLanguage: interfaceLanguage ?? this.interfaceLanguage,
     dailyNewLimit: dailyNewLimit ?? this.dailyNewLimit,
     reminderOn: reminderOn ?? this.reminderOn,
     reminderMinuteOfDay: clearReminderTime ? null : reminderMinuteOfDay ?? this.reminderMinuteOfDay,
@@ -95,7 +108,7 @@ class Settings {
   /// Every field in a fixed order.
   String get canonical => [
     updatedAt.millisecondsSinceEpoch, dailyNewLimit, reminderOn, reminderMinuteOfDay, weeklyTarget, soundOn, //
-    reduceMotion, analyticsConsent, crashReportConsent,
+    reduceMotion, analyticsConsent, crashReportConsent, interfaceLanguage,
   ].join('\u0000');
 
   @override

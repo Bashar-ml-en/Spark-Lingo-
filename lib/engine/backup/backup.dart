@@ -203,6 +203,7 @@ class _Fields {
 String _time(DateTime t) => t.toUtc().toIso8601String();
 
 Map<String, Object?> settingsToJson(Settings s) => {
+  'interfaceLanguage': s.interfaceLanguage,
   'dailyNewLimit': s.dailyNewLimit,
   'reminderOn': s.reminderOn,
   'reminderMinuteOfDay': s.reminderMinuteOfDay,
@@ -215,6 +216,7 @@ Map<String, Object?> settingsToJson(Settings s) => {
 };
 
 Settings _settingsFromFields(_Fields f) => Settings(
+  interfaceLanguage: f.string('interfaceLanguage'),
   dailyNewLimit: f.integer('dailyNewLimit'),
   reminderOn: f.boolean('reminderOn'),
   reminderMinuteOfDay: f.integerOrNull('reminderMinuteOfDay'),

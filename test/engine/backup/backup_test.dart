@@ -29,7 +29,10 @@ ReviewLog log(String id, String item, Duration after, {bool ok = true, AnswerFor
     );
 
 LearnerData phone() => LearnerData(
-  settings: Settings.defaults(t0).copyWith(dailyNewLimit: 15, reminderMinuteOfDay: 1170, updatedAt: t0),
+  settings: Settings.defaults(
+    t0,
+    interfaceLanguage: 'en',
+  ).copyWith(dailyNewLimit: 15, reminderMinuteOfDay: 1170, updatedAt: t0),
   enrolments: [Enrolment(id: 'en1', courseId: 'es-en', startedAt: t0)],
   reviewLogs: [
     log('p1', 's1', Duration.zero, format: AnswerFormat.multipleChoice),
@@ -63,7 +66,10 @@ LearnerData phone() => LearnerData(
 );
 
 LearnerData tablet() => LearnerData(
-  settings: Settings.defaults(t0).copyWith(weeklyTarget: 6, updatedAt: t0.add(const Duration(days: 4))),
+  settings: Settings.defaults(
+    t0,
+    interfaceLanguage: 'en',
+  ).copyWith(weeklyTarget: 6, updatedAt: t0.add(const Duration(days: 4))),
   enrolments: [Enrolment(id: 'en1', courseId: 'es-en', startedAt: t0)],
   reviewLogs: [
     log('p2', 's1', const Duration(minutes: 1)), // already on the phone
@@ -181,6 +187,10 @@ void main() {
         ...ok,
         'settings': {...(ok['settings'] as Map<String, dynamic>), 'dailyNewLimit': 50},
       }, 'setting out of range');
+      rejects({
+        ...ok,
+        'settings': {...(ok['settings'] as Map<String, dynamic>), 'interfaceLanguage': 'ja'},
+      }, 'interface language not offered');
     });
   });
 

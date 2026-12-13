@@ -287,6 +287,7 @@ class LearnerRepository {
   );
 
   static Settings _settings(SettingsRow r) => Settings(
+    interfaceLanguage: r.interfaceLanguage,
     dailyNewLimit: r.dailyNewLimit,
     reminderOn: r.reminderOn,
     reminderMinuteOfDay: r.reminderMinuteOfDay,
@@ -300,6 +301,7 @@ class LearnerRepository {
 
   static LearnerSettingsCompanion _settingsRow(Settings s) => LearnerSettingsCompanion.insert(
     slot: const Value(1),
+    interfaceLanguage: s.interfaceLanguage,
     dailyNewLimit: s.dailyNewLimit,
     reminderOn: s.reminderOn,
     reminderMinuteOfDay: Value(s.reminderMinuteOfDay),

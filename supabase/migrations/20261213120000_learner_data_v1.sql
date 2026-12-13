@@ -91,6 +91,9 @@ create table public.target_changes (
 
 create table public.settings (
   user_id uuid primary key references auth.users (id) on delete cascade,
+  -- The learner's id is their auth.users id; the interface language is a setting
+  -- so it follows them to every device (docs/SPEC.md section 7).
+  interface_language text not null check (interface_language in ('en', 'es', 'pt', 'fr', 'it', 'de', 'id', 'nl', 'tr', 'sv', 'ru')),
   daily_new_limit smallint not null check (daily_new_limit between 5 and 20),
   reminder_on boolean not null,
   reminder_minute_of_day smallint check (reminder_minute_of_day between 0 and 1439),

@@ -537,6 +537,15 @@ class LearnerSettings extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL CHECK (slot = 1)',
   );
+  late final GeneratedColumn<String> interfaceLanguage =
+      GeneratedColumn<String>(
+        'interface_language',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      );
   late final GeneratedColumn<int> dailyNewLimit = GeneratedColumn<int>(
     'daily_new_limit',
     aliasedName,
@@ -621,6 +630,7 @@ class LearnerSettings extends Table with TableInfo {
   @override
   List<GeneratedColumn> get $columns => [
     slot,
+    interfaceLanguage,
     dailyNewLimit,
     reminderOn,
     reminderMinuteOfDay,

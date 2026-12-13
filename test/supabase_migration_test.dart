@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spark_lingo/engine/model/interface_languages.dart';
 
 const unionTables = ['review_logs', 'enrolments', 'can_do_results', 'drill_results', 'target_changes'];
 const allTables = [...unionTables, 'settings'];
@@ -96,6 +97,9 @@ void main() {
     expect(s, contains('task_total between 3 and 5'));
     expect(s, contains('daily_new_limit between 5 and 20'));
     expect(s, contains('utc_offset_minutes between -840 and 840'));
+    // The same 11 interface languages as the app.
+    final codes = RegExp(r"interface_language in \(([^)]*)\)").firstMatch(s)!.group(1)!;
+    expect(RegExp(r"'(\w+)'").allMatches(codes).map((m) => m[1]).toList(), interfaceLanguages);
   });
 
   test('functions pin their search path', () {

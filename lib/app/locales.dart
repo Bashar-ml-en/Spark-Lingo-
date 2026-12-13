@@ -3,7 +3,8 @@
 
 import 'dart:ui' show Locale;
 
-/// The 11 interface languages in docs/SPEC.md: English and the 10 launch languages.
-const interfaceLanguages = ['en', 'es', 'pt', 'fr', 'it', 'de', 'id', 'nl', 'tr', 'sv', 'ru'];
+import '../engine/model/interface_languages.dart';
+
+export '../engine/model/interface_languages.dart';
 
 final supportedLocales = [for (final c in interfaceLanguages) Locale(c)];

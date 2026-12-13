@@ -37,6 +37,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-13 | Can-do re-checks | Only a unit's first check counts toward *matches* (the only one on unseen sentences); later checks are kept and shown. |
 | 2026-12-13 | Small can-do tasks | A task is strong at four fifths or more right (3 of 3, 4 of 4, 4 of 5). |
 | 2026-12-13 | Known-word success | Any Good or Hard answer counts as a successful productive review, including a new sentence's recall round. |
+| 2026-12-13 | Learner record | No separate Learner table: the learner's id is their sign-in account, and the interface language is a synced setting (last write wins), so it follows them to every device. |
 | 2026-12-09 | Weekly target history | A target-change record (synced, union) stores every change of the weekly target, so each past week is judged against the target set at that time (5.4). |
 
 ## 2. Product
@@ -161,8 +162,8 @@ Every record belongs to one learner. The schema has a version number, starting a
 
 | Entity | Fields (v1) |
 |---|---|
-| Learner | id, interface language, created at |
-| Settings (synced, last-write-wins) | daily new limit, reminder on/off and time, weekly target, sound on/off, reduce motion, analytics consent, crash-report consent, updated at |
+| Learner | the sign-in account: its id and created-at come from it; not stored as its own record (owner, 2026-12-13) |
+| Settings (synced, last-write-wins) | interface language (one of the 11), daily new limit, reminder on/off and time, weekly target, sound on/off, reduce motion, analytics consent, crash-report consent, updated at |
 | Course enrolment (synced, union) | unique id, course id (target + learner language), started at |
 | Review log (synced, union) | unique id, course, item id, timestamp (UTC, whole milliseconds), UTC offset at answer time, format (multiple choice / tiles / typing / speaking), first try correct, retried, hint used, revealed, skipped (speaking only), grade (Again / Hard / Good, stored as given at answer time; none for multiple choice or a skip), response time. Can-do task answers are not review logs. |
 | Can-do result (synced, union) | unique id, course, unit, self-rating, task correct, task total, timestamp, UTC offset |

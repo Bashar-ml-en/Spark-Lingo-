@@ -3,5 +3,6 @@
 library;
 
 export 'enrolment.dart';
+export 'interface_languages.dart';
 export 'settings.dart';
 export 'union.dart';

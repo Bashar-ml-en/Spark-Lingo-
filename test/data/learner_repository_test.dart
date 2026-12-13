@@ -49,7 +49,10 @@ void main() {
   });
 
   test('every record type is saved and read back exactly', () async {
-    final settings = Settings.defaults(t0).copyWith(dailyNewLimit: 12, reminderMinuteOfDay: 1170, updatedAt: t0);
+    final settings = Settings.defaults(
+      t0,
+      interfaceLanguage: 'tr',
+    ).copyWith(dailyNewLimit: 12, reminderMinuteOfDay: 1170, updatedAt: t0);
     await repo.saveSettings(settings);
     await repo.addEnrolment(Enrolment(id: 'e1', courseId: 'es-en', startedAt: t0));
     await repo.addReviewLog(log('l1'));
@@ -121,8 +124,11 @@ void main() {
   });
 
   test('settings keep the latest write, even if an older one arrives later', () async {
-    final newer = Settings.defaults(t0).copyWith(weeklyTarget: 6, updatedAt: t0.add(const Duration(days: 1)));
-    final older = Settings.defaults(t0).copyWith(weeklyTarget: 3, updatedAt: t0);
+    final newer = Settings.defaults(
+      t0,
+      interfaceLanguage: 'en',
+    ).copyWith(weeklyTarget: 6, updatedAt: t0.add(const Duration(days: 1)));
+    final older = Settings.defaults(t0, interfaceLanguage: 'en').copyWith(weeklyTarget: 3, updatedAt: t0);
     await repo.saveSettings(newer);
     await repo.saveSettings(older);
     expect((await repo.loadAll()).settings, newer);
@@ -142,10 +148,13 @@ void main() {
 
   test('importing a backup merges by union and last write wins', () async {
     await repo.addReviewLog(log('l1'));
-    await repo.saveSettings(Settings.defaults(t0).copyWith(dailyNewLimit: 15, updatedAt: t0));
+    await repo.saveSettings(Settings.defaults(t0, interfaceLanguage: 'en').copyWith(dailyNewLimit: 15, updatedAt: t0));
     final file = exportBackup(
       LearnerData(
-        settings: Settings.defaults(t0).copyWith(dailyNewLimit: 8, updatedAt: t0.add(const Duration(hours: 1))),
+        settings: Settings.defaults(
+          t0,
+          interfaceLanguage: 'en',
+        ).copyWith(dailyNewLimit: 8, updatedAt: t0.add(const Duration(hours: 1))),
         enrolments: const [],
         reviewLogs: [
           log('l1'),
@@ -188,7 +197,7 @@ void main() {
 
   test('clearing removes everything (sign-out and account deletion)', () async {
     await repo.addReviewLog(log('l1'));
-    await repo.saveSettings(Settings.defaults(t0));
+    await repo.saveSettings(Settings.defaults(t0, interfaceLanguage: 'en'));
     await repo.addEnrolment(Enrolment(id: 'e1', courseId: 'es-en', startedAt: t0));
     await repo.clearAll();
     expect(exportBackup(await repo.loadAll()), exportBackup(LearnerData.empty));
@@ -212,7 +221,7 @@ void main() {
   });
 
   test('saving the same settings again keeps them synced; a newer local change stays pending', () async {
-    final s1 = Settings.defaults(t0);
+    final s1 = Settings.defaults(t0, interfaceLanguage: 'en');
     await repo.saveSettings(s1);
     await repo.markSynced(settingsUpdatedAt: s1.updatedAt);
     expect(await repo.hasUnsynced(), isFalse);

@@ -565,6 +565,16 @@
             ]
           },
           {
+            "name": "interface_language",
+            "getter_name": "interfaceLanguage",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "daily_new_limit",
             "getter_name": "dailyNewLimit",
             "moor_type": "int",
@@ -749,7 +759,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"learner_settings\" (\"slot\" INTEGER NOT NULL CHECK(\"slot\" = 1), \"daily_new_limit\" INTEGER NOT NULL, \"reminder_on\" INTEGER NOT NULL CHECK (\"reminder_on\" IN (0, 1)), \"reminder_minute_of_day\" INTEGER NULL, \"weekly_target\" INTEGER NOT NULL, \"sound_on\" INTEGER NOT NULL CHECK (\"sound_on\" IN (0, 1)), \"reduce_motion\" INTEGER NOT NULL CHECK (\"reduce_motion\" IN (0, 1)), \"analytics_consent\" INTEGER NOT NULL CHECK (\"analytics_consent\" IN (0, 1)), \"crash_report_consent\" INTEGER NOT NULL CHECK (\"crash_report_consent\" IN (0, 1)), \"updated_at_ms\" INTEGER NOT NULL, \"pending_sync\" INTEGER NOT NULL DEFAULT 1 CHECK (\"pending_sync\" IN (0, 1)), PRIMARY KEY (\"slot\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"learner_settings\" (\"slot\" INTEGER NOT NULL CHECK(\"slot\" = 1), \"interface_language\" TEXT NOT NULL, \"daily_new_limit\" INTEGER NOT NULL, \"reminder_on\" INTEGER NOT NULL CHECK (\"reminder_on\" IN (0, 1)), \"reminder_minute_of_day\" INTEGER NULL, \"weekly_target\" INTEGER NOT NULL, \"sound_on\" INTEGER NOT NULL CHECK (\"sound_on\" IN (0, 1)), \"reduce_motion\" INTEGER NOT NULL CHECK (\"reduce_motion\" IN (0, 1)), \"analytics_consent\" INTEGER NOT NULL CHECK (\"analytics_consent\" IN (0, 1)), \"crash_report_consent\" INTEGER NOT NULL CHECK (\"crash_report_consent\" IN (0, 1)), \"updated_at_ms\" INTEGER NOT NULL, \"pending_sync\" INTEGER NOT NULL DEFAULT 1 CHECK (\"pending_sync\" IN (0, 1)), PRIMARY KEY (\"slot\"));"
         }
       ]
     }

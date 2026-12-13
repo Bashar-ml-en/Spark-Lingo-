@@ -89,6 +89,7 @@ class LearnerSettings extends Table {
   // drift's documented form for a column check refers to the column itself.
   // ignore: recursive_getters
   IntColumn get slot => integer().check(slot.equals(1))();
+  TextColumn get interfaceLanguage => text()();
   IntColumn get dailyNewLimit => integer()();
   BoolColumn get reminderOn => boolean()();
   IntColumn get reminderMinuteOfDay => integer().nullable()();
