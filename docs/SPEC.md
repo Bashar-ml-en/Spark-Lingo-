@@ -33,6 +33,10 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-09 | Can-do task answers | Stored only in the can-do result, never in the review log, so task sentences never become cards or change any measure. |
 | 2026-12-09 | Daily new limit | One limit per learner, shared by all courses. |
 | 2026-12-09 | Recall accuracy | "First-try correct" means right on the first try without a hint or the reveal. |
+| 2026-12-13 | Target change mid-week | A week is judged by the target in force when the week ends; weeks before the first target use the first target set. |
+| 2026-12-13 | Can-do re-checks | Only a unit's first check counts toward *matches* (the only one on unseen sentences); later checks are kept and shown. |
+| 2026-12-13 | Small can-do tasks | A task is strong at four fifths or more right (3 of 3, 4 of 4, 4 of 5). |
+| 2026-12-13 | Known-word success | Any Good or Hard answer counts as a successful productive review, including a new sentence's recall round. |
 | 2026-12-09 | Weekly target history | A target-change record (synced, union) stores every change of the weekly target, so each past week is judged against the target set at that time (5.4). |
 
 ## 2. Product
@@ -83,18 +87,18 @@ The engine is pure Dart in `lib/engine/`, written test-first from this section. 
 
 First-exposure multiple choice never counts toward any measure.
 
-**Word.** A *word* is a lemma (dictionary form) as mapped in the course's content files (Stage 4). A word is **known** when at least one card containing it has a successful productive review more than a day after that word's first exposure, and that card's current retrievability is at least 0.8. This is computed from the review log and the content's token-to-lemma map; no separate word table is stored.
+**Word.** A *word* is a lemma (dictionary form) as mapped in the course's content files (Stage 4). A word is **known** when at least one card containing it has a successful productive review (Good or Hard) more than a day after that word's first exposure, and that card's current retrievability is at least 0.8. This is computed from the review log and the content's token-to-lemma map; no separate word table is stored.
 
 ### 5.1 Recall-first cards
 - **Rule:** first exposure is receptive (hear, see, one multiple-choice answer). Every later meeting gives the cue in the learner's language or as audio, and the learner builds (tiles), types or says the target before the reveal.
 - **Format ladder:** tiles until two first-try tile successes, then typing. Speaking is offered where speech recognition exists (5.7). The ladder is a bet; Stage 5 logs format per attempt so it can be measured.
-- **Honest numbers:** *Recall accuracy, last 7 days* = productive attempts right on the first try without a hint or the reveal ÷ all graded productive attempts (skipped speaking answers excluded), per format, shown after 20 attempts, labelled "not a fluency measure". *Sentences you can produce* = cards answered correctly on the first try, without a hint, in a productive format more than a day after first exposure, with no Again since; all time; shown after 10 such cards; labelled "sentences you have produced from memory, not every sentence you could say".
+- **Honest numbers:** *Recall accuracy, last 7 days* (today and the 6 local dates before) = productive attempts right on the first try without a hint or the reveal ÷ all graded productive attempts (skipped speaking answers excluded), per format, shown after 20 attempts, labelled "not a fluency measure". *Sentences you can produce* = cards answered correctly on the first try, without a hint, in a productive format more than a day after first exposure, with no Again since; all time; shown after 10 such cards; labelled "sentences you have produced from memory, not every sentence you could say".
 - **Do not build:** multiple choice as the main review format; a "words learned" count of cards merely seen.
 
 ### 5.2 Feedback: locate, one retry, then reveal
 - **Rule:** on a wrong answer, mark the first wrong word without showing the answer, and allow one retry. After a second miss, reveal the Tatoeba answer, plus a short "why" only if a person wrote a note for that pattern. Hints (first letter, then the key word) only on request.
 - **FSRS grade** (owner decision): first-try correct = Good; correct after the located retry = Hard; correct after a hint or the reveal, or wrong after the retry = Again. The app never records Easy, but the engine implements all four grades, because the published test vectors use Easy.
-- **Honest number:** *Fixed on retry* = retries correct ÷ first attempts wrong, last 30 days, shown after 10 errors.
+- **Honest number:** *Fixed on retry* = retries correct ÷ first attempts wrong, last 30 days (today and the 29 local dates before), shown after 10 errors.
 - **Do not build:** unlimited retries graded as correct; generated grammar explanations; a score % per lesson.
 
 ### 5.3 Spacing with FSRS-6
@@ -112,6 +116,7 @@ First-exposure multiple choice never counts toward any measure.
 ### 5.4 Forgiving weekly rhythm
 - **Rule:** the learner's target is 3–7 days a week. A day counts when at least one review or new sentence is answered. Unfilled days stay neutral; rest days are automatic. One reminder at the chosen time on days the target is not yet met; no follow-up after a missed day.
 - **Week:** starts on the first day of the week for the learner's locale. Days use the learner's local date at the time of each answer.
+- **Runs:** this week counts once it meets the target and never breaks a run while still under way; a past week below its target ends the current run. Answers dated after today's local date are left out until that date comes.
 - **Counts shown:** *Days practised this week: X of target*; *weeks on rhythm* (current run and best run, a week counting when it met the target in force that week, from the target-change records in section 7); *days practised in the last 66*.
 - **Do not build:** streaks that are lost, countdowns, streak repair, leagues, "21 days to a habit".
 
@@ -119,7 +124,7 @@ First-exposure multiple choice never counts toward any measure.
 - **Rule:** at the end of a unit, show 1–3 concrete statements for its goal and ask *Yes* / *Not yet*. Then a 3–5 item task on the unit's reserved task sentences: each unit's content sets aside 3–5 sentences that are never taught before the check, so the task is always on unseen sentences. Show both side by side: "You said yes. Task: 4 of 5."
 - **Task answers** are stored only in the can-do result (task correct, task total), never in the review log.
 - **Wording:** "content aligned to A1 can-do goals", never "you are A1".
-- **Honest numbers:** task score (X of N unseen sentences, first try, no hints), labelled "one short task, not a test of your level"; the self-rating in the learner's own words; *matches* (units where "yes" came with at least 4 of 5, or "not yet" with fewer) out of units checked, all time, shown after 5 units, labelled "how well your own sense matches the tasks".
+- **Honest numbers:** task score (X of N unseen sentences, first try, no hints), labelled "one short task, not a test of your level"; the self-rating in the learner's own words; *matches* (units where "yes" came with at least 4 of 5, or "not yet" with fewer) out of units checked (each unit by its first check), all time, shown after 5 units; a task is strong at four fifths or more right, labelled "how well your own sense matches the tasks".
 - **Do not build:** level badges; placement from self-rating alone.
 
 ### 5.6 Reading at about 95% known words

@@ -152,6 +152,38 @@ void main() {
     expect(build(logs, items: ['i1', 'i2']).lessons, isEmpty);
   });
 
+  test('Today\'s counts: new sentences left today, and reviews due within the next 3 days', () {
+    final logs = [
+      ...introduce('i1', day.subtract(const Duration(days: 30))), // due now
+      ...introduce('i2', day.subtract(const Duration(minutes: 5))), // learning step: due in 6 minutes
+      for (var i = 3; i <= 5; i++) ...introduce('i$i', day.subtract(const Duration(hours: 1))),
+    ];
+    final s = build(logs);
+    expect(s.newToday, 4);
+    expect(s.newLeftToday, 6);
+    expect(build(logs, limit: 5).newLeftToday, 1);
+    final replayed = replay(logs);
+    final soon = reviewsDueBetween(replayed, courseId: course, from: day, to: day.add(const Duration(days: 3)));
+    // i2 falls due 6 minutes from now; i1 and i3–i5 are already due (learning steps passed).
+    expect(soon, 1);
+    final i2due = replayed.cards[const CardKey(course, 'i2')]!.memory.due;
+    expect(
+      reviewsDueBetween(replayed, courseId: course, from: i2due, to: i2due.add(const Duration(days: 1))),
+      0,
+      reason: 'a card due exactly at "from" is due now, not later',
+    );
+    expect(
+      reviewsDueBetween(replayed, courseId: course, from: day, to: i2due),
+      1,
+      reason: 'due exactly at "to" counts',
+    );
+    expect(reviewsDueBetween(replayed, courseId: 'fr-en', from: day, to: day.add(const Duration(days: 3))), 0);
+  });
+
+  test('new sentences left today never exceed what the course still has', () {
+    expect(build([], items: ['i1', 'i2']).newLeftToday, 2);
+  });
+
   test('now must be UTC', () {
     expect(() => build([], now: DateTime(2026, 12, 9)), throwsArgumentError);
   });
