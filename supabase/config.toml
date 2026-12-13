@@ -64,8 +64,8 @@ enabled = true
 schema_paths = []
 
 [db.seed]
-# Off: course content ships as files in the app (content/), not in the
-# database. The old course seed was removed with migration 022.
+# Off: course content ships as files in the app (built in Stage 4), not in
+# the database.
 enabled = false
 
 [db.network_restrictions]
@@ -380,20 +380,10 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# Both endpoints independently validate the bearer token in code. Keep gateway
-# JWT verification enabled as a second layer when running/deploying via the CLI.
-[functions.sparky-ai]
-verify_jwt = true
-
+# The function validates the bearer token in code. Keep gateway JWT
+# verification enabled as a second layer when running/deploying via the CLI.
 [functions.delete-account]
 verify_jwt = true
-
-# RevenueCat is a third-party server-to-server caller, so it cannot present a
-# Supabase user JWT. The function rejects every request unless both the
-# configured authorization value and RevenueCat HMAC signature validate.
-# Keep this explicit exception scoped to this one webhook function.
-[functions.revenuecat-webhook]
-verify_jwt = false
 
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"

@@ -1,8 +1,7 @@
-// Honesty gate for the Flutter app (mirrors tests/honesty.test.mjs).
-// Fails if shipped code shows a fabricated metric, names a feature that does
-// not exist, or loads third-party resources. The archived Flutter app showed
-// fake scores (pitch match 96.0, "94% NATURAL"), fake streak/XP (21, 1480),
-// a fake quota and an "FSRS" queue with invented numbers; see docs/FAKES_REMOVED.md.
+// Honesty gate: fails if shipped code shows a fabricated metric, names a
+// feature that does not exist, or loads third-party resources. An earlier
+// Flutter attempt showed fake scores (pitch match 96.0, "94% NATURAL"), fake
+// streak/XP (21, 1480), a fake quota and an "FSRS" queue with invented numbers.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,15 +19,6 @@ final scoreWords = RegExp(
   r'(mastery|match|natural|accuracy|intonation|fluency|score|retention|retrievab|stability|confidence|pronunciation|native|acoustic|quota|remaining|proficien|recall)',
   caseSensitive: false,
 );
-
-/// Files where Sparky, the optional AI partner, may be named. It is a real
-/// feature only where the client calls the server's `converse` action.
-bool sparkyAllowed(String path) =>
-    path.startsWith('lib/features/sparky/') ||
-    path.startsWith('lib/services/sparky') ||
-    // The tab is part of the agreed layout; its screen is ported in Step 3.
-    path == 'lib/app/router.dart' ||
-    path == 'lib/features/shell/tab_shell.dart';
 
 void main() {
   final files = shipped();
@@ -81,8 +71,9 @@ void main() {
       // Firebase and RevenueCat arrive in Step 4, behind consent, in lib/services/ only.
       (RegExp(r'Crashlytics|Firebase|RevenueCat|restore purchases', caseSensitive: false), (p) => p.startsWith('lib/services/')),
       (RegExp(r'subscribe now|upgrade to (plus|premium)', caseSensitive: false), (_) => false),
-      (RegExp(r'sparky', caseSensitive: false), sparkyAllowed),
-      (RegExp(r'\bAI\s+(tutor|tutoring|coach|response|engine|powered|chat)', caseSensitive: false), sparkyAllowed),
+      // Sparky, the AI partner, comes after v1 (docs/SPEC.md).
+      (RegExp(r'sparky', caseSensitive: false), (_) => false),
+      (RegExp(r'\bAI\s+(tutor|tutoring|coach|response|engine|powered|chat)', caseSensitive: false), (_) => false),
     ];
     final problems = <String>[];
     for (final f in files) {

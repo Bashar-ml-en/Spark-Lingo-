@@ -31,8 +31,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/*
-!/build/web/
+/build/
 /coverage/
 
 # Symbolication related
@@ -76,22 +75,16 @@ android/key.properties
 *.p8
 *.mobileprovision
 
-# Local archive copies are review inputs, never repository release source.
-/spark_lingo_buildkit.zip
-/spark_lingo_pipeline.zip
-.vercel
-ThreatHunter.ps1
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
 
 # Local agent tooling: commit shared skills, not local state
 .claude/*
 !.claude/skills/
+!.claude/settings.json
+!.claude/agents/
+!.claude/hooks/
 .playwright-cli/
-build/mobile/
-
-# Raw Tatoeba downloads
-.tatoeba/
 
 # Local deliverables (APKs, exports); never committed
 outputs/
@@ -102,4 +95,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 .widget_preview/
-/build/flutter_web/
+
+# Graphify knowledge graph (local)
+graphify-out/

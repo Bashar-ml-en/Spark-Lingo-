@@ -1,11 +1,11 @@
 {
     "name": "Spark Lingo",
     "short_name": "Spark Lingo",
-    "start_url": "./#/learn",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#f4efe4",
-    "theme_color": "#22252e",
-    "description": "Learn languages from real sentences with spaced repetition.",
+    "background_color": "#E8EEE4",
+    "theme_color": "#24432F",
+    "description": "Learn a language from real sentences, with honest progress.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
@@ -39,17 +39,5 @@
     "lang": "en",
     "categories": [
         "education"
-    ],
-    "shortcuts": [
-        {
-            "name": "Review",
-            "url": "./#/review",
-            "icons": [
-                {
-                    "src": "icons/Icon-192.png",
-                    "sizes": "192x192"
-                }
-            ]
-        }
     ]
 }
