@@ -11,8 +11,8 @@ owner.
 
 - `config.toml`: local Supabase settings.
 - `migrations/20261213120000_learner_data_v1.sql`: the learner tables (schema
-  version 1), one per synced entity, with row-level security: a learner reads
-  and inserts only their own rows; records are append-only; settings update by
+  version 1), one per synced entity, with row-level security: a learner with a real
+  (not anonymous) account reads and inserts only their own rows; records are append-only; settings update by
   last write wins. Checked by `test/supabase_migration_test.dart`. Not yet
   applied to the live project: applying it is a separate step with the
   owner's OK.

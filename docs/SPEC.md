@@ -38,6 +38,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-13 | Small can-do tasks | A task is strong at four fifths or more right (3 of 3, 4 of 4, 4 of 5). |
 | 2026-12-13 | Known-word success | Any Good or Hard answer counts as a successful productive review, including a new sentence's recall round. |
 | 2026-12-13 | Learner record | No separate Learner table: the learner's id is their sign-in account, and the interface language is a synced setting (last write wins), so it follows them to every device. |
+| 2026-12-13 | Anonymous sessions | Learner tables are reachable only with a real account (Apple, Google or email link); an anonymous session cannot sync. |
 | 2026-12-09 | Weekly target history | A target-change record (synced, union) stores every change of the weekly target, so each past week is judged against the target set at that time (5.4). |
 
 ## 2. Product
@@ -151,7 +152,7 @@ First-exposure multiple choice never counts toward any measure.
 - **Sign-in:** Sign in with Apple, Google, and an email link, through the existing Supabase auth. Required before the first lesson.
 - **Device first:** every answer is written locally first; lessons never wait for the network.
 - **Sync rule per entity** (section 7): review logs, can-do results, drill results, target changes and enrolments are append-only with unique ids and merge by union; settings use last-write-wins by timestamp; cards and practice days are never synced, because they are recomputed from the review log (FSRS with seeded fuzz is deterministic). So two devices never conflict.
-- **Server:** one Supabase table per synced entity, with row-level security so a learner reads and writes only their own rows. Stage 3 writes the migrations.
+- **Server:** one Supabase table per synced entity, with row-level security so a learner reads and writes only their own rows, and only with a real account: an anonymous session can never read or write learner tables (owner, 2026-12-13). Stage 3 writes the migrations.
 - **Backup export:** the learner can download all their data as one file (format in 7).
 - **Account deletion:** in *You*, with a confirmation that says what is deleted. The existing `delete-account` function is updated to delete the new tables, then local data is cleared.
 - **Sign out:** if answers have not synced yet, sign-out waits and says "N answers haven't synced yet. Connect to the internet to keep them." An option to sign out anyway states that those N answers will be lost. After sign-out nothing stays on the device.

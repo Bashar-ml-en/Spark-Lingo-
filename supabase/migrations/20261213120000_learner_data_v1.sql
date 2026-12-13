@@ -140,7 +140,9 @@ for each row execute function public.settings_last_write_wins();
 -- Only the trigger runs it.
 revoke execute on function public.settings_last_write_wins() from public, anon, authenticated;
 
--- Row-level security: a learner reaches only their own rows.
+-- Row-level security: a learner reaches only their own rows, and only with a
+-- real account. Anonymous sign-ins also get the authenticated role, so their
+-- JWT flag is checked: they keep their data on the device (owner, 2026-12-13).
 alter table public.review_logs enable row level security;
 alter table public.enrolments enable row level security;
 alter table public.can_do_results enable row level security;
@@ -149,38 +151,80 @@ alter table public.target_changes enable row level security;
 alter table public.settings enable row level security;
 
 create policy review_logs_select_own on public.review_logs
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy review_logs_insert_own on public.review_logs
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 
 create policy enrolments_select_own on public.enrolments
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy enrolments_insert_own on public.enrolments
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 
 create policy can_do_results_select_own on public.can_do_results
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy can_do_results_insert_own on public.can_do_results
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 
 create policy drill_results_select_own on public.drill_results
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy drill_results_insert_own on public.drill_results
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 
 create policy target_changes_select_own on public.target_changes
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy target_changes_insert_own on public.target_changes
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 
 create policy settings_select_own on public.settings
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy settings_insert_own on public.settings
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+  for insert to authenticated with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 create policy settings_update_own on public.settings
-  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+  for update to authenticated using (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  ) with check (
+    (select auth.uid()) = user_id
+    and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)
+  );
 
--- Only signed-in learners, through the policies above; never anonymous.
+-- Only the policies above; the anon role gets nothing.
 revoke all on public.review_logs, public.enrolments, public.can_do_results, public.drill_results,
   public.target_changes, public.settings from anon;
 revoke update, delete, truncate on public.review_logs, public.enrolments, public.can_do_results,

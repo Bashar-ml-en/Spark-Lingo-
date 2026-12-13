@@ -45,19 +45,21 @@ void main() {
     }
   });
 
-  test('policies only ever match the signed-in learner\'s own rows', () {
+  test('policies match only a real (not anonymous) account\'s own rows (owner, 2026-12-13)', () {
+    // Anonymous sign-ins use the authenticated role too, so the JWT flag is checked.
+    const own =
+        "(select auth.uid()) = user_id and not coalesce((select (auth.jwt() ->> 'is_anonymous')::boolean), false)";
+    final allowed = {
+      'select': 'for select to authenticated using ($own)',
+      'insert': 'for insert to authenticated with check ($own)',
+      'update': 'for update to authenticated using ($own) with check ($own)',
+    };
     final policies = RegExp(r'create policy (\w+) on public\.(\w+) (.*?);').allMatches(s).toList();
-    expect(policies, isNotEmpty);
+    expect(policies, hasLength(13), reason: 'select + insert on six tables, update on settings');
     for (final p in policies) {
-      final body = p.group(3)!;
-      expect(body, contains('to authenticated'), reason: p.group(1));
-      expect(body, isNot(contains('using (true)')), reason: p.group(1));
-      expect(body, isNot(contains('check (true)')), reason: p.group(1));
-      final conditions = RegExp(r'(?:using|with check) \((.*?)\)(?= with check| *$)').allMatches(body).map((m) => m[1]);
-      expect(conditions, isNotEmpty, reason: '${p.group(1)} has no condition the test could read');
-      for (final c in conditions) {
-        expect(c, '(select auth.uid()) = user_id', reason: p.group(1));
-      }
+      final body = p.group(3)!.trim().replaceAll('( ', '(').replaceAll(' )', ')');
+      final kind = RegExp(r'^for (\w+)').firstMatch(body)![1];
+      expect(body, allowed[kind], reason: p.group(1));
     }
   });
 
