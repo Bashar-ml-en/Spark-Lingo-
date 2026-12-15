@@ -88,8 +88,10 @@ void main() {
 
   test(
     'screens reach data only through the providers',
-    () => expectOnly('features', {'features', 'app', 'core', 'design', 'flutter'}),
+    () => expectOnly('features', {'features', 'app', 'core', 'design', 'l10n', 'flutter'}),
   );
+
+  test('interface strings are generated code only', () => expectOnly('l10n', {'l10n', 'flutter'}));
 
   test('the only app file screens import is lib/app/providers.dart', () {
     final bad = <String>[

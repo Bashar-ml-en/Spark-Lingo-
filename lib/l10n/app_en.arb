@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appName": "Spark Lingo",
+  "@appName": {
+    "description": "The app's name. A brand name: the same in every language, never translated."
+  }
+}

@@ -6,6 +6,7 @@ import 'app/locales.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
 import 'design/seed_packet.dart';
+import 'l10n/app_localizations.dart';
 import 'platform/url_strategy.dart';
 
 void main() {
@@ -26,15 +27,15 @@ class _SparkLingoAppState extends ConsumerState<SparkLingoApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Spark Lingo',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       theme: seedPacketTheme(dark: false),
       darkTheme: seedPacketTheme(dark: true),
       routerConfig: _router,
-      // Flutter's own labels follow the interface language.
+      // The app's strings and Flutter's own labels follow the interface language.
       locale: Locale(ref.watch(uiLanguageProvider)),
       supportedLocales: supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
   }
 }
