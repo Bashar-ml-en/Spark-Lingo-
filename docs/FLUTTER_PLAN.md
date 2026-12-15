@@ -84,6 +84,10 @@ Done early instead of waiting for the last stage. The old app was used only for 
    - licences and attribution shipped with the content;
    - native-speaker review;
    - every interface string in each launch language.
+   - **Method (owner, 2026-12-15):** from `reports/Spark Lingo Stage 4 content pipeline.md`. Small test-first PRs:
+     - round 1: spec amendments; the `content-pipeline` skill and reviewer agent; `tool/content/` skeleton with archived, hashed exports; the Tatoeba filter with measured yields; the audio registry with measured sizes; one normalisation fold shared by Python and Dart; gen-l10n with ARB tests;
+     - round 2 (after the measured yields are reported): lemmatizer with a gold sample, affix inventories, gloss linker, frequency order, units (owner-written goals), shelves, the course database and its Dart checks, the app's content repository, the review workflow, credits, audio packs, then all 20 courses;
+     - pilot Turkish–English both ways, then Indonesian, then the rest.
 5. **Screens:** one PR each, built from the spec, with screenshots in the browser preview and the iOS simulator, plus the reviewer agents.
    - **Sync client** (owner, 2026-12-13), in the sign-in PR or right after it: sends unsynced records to the Supabase tables and pulls the other devices' records, under the rules in `docs/SPEC.md` section 6. Uploads skip records the server already has (it refuses updates); settings are read back after every push and merged by last write wins; pulled records are saved as already synced; pulls go by `sync_seq` with an overlap; sign-out waits for unsynced answers.
 6. **Remove the old app:** done early, on 2026-12-09 (see above).

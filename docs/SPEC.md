@@ -40,6 +40,15 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-13 | Learner record | No separate Learner table: the learner's id is their sign-in account, and the interface language is a synced setting (last write wins), so it follows them to every device. |
 | 2026-12-13 | Anonymous sessions | Learner tables are reachable only with a real account (Apple, Google or email link); an anonymous session cannot sync. |
 | 2026-12-09 | Weekly target history | A target-change record (synced, union) stores every change of the weekly target, so each past week is judged against the target set at that time (5.4). |
+| 2026-12-15 | Content build | A pinned Python build step in `tool/content/` (uv; Stanza, simplemma, pymorphy3, zeyrek) turns archived Tatoeba exports into course files. Build-time only; nothing from it ships in the app. Every analyser model is named explicitly and trained only on commercially usable data. |
+| 2026-12-15 | Content files | One read-only SQLite file per course plus a separate CC BY-SA gloss file, opened by drift as a second database next to the learner database. Content ships with app releases in v1. |
+| 2026-12-15 | Retired sentences | A sentence Tatoeba merges or removes stays as a retired item with an alias to its survivor, resolved when the app reads it; learner logs are never rewritten. |
+| 2026-12-15 | Credits | The sentence's current Tatoeba owner is credited, with both sentence ids linked so the history is one tap away. |
+| 2026-12-15 | Audio | Human clips only where the recorder's licence allows commercial use (CC0, CC BY, CC BY-SA), checked against each export's licence snapshot because one recorder's setting covers all their clips; the device voice covers every course. Each build reports which languages have human sentence audio (at research time: en, ru, de, fr, it; Lingua Libre adds mostly single words). Clips are kept in their original format or converted to AAC without trimming or levelling. |
+| 2026-12-15 | Can-do goals | Written in the owner's own words; CEFR is cited by level only, never quoted. |
+| 2026-12-15 | Interface strings | Flutter gen-l10n (ARB); translated by native speakers with a second native review, never machine-drafted. |
+| 2026-12-15 | Pilot course | Turkish–English in both directions, then Indonesian, then all 20. |
+| 2026-12-15 | Answer matching | A typed answer matches when both texts are equal after one fold, the same in the content build and the app (`lib/engine/text/fold.dart`, `tool/content/spark_content/fold.py`, one shared golden table): letters and accents joined, capital and small letters equal (Turkish I/ı and İ/i for Turkish; İ is i in every language), ß = ss (German), ё = е (Russian), all apostrophe styles equal, ‐ and ‑ = -, punctuation and extra spaces ignored. Accents and hyphens count. Stored sentence text is never changed. |
 
 ## 2. Product
 
@@ -78,6 +87,8 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 - **Can-do check** at the end of each unit (section 5.5).
 - **Reading shelves:** sets of Tatoeba sentences on one theme, ordered as a short read. A shelf unlocks at 95% known-word coverage and is labelled *easy read* at 98% (section 5.6).
 - **Agglutinative languages (Turkish, Indonesian):** a word counts as known only when its stem and every productive affix on it are known. Stage 4 defines the affix lists per language.
+- **Ordering details (owner, 2026-12-15):** ranks use lemma counts over all filtered sentences of the language; proper nouns never set a sentence's rank; one contributor's share of the counts is capped; compounds count as their own lemma and separable verbs as one. Units are filled frequency band first, then by topic within the band, and each build reports how far units depart from strict order.
+- **Affix lists (owner, 2026-12-15):** written as morpheme tags (Turkish from zeyrek's tags; Indonesian a closed list including the meN- variants), split into A1 affixes that must be known and A2 affixes that are not yet required, and checked by hand on 300 tokens per language before they are fixed here.
 
 ## 5. Learning engine
 
@@ -215,7 +226,7 @@ All differences live in `lib/platform/` (`AppEnvironment`).
 | Hosting | store | store | self-hosted |
 | Crash reports and usage statistics | Firebase, after consent | Firebase, after consent | none |
 
-**Network hosts:** the app's own origin (web), the Supabase project, and the Apple and Google sign-in hosts during sign-in only; Firebase on Android and iOS only after consent. No font services, CDNs, ads or other trackers. `scripts/check_flutter_web.mjs` enforces this for the web build.
+**Network hosts:** the app's own origin (web; course files under `/courses/`), the Supabase project, and the Apple and Google sign-in hosts during sign-in only; Firebase on Android and iOS only after consent. No font services, CDNs, ads or other trackers. `scripts/check_flutter_web.mjs` enforces this for the web build. If audio turns out too large to ship inside the apps, a content host on the owner's own domain is added here first (owner, 2026-12-15).
 
 **Usage statistics** (after consent): only per-answer events with course, format, first-try correct, retried, hint used and response time; never sentence text, typed answers or recordings. This is how the format ladder (5.1) and feedback (5.2) bets are measured.
 
@@ -237,6 +248,9 @@ Chosen 2026-12-09 from three mockups. Each sentence is a seed the learner plants
 
 - **Per course:** items (sentence, translation, Tatoeba ids and both authors), tokens with gloss ids, audio clips with recorder and licence, units with can-do goals, reading shelves.
 - **Filters:** direct translations only, from owners who say they are native speakers, with no negative review; audio only under CC0, CC BY or CC BY-SA; nothing machine-written or machine-translated.
+- **More filters (owner, 2026-12-15):** sentences carrying a Tatoeba maintenance tag (such as `@check`, `@needs native check`, `@change`, `@wrong translation`) are left out, and so are English sentences of unknown origin. Selection only, never editing: sentences that open with a connective or lean on an unexplained pronoun are not chosen as unit or task sentences, nor are sentences heavy with proper names; a task sentence shares less than 80% of its words with any taught sentence.
+- **Glosses:** from the learner-language edition of Wiktionary through Kaikki; for English learned from Indonesian or Swedish, from the translation tables of English Wiktionary (also Kaikki).
+- **Reproducible builds:** each Tatoeba export is archived unchanged with its date and SHA-256, every build names the export it used, and every shipped sentence matches the archive byte for byte.
 - **Attribution:** every item shows both authors and the sentence id on request; every clip shows its recorder and licence; the licences screen credits Tatoeba, Lingua Libre, Wiktionary (Kaikki) and py-fsrs; the gloss file is offered as a separate CC BY-SA download; CC material is never encrypted.
 
 ## 12. Later (not v1)
