@@ -15,10 +15,20 @@ Set<String> _keys(Map<String, Object?> arb) => {
     if (!k.startsWith('@')) k,
 };
 
-Set<String> _placeholders(Object? message) => {for (final m in RegExp(r'\{(\w+)').allMatches('$message')) m[1]!};
+/// Argument names only: `{name}` or `{name, plural|select, ...}`. A branch
+/// body such as `one{Satz}` or `male{er}` follows its key directly, so a `{`
+/// right after a letter or digit is never a placeholder.
+Set<String> _placeholders(Object? message) => {
+  for (final m in RegExp(r'(?<![\w])\{\s*(\w+)\s*[,}]').allMatches('$message')) m[1]!,
+};
 
 void main() {
   final template = _arb('en');
+
+  test('placeholder check sees arguments, not plural or select branches', () {
+    expect(_placeholders('{count, plural, one{Satz} other{{count} Sätze}}'), {'count'});
+    expect(_placeholders('{who, select, male{er} other{sie}} sagt {word}'), {'who', 'word'});
+  });
 
   test('one ARB file per interface language, and no others', () {
     final files = Directory('lib/l10n').listSync().map((f) => f.uri.pathSegments.last).where((n) => n.endsWith('.arb'));

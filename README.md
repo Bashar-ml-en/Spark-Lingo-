@@ -11,7 +11,7 @@ shows only numbers the learner earned.
 
 ## Working on it
 
-Flutter 3.50.1 (Dart 3.14), Riverpod 3, go_router.
+Flutter 3.50.2 (Dart 3.14), Riverpod 3, go_router.
 
 ```bash
 flutter pub get

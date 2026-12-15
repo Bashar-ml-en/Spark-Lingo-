@@ -6,8 +6,9 @@ lib/engine/text/fold.dart follows the same steps, and both are checked
 against GOLDEN below (tool/content/tests and test/engine/text).
 
 Steps: compose letter + accent pairs (canonical composition, from a table so
-Dart needs no Unicode library); one apostrophe; lower case (Turkish dotted and
-dotless i for tr); ё -> е for ru; ß -> ss for de; punctuation to spaces;
+Dart needs no Unicode library; marks are composed pair by pair in the order
+typed, not reordered first, which is enough for the 11 launch languages); one apostrophe; lower case (Turkish dotted and
+dotless i for tr); \u0451 -> \u0435 for ru; \u00df -> ss for de; punctuation to spaces;
 whitespace collapsed and trimmed.
 """
 
@@ -36,14 +37,14 @@ def compose_table() -> dict[tuple[int, int], int]:
 _TABLE = compose_table()
 # Every character set below is written with escapes, so an editor that
 # normalises the file cannot change what is tested.
-APOSTROPHES = "’‘ʼ´`′"
-HYPHENS = "‐‑"
-PUNCTUATION = ".,!?¡¿;:«»\"“”„‟()[]{}…—–‹›/\\*"
+APOSTROPHES = "\u2019\u2018\u02bc\u00b4`\u2032"
+HYPHENS = "\u2010\u2011"
+PUNCTUATION = ".,!?\u00a1\u00bf;:\u00ab\u00bb\"\u201c\u201d\u201e\u201f()[]{}\u2026\u2014\u2013\u2039\u203a/\\*"
 # One whitespace set for both sides (Python's str.split and Dart's \s differ).
 WHITESPACE = (
-    "\t\n\x0b\x0c\r \x1c\x1d\x1e\x1f\x85\xa0 "
-    "           "
-    "    　﻿"
+    "\t\n\x0b\x0c\r \x1c\x1d\x1e\x1f\x85\xa0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+    "\u2028\u2029\u202f\u205f\u3000\ufeff"
 )
 
 
@@ -59,22 +60,28 @@ def compose(text: str) -> str:
     return "".join(out)
 
 
+# The build uses Tatoeba's three-letter codes; the app uses two-letter ones.
+_TWO_LETTER = {"tur": "tr", "rus": "ru", "deu": "de"}
+
+
 def fold(text: str, lang: str) -> str:
+    """Folds text for comparison only; lang is a two-letter or Tatoeba code."""
+    lang = _TWO_LETTER.get(lang, lang)
     s = compose(text)
     for a in APOSTROPHES:
         s = s.replace(a, "'")
     for h in HYPHENS:
         s = s.replace(h, "-")
     if lang == "tr":
-        s = s.replace("I", "ı")
+        s = s.replace("I", "\u0131")
     # Dotted capital I lowercases to two characters in Python and JavaScript
     # but to one on the Dart VM, so it is mapped here for every language.
-    s = s.replace("İ", "i")
+    s = s.replace("\u0130", "i")
     s = s.lower()
     if lang == "ru":
-        s = s.replace("ё", "е")
+        s = s.replace("\u0451", "\u0435")
     if lang == "de":
-        s = s.replace("ß", "ss")
+        s = s.replace("\u00df", "ss")
     for p in PUNCTUATION:
         s = s.replace(p, " ")
     for w in WHITESPACE:
@@ -84,35 +91,35 @@ def fold(text: str, lang: str) -> str:
 
 # (language, input, expected), written with escapes.
 GOLDEN: list[tuple[str, str, str]] = [
-    ("tr", "İstanbul'da", "istanbul'da"),
-    ("tr", "IŞIK", "ışık"),
-    ("tr", "Iğdır’a gittim.", "ığdır'a gittim"),
+    ("tr", "\u0130stanbul'da", "istanbul'da"),
+    ("tr", "I\u015eIK", "\u0131\u015f\u0131k"),
+    ("tr", "I\u011fd\u0131r\u2019a gittim.", "\u0131\u011fd\u0131r'a gittim"),
     ("en", "IRIS", "iris"),
-    ("en", "İstanbul", "istanbul"),
-    ("de", "İzmir", "izmir"),
-    ("ru", "Ёлка", "елка"),
-    ("ru", "ВСЁ ХОРОШО!", "все хорошо"),
-    ("ru", "Й Ёж", "й еж"),
-    ("de", "Straße", "strasse"),
-    ("de", "GRÜSSE", "grüsse"),
-    ("de", "Grüße", "grüsse"),
-    ("fr", "C’est l’été !", "c'est l'été"),
-    ("fr", "Ça va ?", "ça va"),
-    ("fr", "« Oui »", "oui"),
-    ("fr", "été", "été"),
-    ("es", "¿Qué tal?", "qué tal"),
-    ("es", "Niño", "niño"),
-    ("pt", "Não, obrigado.", "não obrigado"),
-    ("it", "Perché  no?", "perché no"),
-    ("it", "L‘acqua, lʼolio, l´aceto, l`uovo, l′olio", "l'acqua l'olio l'aceto l'uovo l'olio"),
-    ("nl", "Ze zegt: “nee”.", "ze zegt nee"),
-    ("nl", "„Ja” — (zei hij) – a/b*c", "ja zei hij a b c"),
-    ("sv", "Åh, vad bra!", "åh vad bra"),
+    ("en", "\u0130stanbul", "istanbul"),
+    ("de", "\u0130zmir", "izmir"),
+    ("ru", "\u0401\u043b\u043a\u0430", "\u0435\u043b\u043a\u0430"),
+    ("ru", "\u0412\u0421\u0401 \u0425\u041e\u0420\u041e\u0428\u041e!", "\u0432\u0441\u0435 \u0445\u043e\u0440\u043e\u0448\u043e"),
+    ("ru", "\u0418\u0306 \u0415\u0308\u0436", "\u0439 \u0435\u0436"),
+    ("de", "Stra\u00dfe", "strasse"),
+    ("de", "GR\u00dcSSE", "gr\u00fcsse"),
+    ("de", "Gru\u0308\u00dfe", "gr\u00fcsse"),
+    ("fr", "C\u2019est l\u2019\u00e9t\u00e9 !", "c'est l'\u00e9t\u00e9"),
+    ("fr", "\u00c7a va\u00a0?", "\u00e7a va"),
+    ("fr", "\u00ab\u202fOui\u202f\u00bb", "oui"),
+    ("fr", "e\u0301te\u0301", "\u00e9t\u00e9"),
+    ("es", "\u00bfQu\u00e9 tal?", "qu\u00e9 tal"),
+    ("es", "Nin\u0303o", "ni\u00f1o"),
+    ("pt", "N\u00e3o, obrigado.", "n\u00e3o obrigado"),
+    ("it", "Perch\u00e9  no?", "perch\u00e9 no"),
+    ("it", "L\u2018acqua, l\u02bcolio, l\u00b4aceto, l`uovo, l\u2032olio", "l'acqua l'olio l'aceto l'uovo l'olio"),
+    ("nl", "Ze zegt: \u201cnee\u201d.", "ze zegt nee"),
+    ("nl", "\u201eJa\u201d \u2014 (zei hij) \u2013 a/b*c", "ja zei hij a b c"),
+    ("sv", "\u00c5h, vad bra!", "\u00e5h vad bra"),
     ("id", "Rumah-rumah itu", "rumah-rumah itu"),
-    ("en", "well‐known non‑stop", "well-known non-stop"),
-    ("en", "  Don't   stop…  ", "don't stop"),
-    ("en", "﻿a\x85b c\x1fd", "a b c d"),
-    ("en", "́a q́", "́a q́"),
+    ("en", "well\u2010known non\u2011stop", "well-known non-stop"),
+    ("en", "  Don't   stop\u2026  ", "don't stop"),
+    ("en", "\ufeffa\x85b\u2028c\x1fd", "a b c d"),
+    ("en", "\u0301a q\u0301", "\u0301a q\u0301"),
 ]
 
 

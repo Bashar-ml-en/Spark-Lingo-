@@ -113,6 +113,9 @@ class HttpTransport:
                 )
         except urllib.error.HTTPError as e:
             return Head(status=e.code, last_modified=None, etag=None, length=None)
+        except (urllib.error.URLError, TimeoutError):
+            # Status 0: no answer (network error or timeout).
+            return Head(status=0, last_modified=None, etag=None, length=None)
 
     def download(self, url: str, dest: Path) -> str | None:
         time.sleep(self._pause)

@@ -17,7 +17,9 @@ NULL = "\\N"
 def rows(path: Path) -> Iterator[list[str]]:
     """Yields each row's fields. Plain .csv/.tsv or .bz2; never extracted to disk."""
     opener = bz2.open if path.suffix == ".bz2" else open
-    with opener(path, "rt", encoding="utf-8", newline="") as f:
+    # newline="\n": rows end only at a line feed, so a carriage return inside a
+    # sentence stays part of its text instead of splitting the row.
+    with opener(path, "rt", encoding="utf-8", newline="\n") as f:
         for line in f:
             if line.endswith("\n"):
                 line = line[:-1]

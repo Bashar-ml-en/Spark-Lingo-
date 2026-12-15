@@ -5,7 +5,7 @@ description: Build, check or change Spark Lingo course content from Tatoeba (too
 
 # Content pipeline
 
-Course content is **selected, never written or edited**: every shipped sentence is the unedited text of a Tatoeba export we archived, credited to its owner, under a licence that allows commercial use (`docs/SPEC.md` sections 4 and 11; method in `reports/Spark Lingo Stage 4 content pipeline.md`).
+Course content is **selected, never written or edited**: every shipped sentence is the unedited text of a Tatoeba export we archived, credited to its owner, under a licence that allows commercial use (`docs/SPEC.md` sections 4 and 11; method in the Stage 4 research report, `reports/Spark Lingo Stage 4 content pipeline.md`, kept outside git).
 
 ## Sources (allow-list)
 | Source | What | Licence accepted | Credit |
@@ -22,10 +22,11 @@ Anything else needs the owner's yes and a spec entry first. Nothing machine-writ
 ```bash
 uv sync                                  # pinned deps (uv.lock)
 uv run pytest                            # fixtures only, never the network
-pyright                                  # strict; pinned 1.1.414
+pyright                                  # strict; 1.1.414 (pinned in CI: .github/workflows/content.yml)
 uv run spark-content fetch tur ind       # archive the current export (8 s between files)
 uv run spark-content yields 2026-12-12 tur ind
 uv run spark-content audio 2026-12-12 tur ind eng
+uv run spark-content audio-sizes 2026-12-12 eng 50   # HEAD only, 8 s apart; sizes are live, not from the export
 uv run spark-content gen-dart            # regenerate lib/engine/text/fold_tables.g.dart + golden
 ```
 Archives and reports live in `~/.cache/spark-lingo/content/` (override with `SPARK_CONTENT_CACHE`), never in git. An archived export is immutable: builds read it, never the live URLs, and `exports.verify` re-checks every SHA-256.

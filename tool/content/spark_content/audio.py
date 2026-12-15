@@ -8,6 +8,7 @@ recorder or licence (\\N or empty) are never used.
 from __future__ import annotations
 
 import statistics
+from datetime import UTC, datetime
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,26 +62,36 @@ class Sizer(Protocol):
     def head(self, url: str) -> exports.Head: ...
 
 
-def sample_sizes(reg: Registry, n: int, sizer: Sizer) -> dict[str, object]:
-    """Sizes up to n usable clips, spread evenly by audio id, from HEAD requests only.
+def sample_sizes(reg: Registry, n: int, sizer: Sizer, now: datetime | None = None) -> dict[str, object]:
+    """Sizes min(n, usable) clips spread evenly by audio id, from HEAD requests only.
 
-    Clips the server does not size are counted as unsized, never guessed; the
-    total is the measured mean times the number of usable clips.
+    The sizes come from the live server at measured_at, not from the export.
+    Clips the server does not size are counted by status, never guessed; the
+    total is the measured mean times the number of usable clips (an estimate).
     """
+    if n < 1:
+        raise ValueError("sample size must be at least 1")
     clips = reg.usable
-    step = max(1, -(-len(clips) // n)) if clips else 1
-    picked = clips[::step][:n]
+    count = min(n, len(clips))
+    picked = [clips[i * len(clips) // count] for i in range(count)] if count else []
+    measured_at = (now or datetime.now(UTC)).isoformat(timespec="seconds")
     sizes: list[int] = []
+    unsized: Counter[str] = Counter()
     for clip in picked:
         head = sizer.head(DOWNLOAD_URL.format(audio_id=clip.audio_id))
         if head.status == 200 and head.length:
             sizes.append(head.length)
+        else:
+            unsized[str(head.status)] += 1
     return {
         "lang": reg.lang,
         "export_date": reg.export_date,
+        "measured_at": measured_at,
+        "requested": n,
         "usable_clips": len(clips),
         "measured": len(sizes),
         "unsized": len(picked) - len(sizes),
+        "unsized_by_status": dict(sorted(unsized.items())),
         "median_bytes": int(statistics.median(sizes)) if sizes else None,
         "mean_bytes": round(statistics.fmean(sizes)) if sizes else None,
         "max_bytes": max(sizes) if sizes else None,

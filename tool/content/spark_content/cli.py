@@ -54,7 +54,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=1, ensure_ascii=False))
     elif command == "audio-sizes":
         date, lang = rest[0], rest[1]
-        n = int(rest[2]) if len(rest) > 2 and rest[2].isdigit() else 50
+        if len(rest) > 2 and not (rest[2].isdigit() and int(rest[2]) >= 1):
+            print(__doc__)
+            return 2
+        n = int(rest[2]) if len(rest) > 2 else 50
         result = audio.sample_sizes(audio.registry(_exports() / date, lang), n, exports.HttpTransport(head_pause_seconds=8.0))
         print(_report(f"audio-sizes-{date}-{lang}.json", result))
         print(json.dumps(result, indent=1, ensure_ascii=False))

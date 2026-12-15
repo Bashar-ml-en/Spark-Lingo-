@@ -1,0 +1,44 @@
+name: Content build
+
+# Tests the Stage 4 content tool (tool/content) and checks that the generated
+# Dart fold files still match fold.py. Fixtures only: no network in tests.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tool/content/**'
+      - 'lib/engine/text/**'
+      - 'test/engine/text/**'
+      - '.github/workflows/content.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tool/content/**'
+      - 'lib/engine/text/**'
+      - 'test/engine/text/**'
+      - '.github/workflows/content.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest and pyright
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tool/content
+    steps:
+      # actions/checkout v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install uv (pinned)
+        run: pipx install uv==0.12.23
+      - name: Install packages from uv.lock
+        run: uv sync --frozen
+      - name: Tests
+        run: uv run --frozen pytest
+      - name: Type check (pyright, pinned)
+        run: npx --yes pyright@1.1.414

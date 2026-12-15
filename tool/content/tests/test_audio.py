@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from spark_content import audio, exports
+from spark_content import audio, exports, tatoeba
 
 
 def test_only_commercial_licences_with_a_recorder_are_usable(export: Path) -> None:
@@ -49,6 +49,8 @@ def test_sizes_are_measured_by_head_requests_only(export: Path) -> None:
     assert result["median_bytes"] == 50_000
     assert result["max_bytes"] == 60_000
     assert result["estimated_total_bytes"] == 100_000
+    assert result["requested"] == 10
+    assert str(result["measured_at"]).endswith("+00:00")
 
 
 def test_a_clip_that_cannot_be_sized_is_counted_not_guessed(export: Path) -> None:
@@ -70,3 +72,24 @@ def test_no_usable_clips_means_nothing_to_measure(export: Path) -> None:
     result = audio.sample_sizes(audio.registry(export, "tur"), 50, _Sizes({}))
     assert result["measured"] == 0
     assert result["estimated_total_bytes"] is None
+
+
+def test_the_sample_asks_for_exactly_n_clips_when_there_are_more() -> None:
+    clips = [tatoeba.Clip(sentence_id=i, audio_id=i, recorder="r", licence="CC0 1.0", attribution_url=None) for i in range(51)]
+    reg = audio.Registry(lang="eng", export_date="2026-12-12", usable=clips, by_licence={"CC0 1.0": 51})
+    fake = _Sizes({i: 1 for i in range(51)})
+    audio.sample_sizes(reg, 50, fake)
+    assert len(fake.asked) == 50
+    assert len(set(fake.asked)) == 50
+
+
+def test_failed_requests_are_counted_by_status(export: Path) -> None:
+    result = audio.sample_sizes(audio.registry(export, "eng"), 10, _Sizes({9001: 40_000}))
+    assert result["unsized_by_status"] == {"404": 1}
+
+
+def test_a_sample_of_zero_is_refused(export: Path) -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        audio.sample_sizes(audio.registry(export, "eng"), 0, _Sizes({}))
