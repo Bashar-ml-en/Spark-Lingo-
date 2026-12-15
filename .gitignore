@@ -98,3 +98,8 @@ app.*.map.json
 
 # Graphify knowledge graph (local)
 graphify-out/
+
+# Content build (tool/content): Python environment
+tool/content/.venv/
+tool/content/**/__pycache__/
+tool/content/.pytest_cache/

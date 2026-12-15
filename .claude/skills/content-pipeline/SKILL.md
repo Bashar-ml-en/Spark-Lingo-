@@ -1,0 +1,44 @@
+---
+name: content-pipeline
+description: Build, check or change Spark Lingo course content from Tatoeba (tool/content/): fetching and archiving exports, filtering sentence pairs, audio licences, the shared text fold, yields reports. Use for any work on tool/content/, course files, credits or licences of content.
+---
+
+# Content pipeline
+
+Course content is **selected, never written or edited**: every shipped sentence is the unedited text of a Tatoeba export we archived, credited to its owner, under a licence that allows commercial use (`docs/SPEC.md` sections 4 and 11; method in `reports/Spark Lingo Stage 4 content pipeline.md`).
+
+## Sources (allow-list)
+| Source | What | Licence accepted | Credit |
+|---|---|---|---|
+| Tatoeba weekly exports | sentences, direct links | CC BY 2.0 FR, CC0 1.0 | sentence owner + both sentence ids |
+| Tatoeba audio | sentence clips | CC0 1.0, CC BY 4.0, CC BY-SA 4.0 (recorder's setting, per export) | recorder + licence |
+| Lingua Libre (Commons) | word clips | CC0, CC BY, CC BY-SA (per file) | recorder + licence |
+| Kaikki (Wiktionary) | glosses, separate file | CC BY-SA 4.0 | Wiktionary + dump date |
+| CC-CEDICT, JMdict | glosses, separate file (only for a course that needs them) | CC BY-SA 4.0 | project + release date |
+
+Anything else needs the owner's yes and a spec entry first. Nothing machine-written or machine-translated, ever.
+
+## Commands (from `tool/content/`)
+```bash
+uv sync                                  # pinned deps (uv.lock)
+uv run pytest                            # fixtures only, never the network
+pyright                                  # strict; pinned 1.1.414
+uv run spark-content fetch tur ind       # archive the current export (8 s between files)
+uv run spark-content yields 2026-12-12 tur ind
+uv run spark-content audio 2026-12-12 tur ind eng
+uv run spark-content gen-dart            # regenerate lib/engine/text/fold_tables.g.dart + golden
+```
+Archives and reports live in `~/.cache/spark-lingo/content/` (override with `SPARK_CONTENT_CACHE`), never in git. An archived export is immutable: builds read it, never the live URLs, and `exports.verify` re-checks every SHA-256.
+
+## Rules when changing the pipeline
+1. Write the failing test first with a fixture row shaped like the real export (tab-separated, no header, `\N` for null). Add a row for every new edge case you meet in real data.
+2. Never strip, trim or normalise stored text. `fold` (Python `spark_content/fold.py`, Dart `lib/engine/text/fold.dart`) is for comparison only; both pass the same `GOLDEN` table. Change both together and rerun `gen-dart`.
+3. Every filter counts its drops by reason; report yields with the export date.
+4. Outside requests: generic User-Agent, no project name or contact detail; one request at a time with a pause. The Commons User-Agent needs a contact address the owner supplies.
+5. Check analyser licences by their *training data*; name every model explicitly.
+6. Course assets go under `assets/courses/` (the old-app guard forbids a `content/` asset folder).
+
+## Before asking the owner to commit
+- `uv run pytest`, `pyright`, `flutter analyze`, `flutter test`, `flutter test --platform chrome test/engine`.
+- Run the `content-pipeline-reviewer` agent and `flutter-architecture-reviewer` (for Dart changes).
+- Report measured numbers plainly, with the export date; never round up a yield.

@@ -13,6 +13,7 @@
 ## Commands
 - Flutter (SDK in `~/development/flutter`): `flutter analyze`, `flutter test` at the repo root
 - Flutter web: `scripts/build_flutter_web.sh` → `build/flutter_web`. It bundles CanvasKit, mirrors the 728 fallback fonts (~36 MB, cached in `~/.cache/spark-lingo/fallback-fonts`) and runs `scripts/check_flutter_web.mjs`, so browsers never contact gstatic.com. URLs are paths (`/learn`): the host must rewrite app paths to `index.html`; `python3 -m http.server` only reloads from `/`.
+- Content build (Stage 4): `cd tool/content && uv sync && uv run pytest && pyright`; `uv run spark-content fetch|yields|audio|gen-dart` (skill `content-pipeline`). Archived exports and reports live in `~/.cache/spark-lingo/content/`, never in git.
 
 ## Rules
 - Before every PR: run the `flutter-architecture-reviewer` agent (and `design-a11y-reviewer` for screens), then the `flutter-web-check` skill. Report plainly what is new and what is reused.
@@ -36,6 +37,7 @@
 |---|---|---|
 | Flutter app screens | `impeccable` (lead), `apple-design` (HIG: iOS feel, Dynamic Type, safe areas), `frontend-design`, vectorlab-ux / design-skills, `design-a11y-reviewer` agent | any old look |
 | Companion website (Step 5) | `design-taste-frontend`, `awesome-design-md`, `img2threejs` (Three.js 3D for the site or rendered stills) | Flutter screens: Flutter cannot run Three.js |
+| Course content (Stage 4) | `content-pipeline` skill, `content-pipeline-reviewer` agent, `pyright` (pinned 1.1.414) | writing or editing sentences; any source off the skill's allow-list |
 | Engineering | dart-flutter plugin, `flutter-feature` skill, `flutter-architecture-reviewer` agent; Matt Pocock: `tdd`, `diagnosing-bugs`, `grill-me`, `improve-codebase-architecture`, `to-spec` | his TypeScript-only skills (`setup-pre-commit`, `setup-ts-deep-modules`, `migrate-to-shoehorn`); `setup-matt-pocock-skills` only on request |
 | Words | `humanizer` for store, site and release-note copy | the interface strings |
 | Marketing / ASO / launch | Corey Haines `marketing-skills` (`aso`, `launch`, `copywriting`, `seo-audit`, `ai-seo`) | invented claims or numbers (honesty rule) |
