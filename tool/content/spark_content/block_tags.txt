@@ -1,0 +1,20 @@
+# Tatoeba maintenance tags that keep a sentence out of every course (owner, 2026-12-15).
+# Exact tag names from tag_metadata.csv, one per line. The owner reviews this list.
+@check
+@check translation
+@wrong translation
+@needs native check
+@needs improvement
+@change
+@change grammar
+@delete
+@delete maybe
+@not a sentence
+@check copyright
+@possible copyright infringement
+@possible copyright violation
+@unlink
+@check link
+@check links
+@spam
+@NNC
