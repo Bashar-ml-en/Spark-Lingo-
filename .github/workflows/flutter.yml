@@ -54,7 +54,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           channel: stable
-          flutter-version: 3.50.1
+          flutter-version: 3.50.2
           cache: true
       - name: Install packages
         run: flutter pub get --enforce-lockfile
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/spark-lingo/fallback-fonts
-          key: flutter-fallback-fonts-3.50.1
+          key: flutter-fallback-fonts-3.50.2
       # CanvasKit bundled and fonts served from our own site; the check fails otherwise.
       - name: Build web
         run: scripts/build_flutter_web.sh
