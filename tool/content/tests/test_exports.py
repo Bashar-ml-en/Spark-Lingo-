@@ -124,3 +124,25 @@ def test_a_download_always_cut_short_is_refused(tmp_path: Path, transport: FakeT
     with pytest.raises(exports.ChangedDuringDownload, match="tags.csv"):
         exports.fetch(["tur"], tmp_path, transport)
     assert not (tmp_path / "2026-12-12" / exports.MANIFEST).exists()
+
+
+def test_an_archive_is_hashed_once_per_run(export: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[Path] = []
+    real = exports.sha256_of
+
+    def counting(path: Path) -> str:
+        calls.append(path)
+        return real(path)
+
+    monkeypatch.setattr(exports, "sha256_of", counting)
+    exports.verify(export)
+    first = len(calls)
+    exports.verify(export)
+    assert first > 0 and len(calls) == first
+
+
+def test_a_file_changed_after_verify_is_hashed_again(export: Path) -> None:
+    exports.verify(export)
+    (export / "tags.csv").write_bytes(b"1\tchanged\n")
+    with pytest.raises(exports.Tampered, match="tags.csv"):
+        exports.verify(export)

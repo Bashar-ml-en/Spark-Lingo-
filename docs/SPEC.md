@@ -48,6 +48,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-15 | Can-do goals | Written in the owner's own words; CEFR is cited by level only, never quoted. |
 | 2026-12-15 | Interface strings | Flutter gen-l10n (ARB); translated by native speakers with a second native review, never machine-drafted. |
 | 2026-12-15 | Pilot course | Turkish–English in both directions, then Indonesian, then all 20. |
+| 2026-12-16 | Analysers | Turkish lemmas and morpheme tags from zeyrek 1.0.0 (Zemberek dictionaries and disambiguation model, Apache-2.0), with simplemma 2.0.0 as a second opinion; English lemmas from simplemma 2.0.0, with names found by capitalisation (no tagger). Stanza is not used: its taggers depend on the CoNLL 2017 word vectors, which are CC BY-NC-SA 4.0. Other languages' analysers are chosen when their courses are built. |
 | 2026-12-15 | Answer matching | A typed answer matches when both texts are equal after one fold, the same in the content build and the app (`lib/engine/text/fold.dart`, `tool/content/spark_content/fold.py`, one shared golden table): letters and accents joined, capital and small letters equal (Turkish I/ı and İ/i for Turkish; İ is i in every language), ß = ss (German), ё = е (Russian), all apostrophe styles equal, ‐ and ‑ = -, punctuation and extra spaces ignored. Accents and hyphens count. Stored sentence text is never changed. |
 
 ## 2. Product

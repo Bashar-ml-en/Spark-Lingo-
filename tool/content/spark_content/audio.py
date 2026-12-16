@@ -58,6 +58,20 @@ def registry(folder: Path, lang: str) -> Registry:
     )
 
 
+def course_summary(folder: Path, lang: str, english: Registry | None = None) -> dict[str, object]:
+    """Usable clips of one course, counted only on the sentences of its kept pairs."""
+    from . import filters
+
+    selection = filters.select(folder, lang)
+    eng = english or registry(folder, exports.PARTNER)
+    return {
+        "course": lang,
+        "export_date": selection.export_date,
+        lang: registry(folder, lang).summary({p.target.id for p in selection.pairs}),
+        exports.PARTNER: eng.summary({p.english.id for p in selection.pairs}),
+    }
+
+
 class Sizer(Protocol):
     def head(self, url: str) -> exports.Head: ...
 

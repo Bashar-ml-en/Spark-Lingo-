@@ -93,3 +93,13 @@ def test_a_sample_of_zero_is_refused(export: Path) -> None:
 
     with pytest.raises(ValueError):
         audio.sample_sizes(audio.registry(export, "eng"), 0, _Sizes({}))
+
+
+def test_a_course_counts_clips_only_on_its_kept_pairs(export: Path) -> None:
+    result = audio.course_summary(export, "tur")
+    eng = result["eng"]
+    assert isinstance(eng, dict)
+    # 9001 (on 101, kept pair 1-101) counts; 9005 is on 106, whose pair is dropped.
+    assert eng["usable_clips"] == 2
+    assert eng["usable_on_kept_sentences"] == 1
+    assert result["tur"] == audio.registry(export, "tur").summary(set())

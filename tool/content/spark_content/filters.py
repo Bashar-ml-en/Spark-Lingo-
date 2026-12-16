@@ -143,3 +143,48 @@ def select(folder: Path, lang: str) -> Selection:
         pair_drops=pair_drops,
         sentence_drops={lang: t_drops, PARTNER: e_drops},
     )
+
+
+def usable_sentences(folder: Path, code: str) -> tuple[list[tatoeba.Sentence], Counter[str]]:
+    """Every sentence of one language that passes the sentence filters, linked or not.
+
+    Frequency counts run over these (docs/SPEC.md section 4: all filtered
+    sentences of the language, not only translated ones). English sentences of
+    unknown origin are left out, as in select().
+    """
+    exports.verify(folder)
+
+    def need(name: str) -> Path:
+        p = exports.archived(folder, name)
+        if p is None:
+            raise FileNotFoundError(name)
+        return p
+
+    found = tatoeba.sentences(need(f"per_language/{code}/{code}_sentences_detailed.tsv.bz2"))
+    ids = set(found)
+    natives = tatoeba.native_speakers(need("user_languages.csv"))
+    negative = tatoeba.negative_reviews(need("users_sentences.csv"))
+    blocked = tatoeba.tagged(need("tags.csv"), block_tags(), ids)
+    unknown: set[int] = (
+        tatoeba.unknown_origin(need(f"per_language/{code}/{code}_sentences_base.tsv.bz2"), ids)
+        if code == PARTNER
+        else set()
+    )
+    drops: Counter[str] = Counter()
+    kept: list[tatoeba.Sentence] = []
+    for sid in sorted(ids):
+        s = found[sid]
+        reason = (
+            "missing" if s.lang != code
+            else "orphan" if s.owner is None
+            else "not_native" if (code, s.owner) not in natives
+            else "negative_review" if sid in negative
+            else "blocked_tag" if sid in blocked
+            else "unknown_origin" if sid in unknown
+            else None
+        )
+        if reason:
+            drops[reason] += 1
+        else:
+            kept.append(s)
+    return kept, drops

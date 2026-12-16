@@ -28,15 +28,17 @@ uv run spark-content yields 2026-12-12 tur ind
 uv run spark-content audio 2026-12-12 tur ind eng
 uv run spark-content audio-sizes 2026-12-12 eng 50   # HEAD only, 8 s apart; sizes are live, not from the export
 uv run spark-content gen-dart            # regenerate lib/engine/text/fold_tables.g.dart + golden
+uv run spark-content lemmas 2026-12-12 tur eng   # analyse every filtered sentence: ranking, stability, gold sample (~5 min each)
+uv run spark-content affixes 2026-12-12        # Turkish affix inventory + 300-token check sample (after lemmas)
 ```
-Archives and reports live in `~/.cache/spark-lingo/content/` (override with `SPARK_CONTENT_CACHE`), never in git. An archived export is immutable: builds read it, never the live URLs, and `exports.verify` re-checks every SHA-256.
+Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Archives and reports live in `~/.cache/spark-lingo/content/` (override with `SPARK_CONTENT_CACHE`), never in git. An archived export is immutable: builds read it, never the live URLs, and `exports.verify` re-checks every SHA-256.
 
 ## Rules when changing the pipeline
 1. Write the failing test first with a fixture row shaped like the real export (tab-separated, no header, `\N` for null). Add a row for every new edge case you meet in real data.
 2. Never strip, trim or normalise stored text. `fold` (Python `spark_content/fold.py`, Dart `lib/engine/text/fold.dart`) is for comparison only; both pass the same `GOLDEN` table. Change both together and rerun `gen-dart`.
 3. Every filter counts its drops by reason; report yields with the export date.
 4. Outside requests: generic User-Agent, no project name or contact detail; one request at a time with a pause. The Commons User-Agent needs a contact address the owner supplies.
-5. Check analyser licences by their *training data*; name every model explicitly.
+5. Check analyser licences by their *training data and every bundled vector or model* (Stanza's taggers were ruled out by the CC BY-NC-SA CoNLL 2017 vectors); name every analyser and version. Turkish: zeyrek; English: simplemma (spec, 2026-12-16).
 6. Course assets go under `assets/courses/` (the old-app guard forbids a `content/` asset folder).
 
 ## Before asking the owner to commit

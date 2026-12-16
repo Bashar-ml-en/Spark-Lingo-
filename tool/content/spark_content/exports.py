@@ -221,16 +221,38 @@ class Tampered(Exception):
     """An archived file no longer matches its manifest."""
 
 
+# Archives already hashed in this run, keyed by folder and every file's size and
+# modification time: a build reads one archive many times, but hashes it once.
+_verified: dict[tuple[str, tuple[tuple[str, int, int], ...]], dict[str, object]] = {}
+
+
+def _stamp(folder: Path, files: list[dict[str, object]]) -> tuple[tuple[str, int, int], ...]:
+    out: list[tuple[str, int, int]] = []
+    for name in [MANIFEST, *(str(e["file"]) for e in files if not e.get("absent"))]:
+        path = folder / name
+        st = path.stat() if path.exists() else None
+        out.append((name, st.st_size if st else -1, st.st_mtime_ns if st else -1))
+    return tuple(out)
+
+
 def verify(folder: Path) -> dict[str, object]:
-    """Checks every archived file against the manifest and returns the manifest."""
+    """Checks every archived file against the manifest and returns the manifest.
+
+    Hashed once per run: a later call re-hashes only if a file's size or
+    modification time changed since.
+    """
     manifest: dict[str, object] = json.loads((folder / MANIFEST).read_text())
     files: list[dict[str, object]] = manifest["files"]  # type: ignore[assignment]
+    key = (str(folder.resolve()), _stamp(folder, files))
+    if key in _verified:
+        return _verified[key]
     for entry in files:
         if entry.get("absent"):
             continue
         path = folder / str(entry["file"])
         if not path.exists() or sha256_of(path) != entry["sha256"]:
             raise Tampered(str(entry["path"]))
+    _verified[key] = manifest
     return manifest
 
 

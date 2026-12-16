@@ -64,9 +64,22 @@ wheels = [
 ]
 
 [[package]]
+name = "simplemma"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/bf/c5f923da5eb468c6d4a86c6b3250ef92470a0d31bb51cd7d2fbbea22b7c0/simplemma-2.0.0.tar.gz", hash = "sha256:03f9ba792aa51ebbe18a78fc3138c0c0087d81b284eefa534f6f2015233dcb8d", size = 19084504, upload-time = "2026-08-12T13:48:07.179Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/e4/078d18631ce1c012af0f25e753f473745c0b139757334175a76d6b910c82/simplemma-2.0.0-py3-none-any.whl", hash = "sha256:db33b15f5aed6485a748ce34d1f510ca760af2633289ab9a8493e2afa785c352", size = 18954708, upload-time = "2026-08-12T13:47:55.162Z" },
+]
+
+[[package]]
 name = "spark-content"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "simplemma" },
+    { name = "zeyrek" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -74,6 +87,51 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "simplemma", specifier = "==2.0.0" },
+    { name = "zeyrek", specifier = "==1.0.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = "==8.4.2" }]
+
+[[package]]
+name = "zeyrek"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/75/a8/6a8a745e63b2fd300919223c927b1dc10c582f261ae9d7fb9251147b0343/zeyrek-1.0.0.tar.gz", hash = "sha256:41460aca49ca27832ed96ebc798bfc67a15b653242b260fe1c106c9224070fe6", size = 22610077, upload-time = "2026-12-07T11:01:54.585Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/09/329bd3457ecc6dbb51a519774a5eed676ff308c075808cb0cc78de00808d/zeyrek-1.0.0-py3-none-any.whl", hash = "sha256:ba3aab9cd3ffb2851956b4fc2cefe428ea5c51ddb28664c0511a38b8cc9cec5f", size = 22614950, upload-time = "2026-12-07T11:01:51.781Z" },
+]
+
+[[package]]
+name = "zeyrek-rs"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1d/6e/77a821cf8166f4d59250a776cc18cc79e60efa221c960acabc7b1bee42fc/zeyrek_rs-1.0.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:5e4f0efa4792eec6607ac52266399742cb1b9787146ef6993f49339d3a0791cd", size = 1705839, upload-time = "2026-12-07T11:01:22.319Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/f2/be13dae5f3740c61ff6c15c14fa4c86ffc61d985c64a672175cc0167abd9/zeyrek_rs-1.0.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:81095b16125ae5baf6fc9346e983d175d8c1aa3af01a70c0cdfac896c17f8abb", size = 1612869, upload-time = "2026-12-07T11:01:23.439Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/00/390effc77590c97249b76b0dd17c23ffd505d8b3f5296dca9973352348ac/zeyrek_rs-1.0.0-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:ec7db5701d30778ddee314f5e8bf75996aa2d82e7f8b986a7123f33c111abc7b", size = 1720247, upload-time = "2026-12-07T11:01:24.864Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/66/59e02f62a6ffcdcc89e938efa219a9b4ca904690ca2cd57f8e9e2ff38e93/zeyrek_rs-1.0.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:54b55529f017130ec401ca2c9cbf883e2040d8769dbb2d6138804949080019b3", size = 1794232, upload-time = "2026-12-07T11:01:26.133Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/85/81a97644338135f00ddf80590b71e7bcccc1121fd665fc99057dc609217b/zeyrek_rs-1.0.0-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:427b96491ef0b83d91a57f701d00f8a7b7dbf6587092c763e20dedc1142368e2", size = 1895076, upload-time = "2026-12-07T11:01:27.558Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/db/4b2c7eb08726ea4b6776310e5a6e96f8db5ac519e8dbe4b753944e4449af/zeyrek_rs-1.0.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:806905d8c5b7f74e9b057a6e0346010d09d9e7c05619455189b73a2f3e0bb85d", size = 2019386, upload-time = "2026-12-07T11:01:28.645Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/de/7b6e2f35ea42a39804cf2aee4d72d89c3964da649689689f47549e91bb87/zeyrek_rs-1.0.0-cp311-abi3-pyemscripten_2026_0_wasm32.whl", hash = "sha256:d9b1c9ac976bb615c5f0bccd6c52118a3454f9d1ad9c406174f25464d045639f", size = 1022785, upload-time = "2026-12-07T11:01:29.871Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/d4/d7b4496332d5eb3f747fbe307098efc17628ac60bea34edcb17dcdc0233a/zeyrek_rs-1.0.0-cp311-abi3-win_amd64.whl", hash = "sha256:f36334a9d9aeac8d79376a913ab2454bdb9d6dcfffde3d9f7deaf7417586fa14", size = 1678545, upload-time = "2026-12-07T11:01:30.884Z" },
+    { url = "https://files.pythonhosted.org/packages/23/e7/357c7dd970ac8f6397a240d296a1bcd989638eed76151abd4ba9af4a58ec/zeyrek_rs-1.0.0-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:a2d94c417baee4c72b3e87324f212dd91559a90aa97480e8754079e0cdf791aa", size = 1708084, upload-time = "2026-12-07T11:01:32.257Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/4c/dea700434b8873cc740f3bf24009e7c4415c07684e2d292fb1e6f769d801/zeyrek_rs-1.0.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:4dcfc11eec30de5bf59dec809f81054327c899f84818e1c0b71316fb4420fcd4", size = 1605696, upload-time = "2026-12-07T11:01:33.727Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/6b/2642e72dd4638f636f83dc91ddf377f7e5850deb75c00ad4052be977e83a/zeyrek_rs-1.0.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:63a7b989f37c41d08cd000639f06953f3cc1f1aa32891cbcc67372d8b45088c8", size = 1714847, upload-time = "2026-12-07T11:01:34.941Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/06/6759cf72af916321ca32608bfd85fb67212298b6e986db9cb91e0f2fb8a7/zeyrek_rs-1.0.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:634bb00d02b6f9787293f25d4236b92086061218b6d479ee1d165d090e95b22b", size = 1788791, upload-time = "2026-12-07T11:01:36.05Z" },
+    { url = "https://files.pythonhosted.org/packages/22/a2/ab3761456f596266311e128d35b958961b60e5f9ea83041e4d85f9fac6ac/zeyrek_rs-1.0.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:189ee5997aa05dabb78b1b8c659f9e67d6dc480b9a179afedd754689319a8c8d", size = 1889430, upload-time = "2026-12-07T11:01:37.12Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/a9/bd30b9378630e65be702d44061ba601e75cce5c1d025a1dedea3d847b791/zeyrek_rs-1.0.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:e9f93076628b7ea8b754431a9ae66e8ae661582ac4ea2255587230c3a7ef76cb", size = 2014020, upload-time = "2026-12-07T11:01:38.866Z" },
+    { url = "https://files.pythonhosted.org/packages/29/0d/f6c878ad0c10b415d7fbceaed55627e283dcb0b8be9e3489af4617bf4e30/zeyrek_rs-1.0.0-cp314-cp314t-win_amd64.whl", hash = "sha256:5fd76032a11cd3a0f582365d08a6c2049b7b6faae3feb02644b46e0f975e9db6", size = 1672105, upload-time = "2026-12-07T11:01:40.243Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/05/6452b194cda978f20e29a8689680b1fb1626332f181c753b0b3ca8bab6b6/zeyrek_rs-1.0.0-cp315-cp315t-macosx_10_12_x86_64.whl", hash = "sha256:fec150941ad068f906d79d963652abfeeb6bb21882b9b7970d3fc1d63c75fdcb", size = 1708024, upload-time = "2026-12-07T11:01:41.675Z" },
+    { url = "https://files.pythonhosted.org/packages/19/08/940535e4f01b877905c89909d6443d7c7bbcc14d829c7d29a9c611378756/zeyrek_rs-1.0.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:fba84450faf44c79763835001e91bcfc8fc233fb622e955bf2dbdafbb47124f9", size = 1605343, upload-time = "2026-12-07T11:01:42.81Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/d9/4a056fe5a50dcb13280bfc8e2c2952f47209e1a7b4f4aece1f586174eaf4/zeyrek_rs-1.0.0-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d8962a2c43593882bfe2c161a75f13453291c17fec509fa0174e668bd136463e", size = 1715379, upload-time = "2026-12-07T11:01:43.91Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/7b/8081a69921ede8c98ffc5b764fde7726cfc46a2688f329439acbde1cdb4a/zeyrek_rs-1.0.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0d4c65d89f716f752670c9ed71e195902c6b50a8ca8d8a2ce17418ed6addb81d", size = 1788874, upload-time = "2026-12-07T11:01:45.276Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/86/2e65881556924716105bac67dac7bebb90ef87fbb0d1ed49f5fc955c9561/zeyrek_rs-1.0.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:62eef316b1c58f138e1cca363ece0e68f59b5db98ff9a538c33ad0165380e8d6", size = 1889677, upload-time = "2026-12-07T11:01:46.516Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/f0/6e67b28667957586ed766bd0bc143e5458d71900fa6cf23ef628835f9089/zeyrek_rs-1.0.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:17fde7fa0fcba7ba4946bbf58e7e304f64a98adf5c60c19d0bf227ed71b410f3", size = 2013961, upload-time = "2026-12-07T11:01:47.55Z" },
+    { url = "https://files.pythonhosted.org/packages/94/98/b2035ad48f369a0acb24999a28da58945be7ee138b32b62a74cd3ce40777/zeyrek_rs-1.0.0-cp315-cp315t-win_amd64.whl", hash = "sha256:14869809b9a2938e73ecf5692e666f1bb142de26a0e4fb8757780133c283fed6", size = 1672272, upload-time = "2026-12-07T11:01:48.997Z" },
+]
