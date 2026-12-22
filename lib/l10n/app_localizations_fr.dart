@@ -11,4 +11,137 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appName => 'Spark Lingo';
+
+  @override
+  String get homeStartLesson => 'Commencer une leçon';
+
+  @override
+  String get homeReview => 'Réviser';
+
+  @override
+  String homeNewLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il vous reste $count nouvelles phrases aujourd’hui',
+      one: 'Il vous reste $count nouvelle phrase aujourd’hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phrases à réviser',
+      one: '$count phrase à réviser',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNothingNew =>
+      'Il n’y a plus de nouvelles phrases aujourd’hui. Revenez demain.';
+
+  @override
+  String get homeNothingDue => 'Rien à réviser pour le moment.';
+
+  @override
+  String get loadError => 'Impossible d’ouvrir le cours.';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String sessionPosition(int position, int total) {
+    return '$position sur $total';
+  }
+
+  @override
+  String get sessionClose => 'Fermer';
+
+  @override
+  String get meetPrompt => 'Qu’est-ce que cela veut dire ?';
+
+  @override
+  String get answerRight => 'Exact.';
+
+  @override
+  String get meetWrong =>
+      'Ce n’est pas celle-ci. La bonne traduction est indiquée.';
+
+  @override
+  String get continueButton => 'Continuer';
+
+  @override
+  String get recallBuild => 'Construisez la phrase';
+
+  @override
+  String get recallType => 'Écrivez la phrase';
+
+  @override
+  String get recallCheck => 'Vérifier';
+
+  @override
+  String get recallStartOver => 'Recommencer';
+
+  @override
+  String get recallShowAnswer => 'Voir la réponse';
+
+  @override
+  String get recallLocated =>
+      'Regardez à nouveau le mot indiqué. Encore un essai.';
+
+  @override
+  String get recallRevealed => 'Voici la phrase. Elle reviendra bientôt.';
+
+  @override
+  String get recallAnswerLabel => 'Votre réponse';
+
+  @override
+  String get tileAddHint => 'Ajouter à votre réponse';
+
+  @override
+  String get tileRemoveHint => 'Retirer de votre réponse';
+
+  @override
+  String markedWord(String word) {
+    return '$word : à revoir';
+  }
+
+  @override
+  String credit(String author, String translator) {
+    return 'Phrase de $author, traduction de $translator, sur Tatoeba';
+  }
+
+  @override
+  String get lessonDone => 'Leçon terminée';
+
+  @override
+  String get reviewDone => 'Révision terminée';
+
+  @override
+  String answeredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vous avez répondu à $count phrases pendant cette séance.',
+      one: 'Vous avez répondu à $count phrase pendant cette séance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doneButton => 'Terminé';
+
+  @override
+  String get saveError =>
+      'Votre réponse n’a pas pu être enregistrée. Veuillez réessayer.';
+
+  @override
+  String get rightMeaning => 'Bonne traduction';
+
+  @override
+  String get missingWord => 'Il manque un mot ici';
 }

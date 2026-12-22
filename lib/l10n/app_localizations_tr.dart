@@ -11,4 +11,131 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appName => 'Spark Lingo';
+
+  @override
+  String get homeStartLesson => 'Derse başla';
+
+  @override
+  String get homeReview => 'Tekrar et';
+
+  @override
+  String homeNewLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bugün $count yeni cümle kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tekrar edilecek $count cümle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNothingNew => 'Bugünlük yeni cümle kalmadı. Yarın yine gel.';
+
+  @override
+  String get homeNothingDue => 'Şu an tekrar edilecek bir şey yok.';
+
+  @override
+  String get loadError => 'Kurs açılamadı.';
+
+  @override
+  String get tryAgain => 'Yeniden dene';
+
+  @override
+  String sessionPosition(int position, int total) {
+    return '$position / $total';
+  }
+
+  @override
+  String get sessionClose => 'Kapat';
+
+  @override
+  String get meetPrompt => 'Ne anlama geliyor?';
+
+  @override
+  String get answerRight => 'Doğru.';
+
+  @override
+  String get meetWrong => 'Bu değil. Doğru anlam işaretlendi.';
+
+  @override
+  String get continueButton => 'Devam';
+
+  @override
+  String get recallBuild => 'Cümleyi kur';
+
+  @override
+  String get recallType => 'Cümleyi yaz';
+
+  @override
+  String get recallCheck => 'Kontrol et';
+
+  @override
+  String get recallStartOver => 'Baştan başla';
+
+  @override
+  String get recallShowAnswer => 'Cevabı göster';
+
+  @override
+  String get recallLocated =>
+      'İşaretli kelimeye bir daha bak. Bir deneme hakkın daha var.';
+
+  @override
+  String get recallRevealed => 'Cümle bu. Yakında yeniden karşına çıkacak.';
+
+  @override
+  String get recallAnswerLabel => 'Cevabın';
+
+  @override
+  String get tileAddHint => 'Cevaba ekle';
+
+  @override
+  String get tileRemoveHint => 'Cevaptan çıkar';
+
+  @override
+  String markedWord(String word) {
+    return '$word: bir daha bak';
+  }
+
+  @override
+  String credit(String author, String translator) {
+    return 'Cümle: $author, çeviri: $translator, Tatoeba’dan';
+  }
+
+  @override
+  String get lessonDone => 'Ders bitti';
+
+  @override
+  String get reviewDone => 'Tekrar bitti';
+
+  @override
+  String answeredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu oturumda $count cümle cevapladın.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doneButton => 'Tamam';
+
+  @override
+  String get saveError => 'Cevabın kaydedilemedi. Lütfen yeniden dene.';
+
+  @override
+  String get rightMeaning => 'Doğru anlam';
+
+  @override
+  String get missingWord => 'Burada bir kelime eksik';
 }

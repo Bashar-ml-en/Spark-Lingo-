@@ -16,7 +16,10 @@ void main() {
 
   testWidgets('a Russian interface gets Russian system labels', (tester) async {
     await tester.pumpWidget(
-      ProviderScope(overrides: [uiLanguageProvider.overrideWithValue('ru')], child: const SparkLingoApp()),
+      ProviderScope(overrides: [
+        uiLanguageProvider.overrideWithValue('ru'),
+        sessionSummaryProvider.overrideWith((ref) async => (due: 0, newLeft: 0, lessonReady: false)),
+      ], child: const SparkLingoApp()),
     );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Scaffold).first);

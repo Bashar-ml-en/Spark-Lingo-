@@ -3,5 +3,173 @@
   "appName": "Spark Lingo",
   "@appName": {
     "description": "The app's name. A brand name: the same in every language, never translated."
+  },
+  "homeStartLesson": "Start a lesson",
+  "@homeStartLesson": {
+    "description": "Button on the home screen that starts a lesson of new sentences."
+  },
+  "homeReview": "Review",
+  "@homeReview": {
+    "description": "Button on the home screen that starts the due reviews."
+  },
+  "homeNewLeft": "{count, plural, one{1 new sentence left today} other{{count} new sentences left today}}",
+  "@homeNewLeft": {
+    "description": "How many new sentences the learner can still start today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDue": "{count, plural, one{1 sentence to review} other{{count} sentences to review}}",
+  "@homeDue": {
+    "description": "How many sentences are due for review now.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNothingNew": "No new sentences left today. Come back tomorrow.",
+  "@homeNothingNew": {
+    "description": "Shown when today's new sentences are used up."
+  },
+  "homeNothingDue": "Nothing to review right now.",
+  "@homeNothingDue": {
+    "description": "Shown when no sentence is due for review."
+  },
+  "loadError": "The course could not be opened.",
+  "@loadError": {
+    "description": "Shown when the course file cannot be opened."
+  },
+  "tryAgain": "Try again",
+  "@tryAgain": {
+    "description": "Button that tries to open the course again."
+  },
+  "sessionPosition": "{position} of {total}",
+  "@sessionPosition": {
+    "description": "Position in the lesson, for example '4 of 5'.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionClose": "Close",
+  "@sessionClose": {
+    "description": "Tooltip of the button that leaves the lesson."
+  },
+  "meetPrompt": "What does it mean?",
+  "@meetPrompt": {
+    "description": "Question under a new sentence: pick its meaning from the options."
+  },
+  "answerRight": "Right.",
+  "@answerRight": {
+    "description": "Short feedback after a right answer."
+  },
+  "meetWrong": "Not this one. The right meaning is marked.",
+  "@meetWrong": {
+    "description": "Feedback after picking a wrong meaning; the right option is now marked."
+  },
+  "continueButton": "Continue",
+  "@continueButton": {
+    "description": "Button that moves on to the next sentence."
+  },
+  "recallBuild": "Build the sentence",
+  "@recallBuild": {
+    "description": "Instruction: build the sentence from the word tiles."
+  },
+  "recallType": "Type the sentence",
+  "@recallType": {
+    "description": "Instruction: type the sentence in the language being learned."
+  },
+  "recallCheck": "Check",
+  "@recallCheck": {
+    "description": "Button that checks the learner's answer."
+  },
+  "recallStartOver": "Start over",
+  "@recallStartOver": {
+    "description": "Button that puts all word tiles back."
+  },
+  "recallShowAnswer": "Show answer",
+  "@recallShowAnswer": {
+    "description": "Button that shows the right sentence."
+  },
+  "recallLocated": "Look again at the marked word. One more try.",
+  "@recallLocated": {
+    "description": "Feedback after a wrong answer: one word is marked and the learner may try once more."
+  },
+  "recallRevealed": "Here is the sentence. It will come back soon.",
+  "@recallRevealed": {
+    "description": "Shown with the revealed sentence; the sentence will be practised again soon."
+  },
+  "recallAnswerLabel": "Your answer",
+  "@recallAnswerLabel": {
+    "description": "Label of the text field where the learner types the sentence."
+  },
+  "tileAddHint": "Add to your answer",
+  "@tileAddHint": {
+    "description": "Screen-reader hint on a word tile that is not yet in the answer."
+  },
+  "tileRemoveHint": "Remove from your answer",
+  "@tileRemoveHint": {
+    "description": "Screen-reader hint on a word tile that is in the answer."
+  },
+  "markedWord": "{word}: look again",
+  "@markedWord": {
+    "description": "Screen-reader label for the word that needs another look.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "credit": "Sentence by {author}, translation by {translator}, from Tatoeba",
+  "@credit": {
+    "description": "Credit under each sentence: who wrote it and who translated it on Tatoeba.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "translator": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonDone": "Lesson done",
+  "@lessonDone": {
+    "description": "Title at the end of a lesson."
+  },
+  "reviewDone": "Reviews done",
+  "@reviewDone": {
+    "description": "Title at the end of a review session."
+  },
+  "answeredCount": "{count, plural, one{You answered 1 sentence this session.} other{You answered {count} sentences this session.}}",
+  "@answeredCount": {
+    "description": "How many sentences the learner answered in this session.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doneButton": "Done",
+  "@doneButton": {
+    "description": "Button that closes the end screen."
+  },
+  "saveError": "Your answer could not be saved. Please try again.",
+  "@saveError": {
+    "description": "Shown when an answer could not be saved; the learner can answer again."
+  },
+  "rightMeaning": "Right meaning",
+  "@rightMeaning": {
+    "description": "Screen-reader label on the option that is the right meaning, after a choice."
+  },
+  "missingWord": "A word is missing here",
+  "@missingWord": {
+    "description": "Screen-reader label for the mark where a word is missing from the answer."
   }
 }

@@ -118,6 +118,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spark Lingo'**
   String get appName;
+
+  /// Button on the home screen that starts a lesson of new sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a lesson'**
+  String get homeStartLesson;
+
+  /// Button on the home screen that starts the due reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get homeReview;
+
+  /// How many new sentences the learner can still start today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 new sentence left today} other{{count} new sentences left today}}'**
+  String homeNewLeft(int count);
+
+  /// How many sentences are due for review now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 sentence to review} other{{count} sentences to review}}'**
+  String homeDue(int count);
+
+  /// Shown when today's new sentences are used up.
+  ///
+  /// In en, this message translates to:
+  /// **'No new sentences left today. Come back tomorrow.'**
+  String get homeNothingNew;
+
+  /// Shown when no sentence is due for review.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review right now.'**
+  String get homeNothingDue;
+
+  /// Shown when the course file cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The course could not be opened.'**
+  String get loadError;
+
+  /// Button that tries to open the course again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// Position in the lesson, for example '4 of 5'.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {total}'**
+  String sessionPosition(int position, int total);
+
+  /// Tooltip of the button that leaves the lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get sessionClose;
+
+  /// Question under a new sentence: pick its meaning from the options.
+  ///
+  /// In en, this message translates to:
+  /// **'What does it mean?'**
+  String get meetPrompt;
+
+  /// Short feedback after a right answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Right.'**
+  String get answerRight;
+
+  /// Feedback after picking a wrong meaning; the right option is now marked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one. The right meaning is marked.'**
+  String get meetWrong;
+
+  /// Button that moves on to the next sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueButton;
+
+  /// Instruction: build the sentence from the word tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the sentence'**
+  String get recallBuild;
+
+  /// Instruction: type the sentence in the language being learned.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the sentence'**
+  String get recallType;
+
+  /// Button that checks the learner's answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get recallCheck;
+
+  /// Button that puts all word tiles back.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get recallStartOver;
+
+  /// Button that shows the right sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Show answer'**
+  String get recallShowAnswer;
+
+  /// Feedback after a wrong answer: one word is marked and the learner may try once more.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again at the marked word. One more try.'**
+  String get recallLocated;
+
+  /// Shown with the revealed sentence; the sentence will be practised again soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is the sentence. It will come back soon.'**
+  String get recallRevealed;
+
+  /// Label of the text field where the learner types the sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get recallAnswerLabel;
+
+  /// Screen-reader hint on a word tile that is not yet in the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your answer'**
+  String get tileAddHint;
+
+  /// Screen-reader hint on a word tile that is in the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from your answer'**
+  String get tileRemoveHint;
+
+  /// Screen-reader label for the word that needs another look.
+  ///
+  /// In en, this message translates to:
+  /// **'{word}: look again'**
+  String markedWord(String word);
+
+  /// Credit under each sentence: who wrote it and who translated it on Tatoeba.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence by {author}, translation by {translator}, from Tatoeba'**
+  String credit(String author, String translator);
+
+  /// Title at the end of a lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson done'**
+  String get lessonDone;
+
+  /// Title at the end of a review session.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews done'**
+  String get reviewDone;
+
+  /// How many sentences the learner answered in this session.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{You answered 1 sentence this session.} other{You answered {count} sentences this session.}}'**
+  String answeredCount(int count);
+
+  /// Button that closes the end screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneButton;
+
+  /// Shown when an answer could not be saved; the learner can answer again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer could not be saved. Please try again.'**
+  String get saveError;
+
+  /// Screen-reader label on the option that is the right meaning, after a choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Right meaning'**
+  String get rightMeaning;
+
+  /// Screen-reader label for the mark where a word is missing from the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'A word is missing here'**
+  String get missingWord;
 }
 
 class _AppLocalizationsDelegate

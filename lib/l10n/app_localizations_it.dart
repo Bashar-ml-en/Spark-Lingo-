@@ -11,4 +11,136 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appName => 'Spark Lingo';
+
+  @override
+  String get homeStartLesson => 'Inizia una lezione';
+
+  @override
+  String get homeReview => 'Ripassa';
+
+  @override
+  String homeNewLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ti restano $count frasi nuove oggi',
+      one: 'Ti resta 1 frase nuova oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frasi da ripassare',
+      one: '1 frase da ripassare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNothingNew =>
+      'Per oggi non ci sono più frasi nuove. Torna domani.';
+
+  @override
+  String get homeNothingDue => 'Per ora non c’è niente da ripassare.';
+
+  @override
+  String get loadError => 'Impossibile aprire il corso.';
+
+  @override
+  String get tryAgain => 'Riprova';
+
+  @override
+  String sessionPosition(int position, int total) {
+    return '$position di $total';
+  }
+
+  @override
+  String get sessionClose => 'Chiudi';
+
+  @override
+  String get meetPrompt => 'Che cosa significa?';
+
+  @override
+  String get answerRight => 'Giusto.';
+
+  @override
+  String get meetWrong => 'Non è questa. Il significato giusto è segnato.';
+
+  @override
+  String get continueButton => 'Continua';
+
+  @override
+  String get recallBuild => 'Componi la frase';
+
+  @override
+  String get recallType => 'Scrivi la frase';
+
+  @override
+  String get recallCheck => 'Controlla';
+
+  @override
+  String get recallStartOver => 'Ricomincia';
+
+  @override
+  String get recallShowAnswer => 'Mostra la risposta';
+
+  @override
+  String get recallLocated =>
+      'Guarda di nuovo la parola segnata. Ancora un tentativo.';
+
+  @override
+  String get recallRevealed => 'Ecco la frase. Tornerà presto.';
+
+  @override
+  String get recallAnswerLabel => 'La tua risposta';
+
+  @override
+  String get tileAddHint => 'Aggiungi alla risposta';
+
+  @override
+  String get tileRemoveHint => 'Togli dalla risposta';
+
+  @override
+  String markedWord(String word) {
+    return '$word: guarda di nuovo';
+  }
+
+  @override
+  String credit(String author, String translator) {
+    return 'Frase di $author, traduzione di $translator, da Tatoeba';
+  }
+
+  @override
+  String get lessonDone => 'Lezione completata';
+
+  @override
+  String get reviewDone => 'Ripasso completato';
+
+  @override
+  String answeredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hai risposto a $count frasi in questa sessione.',
+      one: 'Hai risposto a 1 frase in questa sessione.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doneButton => 'Fatto';
+
+  @override
+  String get saveError =>
+      'Non è stato possibile salvare la tua risposta. Riprova.';
+
+  @override
+  String get rightMeaning => 'Significato giusto';
+
+  @override
+  String get missingWord => 'Qui manca una parola';
 }

@@ -25,4 +25,25 @@ void main() {
     expect(seedPacketTheme(dark: false).scaffoldBackgroundColor, SeedPacket.light.sage);
     expect(seedPacketTheme(dark: true).scaffoldBackgroundColor, SeedPacket.dark.sage);
   });
+
+  test('text on the marigold action reaches AA (4.5:1) in both themes', () {
+    for (final p in [SeedPacket.light, SeedPacket.dark]) {
+      expect(contrast(onMarigold, p.marigold), greaterThanOrEqualTo(4.5));
+    }
+  });
+
+  test('the umber mark that locates a word stands out from sage (3:1, non-text)', () {
+    for (final p in [SeedPacket.light, SeedPacket.dark]) {
+      expect(contrast(p.umber, p.sage), greaterThanOrEqualTo(3));
+    }
+  });
+
+  test('titles use Bitter and everything else Golos Text', () {
+    final t = seedPacketTheme(dark: false).textTheme;
+    expect(t.headlineMedium?.fontFamily, titleFont);
+    expect(t.titleLarge?.fontFamily, titleFont);
+    expect(t.bodyLarge?.fontFamily, bodyFont);
+    expect(t.labelLarge?.fontFamily, bodyFont);
+    expect(t.bodySmall!.fontSize, greaterThanOrEqualTo(13));
+  });
 }

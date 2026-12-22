@@ -8,7 +8,10 @@ import 'package:spark_lingo/design/seed_packet.dart';
 import 'package:spark_lingo/main.dart';
 
 Widget app({String lang = 'en'}) => ProviderScope(
-      overrides: [uiLanguageProvider.overrideWithValue(lang)],
+      overrides: [
+        uiLanguageProvider.overrideWithValue(lang),
+        sessionSummaryProvider.overrideWith((ref) async => (due: 2, newLeft: 5, lessonReady: true)),
+      ],
       child: const SparkLingoApp(),
     );
 
