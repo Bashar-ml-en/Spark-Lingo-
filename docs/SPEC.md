@@ -46,7 +46,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-15 | Credits | The sentence's current Tatoeba owner is credited, with both sentence ids linked so the history is one tap away. |
 | 2026-12-15 | Audio | Human clips only where the recorder's licence allows commercial use (CC0, CC BY, CC BY-SA), checked against each export's licence snapshot because one recorder's setting covers all their clips; the device voice covers every course. Each build reports which languages have human sentence audio (at research time: en, ru, de, fr, it; Lingua Libre adds mostly single words). Clips are kept in their original format or converted to AAC without trimming or levelling. |
 | 2026-12-15 | Can-do goals | Written in the owner's own words; CEFR is cited by level only, never quoted. |
-| 2026-12-15 | Interface strings | Flutter gen-l10n (ARB); translated by native speakers with a second native review, never machine-drafted. |
+| 2026-12-15 | Interface strings | Flutter gen-l10n (ARB). How they are translated: see the 2026-12-22 row. |
 | 2026-12-15 | Pilot course | Turkish–English in both directions, then Indonesian, then all 20. |
 | 2026-12-16 | Analysers | Turkish lemmas and morpheme tags from zeyrek 1.0.0 (Zemberek dictionaries and disambiguation model, Apache-2.0), with simplemma 2.0.0 as a second opinion; English lemmas from simplemma 2.0.0, with names found by capitalisation (no tagger). Stanza is not used: its taggers depend on the CoNLL 2017 word vectors, which are CC BY-NC-SA 4.0. Other languages' analysers are chosen when their courses are built. |
 | 2026-12-15 | Answer matching | A typed answer matches when both texts are equal after one fold, the same in the content build and the app (`lib/engine/text/fold.dart`, `tool/content/spark_content/fold.py`, one shared golden table): letters and accents joined, capital and small letters equal (Turkish I/ı and İ/i for Turkish; İ is i in every language), ß = ss (German), ё = е (Russian), all apostrophe styles equal, ‐ and ‑ = -, punctuation and extra spaces ignored. Accents and hyphens count. Stored sentence text is never changed. |
@@ -60,6 +60,10 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-20 | Turkish A1 affixes | The 26 morpheme tags below (section 4), after a 300-token check by an AI model (97.7% segmented correctly); a native speaker confirms them in the course review. Every other tag is A2. |
 | 2026-12-20 | Derived words | A derived word with its own dictionary entry (Turkish *oyuncu*, *önemli*) counts as its own word; otherwise its root counts. |
 | 2026-12-20 | Varied units | In every course, each taught sentence brings at least one new word; at most 4 of a unit's 20 taught sentences contain a name the unit is not about; one writer supplies at most 10 of them (section 11). A unit these rules leave short stays short. |
+| 2026-12-22 | Interface translation | Claude translates every new interface string into all 11 interface languages as it is built. A native speaker's check is welcome but not required. This covers interface strings only; course sentences, translations and goals stay human-written. Replaces "translated by native speakers with a second native review" (2026-12-15). |
+| 2026-12-22 | First-exposure choice | The multiple-choice question offers the sentence's own human translation and three human translations of other sentences in the same unit, in a fixed shuffled order. |
+| 2026-12-22 | Tiles | The tile format shows only the sentence's own words, shuffled; no extra words. |
+| 2026-12-22 | Fonts | Bitter and Golos Text are bundled from their official repositories under the SIL Open Font Licence, with the licence files. |
 
 ## 2. Product
 

@@ -32,7 +32,7 @@ Follow this order. Plan and get the owner's approval before starting (they appro
 Add it to `lib/app/router.dart` (the screens and navigation are in `docs/SPEC.md`, section 8).
 
 ## 5. Strings
-Write the English string in `lib/l10n/app_en.arb`. Every string must exist in all 11 languages (`lib/app/locales.dart`) before release, translated by a native speaker and checked by a second one (SPEC, 2026-12-15): never draft a translation yourself. `test/app/l10n_test.dart` checks coverage and plural forms (Russian needs `few` and `many`).
+Write the English string in `lib/l10n/app_en.arb`. Write every string in all 11 languages (`lib/app/locales.dart`) yourself, in the same change (SPEC, 2026-12-22): natural, short, and in the app's plain tone; a native check is optional. `test/app/l10n_test.dart` checks coverage and plural forms (Russian needs `few` and `many`).
 
 ## 6. Tests
 - `test/features/<name>_view_model_test.dart`: unit tests using `ProviderContainer` with an in-memory drift database; no widgets.

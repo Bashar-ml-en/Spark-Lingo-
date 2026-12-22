@@ -94,7 +94,7 @@ Done early instead of waiting for the last stage. The old app was used only for 
 6. **Release on Google Play** (owner, 2026-12-20; removing the old app, the former stage 6, was done early on 2026-12-09). From `reports/Spark Lingo Google Play launch.md`:
    - Phase 1: one Turkish–English lesson and review, offline, on a real phone.
    - Phase 2: every screen, sign-in, sync and phone features, with Turkish–English.
-   - Phase 3: all 20 courses and 11 interface languages, reviewed by native speakers.
+   - Phase 3: all 20 courses reviewed by native speakers; the 11 interface languages are translated by Claude as strings are written (owner, 2026-12-22), so no paid interface translation.
    - Phase 4: signing, store page, privacy and deletion pages, production server, the 14-day test with 12 or more testers, release.
    - The name waits for a trademark lawyer's view; until then no domain, icon, store page or Play entry. A plan and the owner's approval before each phase.
 

@@ -19,7 +19,7 @@
 - Before every PR: run the `flutter-architecture-reviewer` agent (and `design-a11y-reviewer` for screens), then the `flutter-web-check` skill. Report plainly what is new and what is reused.
 - Honesty: no number the learner did not earn, no fake AI or scores; `test/honesty_test.dart` enforces it.
 - Content: sentences and translations come only from Tatoeba volunteers (CC BY 2.0 FR / CC0, credit both authors); audio only from Tatoeba and Lingua Libre clips whose licence allows commercial use; glosses from Kaikki, CC-CEDICT and JMdict (CC BY-SA, separate file). Never generate or edit sentences (owner, 2026-12-08; `docs/FLUTTER_PLAN.md`).
-- Every new interface string in every interface language (the 11 in `lib/app/locales.dart`); remove unused ones.
+- Every new interface string in every interface language (the 11 in `lib/app/locales.dart`), translated by Claude as it is written (owner, 2026-12-22); remove unused ones. Course content stays human-written.
 - Commit, push, merge, deploy or change settings only with the owner's OK; stage explicit paths.
 - Never commit design mocks or `outputs/`.
 - Before each test APK: remind the owner to export a backup (once the app has one), uninstall, install, restore.
