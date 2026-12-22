@@ -1,8 +1,8 @@
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 
+import '../../platform/content_storage.dart';
 import 'content_database.dart' show UnreadableContent;
-import 'content_files_io.dart' if (dart.library.js_interop) 'content_files_web.dart' as host;
 
 /// A content file the app ships in its assets (spec 2026-12-15): a course or
 /// its glosses, with the SHA-256 the content build recorded for it.
@@ -31,7 +31,7 @@ Future<QueryExecutor> openShippedContent(ShippedFile file, {String? directory}) 
   if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(file.sha256)) {
     throw ArgumentError.value(file.sha256, 'sha256', 'must be a SHA-256 in hex');
   }
-  return host.openShipped(file.name, file.sha256, () => checkedBytes(file), directory: directory);
+  return openShippedStorage(file.name, file.sha256, () => checkedBytes(file), directory: directory);
 }
 
 /// The asset's bytes, after checking them against the recorded hash.
