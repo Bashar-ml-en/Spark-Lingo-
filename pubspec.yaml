@@ -17,6 +17,12 @@ dependencies:
     sdk: flutter
   drift: ^2.36.0
   drift_flutter: ^0.3.1
+  # Already used by drift_flutter; named here because the content-file
+  # opener uses them directly (lib/data/services/content_files_io.dart).
+  path_provider: ^2.1.6
+  sqlite3: ^3.9.3
+  # SHA-256 of shipped content files (lib/data/services/content_files.dart).
+  crypto: ^3.0.8
   flutter_localizations:
     sdk: flutter
   # Version set by flutter_localizations; used by the generated strings.
@@ -32,3 +38,15 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  # Course files built by tool/content, checked against SHA256SUMS on first open.
+  assets:
+    - assets/content/
+  # Spec 10: Bitter for titles, Golos Text for the rest (SIL OFL 1.1,
+  # assets/fonts/OFL-*.txt; from github.com/google/fonts, 2026-12-22).
+  fonts:
+    - family: Bitter
+      fonts:
+        - asset: assets/fonts/Bitter-wght.ttf
+    - family: GolosText
+      fonts:
+        - asset: assets/fonts/GolosText-wght.ttf
