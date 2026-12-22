@@ -46,7 +46,7 @@ Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Ar
 5. Check analyser licences by their *training data and every bundled vector or model* (Stanza's taggers were ruled out by the CC BY-NC-SA CoNLL 2017 vectors); name every analyser and version. Turkish: zeyrek; English: simplemma (spec, 2026-12-16).
 6. Words are settled once (`units.settled`): ranking, tokens and glosses all use the same word and the same two-letter code in `lemma_id`.
 7. The course file's tables are described twice, in `course_db.py` and `lib/data/services/content_database.dart`: change both, raise both versions and rebuild `test/data/fixtures/`.
-8. Course assets go under `assets/courses/` (the old-app guard forbids a `content/` asset folder).
+8. Course assets go under `assets/content/` with their SHA-256 in `assets/content/SHA256SUMS` (the old-app guard forbids only the old `content/*.json` folders and a bare `content/` asset line).
 
 ## Before asking the owner to commit
 - `uv run pytest`, `pyright`, `flutter analyze`, `flutter test`, `flutter test --platform chrome test/engine`.

@@ -64,6 +64,8 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-22 | First-exposure choice | The multiple-choice question offers the sentence's own human translation and three human translations of other sentences in the same unit, in a fixed shuffled order. |
 | 2026-12-22 | Tiles | The tile format shows only the sentence's own words, shuffled; no extra words. |
 | 2026-12-22 | Fonts | Bitter and Golos Text are bundled from their official repositories under the SIL Open Font Licence, with the licence files. |
+| 2026-12-23 | Platform code | The data layer may ask `lib/platform/` how to store and open files; only `lib/platform/` picks code by platform (`test/architecture_test.dart`). |
+| 2026-12-23 | Web course files | On the web, course files are bundled Flutter assets served from the app's own origin (under `assets/assets/content/`, with content-hashed names), not `/courses/`. |
 
 ## 2. Product
 
@@ -230,7 +232,7 @@ Every screen: states for loading, empty, error and offline; Dynamic Type up to t
 
 ## 9. Platforms
 
-All differences live in `lib/platform/` (`AppEnvironment`).
+All differences live in `lib/platform/` (`AppEnvironment`, shipped-file storage).
 
 **Storage on the device:** SQLite through drift on every platform (owner, 2026-12-09); on the web, drift's `sqlite3.wasm` and its worker are served from the app's own origin.
 
@@ -244,7 +246,7 @@ All differences live in `lib/platform/` (`AppEnvironment`).
 | Hosting | store | store | self-hosted |
 | Crash reports and usage statistics | Firebase, after consent | Firebase, after consent | none |
 
-**Network hosts:** the app's own origin (web; course files under `/courses/`), the Supabase project, and the Apple and Google sign-in hosts during sign-in only; Firebase on Android and iOS only after consent. No font services, CDNs, ads or other trackers. `scripts/check_flutter_web.mjs` enforces this for the web build. If audio turns out too large to ship inside the apps, a content host on the owner's own domain is added here first (owner, 2026-12-15).
+**Network hosts:** the app's own origin (web; course files as bundled Flutter assets, content-hashed), the Supabase project, and the Apple and Google sign-in hosts during sign-in only; Firebase on Android and iOS only after consent. No font services, CDNs, ads or other trackers. `scripts/check_flutter_web.mjs` enforces this for the web build. If audio turns out too large to ship inside the apps, a content host on the owner's own domain is added here first (owner, 2026-12-15).
 
 **Usage statistics** (after consent): only per-answer events with course, format, first-try correct, retried, hint used and response time; never sentence text, typed answers or recordings. This is how the format ladder (5.1) and feedback (5.2) bets are measured.
 

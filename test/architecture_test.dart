@@ -5,12 +5,21 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+/// Every target an import or export names, including `show`/`as` forms, line
+/// breaks and each branch of a conditional import.
+Iterable<String> importTargets(String source) sync* {
+  for (final statement in RegExp(r'^(?:import|export)\s[^;]*;', multiLine: true).allMatches(source)) {
+    for (final quoted in RegExp(r"""['"]([^'"]+)['"]""").allMatches(statement[0]!)) {
+      yield quoted[1]!;
+    }
+  }
+}
+
 /// The lib/ folders a file imports, from relative and package imports.
 Set<String> importedLayers(File f) {
   final layers = <String>{};
   final dir = f.parent.uri;
-  for (final m in RegExp(r'''^(?:import|export)\s+'([^']+)';''', multiLine: true).allMatches(f.readAsStringSync())) {
-    final spec = m[1]!;
+  for (final spec in importTargets(f.readAsStringSync())) {
     String? path;
     if (spec.startsWith('package:spark_lingo/')) {
       path = 'lib/${spec.substring('package:spark_lingo/'.length)}';
@@ -59,11 +68,8 @@ void main() {
   test('the engine imports no package at all, only dart: libraries', () {
     final bad = <String>[
       for (final f in files.where((f) => f.path.startsWith('lib/engine/')))
-        for (final m in RegExp(
-          r'''^(?:import|export)\s+'([^']+)';''',
-          multiLine: true,
-        ).allMatches(f.readAsStringSync()))
-          if (m[1]!.startsWith('package:') || m[1]!.startsWith('dart:ui')) '${f.path}: ${m[1]}',
+        for (final spec in importTargets(f.readAsStringSync()))
+          if (spec.startsWith('package:') || spec.startsWith('dart:ui')) '${f.path}: $spec',
     ];
     expect(bad, isEmpty);
   });
@@ -74,13 +80,13 @@ void main() {
   );
 
   test(
-    'data never depends on screens, design or the app wiring',
-    () => expectOnly('data', {'data', 'core', 'engine', 'flutter'}),
+    'data never depends on screens, design or the app wiring (owner, 2026-12-23: it may ask platform)',
+    () => expectOnly('data', {'data', 'core', 'engine', 'platform', 'flutter'}),
     skip: Directory('lib/data').existsSync() ? false : 'lib/data has no files yet',
   );
 
   test(
-    'platform answers what the device can do, and nothing else',
+    'platform answers what the device can do and how it stores files',
     () => expectOnly('platform', {'platform', 'flutter'}),
   );
 
@@ -96,10 +102,28 @@ void main() {
   test('the only app file screens import is lib/app/providers.dart', () {
     final bad = <String>[
       for (final f in files.where((f) => f.path.startsWith('lib/features/')))
-        for (final m in RegExp(r'''^import\s+'([^']*app/[^']+)';''', multiLine: true).allMatches(f.readAsStringSync()))
-          if (!m[1]!.endsWith('app/providers.dart')) '${f.path}: ${m[1]}',
+        for (final spec in importTargets(f.readAsStringSync()))
+          if (spec.contains('app/') && !spec.endsWith('app/providers.dart')) '${f.path}: $spec',
     ];
     expect(bad, isEmpty);
+  });
+
+  test('only lib/platform/ picks code by platform (spec 9)', () {
+    final bad = [
+      for (final f in files.where((f) => !f.path.startsWith('lib/platform/')))
+        if (f.readAsStringSync().contains(RegExp(r'\bif\s*\(\s*dart\.library\.'))) f.path,
+    ];
+    expect(bad, isEmpty, reason: 'conditional imports belong in lib/platform/');
+  });
+
+  test('the import check sees show, as, multi-line and conditional imports', () {
+    const source = '''
+import '../data/a.dart' show A;
+import 'package:spark_lingo/core/b.dart' as b;
+export 'x_io.dart'
+    if (dart.library.js_interop) 'x_web.dart';
+''';
+    expect(importTargets(source), ['../data/a.dart', 'package:spark_lingo/core/b.dart', 'x_io.dart', 'x_web.dart']);
   });
 
   test('the import check sees relative and package imports', () {

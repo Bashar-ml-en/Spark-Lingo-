@@ -93,7 +93,16 @@ Done early instead of waiting for the last stage. The old app was used only for 
    - **Sync client** (owner, 2026-12-13), in the sign-in PR or right after it: sends unsynced records to the Supabase tables and pulls the other devices' records, under the rules in `docs/SPEC.md` section 6. Uploads skip records the server already has (it refuses updates); settings are read back after every push and merged by last write wins; pulled records are saved as already synced; pulls go by `sync_seq` with an overlap; sign-out waits for unsynced answers.
 6. **Release on Google Play** (owner, 2026-12-20; removing the old app, the former stage 6, was done early on 2026-12-09). From `reports/Spark Lingo Google Play launch.md`:
    - Phase 1: one Turkish–English lesson and review, offline, on a real phone.
-   - Phase 2: every screen, sign-in, sync and phone features, with Turkish–English.
+   - Phase 2: every screen, sign-in, sync and phone features, with Turkish–English. Order (owner, 2026-12-23); each screen gets a Stitch draft, the owner's pick, its own plan and PR:
+     1. app shell (Today · Read · Progress · You) and Today;
+     2. You and Licences, with backup export;
+     3. Welcome, course picker and rhythm setup;
+     4. Read and Reader (shelves, glosses on tap);
+     5. Progress;
+     6. Can-do check;
+     7. Consent, then Firebase;
+     8. Sign in and the sync client;
+     9. phone features: reminders, haptics, device voice (after the Phase 1 phone trial).
    - Phase 3: all 20 courses reviewed by native speakers; the 11 interface languages are translated by Claude as strings are written (owner, 2026-12-22), so no paid interface translation.
    - Phase 4: signing, store page, privacy and deletion pages, production server, the 14-day test with 12 or more testers, release.
    - The name waits for a trademark lawyer's view; until then no domain, icon, store page or Play entry. A plan and the owner's approval before each phase.

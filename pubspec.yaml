@@ -18,7 +18,7 @@ dependencies:
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   # Already used by drift_flutter; named here because the content-file
-  # opener uses them directly (lib/data/services/content_files_io.dart).
+  # opener uses them directly (lib/platform/content_storage_io.dart).
   path_provider: ^2.1.6
   sqlite3: ^3.9.3
   # SHA-256 of shipped content files (lib/data/services/content_files.dart).
