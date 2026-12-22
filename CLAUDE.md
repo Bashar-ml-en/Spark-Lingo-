@@ -36,6 +36,7 @@
 | Job | Use | Not for |
 |---|---|---|
 | Flutter app screens | `impeccable` (lead), `apple-design` (HIG: iOS feel, Dynamic Type, safe areas), `frontend-design`, vectorlab-ux / design-skills, `design-a11y-reviewer` agent | any old look |
+| Screen drafts and concepts | Google Stitch MCP (`stitch`, user-level; key only in `~/.claude.json`) | app code: build in Flutter against Seed packet (SPEC 10); drafts stay out of git like other mocks |
 | Companion website (Step 5) | `design-taste-frontend`, `awesome-design-md`, `img2threejs` (Three.js 3D for the site or rendered stills) | Flutter screens: Flutter cannot run Three.js |
 | Course content (Stage 4) | `content-pipeline` skill, `content-pipeline-reviewer` agent, `pyright` (1.1.414, pinned in `.github/workflows/content.yml`) | writing or editing sentences; any source off the skill's allow-list |
 | Engineering | dart-flutter plugin, `flutter-feature` skill, `flutter-architecture-reviewer` agent; Matt Pocock: `tdd`, `diagnosing-bugs`, `grill-me`, `improve-codebase-architecture`, `to-spec` | his TypeScript-only skills (`setup-pre-commit`, `setup-ts-deep-modules`, `migrate-to-shoehorn`); `setup-matt-pocock-skills` only on request |
