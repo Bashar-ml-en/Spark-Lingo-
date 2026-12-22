@@ -144,4 +144,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get missingWord => 'Il manque un mot ici';
+
+  @override
+  String get tabToday => 'Aujourd’hui';
+
+  @override
+  String get tabRead => 'Lire';
+
+  @override
+  String get tabProgress => 'Progrès';
+
+  @override
+  String get tabYou => 'Vous';
+
+  @override
+  String get notBuiltYet =>
+      'Cette partie de l’application n’est pas encore prête.';
+
+  @override
+  String courseName(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'tr': 'Turc',
+      'other': '$language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'Cette semaine';
+
+  @override
+  String get daysPractised => 'Jours de pratique cette semaine';
+
+  @override
+  String daysOfTarget(int days, int target) {
+    return '$days sur $target';
+  }
+
+  @override
+  String dayPractised(String date) {
+    return '$date : pratiqué';
+  }
+
+  @override
+  String dayToDo(String date) {
+    return '$date : à faire cette semaine';
+  }
+
+  @override
+  String dayRest(String date) {
+    return '$date : jour de repos';
+  }
+
+  @override
+  String get legendPractised => 'Pratiqué';
+
+  @override
+  String get legendToDo => 'À faire';
+
+  @override
+  String get legendRest => 'Repos';
+
+  @override
+  String get reviewsTitle => 'Révisions';
+
+  @override
+  String dueSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de plus dans les 3 prochains jours',
+      one: '1 de plus dans les 3 prochains jours',
+      zero: 'Aucune autre dans les 3 prochains jours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextInCourse => 'À suivre dans votre cours';
+
+  @override
+  String sentencesStarted(int started, int size) {
+    return 'Phrases commencées : $started sur $size';
+  }
+
+  @override
+  String get courseAllStarted =>
+      'Vous avez commencé toutes les phrases de ce cours.';
+
+  @override
+  String get loading => 'Chargement';
 }

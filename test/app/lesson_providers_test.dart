@@ -20,6 +20,7 @@ NativeDatabase _copy(String path) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late ProviderContainer container;
   late ContentRepository content;
 
@@ -58,10 +59,14 @@ void main() {
     }
   });
 
-  test('answers saved by a lesson change what the learner can do next', () async {
-    final before = await container.read(sessionSummaryProvider.future);
-    expect(before.due, 0);
+  test('answers saved by a lesson change Today: the day, the unit and what is due', () async {
+    final today = todayProvider;
+    final before = await container.read(today.future);
+    expect(before.dueNow, 0);
     expect(before.lessonReady, isTrue);
+    expect(before.daysThisWeek, 0);
+    final units = await content.units();
+    expect(before.unit, (goal: units.first.goal, started: 0, size: units.first.taught.length));
 
     final sub = container.listen(lessonFlowProvider, (_, _) {});
     final flow = await container.read(lessonFlowProvider.future);
@@ -80,9 +85,15 @@ void main() {
     expect(flow.stage, LessonStage.done);
     sub.close();
 
-    container.invalidate(sessionSummaryProvider);
-    final after = await container.read(sessionSummaryProvider.future);
-    expect(after.newLeft, before.newLeft - 5);
+    container.invalidate(today);
+    final after = await container.read(today.future);
+    expect(after.newLeftToday, before.newLeftToday - 5);
+    // Today is filled, the five sentences have cards in their unit,
+    // and the recall answered wrong twice is due again within 3 days.
+    expect(after.daysThisWeek, 1);
+    expect(after.week.where((d) => d.mark == DayMark.practised), hasLength(1));
+    expect(after.unit!.started, 5);
+    expect(after.dueNow + after.dueNextThreeDays, greaterThanOrEqualTo(1));
     final logs = (await container.read(learnerRepositoryProvider).loadAll()).reviewLogs;
     expect(logs, hasLength(10));
   });

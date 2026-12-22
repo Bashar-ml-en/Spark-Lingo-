@@ -6,6 +6,8 @@ import 'package:spark_lingo/app/locales.dart';
 import 'package:spark_lingo/app/providers.dart';
 import 'package:spark_lingo/main.dart';
 
+import '../support/today_fake.dart';
+
 void main() {
   test('the 11 interface languages in the spec, each with Material translations', () {
     expect(interfaceLanguages, ['en', 'es', 'pt', 'fr', 'it', 'de', 'id', 'nl', 'tr', 'sv', 'ru']);
@@ -18,7 +20,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(overrides: [
         uiLanguageProvider.overrideWithValue('ru'),
-        sessionSummaryProvider.overrideWith((ref) async => (due: 0, newLeft: 0, lessonReady: false)),
+        todayProvider.overrideWith((ref) async => fakeToday(dueNow: 0, newLeft: 0, lessonReady: false)),
       ], child: const SparkLingoApp()),
     );
     await tester.pumpAndSettle();

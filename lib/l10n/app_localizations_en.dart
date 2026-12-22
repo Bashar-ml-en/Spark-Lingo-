@@ -141,4 +141,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get missingWord => 'A word is missing here';
+
+  @override
+  String get tabToday => 'Today';
+
+  @override
+  String get tabRead => 'Read';
+
+  @override
+  String get tabProgress => 'Progress';
+
+  @override
+  String get tabYou => 'You';
+
+  @override
+  String get notBuiltYet => 'This part of the app is not built yet.';
+
+  @override
+  String courseName(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'tr': 'Turkish',
+      'other': '$language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get daysPractised => 'Days practised this week';
+
+  @override
+  String daysOfTarget(int days, int target) {
+    return '$days of $target';
+  }
+
+  @override
+  String dayPractised(String date) {
+    return '$date: practised';
+  }
+
+  @override
+  String dayToDo(String date) {
+    return '$date: to do this week';
+  }
+
+  @override
+  String dayRest(String date) {
+    return '$date: rest day';
+  }
+
+  @override
+  String get legendPractised => 'Practised';
+
+  @override
+  String get legendToDo => 'To do';
+
+  @override
+  String get legendRest => 'Rest';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String dueSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more in the next 3 days',
+      one: '1 more in the next 3 days',
+      zero: 'No more due in the next 3 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextInCourse => 'Next in your course';
+
+  @override
+  String sentencesStarted(int started, int size) {
+    return 'Sentences started: $started of $size';
+  }
+
+  @override
+  String get courseAllStarted =>
+      'You have started every sentence in this course.';
+
+  @override
+  String get loading => 'Loading';
 }

@@ -171,5 +171,130 @@
   "missingWord": "A word is missing here",
   "@missingWord": {
     "description": "Screen-reader label for the mark where a word is missing from the answer."
+  },
+  "tabToday": "Today",
+  "@tabToday": {
+    "description": "Bottom tab: Today."
+  },
+  "tabRead": "Read",
+  "@tabRead": {
+    "description": "Bottom tab: Read (shelves of sentences)."
+  },
+  "tabProgress": "Progress",
+  "@tabProgress": {
+    "description": "Bottom tab: Progress."
+  },
+  "tabYou": "You",
+  "@tabYou": {
+    "description": "Bottom tab: You (settings and account)."
+  },
+  "notBuiltYet": "This part of the app is not built yet.",
+  "@notBuiltYet": {
+    "description": "Shown on a tab whose screen is not built yet."
+  },
+  "courseName": "{language, select, tr{Turkish} other{{language}}}",
+  "@courseName": {
+    "description": "The language being learned, by its language code.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "thisWeek": "This week",
+  "@thisWeek": {
+    "description": "Title of Today's weekly rhythm card."
+  },
+  "daysPractised": "Days practised this week",
+  "@daysPractised": {
+    "description": "Label above the count of days practised this week."
+  },
+  "daysOfTarget": "{days} of {target}",
+  "@daysOfTarget": {
+    "description": "Days practised this week out of the weekly target, e.g. '2 of 4'.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "dayPractised": "{date}: practised",
+  "@dayPractised": {
+    "description": "Screen-reader label of a practised day; date is the full date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayToDo": "{date}: to do this week",
+  "@dayToDo": {
+    "description": "Screen-reader label of a day still needed for this week's target.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayRest": "{date}: rest day",
+  "@dayRest": {
+    "description": "Screen-reader label of a rest day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "legendPractised": "Practised",
+  "@legendPractised": {
+    "description": "Legend: filled square."
+  },
+  "legendToDo": "To do",
+  "@legendToDo": {
+    "description": "Legend: outlined square, a day still needed this week."
+  },
+  "legendRest": "Rest",
+  "@legendRest": {
+    "description": "Legend: dashed square, a rest day."
+  },
+  "reviewsTitle": "Reviews",
+  "@reviewsTitle": {
+    "description": "Title of Today's reviews card."
+  },
+  "dueSoon": "{count, plural, =0{No more due in the next 3 days} one{1 more in the next 3 days} other{{count} more in the next 3 days}}",
+  "@dueSoon": {
+    "description": "Reviews falling due in the next 3 days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextInCourse": "Next in your course",
+  "@nextInCourse": {
+    "description": "Title of Today's course card."
+  },
+  "sentencesStarted": "Sentences started: {started} of {size}",
+  "@sentencesStarted": {
+    "description": "Sentences of the current unit the learner has started, of the unit's size.",
+    "placeholders": {
+      "started": {
+        "type": "int"
+      },
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "courseAllStarted": "You have started every sentence in this course.",
+  "@courseAllStarted": {
+    "description": "Shown when every sentence of the course has been started."
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Screen-reader label of a loading indicator."
   }
 }

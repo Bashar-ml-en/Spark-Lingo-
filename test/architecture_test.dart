@@ -127,7 +127,7 @@ export 'x_io.dart'
   });
 
   test('the import check sees relative and package imports', () {
-    expect(importedLayers(File('lib/features/home/placeholder_screen.dart')), containsAll(['design', 'flutter']));
+    expect(importedLayers(File('lib/features/today/today_screen.dart')), containsAll(['app', 'design', 'l10n', 'flutter']));
     expect(importedLayers(File('lib/main.dart')), containsAll(['app', 'platform']));
   });
 }

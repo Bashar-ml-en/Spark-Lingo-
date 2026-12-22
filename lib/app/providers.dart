@@ -1,22 +1,29 @@
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart' show dateTimeSymbolMap;
 
 import '../core/content/course.dart';
 import '../core/lesson/lesson_flow.dart';
+import '../core/today/today_view.dart';
 import '../data/repositories/content_repository.dart';
 import '../data/repositories/learner_repository.dart';
 import '../data/services/content_database.dart';
 import '../data/services/content_files.dart';
 import '../data/services/gloss_database.dart';
 import '../data/services/learner_database.dart';
+import '../engine/backup/backup.dart' show LearnerData;
 import '../engine/review/review.dart';
+import '../engine/rhythm/rhythm.dart';
+import '../engine/time/local_date.dart';
 import '../engine/session/session_builder.dart';
 import '../platform/app_environment.dart';
 import 'locales.dart';
 
 export '../core/lesson/lesson_flow.dart';
+export '../core/today/today_view.dart';
 export '../platform/app_environment.dart' show AppEnvironment;
 
 /// What this build can do (haptics, reminders, web). Tests override it.
@@ -72,21 +79,92 @@ final contentRepositoryProvider = FutureProvider<ContentRepository>((
 /// due, new sentences still to come today, and whether a lesson is ready
 /// (a lesson may also finish sentences already met but not yet recalled).
 /// Refreshed after each session.
-final sessionSummaryProvider =
-    FutureProvider.autoDispose<({int due, int newLeft, bool lessonReady})>((
-      ref,
-    ) async {
-      final (:session, content: _, courseId: _) = await _buildSession(ref);
-      return (
-        due: session.dueCount,
-        newLeft: session.newLeftToday,
-        lessonReady: session.lessons.isNotEmpty,
-      );
-    });
+/// The first day of the learner's week (DateTime.monday … DateTime.sunday),
+/// from the device's region, not the interface language (5.4): English in
+/// Britain starts on Monday, in the United States on Sunday.
+final firstDayOfWeekProvider = Provider<int>((ref) {
+  final device = WidgetsBinding.instance.platformDispatcher.locale;
+  final symbols = dateTimeSymbolMap();
+  final data =
+      symbols['${device.languageCode}_${device.countryCode}'] ??
+      symbols[device.languageCode];
+  // intl counts from Monday = 0; with no data, the ISO week (Monday).
+  return data == null ? DateTime.monday : data.FIRSTDAYOFWEEK + 1;
+});
+
+/// Today (spec 8).
+final todayProvider = FutureProvider.autoDispose<TodayView>((ref) async {
+  final firstDayOfWeek = ref.watch(firstDayOfWeekProvider);
+  final b = await _buildSession(ref);
+  // A day counts for the learner, whichever course they practised (5.4).
+  final logs = b.data.reviewLogs;
+  final rhythm = weeklyRhythm(
+    logs: logs,
+    targets: b.data.targetChanges,
+    now: b.now,
+    utcOffsetMinutes: b.offset,
+    firstDayOfWeek: firstDayOfWeek,
+  );
+  final squares = weekSquares(
+    rhythm: rhythm,
+    logs: logs,
+    now: b.now,
+    utcOffsetMinutes: b.offset,
+  );
+  final units = await b.content.units();
+  // A sentence counts as started once it has a card: one met only as
+  // multiple choice comes back first in the next lesson (5.8).
+  final started = {
+    for (final k in b.replayed.cards.keys)
+      if (k.courseId == b.courseId) k.itemId,
+  };
+  final progress = currentUnit(
+    units: [for (final u in units) u.taught],
+    itemOrder: b.order,
+    started: started,
+  );
+  DateTime local(LocalDate d) => DateTime(d.year, d.month, d.day);
+  return TodayView(
+    courseId: b.courseId,
+    targetLanguage: b.courseId.split('-').first,
+    today: local(LocalDate.of(b.now, b.offset)),
+    week: [for (final q in squares) (date: local(q.date), mark: q.mark)],
+    daysThisWeek: rhythm.daysThisWeek,
+    weeklyTarget: rhythm.target,
+    dueNow: b.session.dueCount,
+    dueNextThreeDays: reviewsDueBetween(
+      b.replayed,
+      courseId: b.courseId,
+      from: b.now,
+      to: b.now.add(const Duration(days: 3)),
+    ),
+    unit: progress == null
+        ? null
+        : (
+            goal: units[progress.index].goal,
+            started: progress.started,
+            size: progress.size,
+          ),
+    newLeftToday: b.session.newLeftToday,
+    reduceMotion: b.data.settings?.reduceMotion ?? false,
+    lessonReady: b.session.lessons.isNotEmpty,
+  );
+});
 
 /// A lesson of new sentences (the first lesson of today's session).
 final lessonFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
-  final (:session, :content, :courseId) = await _buildSession(ref);
+  final (
+    :session,
+    :content,
+    :courseId,
+    data: _,
+    replayed: _,
+    order: _,
+    now: _,
+    offset: _,
+  ) = await _buildSession(
+    ref,
+  );
   final ids = session.lessons.isEmpty
       ? const <String>[]
       : [for (final n in session.lessons.first) n.itemId];
@@ -111,7 +189,18 @@ final lessonFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
 
 /// The due reviews, each in the format the ladder gives it (5.1).
 final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
-  final (:session, :content, :courseId) = await _buildSession(ref);
+  final (
+    :session,
+    :content,
+    :courseId,
+    data: _,
+    replayed: _,
+    order: _,
+    now: _,
+    offset: _,
+  ) = await _buildSession(
+    ref,
+  );
   final due = <(CourseItem, AnswerFormat)>[];
   for (final card in session.reviews) {
     final item = await content.item(card.key.itemId);
@@ -127,24 +216,48 @@ final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
   return flow;
 });
 
-Future<({Session session, ContentRepository content, String courseId})>
-_buildSession(Ref ref) async {
+typedef _Built = ({
+  Session session,
+  ContentRepository content,
+  String courseId,
+  LearnerData data,
+  ReplayResult replayed,
+  List<String> order,
+  DateTime now,
+  int offset,
+});
+
+Future<_Built> _buildSession(Ref ref) async {
   final courseId = ref.watch(currentCourseProvider);
   final content = await ref.watch(contentRepositoryProvider.future);
   final data = await ref.read(learnerRepositoryProvider).loadAll();
-  final now = DateTime.now().toUtc();
+  final clock = DateTime.now();
+  // Whole milliseconds, as every saved time is (spec 7).
+  final now = DateTime.fromMillisecondsSinceEpoch(
+    clock.millisecondsSinceEpoch,
+    isUtc: true,
+  );
+  final offset = clock.timeZoneOffset.inMinutes;
+  final replayed = replay(data.reviewLogs);
+  final order = await content.teachingOrder();
   final session = buildSession(
     courseId: courseId,
-    replayed: replay(data.reviewLogs),
-    itemOrder: await content.teachingOrder(),
-    now: DateTime.fromMillisecondsSinceEpoch(
-      now.millisecondsSinceEpoch,
-      isUtc: true,
-    ),
-    utcOffsetMinutes: now.toLocal().timeZoneOffset.inMinutes,
+    replayed: replayed,
+    itemOrder: order,
+    now: now,
+    utcOffsetMinutes: offset,
     dailyNewLimit: data.settings?.dailyNewLimit ?? defaultDailyNewLimit,
   );
-  return (session: session, content: content, courseId: courseId);
+  return (
+    session: session,
+    content: content,
+    courseId: courseId,
+    data: data,
+    replayed: replayed,
+    order: order,
+    now: now,
+    offset: offset,
+  );
 }
 
 Future<List<CourseItem>> _items(

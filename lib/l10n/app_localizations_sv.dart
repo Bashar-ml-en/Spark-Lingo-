@@ -142,4 +142,93 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get missingWord => 'Här saknas ett ord';
+
+  @override
+  String get tabToday => 'I dag';
+
+  @override
+  String get tabRead => 'Läs';
+
+  @override
+  String get tabProgress => 'Framsteg';
+
+  @override
+  String get tabYou => 'Du';
+
+  @override
+  String get notBuiltYet => 'Den här delen av appen är inte klar än.';
+
+  @override
+  String courseName(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'tr': 'Turkiska',
+      'other': '$language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'Den här veckan';
+
+  @override
+  String get daysPractised => 'Dagar du övat den här veckan';
+
+  @override
+  String daysOfTarget(int days, int target) {
+    return '$days av $target';
+  }
+
+  @override
+  String dayPractised(String date) {
+    return '$date: övat';
+  }
+
+  @override
+  String dayToDo(String date) {
+    return '$date: kvar att göra den här veckan';
+  }
+
+  @override
+  String dayRest(String date) {
+    return '$date: vilodag';
+  }
+
+  @override
+  String get legendPractised => 'Övat';
+
+  @override
+  String get legendToDo => 'Kvar';
+
+  @override
+  String get legendRest => 'Vila';
+
+  @override
+  String get reviewsTitle => 'Repetitioner';
+
+  @override
+  String dueSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count till de närmaste 3 dagarna',
+      one: '1 till de närmaste 3 dagarna',
+      zero: 'Inga fler de närmaste 3 dagarna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextInCourse => 'Nästa i din kurs';
+
+  @override
+  String sentencesStarted(int started, int size) {
+    return 'Påbörjade meningar: $started av $size';
+  }
+
+  @override
+  String get courseAllStarted =>
+      'Du har påbörjat alla meningar i den här kursen.';
+
+  @override
+  String get loading => 'Laddar';
 }

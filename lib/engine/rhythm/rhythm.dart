@@ -164,3 +164,49 @@ List<TargetChange> _sortedUnion(Iterable<TargetChange> targets) =>
       final byTime = a.at.compareTo(b.at);
       return byTime != 0 ? byTime : a.id.compareTo(b.id);
     });
+
+/// How a day of this week is drawn on Today's sowing calendar (spec 10).
+enum DayMark {
+  /// At least one answer that day: a filled square.
+  practised,
+
+  /// Not practised yet and still needed for this week's target: an outlined
+  /// square. Only today and later days, earliest first.
+  target,
+
+  /// Every other day: a dashed square. A past day without practice is a rest
+  /// day, never a miss (5.4).
+  rest,
+}
+
+/// One day of the week with its mark.
+typedef WeekSquare = ({LocalDate date, DayMark mark});
+
+/// This week's seven days from [rhythm]'s first day, drawn from the same
+/// answers as [weeklyRhythm], so the squares always match "X of target".
+/// Answers dated after today are left out until their date comes.
+List<WeekSquare> weekSquares({
+  required Rhythm rhythm,
+  required Iterable<ReviewLog> logs,
+  required DateTime now,
+  required int utcOffsetMinutes,
+}) {
+  if (!now.isUtc) throw ArgumentError.value(now, 'now', 'must be UTC');
+  final today = LocalDate.of(now, utcOffsetMinutes);
+  final days = practiceDays(logs);
+  var needed = rhythm.target - rhythm.daysThisWeek;
+  final squares = <WeekSquare>[];
+  for (var i = 0; i < 7; i++) {
+    final d = rhythm.weekStart.addDays(i);
+    final order = d.compareTo(today);
+    if (order <= 0 && days.contains(d)) {
+      squares.add((date: d, mark: DayMark.practised));
+    } else if (order >= 0 && needed > 0) {
+      needed--;
+      squares.add((date: d, mark: DayMark.target));
+    } else {
+      squares.add((date: d, mark: DayMark.rest));
+    }
+  }
+  return squares;
+}

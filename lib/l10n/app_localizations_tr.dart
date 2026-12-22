@@ -138,4 +138,91 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get missingWord => 'Burada bir kelime eksik';
+
+  @override
+  String get tabToday => 'Bugün';
+
+  @override
+  String get tabRead => 'Oku';
+
+  @override
+  String get tabProgress => 'İlerleme';
+
+  @override
+  String get tabYou => 'Sen';
+
+  @override
+  String get notBuiltYet => 'Uygulamanın bu bölümü henüz hazır değil.';
+
+  @override
+  String courseName(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'tr': 'Türkçe',
+      'other': '$language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'Bu hafta';
+
+  @override
+  String get daysPractised => 'Bu hafta çalışılan günler';
+
+  @override
+  String daysOfTarget(int days, int target) {
+    return '$target günün $days günü';
+  }
+
+  @override
+  String dayPractised(String date) {
+    return '$date: çalışıldı';
+  }
+
+  @override
+  String dayToDo(String date) {
+    return '$date: bu hafta yapılacak';
+  }
+
+  @override
+  String dayRest(String date) {
+    return '$date: dinlenme günü';
+  }
+
+  @override
+  String get legendPractised => 'Çalışıldı';
+
+  @override
+  String get legendToDo => 'Yapılacak';
+
+  @override
+  String get legendRest => 'Dinlenme';
+
+  @override
+  String get reviewsTitle => 'Tekrarlar';
+
+  @override
+  String dueSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Önümüzdeki 3 günde $count tane daha',
+      zero: 'Önümüzdeki 3 günde başka yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextInCourse => 'Kursunda sıradaki';
+
+  @override
+  String sentencesStarted(int started, int size) {
+    return 'Başlanan cümleler: $size cümleden $started tanesi';
+  }
+
+  @override
+  String get courseAllStarted => 'Bu kurstaki tüm cümlelere başladın.';
+
+  @override
+  String get loading => 'Yükleniyor';
 }

@@ -316,6 +316,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A word is missing here'**
   String get missingWord;
+
+  /// Bottom tab: Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tabToday;
+
+  /// Bottom tab: Read (shelves of sentences).
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get tabRead;
+
+  /// Bottom tab: Progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get tabProgress;
+
+  /// Bottom tab: You (settings and account).
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tabYou;
+
+  /// Shown on a tab whose screen is not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This part of the app is not built yet.'**
+  String get notBuiltYet;
+
+  /// The language being learned, by its language code.
+  ///
+  /// In en, this message translates to:
+  /// **'{language, select, tr{Turkish} other{{language}}}'**
+  String courseName(String language);
+
+  /// Title of Today's weekly rhythm card.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// Label above the count of days practised this week.
+  ///
+  /// In en, this message translates to:
+  /// **'Days practised this week'**
+  String get daysPractised;
+
+  /// Days practised this week out of the weekly target, e.g. '2 of 4'.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} of {target}'**
+  String daysOfTarget(int days, int target);
+
+  /// Screen-reader label of a practised day; date is the full date.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: practised'**
+  String dayPractised(String date);
+
+  /// Screen-reader label of a day still needed for this week's target.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: to do this week'**
+  String dayToDo(String date);
+
+  /// Screen-reader label of a rest day.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: rest day'**
+  String dayRest(String date);
+
+  /// Legend: filled square.
+  ///
+  /// In en, this message translates to:
+  /// **'Practised'**
+  String get legendPractised;
+
+  /// Legend: outlined square, a day still needed this week.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get legendToDo;
+
+  /// Legend: dashed square, a rest day.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get legendRest;
+
+  /// Title of Today's reviews card.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsTitle;
+
+  /// Reviews falling due in the next 3 days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No more due in the next 3 days} one{1 more in the next 3 days} other{{count} more in the next 3 days}}'**
+  String dueSoon(int count);
+
+  /// Title of Today's course card.
+  ///
+  /// In en, this message translates to:
+  /// **'Next in your course'**
+  String get nextInCourse;
+
+  /// Sentences of the current unit the learner has started, of the unit's size.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentences started: {started} of {size}'**
+  String sentencesStarted(int started, int size);
+
+  /// Shown when every sentence of the course has been started.
+  ///
+  /// In en, this message translates to:
+  /// **'You have started every sentence in this course.'**
+  String get courseAllStarted;
+
+  /// Screen-reader label of a loading indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
 }
 
 class _AppLocalizationsDelegate

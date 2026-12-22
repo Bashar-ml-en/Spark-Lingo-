@@ -149,4 +149,94 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get missingWord => 'Здесь не хватает слова';
+
+  @override
+  String get tabToday => 'Сегодня';
+
+  @override
+  String get tabRead => 'Чтение';
+
+  @override
+  String get tabProgress => 'Прогресс';
+
+  @override
+  String get tabYou => 'Вы';
+
+  @override
+  String get notBuiltYet => 'Эта часть приложения ещё не готова.';
+
+  @override
+  String courseName(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'tr': 'Турецкий',
+      'other': '$language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'Эта неделя';
+
+  @override
+  String get daysPractised => 'Дни занятий на этой неделе';
+
+  @override
+  String daysOfTarget(int days, int target) {
+    return '$days из $target';
+  }
+
+  @override
+  String dayPractised(String date) {
+    return '$date: занимались';
+  }
+
+  @override
+  String dayToDo(String date) {
+    return '$date: осталось на этой неделе';
+  }
+
+  @override
+  String dayRest(String date) {
+    return '$date: день отдыха';
+  }
+
+  @override
+  String get legendPractised => 'Занимались';
+
+  @override
+  String get legendToDo => 'Осталось';
+
+  @override
+  String get legendRest => 'Отдых';
+
+  @override
+  String get reviewsTitle => 'Повторения';
+
+  @override
+  String dueSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ещё $count в ближайшие 3 дня',
+      many: 'Ещё $count в ближайшие 3 дня',
+      few: 'Ещё $count в ближайшие 3 дня',
+      one: 'Ещё $count в ближайшие 3 дня',
+      zero: 'Больше нет в ближайшие 3 дня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextInCourse => 'Далее в вашем курсе';
+
+  @override
+  String sentencesStarted(int started, int size) {
+    return 'Начато предложений: $started из $size';
+  }
+
+  @override
+  String get courseAllStarted => 'Вы начали все предложения этого курса.';
+
+  @override
+  String get loading => 'Загрузка';
 }

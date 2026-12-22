@@ -116,3 +116,20 @@ Session buildSession({
     newLeftToday: fresh.length,
   );
 }
+
+/// The unit Today names under "Next in your course" (spec 8).
+typedef UnitProgress = ({int index, int started, int size});
+
+/// The unit holding the first sentence of [itemOrder] the learner has not
+/// [started], with how many of its sentences ([units] lists each unit's
+/// sentences) are started. Null once every sentence in a unit is started.
+UnitProgress? currentUnit({required List<List<String>> units, required List<String> itemOrder, required Set<String> started}) {
+  for (final id in itemOrder) {
+    if (started.contains(id)) continue;
+    final index = units.indexWhere((u) => u.contains(id));
+    if (index < 0) continue;
+    final unit = units[index];
+    return (index: index, started: unit.where(started.contains).length, size: unit.length);
+  }
+  return null;
+}

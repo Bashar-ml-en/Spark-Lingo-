@@ -144,4 +144,93 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get missingWord => 'Hier ontbreekt een woord';
+
+  @override
+  String get tabToday => 'Vandaag';
+
+  @override
+  String get tabRead => 'Lezen';
+
+  @override
+  String get tabProgress => 'Voortgang';
+
+  @override
+  String get tabYou => 'Jij';
+
+  @override
+  String get notBuiltYet => 'Dit deel van de app is nog niet gemaakt.';
+
+  @override
+  String courseName(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'tr': 'Turks',
+      'other': '$language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get thisWeek => 'Deze week';
+
+  @override
+  String get daysPractised => 'Dagen geoefend deze week';
+
+  @override
+  String daysOfTarget(int days, int target) {
+    return '$days van $target';
+  }
+
+  @override
+  String dayPractised(String date) {
+    return '$date: geoefend';
+  }
+
+  @override
+  String dayToDo(String date) {
+    return '$date: nog te doen deze week';
+  }
+
+  @override
+  String dayRest(String date) {
+    return '$date: rustdag';
+  }
+
+  @override
+  String get legendPractised => 'Geoefend';
+
+  @override
+  String get legendToDo => 'Te doen';
+
+  @override
+  String get legendRest => 'Rust';
+
+  @override
+  String get reviewsTitle => 'Herhalingen';
+
+  @override
+  String dueSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $count in de komende 3 dagen',
+      one: 'Nog 1 in de komende 3 dagen',
+      zero: 'Geen meer in de komende 3 dagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextInCourse => 'Volgende in je cursus';
+
+  @override
+  String sentencesStarted(int started, int size) {
+    return 'Zinnen begonnen: $started van $size';
+  }
+
+  @override
+  String get courseAllStarted =>
+      'Je bent aan alle zinnen van deze cursus begonnen.';
+
+  @override
+  String get loading => 'Laden';
 }

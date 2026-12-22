@@ -49,6 +49,9 @@ double contrast(Color a, Color b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/// Text on the pine band: 10.9:1 on light pine, 8.0:1 on dark pine.
+const onPine = Color(0xFFFFFFFF);
+
 /// Text and icons on marigold (the primary action): the dark sage, which
 /// reaches AA contrast (6.8:1 and more) on marigold in both themes.
 const onMarigold = Color(0xFF16201A);
@@ -87,6 +90,15 @@ ThemeData seedPacketTheme({required bool dark}) {
       titleLarge: title(text.titleLarge),
       // Nothing under 13 px: the credit line is a licence credit (spec 11).
       bodySmall: text.bodySmall?.copyWith(fontSize: 13),
+    ),
+    // Tab labels: never under 13 px (spec 11).
+    navigationBarTheme: NavigationBarThemeData(
+      labelTextStyle: WidgetStatePropertyAll(
+        text.labelMedium?.copyWith(fontSize: 13, fontFamily: bodyFont),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
