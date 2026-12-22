@@ -1,0 +1,101 @@
+# Suggested topics and Turkish keywords for `spark-content goals`. The owner decides the list and the order.
+
+[[unit]]
+id = "greetings"
+level = "A1"
+keywords = ["ad", "isim", "merhaba", "memnun", "tanışmak", "nasıl"]
+
+[[unit]]
+id = "family"
+level = "A1"
+keywords = ["anne", "baba", "kardeş", "aile", "çocuk", "kız", "oğul"]
+
+[[unit]]
+id = "home"
+level = "A1"
+keywords = ["ev", "oda", "kapı", "pencere", "mutfak", "masa", "yatak"]
+
+[[unit]]
+id = "food-and-drink"
+level = "A1"
+keywords = ["yemek", "su", "çay", "kahve", "ekmek", "içmek", "süt"]
+
+[[unit]]
+id = "daily-routine"
+level = "A1"
+keywords = ["saat", "sabah", "akşam", "kalkmak", "uyumak", "gün"]
+
+[[unit]]
+id = "asking-for-help"
+level = "A1"
+keywords = ["yardım", "istemek", "lazım", "gerek", "vermek"]
+
+[[unit]]
+id = "finding-places"
+level = "A1"
+keywords = ["nere", "sokak", "yakın", "uzak", "yol", "otel", "istasyon"]
+
+[[unit]]
+id = "shopping"
+level = "A1"
+keywords = ["para", "pahalı", "ucuz", "almak"]
+
+[[unit]]
+id = "getting-around"
+level = "A1"
+keywords = ["otobüs", "tren", "araba", "bilet", "uçak", "taksi"]
+
+[[unit]]
+id = "weather"
+level = "A1"
+keywords = ["hava", "yağmur", "kar", "sıcak", "soğuk", "güneş"]
+
+[[unit]]
+id = "work-and-study"
+level = "A1"
+keywords = ["çalışmak", "iş", "okul", "öğretmen", "öğrenci", "ders", "kitap"]
+
+[[unit]]
+id = "health"
+level = "A1"
+keywords = ["hasta", "doktor", "hastane", "ağrı"]
+
+[[unit]]
+id = "free-time"
+level = "A1"
+keywords = ["sevmek", "oynamak", "müzik", "film", "futbol", "şarkı"]
+
+[[unit]]
+id = "languages"
+level = "A1"
+keywords = ["konuşmak", "Türkçe", "İngilizce", "dil", "anlamak"]
+
+[[unit]]
+id = "describing-people"
+level = "A1"
+keywords = ["güzel", "uzun", "genç", "mutlu", "göz", "saç"]
+
+[[unit]]
+id = "clothes"
+level = "A1"
+keywords = ["giymek", "elbise", "ayakkabı", "şapka", "gömlek", "ceket"]
+
+[[unit]]
+id = "animals"
+level = "A1"
+keywords = ["köpek", "kedi", "hayvan", "kuş", "at", "balık"]
+
+[[unit]]
+id = "phone-and-messages"
+level = "A2"
+keywords = ["telefon", "aramak", "mektup", "mesaj"]
+
+[[unit]]
+id = "yesterday"
+level = "A2"
+keywords = ["dün", "geçen", "gitmek", "görmek"]
+
+[[unit]]
+id = "plans"
+level = "A2"
+keywords = ["yarın", "gelecek", "gelmek", "plan"]

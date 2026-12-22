@@ -11,7 +11,7 @@ base="$(basename "$file")"
 block() { echo "Blocked by .claude/hooks/guard_edit.sh: $1" >&2; exit 2; }
 
 case "$rel" in
-  build/web/*) block "build/web holds the tracked JS web build. Build Flutter web with scripts/build_flutter_web.sh (writes build/flutter_web)." ;;
+  build/web/*) block "build/web is not used. Build Flutter web with scripts/build_flutter_web.sh (writes build/flutter_web)." ;;
 esac
 case "$base" in
   .env|.env.*|key.properties|*.jks|*.keystore|google-services.json|GoogleService-Info.plist)

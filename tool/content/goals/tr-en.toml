@@ -1,0 +1,737 @@
+# Goals for learning Turkish from English.
+#
+# You write two things for each unit, in your own words and in simple English:
+#   goal        one short line: what the learner can do after it
+#   statements  1 to 3 concrete things the learner answers Yes or Not yet to
+#
+# You may also:
+#   - delete a unit, or move it up or down: the order here is the course order
+#   - change the keywords (Turkish dictionary forms) or the level (A1 or A2)
+#   - put a sentence's number in rejected, for example rejected = [12345], and
+#     another sentence takes its place
+#
+# The topics, keywords and levels are suggestions from measured sentence counts.
+# The sentences are real Tatoeba sentences with their human translations. They
+# are shown so you can judge the unit, and can change a little in the final build.
+# Lines starting with # are notes; the build ignores them.
+# Do not copy can-do lists from CEFR, ACTFL or a course book.
+
+
+# 6787 sentences could serve this topic; the unit would take these 20:
+#   1062872  İş nasıl?  =  How's the job?
+#   2577236  Nasıl yaptım?  =  How did I do?
+#   9865979  Görmeniz nasıl?  =  How is your vision?
+#   747987  Benim adım Hashimoto.  =  My name is Hashimoto.
+#   2021272  Adını severim.  =  I love your name.
+#   2316646  Adını bilmiyorum.  =  I don't know your name.
+#   3691366  Adın, lütfen.  =  Your name, please.
+#   2048852  Tom'la tanışmak istiyorum.  =  I'd like to meet Tom.
+#   2052688  Henüz tanışmadık.  =  We haven't met yet.
+#   10347993  Burada tanıştık.  =  We met here.
+#   1251549  Ben memnunum.  =  I'm satisfied.
+#   2029764  Memnun değildim.  =  I wasn't pleased.
+#   3176594  Katıldığına memnunum.  =  I'm glad you agree.
+#   1249323  Tom ismimi bilmiyor.  =  Tom doesn't know my name.
+#   2754313  İsmi tanıdım.  =  I recognized the name.
+#   2768489  İsmim kapıda.  =  My name's on the door.
+#   2782973  İsimleriniz ne?  =  What are your names?
+#   869692  Merhaba dünya!  =  Hello, world!
+#   1067361  Merhaba, herkes!  =  Hi, everybody!
+#   3446121  Merhaba George. Nasılsın?  =  Hello, George. How are you?
+# and keep these 5 unseen for the check at the end:
+#   1480113  Herkes memnundu.  =  Everyone was satisfied.
+#   2019487  Nasıl bildin?  =  How did you know?
+#   2452178  Tom adını sevmiyorum.  =  I don't like the name Tom.
+#   2454721  Tom'la henüz tanışmadım.  =  I haven't met Tom yet.
+#   2513189  Tom memnun değildi.  =  Tom wasn't pleased.
+[[unit]]
+id = "greetings"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["ad", "isim", "merhaba", "memnun", "tanışmak", "nasıl"]
+rejected = []
+
+
+# 9688 sentences could serve this topic; the unit would take these 20:
+#   1066567  Çocukları düşünün.  =  Think about the children!
+#   2577421  Tom'un çocukları var.  =  Tom has children.
+#   6026594  Çocuğumla konuşuyorum.  =  I am talking to my child.
+#   631341  İki kızım var.  =  I have two daughters.
+#   4531011  O kız, Mary'dir.  =  That girl is Mary.
+#   6093677  Kızı bulmadık.  =  We haven't found the girl.
+#   1253213  Baban nasıl?  =  How is your dad?
+#   1267401  Baban nerede?  =  Where is your father?
+#   2670740  Baba çalışıyor.  =  The father works.
+#   1370958  Annen nasıl?  =  How's your mother?
+#   2086664  Annem gelemez.  =  My mother can't come.
+#   3546647  Annem evde.  =  My mother is at home.
+#   1476062  Biz kardeşiz.  =  We are brothers.
+#   2674579  Kardeş gibiyiz.  =  We're like brothers.
+#   2725263  İki kardeş de oradaydı.  =  Both brothers were there.
+#   1323897  Tom ailemi sevmez.  =  Tom doesn't like my family.
+#   2021244  Ailem yok.  =  I don't have a family.
+#   3369755  Ailemi anlatamam.  =  I can't tell my family.
+#   1259407  Tom'un üç oğlu var.  =  Tom has three sons.
+#   2615195  Oğlumu aradım.  =  I called my son.
+# and keep these 5 unseen for the check at the end:
+#   1477471  Annemi seviyorum.  =  I love my mother.
+#   1276890  Tom'un üç çocuğu var.  =  Tom has three children.
+#   1282456  Tom'un üç kızı vardır.  =  Tom has three daughters.
+#   1844740  Oğlunu tanıyorum.  =  I know your son.
+#   2011102  Annemi istiyorum.  =  I want my mommy.
+[[unit]]
+id = "family"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["anne", "baba", "kardeş", "aile", "çocuk", "kız", "oğul"]
+rejected = []
+
+
+# 11543 sentences could serve this topic; the unit would take these 20:
+#   1124246  Tom evine gidiyor.  =  Tom is on his way home.
+#   1253049  Evde misin?  =  Are you at home?
+#   5247683  Evi sana veriyoruz.  =  We're giving you the house.
+#   1844677  Odana git.  =  Go to your room.
+#   2039903  Odamdan çık.  =  Get out of my room.
+#   2692786  Odanda kal.  =  Stay in your room.
+#   1481451  Bill, kapıyı aç.  =  Bill, open the door.
+#   2497007  Kapıya baktım.  =  I answered the door.
+#   2775154  Kapıyı kullanmadım.  =  I didn't use the door.
+#   1164701  Tom masasında oturdu.  =  Tom sat at his desk.
+#   5410614  Masanız hazır.  =  Your table is ready.
+#   3574055  Masanın sonuna otur!  =  Sit at the end of the table.
+#   2518360  Yatakta oturuyordu.  =  He was sitting on the bed.
+#   2714963  Yatağın altında.  =  It's under the bed.
+#   586217  Pencereyi kapat.  =  Shut the window.
+#   1074647  Penceredeki odur.  =  That's him at the window.
+#   2660589  Birisi pencereyi açtı.  =  Someone opened the window.
+#   2635316  Tom mutfakta yalnız.  =  Tom is alone in the kitchen.
+#   2685700  Mutfakta olacağım.  =  I'll be in the kitchen.
+#   6115367  Mutfak ikinci katta.  =  The kitchen is on the second floor.
+# and keep these 5 unseen for the check at the end:
+#   459506  Ben evdeyim.  =  I'm at the house.
+#   2038510  Kapı nerede?  =  Where's the door?
+#   2070531  Tom kapıyı açtı.  =  Tom opened the gate.
+#   2522225  Masam nerede?  =  Where's my desk?
+#   1182748  Tom yataktan çıktı.  =  Tom got out of bed.
+[[unit]]
+id = "home"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["ev", "oda", "kapı", "pencere", "mutfak", "masa", "yatak"]
+rejected = []
+
+
+# 9256 sentences could serve this topic; the unit would take these 20:
+#   600314  Burada yiyorum.  =  I eat here.
+#   1475273  Tom çok yer.  =  Tom eats a lot.
+#   3845184  Siz yiyorsunuz.  =  You eat.
+#   1185894  Tom çok içer.  =  Tom drinks a lot.
+#   2652349  İçmek zorundayım.  =  I have to drink.
+#   4199662  Hiçbir şey içme.  =  Don't drink anything.
+#   1497853  Su içmem.  =  I don't drink water.
+#   2500957  Tom su alıyor.  =  Tom is getting water.
+#   5396075  Su güzel.  =  The water is beautiful.
+#   777903  İki kahve, lütfen.  =  Two coffees, please.
+#   2533715  Sadece kahve.  =  It's just coffee.
+#   4907545  Kahveni bitirmedin.  =  You haven't finished your coffee.
+#   1158270  Ekmek yiyin!  =  Eat the bread!
+#   2670009  Kadın ekmek yiyor.  =  The woman is eating bread.
+#   4174578  Biraz ekmek yapacağım.  =  I'm going to make some bread.
+#   1249012  Tom'un çayı yok.  =  Tom doesn't have tea.
+#   2024309  Çayımız bitti.  =  We're out of tea.
+#   3615275  Çaya benziyor.  =  That looks like tea.
+#   2023854  Sütçü öldü.  =  The milkman died.
+#   7019732  Süt getiriyorum.  =  I'm bringing milk.
+# and keep these 5 unseen for the check at the end:
+#   1105032  Ne yiyeceksiniz?  =  What're you going to eat?
+#   2008087  Çayım nerede?  =  Where's my tea?
+#   1248835  Tom kahve içmez.  =  Tom doesn't drink coffee.
+#   1185895  Tom biraz içer.  =  Tom drinks a little.
+#   2037516  Sütümüz bitti.  =  We're out of milk.
+[[unit]]
+id = "food-and-drink"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["yemek", "su", "çay", "kahve", "ekmek", "içmek", "süt"]
+rejected = []
+
+
+# 11132 sentences could serve this topic; the unit would take these 20:
+#   483504  İyi günler.  =  Good afternoon.
+#   1299073  Her gün çalışırım.  =  I study every day.
+#   2467362  Bir gün kaldı.  =  There's a day left.
+#   1256763  Saatim nerede?  =  Where is my clock?
+#   1409199  Tom üç saat bekledi.  =  Tom has waited for three hours.
+#   2037502  Saat altıda başladık.  =  We started at six.
+#   4178806  Hala üç saatimiz var.  =  We still have three hours.
+#   1164609  Tom biraz uyumalı.  =  Tom needs to get some sleep.
+#   1450307  Okurken uyuyakaldım.  =  I fell asleep while I was reading.
+#   3323617  Sanıyorum uyuyakaldım.  =  I think I fell asleep.
+#   6468835  Tom, 20'si akşamı buradaydı.  =  Tom was here on the evening of the 20th.
+#   7892079  Akşam yemeği!  =  Dinner!
+#   2670643  Akşamı nasıl geçirmeliyiz?  =  How should we spend the evening?
+#   4654535  Tom sabahın dördünde çıktı.  =  Tom left at four in the morning.
+#   2601598  Bu sabah oradaydım.  =  I was there this morning.
+#   4222215  Bu sabah izinliydim.  =  I was off this morning.
+#   5256440  Sabahın nasıl geçti?  =  How's your morning been?
+#   1060942  Erken kalkmalısın.  =  You should get up early.
+#   1261590  Kalkma zamanı.  =  It's time to get up.
+#   4040873  Kalkman gerekir.  =  You need to get up.
+# and keep these 5 unseen for the check at the end:
+#   1289682  Tom saatine baktı.  =  Tom glanced at his watch.
+#   7828553  İyi sabahlar.  =  Good morning.
+#   1165020  Tom uyuya kaldı.  =  Tom overslept.
+#   3029405  Üç gün Boston'da kaldım.  =  I stayed in Boston for three days.
+#   1311372  Saat dokuza beş var.  =  It's five minutes to nine.
+[[unit]]
+id = "daily-routine"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["saat", "sabah", "akşam", "kalkmak", "uyumak", "gün"]
+rejected = []
+
+
+# 35942 sentences could serve this topic; the unit would take these 20:
+#   3771817  Seyehat etmek istiyorum.  =  I want to travel.
+#   3261883  Benim için bir şey yapmanı istiyorum.  =  I want you to do something for me.
+#   4143636  Ben daha ne isteyebilirim?  =  What more can I ask?
+#   13232288  Tom'a bunu vermiyorum.  =  I'm not giving Tom that.
+#   3944207  2.30'a kadar sana vereceğim.  =  I'll give you until 2:30.
+#   6012107  Her şey alır ve verir.  =  Everything is give and take.
+#   2681861  Kendim gitmek istemiyorum.  =  I don't want to go on my own.
+#   3954882  Sana hakkında düşünecek bir şey vereyim  =  Let me give you something to think about.
+#   1121490  Tom'dan yardım isteyebilirsin.  =  You can ask Tom for help.
+#   2445459  Yardım edeceğimi söyledim.  =  I said I'd help.
+#   2730315  Neden yardım etmiyorsun?  =  Why don't you help?
+#   3418803  Hiç yardım etmiyorsun.  =  You're not helping any.
+#   585887  Uyuman gerek.  =  You need to sleep.
+#   4511199  Ayrılman gerek.  =  You need to leave.
+#   2028714  Geri gitmem gerek.  =  I have to go back.
+#   2424520  O gereğinden fazla.  =  That's more than enough.
+#   2261966  Tom'u bulmam lazım.  =  I must find Tom.
+#   4196162  Dönmen lazım.  =  You've got to come back.
+#   5602003  Kaçman lazım.  =  You must escape.
+#   6277341  Hazırlanmam lazım.  =  I need to get ready.
+# and keep these 5 unseen for the check at the end:
+#   2452727  Tom'a istediğini vermeliyim.  =  I have to give Tom what he wants.
+#   1189306  Tom istediğini yapar.  =  Tom does what he wants.
+#   2004385  Çalışmam gerek.  =  I need to work.
+#   2015530  Konuşmamız gerek.  =  We need to talk.
+#   2502901  Tom bir verici.  =  Tom is a giver.
+[[unit]]
+id = "asking-for-help"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["yardım", "istemek", "lazım", "gerek", "vermek"]
+rejected = []
+
+
+# 6909 sentences could serve this topic; the unit would take these 20:
+#   461587  Nerede yaşıyorsun?  =  Where do you live?
+#   1500068  Arkadaşınız nerelidir?  =  Where is your friend from?
+#   5344473  Gittiğiniz yer neresi?  =  Where did you go?
+#   1182742  Tom yoldan çıktı.  =  Tom got out of the way.
+#   1293527  Başka bir yol olmalı.  =  There's got to be another way.
+#   5357755  Biz bütün yolu gitmedik.  =  We didn't go all the way.
+#   2053051  İkiniz yakın mıydınız?  =  Were you two close?
+#   4187186  Şimdi yakınlaşıyorsunuz.  =  You're getting close now.
+#   2314784  Gerçekten de yakın.  =  That's really close.
+#   492709  İstasyona yedide ulaştı.  =  She reached the station at seven.
+#   2318795  Tren istasyonu nerede?  =  Where is the train station?
+#   1113873  Tom otele vardı.  =  Tom arrived at the hotel.
+#   3063146  Hangi otelde kalıyorsun?  =  What hotel are you staying in?
+#   4051414  Otelin önünde buluşalım.  =  Let's meet in front of the hotel.
+#   2050732  Tom'dan uzak dur.  =  Stay away from Tom.
+#   3018631  Buradan oldukça uzak.  =  It's quite a ways from here.
+#   6016723  Kontrollerden uzak durun.  =  Step away from the controls.
+#   3589169  Tom sokağa çıktı.  =  Tom went out to the street.
+#   4736824  Sokak boş.  =  The street is empty.
+#   6737133  Sokakta yürüyorlar.  =  They walk on the street.
+# and keep these 5 unseen for the check at the end:
+#   2564446  Yakın kalacağım.  =  I'll stay close.
+#   2499507  Otel nerede?  =  Where is the hotel?
+#   483257  Evin nerede?  =  Where is your house?
+#   2001453  Ben yoldayım.  =  I'm on my way.
+#   2730331  Tom otelde değil.  =  Tom isn't at the hotel.
+[[unit]]
+id = "finding-places"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["nere", "sokak", "yakın", "uzak", "yol", "otel", "istasyon"]
+rejected = []
+
+
+# 12018 sentences could serve this topic; the unit would take these 20:
+#   4275116  İnsanlar bunları alabilir mi?  =  Can people buy these?
+#   4603897  Tom işi istedi ama onlar işe almadı.  =  Tom wanted the job, but they didn't hire him.
+#   1107919  Param yok.  =  I don't have the money.
+#   4377379  Tom bana beş parasız görünmüyor.  =  Tom doesn't look broke to me.
+#   8239780  Tom da parasını verdi mi?  =  Did Tom pay, too?
+#   2054154  Parayı kim aldı?  =  Who took the money?
+#   5319200  Bu yıllar alabilir.  =  It may take many years.
+#   5862298  Bana ne kadar para verdin?  =  How much money did you give me?
+#   3668907  Araba alacağın para nerede?  =  Where is the money with which you're going to buy a car?
+#   2670751  Kitabı aldım.  =  I took the book.
+#   2039639  Arabalar pahalı.  =  Cars are expensive.
+#   4682653  Et pahalı.  =  Meat is expensive.
+#   4787742  Balık pahalıdır.  =  Fish is expensive.
+#   10005597  Ayakkabılar pahalıdır.  =  Shoes are expensive.
+#   5855957  Fazla pahalı değildir.  =  It's not too expensive.
+#   459562  Yemeğimiz ucuz.  =  Our food is cheap.
+#   5760518  Tom ucuz kurtuldu.  =  Tom got off easy.
+#   3748821  Elmalar bugün ucuz.  =  Apples are cheap today.
+#   5320987  O elbise ucuz.  =  That dress is cheap.
+#   8092355  En ucuzu hangisi?  =  Which is the cheapest?
+# and keep these 5 unseen for the check at the end:
+#   1156674  Kongre'nin parası yoktu.  =  The Congress had no money.
+#   2518398  Pahalı olabilir.  =  It can be expensive.
+#   2555933  Ucuz görünüyor.  =  It looks cheap.
+#   1997342  Param var.  =  I have money.
+#   2707349  Yemek Almanya'da ucuzdur.  =  Food is cheap in Germany.
+[[unit]]
+id = "shopping"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["para", "pahalı", "ucuz", "almak"]
+rejected = []
+
+
+# 5380 sentences could serve this topic; the unit would take these 20:
+#   5614080  Arabam Tom'unkinden daha büyük.  =  My car's bigger than Tom's.
+#   3743061  Sana arabada bekle demiştim!  =  I told you to wait in the car!
+#   2667983  Arabaya ihtiyacım yok.  =  I don't need a car.
+#   3110291  Tom zaten trende.  =  Tom is already on the train.
+#   2708851  Trenle gitmeyi planlıyoruz.  =  We plan to go by train.
+#   4911916  Trenin saat kaçta?  =  What time's your train?
+#   5365935  Şu anda trendeyim.  =  I'm now on the train.
+#   2080706  Otobüs süremem.  =  I can't drive a bus.
+#   2730262  Hepimiz otobüsteydik.  =  We were all on the bus.
+#   3574970  Okula otobüsle giderim.  =  I take the bus to school.
+#   3882352  Otobüs geç kaldı.  =  The bus was late.
+#   1181637  Tom'u uçak tutmuştu.  =  Tom had jet lag.
+#   2693579  Uçağı kaçırdık.  =  We missed the plane.
+#   3059541  Uçak düşüyor.  =  The plane's going down.
+#   1243295  Tom biletini bulamıyor.  =  Tom can't find his ticket.
+#   2573166  İşte biletin.  =  Here's your ticket.
+#   5337233  Biletinizi unutmayın.  =  Don't forget your ticket!
+#   3422899  Taksiyle gideceğim.  =  I'll go by taxi.
+#   4621969  Taksiye binelim.  =  Let's get a cab.
+#   1060111  Hastaneye taksiyle gitti.  =  She went to the hospital by taxi.
+# and keep these 5 unseen for the check at the end:
+#   1067985  Tren geldi.  =  The train has arrived.
+#   1084455  Ben arabadayım.  =  I'm in the car.
+#   2495196  Otobüsle geldim.  =  I came by bus.
+#   1277092  Tom trende uyudu.  =  Tom slept on the train.
+#   1243306  Tom arabasını çalıştıramıyor.  =  Tom can't get his car to start.
+[[unit]]
+id = "getting-around"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["otobüs", "tren", "araba", "bilet", "uçak", "taksi"]
+rejected = []
+
+
+# 3237 sentences could serve this topic; the unit would take these 20:
+#   480660  Hava nasıl?  =  What's the weather like?
+#   4615734  Tom hava atıyor.  =  Tom is showing off.
+#   6927302  Havalara girme.  =  Don't get ahead of yourself.
+#   4858179  Hava çok kötüydü.  =  The weather was terrible.
+#   480649  Yağmuru sevmiyoruz.  =  We don't like the rain.
+#   2791110  Yağmuru dinle.  =  Listen to the rain.
+#   1458898  Yağmur yüzünden gelemedim.  =  I couldn't come because of the rain.
+#   4620699  Yağmur durmadığı sürece gitmeyeceğim.  =  I won't go, unless the rain stops.
+#   2673438  Hava güneşli.  =  The weather is sunny.
+#   5323331  Güneşten hoşlanıyorum.  =  I like the sun.
+#   3876288  Güneş doğdu mu?  =  Is the sun up yet?
+#   876295  Oda sıcaktı.  =  It was hot in the room.
+#   2572199  Sıcak hissediyorum.  =  I feel warm.
+#   5941630  Sicilya yazın sıcaktır.  =  Sicily is hot in summer.
+#   585590  Kar yağıyor.  =  It's snowing.
+#   4694008  Kar harika.  =  The snow is great.
+#   698092  Yarın kar yağacak.  =  It will snow tomorrow.
+#   459309  Hava soğuk.  =  The weather is cold.
+#   1269764  Dün soğuktu.  =  Yesterday was cold.
+#   2693623  Dışarısı soğuktu.  =  It was cold outside.
+# and keep these 5 unseen for the check at the end:
+#   2061306  Burası havasız.  =  It's stuffy in here.
+#   1060193  Ev soğuk.  =  The house is cold.
+#   2673817  Güneşli olacak.  =  It'll be sunny.
+#   2067964  Hava güzel.  =  The weather is beautiful.
+#   1995078  Hava sıcak.  =  The weather is hot.
+[[unit]]
+id = "weather"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["hava", "yağmur", "kar", "sıcak", "soğuk", "güneş"]
+rejected = []
+
+
+# 17310 sentences could serve this topic; the unit would take these 20:
+#   2668004  İyi çalışmak zorundayım.  =  I must study well.
+#   2509352  Tom ile çalışacağım.  =  I'll work with Tom.
+#   2921379  Bir iş bulduğunu duydum.  =  I heard you got a job.
+#   3851227  Kimse kitabını istemiyor.  =  Nobody wants your book.
+#   2028768  Yeni işimi seviyorum.  =  I love my new job.
+#   9368510  İşini adam gibi yap.  =  Do your job like a man.
+#   6010185  Anlamaya çalışıyoruz.  =  We're trying to understand.
+#   1185877  Tom okulu bıraktı.  =  Tom dropped out of school.
+#   2481416  Okulda Fransızca öğreniriz.  =  We learn French at school.
+#   6093829  Okulumda yedi kişi var.  =  There are seven people in my school.
+#   5489337  Okuyacak tek bir kitabım yok.  =  I don't have a single book to read.
+#   2011168  Bir öğretmendim.  =  I was a teacher.
+#   4766024  Öğretmen telefonda.  =  The teacher is on the phone.
+#   2695497  Artık bir öğretmensin.  =  You're a teacher now.
+#   756228  Üçümüz de öğrenciyiz.  =  All three of us are students.
+#   1032363  Tüm öğrenciler oradaydı.  =  All the students were there.
+#   10230383  Odada birçok öğrenci var.  =  There are many students in the room.
+#   2454886  Tom'dan dersler alıyorum.  =  I've been taking lessons from Tom.
+#   6617481  Ders Üç zor.  =  Lesson Three is hard.
+#   8460304  Dersler çıkarıldı.  =  Lessons were learned.
+# and keep these 5 unseen for the check at the end:
+#   586236  Çok çalış.  =  Study a lot.
+#   1165508  Tom işini seviyor.  =  Tom loves his work.
+#   403989  Okulun nerede?  =  Where's your school?
+#   1368543  Tom'un üç bin kitabı vardır.  =  Tom has three thousand books.
+#   1121785  Tom dokuzdan beşe kadar çalışır.  =  Tom works from nine to five.
+[[unit]]
+id = "work-and-study"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["çalışmak", "iş", "okul", "öğretmen", "öğrenci", "ders", "kitap"]
+rejected = []
+
+
+# 2169 sentences could serve this topic; the unit would take these 20:
+#   478253  Babam doktor.  =  My father's a doctor.
+#   5876061  Tom doktorlara inanmıyor.  =  Tom doesn't believe in doctors.
+#   6163788  Doktorlarınıza sorun.  =  Ask your doctors.
+#   8465278  Doktorun kararıydı.  =  It was the doctor's call.
+#   3301861  Hemen doktora git!  =  Go to the doctor at once!
+#   476306  Ben hastayım.  =  I'm ill.
+#   1639607  Üç haftadır hasta.  =  She has been sick for three weeks.
+#   4261300  Tom açıkça hasta.  =  Tom is obviously sick.
+#   2023445  Belki de hastaydı.  =  Maybe he was sick.
+#   6705004  Erkek kardeşin hasta.  =  Your brother is sick.
+#   1548792  Tom hastaneye götürüldü.  =  Tom was taken to the hospital.
+#   1963356  Tom üç aydır hastanede.  =  Tom has been in the hospital for three months.
+#   5929151  Hastanelerden korkarım.  =  I'm afraid of hospitals.
+#   2806900  Birkaç gün hastanedeydim.  =  I was in the hospital for a few days.
+#   3711892  O şimdi hastanede.  =  She's in the hospital now.
+#   1256828  Ağrı nerede?  =  Where is the pain?
+#   4707447  Ağrı gerçekti.  =  The pain was real.
+#   1306005  Baş ağrım geçti.  =  My headache has gone away.
+#   5356620  Karın ağrısı geçti.  =  The stomach ache has gone away.
+#   6732784  Ağrı kesicim nerede?  =  Where is my pain medication?
+# and keep these 5 unseen for the check at the end:
+#   1052288  Tom hâlâ hastanede.  =  Tom is still in the hospital.
+#   944806  Hasta hissettim.  =  I felt ill.
+#   850228  Bizler doktoruz.  =  We're doctors.
+#   1182743  Tom hastaneden çıktı.  =  Tom got out of the hospital.
+#   2503381  Tom bir doktor.  =  Tom is a doctor.
+[[unit]]
+id = "health"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["hasta", "doktor", "hastane", "ağrı"]
+rejected = []
+
+
+# 9840 sentences could serve this topic; the unit would take these 20:
+#   6537754  Seni sevmemek elimde değil.  =  I can't help loving you.
+#   5030539  O hayatını seviyor.  =  He likes his life.
+#   8204853  Sorunlarım hakkında konuşmayı sevmiyorum.  =  I don't like to talk about my problems.
+#   2025809  Herkes oynayabilir.  =  Everyone can play.
+#   5504676  Biz asla daha iyi oynayamayacağız.  =  We'll never be able to play any better.
+#   4018155  Daha önce birine "Seni seviyorum" dedin mi?  =  Have you ever said "I love you" to anybody?
+#   3066261  Oynamak içimden gelmiyor.  =  I don't feel like playing.
+#   6017923  Kazanmak için iyi oynamak zorundayız.  =  We have to play well to win.
+#   473760  Madonna şarkı söyleyebilir.  =  Madonna is able to sing.
+#   8265018  Şarkı yazarım.  =  I write songs.
+#   5922899  Şarkının sözleri nedir?  =  What are the lyrics?
+#   1096859  Fransız filmlerini seviyorum.  =  I love French movies.
+#   4516227  Film izleyelim.  =  Let's watch a movie.
+#   4710459  Filmin konusunu sevmedim.  =  I didn't like the plot of the movie.
+#   588906  Rock müziği seviyorum.  =  I love rock music.
+#   7808373  Müzikle ilgilenmiyorum.  =  I'm not interested in music.
+#   1158865  Müzik bile dinlemişler.  =  They even listened to music.
+#   1113815  Tom futbol oynayabilir.  =  Tom is able to play soccer.
+#   5287932  Futbolu kaldıralım!  =  Let's abolish soccer!
+#   2726384  Futbol takımına katıldım.  =  I joined the football team.
+# and keep these 5 unseen for the check at the end:
+#   1106651  Bowling sever misiniz?  =  Do you like bowling?
+#   2037378  Tom oynamak istiyor.  =  Tom wants to play.
+#   2513293  Müzik durdu.  =  The music stopped.
+#   1384096  Filmi görmeliydin.  =  You should've seen the movie.
+#   1807851  Futbolu severim.  =  I love football.
+[[unit]]
+id = "free-time"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["sevmek", "oynamak", "müzik", "film", "futbol", "şarkı"]
+rejected = []
+
+
+# 8961 sentences could serve this topic; the unit would take these 20:
+#   7557984  Tom'la uzun zamandır konuşmadım.  =  I haven't spoken to Tom in a long time.
+#   2522789  Bu gece konuşacağız.  =  We'll talk tonight.
+#   4720230  Tom'u gören son kişi olduğunu anlıyorum.  =  I understand you were the last one to see Tom.
+#   6563077  Seninle konuşmayı dört gözle bekliyorum.  =  I'm looking forward to talking with you.
+#   4805866  İngilizce bir dildir.  =  English is a language.
+#   4179480  Anlayacağından eminim.  =  I'm sure you'll understand.
+#   6047694  Neden çocuk sahibi olmam gerektiğini anlamıyorum.  =  I don't see why I should have children.
+#   13178589  Köpeğimle konuşuyorum.  =  I'm talking to my dog.
+#   5874818  İngilizce, Mandarin ve İspanyolca'dan sonra dünyadaki en çok konuşulan üçüncü dildir.  =  English is the third most spoken language in the world, after Mandarin and Spanish.
+#   4029224  Sen ne anlarsın ki?  =  What would you know?
+#   5252262  John yetmiş beş yaşında İngilizce öğrenmeye başladı.  =  John began learning English at the age of seventy-five.
+#   4250112  Aynı dili konuşmuyoruz.  =  We don't speak the same language.
+#   5260810  İngilizce benim ilk dilim değildir.  =  English isn't my first language.
+#   5929363  Umarım dil ölmez.  =  I hope the language doesn't die.
+#   4068185  Bana dilini göster.  =  Show me your tongue.
+#   4909859  Soru İngilizce soruldu.  =  The question was posed in English.
+#   13700345  Türkçe ile ilgili yardıma ihtiyacım var.  =  I need help with Turkish.
+#   8574909  Türkçe konuşmayı tercih ediyor.  =  He prefers speaking Turkish.
+#   5188533  Lütfen Türkçemi düzeltebilir misin?  =  Can you please correct my Turkish?
+#   12731958  Akıcı bir şekilde Türkçe konuşmak istiyorum.  =  I want to speak Turkish fluently.
+# and keep these 5 unseen for the check at the end:
+#   475657  Japonca konuşabiliyor musun?  =  Can you speak Japanese?
+#   3006420  Türkçe biliyor musun?  =  Do you know Turkish?
+#   5802545  İngilizce bilmiyorsun, değil mi?  =  You don't speak English, do you?
+#   1199099  Tom üç dili konuşabilir.  =  Tom can speak three languages.
+#   509503  Anladın mı?  =  Got it?
+[[unit]]
+id = "languages"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["konuşmak", "Türkçe", "İngilizce", "dil", "anlamak"]
+rejected = []
+
+
+# 7461 sentences could serve this topic; the unit would take these 20:
+#   6001651  Satın aldığın ev güzel.  =  The house you bought is beautiful.
+#   5269904  Mary uzun ve mutlu bir hayat yaşadı.  =  Mary lived a long and happy life.
+#   4968099  Gözlerimiz bir an için bir araya geldi.  =  Our eyes met for a moment.
+#   5968426  Çalışmam o adam tarafından gözden geçiriliyor.  =  My work is being reviewed by that man.
+#   4468662  Biz hataları göze alamayız.  =  We can't afford mistakes.
+#   5494897  Biraz daha uzun çalamaz mıyız?  =  Can't we play a little longer?
+#   5965022  Norveç dünyanın en mutlu ülkesidir.  =  Norway is the world's happiest country.
+#   4225098  Ev küçük ama güzel.  =  The house is small but beautiful.
+#   5621785  Uzun süredir bunun üzerinde çalışıyoruz.  =  We've been working on this for a long time.
+#   2523036  Mutlu fikirler düşün.  =  Think happy thoughts.
+#   3261910  Sadece birkaç gün önce biz çok mutluyduk.  =  Just a few days ago, we were so happy.
+#   1206797  Tekrar evde olmak güzel.  =  It's nice to be back home.
+#   3953677  Hatırladığımdan bile daha güzelsin.  =  You are even more beautiful than I remember.
+#   5254687  Uzun bir süredir burada bulunuyorum.  =  I've been here a long time.
+#   1491258  Sen gençsin.  =  You're young.
+#   4236122  Çok genç evlenecek.  =  She's too young to get married.
+#   5940687  Sen gençsin ve aptalsın.  =  You're young and foolish.
+#   1183176  Tom saçını kestirdi.  =  Tom got his hair cut.
+#   5444195  Tom saçımı çekti.  =  Tom pulled my hair.
+#   4432021  Ayda üç kez saçını kestirir.  =  He gets his hair cut three times a month.
+# and keep these 5 unseen for the check at the end:
+#   1119186  Çok güzelsin.  =  You're so beautiful.
+#   2550749  Uzun değildi.  =  It wasn't long.
+#   459548  Mutlu yıllar Muiriel!  =  Happy birthday, Muiriel!
+#   1245482  Tom gözlerine inanamadı.  =  Tom couldn't believe his eyes.
+#   2628148  Çok uzunsun.  =  You're so tall.
+[[unit]]
+id = "describing-people"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["güzel", "uzun", "genç", "mutlu", "göz", "saç"]
+rejected = []
+
+
+# 2510 sentences could serve this topic; the unit would take these 20:
+#   2053219  Tom ne giyiyor?  =  What's Tom wearing?
+#   3411320  Tom partide ne giyecek?  =  What's Tom going to wear to the party?
+#   3887099  Geçen gece yanımdaki kızın ne giydiğini hatırlıyor musun?  =  Do you remember what the girl who was with me last night was wearing?
+#   4559314  O partide bu eski takımı giyemem.  =  I can't wear this old suit to that party.
+#   1196827  Tom elbiseleri değiştirdi.  =  Tom changed clothes.
+#   5068737  Tom elbiseleriyle yüzdü.  =  Tom swam in his clothes.
+#   5440107  Elbise kesinlikle harika.  =  The dress is absolutely gorgeous.
+#   6000052  Elbiselerinize dikkat edin.  =  Take care of your clothes.
+#   1489372  Ayakkabıların çözülmüş.  =  Your shoes are untied.
+#   2569702  Ayakkabı satarım.  =  I sell shoes.
+#   8205491  Ayakkabısız koşmaktan hoşlanır.  =  He likes running without shoes.
+#   599138  Şapkanı giy.  =  Put on your cap.
+#   1253024  Şapkam uçtu.  =  My hat was blown off.
+#   2726189  Şapkamı kaybettim.  =  I lost my hat.
+#   588900  Gömleğimi yıkadım.  =  I washed my shirt.
+#   2028776  Gömleğini beğeniyorum.  =  I like your shirt.
+#   4783184  O gömlek uygunsuzdur.  =  That shirt is inappropriate.
+#   2021724  Ceketimi alacağım.  =  I'll get my coat.
+#   2905694  Ceketimi sınıfta bıraktım.  =  I left my jacket in the classroom.
+#   3251750  Niçin ceketini çıkarmıyorsun?  =  Why don't you take off your coat?
+# and keep these 5 unseen for the check at the end:
+#   1069091  Ayakkabılarımı buldum.  =  I found my shoes.
+#   2056154  Elbiselerini giy.  =  Get your clothes on.
+#   1164953  Tom ayakkabılarını giydi.  =  Tom put his shoes on.
+#   1121662  Tom'un şapkası uçtu.  =  Tom's hat blew off.
+#   1164954  Tom gömleğini giydi.  =  Tom put his shirt on.
+[[unit]]
+id = "clothes"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["giymek", "elbise", "ayakkabı", "şapka", "gömlek", "ceket"]
+rejected = []
+
+
+# 3140 sentences could serve this topic; the unit would take these 20:
+#   1323767  Tom sık sık köpeğiyle konuşur.  =  Tom often talks to his dog.
+#   3002867  Tom'un evde üç köpeği olduğu doğru mu?  =  Is it true that Tom has three dogs at home?
+#   12084959  Köpeğinizin öldüğünü ne zaman fark ettiniz?  =  When did you realize your dog was dead?
+#   4800712  Köpek çok önemlidir.  =  The dog is very important.
+#   1252336  13 kedim var.  =  I have 13 cats.
+#   5112735  Kedi köpek tarafından öldürüldü.  =  The cat was killed by the dog.
+#   4246148  Kediler sudan nefret ederler.  =  Cats hate water.
+#   5991010  Üç küçük kedi birlikte bir ağaçta yaşıyordu.  =  Three small cats lived together in a tree.
+#   2027870  İki balık yakaladım.  =  I caught two fish.
+#   1285296  Neredeyse balığı yakaladım.  =  I'm about to catch the fish.
+#   4791411  Balıklar suyun dışında yaşayamaz.  =  Fish can't live out of water.
+#   1031180  Aslan bir hayvandır.  =  A lion is an animal.
+#   5010318  İnsanlar gülen tek hayvanlardır.  =  Humans are the only animals that laugh.
+#   5408271  Evin dışına çıkmalarına izin verilirse kediler genellikle küçük hayvanları öldürürler.  =  Cats often kill small animals if allowed outside of the house.
+#   1090525  Kuşlar açtı.  =  The birds were hungry.
+#   3479424  Üç tane kuş yakaladın.  =  You caught three birds.
+#   6017634  Kuşların sesini dinleyin.  =  Listen to the birds sing.
+#   1119364  Jackson atından düştü.  =  Jackson fell from his horse.
+#   2443916  Atı vurdum.  =  I shot the horse.
+#   3168924  Atlarımdan biri dün öldü.  =  One of my horses died yesterday.
+# and keep these 5 unseen for the check at the end:
+#   495109  Köpek benim.  =  The dog is mine.
+#   481632  Balık istiyorum.  =  I would like some fish.
+#   1259409  Tom'un üç kedisi var.  =  Tom has three cats.
+#   2502135  Tom bir hayvan.  =  Tom is an animal.
+#   3698314  Güzel kuş!  =  Beautiful bird!
+[[unit]]
+id = "animals"
+level = "A1"
+goal = ""
+statements = ["", "", ""]
+keywords = ["köpek", "kedi", "hayvan", "kuş", "at", "balık"]
+rejected = []
+
+
+# 4359 sentences could serve this topic; the unit would take these 20:
+#   7031599  Telefonumu nereye koyduğumu bilmiyorum.  =  I don't know where I put my cell phone.
+#   2898356  Bazı aramalar yaptım.  =  I made some calls.
+#   3031305  Lütfen Tom'un durumu hakkında bir şey öğrenir öğrenmez beni ara.  =  Please call me as soon as you know anything about Tom's condition.
+#   4410602  Bana tekrar telefon etmemeyi kabul ettiğini düşünüyordum.  =  I thought you had agreed not to phone me again.
+#   6298013  O neden aramadı?  =  Why hasn't she called?
+#   1449803  Telefon çalmaya devam etti.  =  The phone continued ringing.
+#   4025629  Polise telefon ettin mi?  =  Have you called the police?
+#   6035168  Muhtemelen sizi arayacaklardır.  =  They'll probably be calling you.
+#   5451653  Herhangi bir şey bulursam seni ararım.  =  I'll call you if I find out anything.
+#   4912081  Orada bir ödemeli telefon var.  =  There's a pay phone over there.
+#   938102  Mektup bitti.  =  The letter was finished.
+#   4853614  Mektubu Tom göndersin.  =  Let Tom send the letter.
+#   3118752  Mektuba cevap vermelisin.  =  You have to reply to the letter.
+#   4209887  Tom'a bir teşekkür mektubu yazmalısın.  =  You should write Tom a thank-you letter.
+#   5241871  Dün öğleden sonra bir mektup yazdım.  =  Yesterday afternoon I wrote a letter.
+#   1844627  Mesaj bırak.  =  Leave a message.
+#   3839796  Tom mesaja tekrar taktı.  =  Tom looked at the message again.
+#   4094393  Mesajı bana açıkla.  =  Explain the message to me.
+#   8108104  Eve vardığımda sana mesaj atacağım.  =  I'll text you when I get home.
+#   4472148  Bu mesajı görürsen eğer, bana cevap yaz.  =  If you see this message, write me.
+# and keep these 5 unseen for the check at the end:
+#   2048894  Telefon alacağım.  =  I'll get the phone.
+#   1489560  Mektubunu aldım.  =  I got your letter.
+#   2058062  Mesajı duydum.  =  I heard the message.
+#   928805  Aradın mı?  =  Did you call?
+#   1880594  Tom'un mektupları gelmiyor.  =  Tom's letters stopped coming.
+[[unit]]
+id = "phone-and-messages"
+level = "A2"
+goal = ""
+statements = ["", "", ""]
+keywords = ["telefon", "aramak", "mektup", "mesaj"]
+rejected = []
+
+
+# 21761 sentences could serve this topic; the unit would take these 20:
+#   3998701  Şehre gidelim.  =  Let's drive into the city.
+#   1932990  Geçen birkaç gündür aklımda çok şey var.  =  I've had a lot on my mind these past few days.
+#   3471513  Tom dün neden okula gelmedi merak ediyorum.  =  I wonder why Tom didn't come to school yesterday.
+#   4049221  Sanırım Tom'u ziyaret etmeye gideceğim ve onun nasıl olduğunu göreceğim.  =  I think I'll go visit Tom and see how he's doing.
+#   6790136  Tom ayda üç ya da dört kez Boston'a gidiyor.  =  Tom goes to Boston three or four times a month.
+#   4626680  Farkı çok kolay görebilirsin.  =  You can see the difference very easily.
+#   3054915  Dün burada ne olduğunu tam olarak bilmem gerekiyor.  =  I need to know exactly what happened here yesterday.
+#   5311795  Neye karşı olduğumuzu görelim.  =  Let's see what we're up against.
+#   5337949  Tom geçen hafta her gün haber izledi.  =  Tom watched the news every day last week.
+#   6048031  Dün senin için bizi beklemek çok zaman aldı mı?  =  Did it take much time for you to wait for us yesterday?
+#   2564607  Daha sonra gideceğim.  =  I'll go next.
+#   6037441  Oyuna gidiyor musun?  =  Are you going to the game?
+#   3333109  Planları görmek ister misin?  =  Would you like to see the plans?
+#   6954427  Kırk beş dakikalığına gitmiştim.  =  I was gone for 45 minutes.
+#   5330459  Ben hayal görüyor olmalıyım.  =  I must have been dreaming.
+#   2927272  Geçen akşam sana yalan söyledim.  =  I lied to you the other night.
+#   2664315  Geçen yıl en az elli film izledim.  =  Last year, I saw at least fifty movies.
+#   3685711  Dün burada olamadığım için üzgünüm.  =  I'm sorry I couldn't be here yesterday.
+#   5920901  Dün hava durumu pek iyi değildi.  =  Yesterday's weather wasn't very good.
+#   7114919  Geçen hafta sonu dışarı kimle çıktın?  =  Who did you go out with last weekend?
+# and keep these 5 unseen for the check at the end:
+#   1065357  Tom dün öldü.  =  Tom died yesterday.
+#   3029527  Geçen ay Boston'daydım.  =  I was in Boston last month.
+#   947476  İtalya'ya gitmek istiyorum.  =  I want to go to Italy.
+#   1489409  Rakunu görüyor musun?  =  Do you see the raccoon?
+#   3766125  Geçen yıl Boston'daydım.  =  Last year I was in Boston.
+[[unit]]
+id = "yesterday"
+level = "A2"
+goal = ""
+statements = ["", "", ""]
+keywords = ["dün", "geçen", "gitmek", "görmek"]
+rejected = []
+
+
+# 11703 sentences could serve this topic; the unit would take these 20:
+#   5342087  Denemeye gel.  =  Come try.
+#   5502684  Tom planını gerçekleştirdi.  =  Tom carried out his plan.
+#   5943763  Yarın birbirimizi görmeye karar verdik.  =  We've agreed to see each other tomorrow.
+#   3693179  Bence yarın tekrar denemelisin.  =  I think you should try again tomorrow.
+#   7794779  Tom'a da öyle geliyor.  =  Tom also feels that way.
+#   6062106  Tom onun iyi bir plan olduğuna inanmış gibi davranıyordu.  =  Tom pretended to agree that it was a good plan.
+#   6204787  Sana güvenmek için geldim.  =  I've come to depend on you.
+#   3857171  Birisi ağlıyor gibi geliyor.  =  It sounds like someone's crying.
+#   5898291  Yarın bizim sıramız.  =  Tomorrow it's our turn.
+#   4738282  Tom'un farklı planları var.  =  Tom has different plans.
+#   7133941  Dikkat et, kafana gelmesin.  =  Watch your head.
+#   9673958  Planımız hep buydu.  =  That was our plan the whole time.
+#   4141907  Yarın bizimle gelmek istiyor musun yoksa istemiyor musun?  =  Do you want to come with us or not?
+#   4304544  Belki yarın daha iyi bir şansımız olacak.  =  Perhaps we'll have better luck tomorrow.
+#   5540103  En başından beri planın buydu, değil mi?  =  That was your plan all along, wasn't it?
+#   3061019  Gelecek misin?  =  Are you going to come?
+#   6369689  Gelecek pazartesi gidiyorum.  =  I'll leave next Monday.
+#   1434359  Gelecek doğum günümde on altı olacağım.  =  I'll be sixteen on my next birthday.
+#   4965681  Gelecek pazartesi için bir toplantı planlayalım.  =  Let's schedule a meeting for next Monday.
+#   6844016  Gelecek hafta büyük bir sınavım var.  =  I have a big test next week.
+# and keep these 5 unseen for the check at the end:
+#   1066966  Yarın başlarım.  =  I begin tomorrow.
+#   1524890  Planını bilmiyordum.  =  I didn't know about your plan.
+#   1243493  Tom yarın çalışamaz.  =  Tom can't work tomorrow.
+#   6996318  Gelecek burada.  =  The future is here.
+#   779355  Ben Hindistan'dan gelmedim.  =  I am not from India.
+[[unit]]
+id = "plans"
+level = "A2"
+goal = ""
+statements = ["", "", ""]
+keywords = ["yarın", "gelecek", "gelmek", "plan"]
+rejected = []

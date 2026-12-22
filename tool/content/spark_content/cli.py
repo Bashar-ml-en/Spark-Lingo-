@@ -6,6 +6,9 @@
   audio-sizes DATE LANG [N]  size N usable clips (default 50) by HEAD requests
   lemmas DATE LANG...     analyse every filtered sentence; ranking, stability, gold sample
   affixes DATE            Turkish affix inventory and a 300-token check sample (after lemmas)
+  glosses DATE DUMP LANG  gloss file and missing words for one side (tur or eng), after lemmas
+  goals DATE TOPICS OUT   a goals file to finish by hand: each topic with its sentences (Turkish)
+  course DATE DUMP GOALS  the course file and its gloss file, from a finished goals file (Turkish)
   gen-dart                write the Dart fold tables and golden cases
 """
 
@@ -16,9 +19,17 @@ import os
 import sys
 from pathlib import Path
 
-from . import affixes, analysis, audio, exports, filters, fold
+from . import affixes, analysis, audio, course, exports, filters, fold, glosses, units
 
 CACHE = Path(os.environ.get("SPARK_CONTENT_CACHE", Path.home() / ".cache" / "spark-lingo" / "content"))
+
+
+_KAIKKI = "https://kaikki.org/dictionary/"
+# Tatoeba code -> file, URL, two-letter code, gloss language, name credited.
+GLOSS_SOURCES = {
+    "tur": ("kaikki.org-dictionary-Turkish.jsonl", _KAIKKI + "Turkish/kaikki.org-dictionary-Turkish.jsonl", "tr", "en", "English Wiktionary, extracted by Kaikki (wiktextract)"),
+    "eng": ("tr-extract.jsonl.gz", _KAIKKI + "downloads/tr/tr-extract.jsonl.gz", "en", "tr", "Turkish Wiktionary, extracted by Kaikki (wiktextract)"),
+}
 
 
 def _exports() -> Path:
@@ -83,6 +94,54 @@ def main(argv: list[str] | None = None) -> int:
             for sid, surface, lemma, seg in affixes.check_sample(affixes.read_rows(rows)):
                 f.write(f"{sid}\t{surface}\t{lemma}\t{seg}\t\t\n")
         print(sample)
+    elif command == "glosses":
+        if len(rest) != 3 or rest[2] not in GLOSS_SOURCES:
+            print(__doc__)
+            return 2
+        date, dump, lang = rest
+        file, url, code, gloss_lang, name = GLOSS_SOURCES[lang]
+        extract = CACHE / "kaikki" / dump / file
+        dictionary = glosses.read(extract, code)
+        rows = CACHE / "analysis" / date / f"analysis-{date}-{lang}.jsonl"
+        words, derived = glosses.count_words(affixes.read_rows(rows), dictionary)
+        out = CACHE / "glosses" / f"glosses-{code}-{gloss_lang}-{date}.db"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        source = glosses.Source(name, url, dump, exports.sha256_of(extract))
+        result = glosses.write_db(out, code, gloss_lang, words, dictionary, source)
+        result["derived_words"] = [[*k, n] for k, n in derived.most_common()]
+        print(out)
+        print(_report(f"glosses-{date}-{code}-{gloss_lang}.json", result))
+    elif command == "goals":
+        if len(rest) != 3:
+            print(__doc__)
+            return 2
+        date, topics, target = rest
+        if Path(target).exists():
+            print(f"{target} exists: it may hold written goals, so it is never overwritten")
+            return 1
+        # Words are counted by their roots here; the dictionary only refines them in `course`.
+        ready = course.prepare(_exports() / date, CACHE / "analysis" / date / f"analysis-{date}-tur.jsonl", "tur", glosses.Dictionary("tr"))
+        note = (Path(topics).with_suffix(".note.txt")).read_text(encoding="utf-8")
+        Path(target).write_text(course.template(ready, course.read_topics(Path(topics)), note), encoding="utf-8")
+        print(target)
+    elif command == "course":
+        if len(rest) != 3:
+            print(__doc__)
+            return 2
+        date, dump, goals_file = rest
+        try:  # first: an unfinished file stops before the long work
+            goals = units.read_goals(Path(goals_file))
+        except units.GoalsIncomplete as e:
+            print(f"{goals_file} is not finished:\n  " + str(e).replace("; ", "\n  "))
+            return 1
+        file, url, code, _, name = GLOSS_SOURCES["tur"]
+        extract = CACHE / "kaikki" / dump / file
+        dictionary = glosses.read(extract, code)
+        ready = course.prepare(_exports() / date, CACHE / "analysis" / date / f"analysis-{date}-tur.jsonl", "tur", dictionary)
+        out = CACHE / "courses" / date
+        result = course.build(ready, goals, dictionary, glosses.Source(name, url, dump, exports.sha256_of(extract)), out, date)
+        print(out)
+        print(_report(f"course-{date}-{code}-en.json", result))
     elif command == "gen-dart":
         root = Path(__file__).resolve().parents[3]
         fold.write_dart(root)

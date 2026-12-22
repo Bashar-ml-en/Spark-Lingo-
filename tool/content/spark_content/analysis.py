@@ -18,7 +18,7 @@ from pathlib import Path
 
 from . import filters, lemmas, order, tatoeba
 
-CAP = 0.3  # one contributor's share of the counts (proposed; owner to confirm)
+CAP = 0.3  # one contributor's share of the counts (owner, 2026-12-20)
 GOLD_SIZE = 200
 GOLD_SEED = 20261216
 

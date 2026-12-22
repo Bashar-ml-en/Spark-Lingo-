@@ -1,0 +1,17 @@
+Goals for learning Turkish from English.
+
+You write two things for each unit, in your own words and in simple English:
+  goal        one short line: what the learner can do after it
+  statements  1 to 3 concrete things the learner answers Yes or Not yet to
+
+You may also:
+  - delete a unit, or move it up or down: the order here is the course order
+  - change the keywords (Turkish dictionary forms) or the level (A1 or A2)
+  - put a sentence's number in rejected, for example rejected = [12345], and
+    another sentence takes its place
+
+The topics, keywords and levels are suggestions from measured sentence counts.
+The sentences are real Tatoeba sentences with their human translations. They
+are shown so you can judge the unit, and can change a little in the final build.
+Lines starting with # are notes; the build ignores them.
+Do not copy can-do lists from CEFR, ACTFL or a course book.

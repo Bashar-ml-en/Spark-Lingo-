@@ -50,6 +50,16 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-15 | Pilot course | Turkish–English in both directions, then Indonesian, then all 20. |
 | 2026-12-16 | Analysers | Turkish lemmas and morpheme tags from zeyrek 1.0.0 (Zemberek dictionaries and disambiguation model, Apache-2.0), with simplemma 2.0.0 as a second opinion; English lemmas from simplemma 2.0.0, with names found by capitalisation (no tagger). Stanza is not used: its taggers depend on the CoNLL 2017 word vectors, which are CC BY-NC-SA 4.0. Other languages' analysers are chosen when their courses are built. |
 | 2026-12-15 | Answer matching | A typed answer matches when both texts are equal after one fold, the same in the content build and the app (`lib/engine/text/fold.dart`, `tool/content/spark_content/fold.py`, one shared golden table): letters and accents joined, capital and small letters equal (Turkish I/ı and İ/i for Turkish; İ is i in every language), ß = ss (German), ё = е (Russian), all apostrophe styles equal, ‐ and ‑ = -, punctuation and extra spaces ignored. Accents and hyphens count. Stored sentence text is never changed. |
+| 2026-12-20 | First release | All 20 courses and 11 interface languages, as section 2 says. Turkish–English is built to a working lesson first; the others repeat the method. |
+| 2026-12-20 | Email sign-in | A six-digit code typed into the app, not a link: mail scanners can use up a link, and a link fails when opened on another device. Replaces "email link" in the 2026-12-08 and 2026-12-13 rows. |
+| 2026-12-20 | Sign in with Apple | Added with the iPhone release. Android offers Google and the email code. |
+| 2026-12-20 | Store reviewer | One prepared account signs in with a password behind a small *Use a password* option, because Google's reviewers need a login without one-time codes. The owner sets the password; it is never in the repo. No one else can create a password. |
+| 2026-12-20 | Consent per device | Crash-report and statistics consent is asked on each device and is not synced. The two fields leave the synced settings in the pull request that builds the consent screen. |
+| 2026-12-20 | Google Play 2027 rules | Foldable support and restoring sign-in on a new phone are part of v1. |
+| 2026-12-20 | Contributor cap | No contributor supplies more than 30% of a language's word counts when words are ranked; the weights are reported by each build. |
+| 2026-12-20 | Turkish A1 affixes | The 26 morpheme tags below (section 4), after a 300-token check by an AI model (97.7% segmented correctly); a native speaker confirms them in the course review. Every other tag is A2. |
+| 2026-12-20 | Derived words | A derived word with its own dictionary entry (Turkish *oyuncu*, *önemli*) counts as its own word; otherwise its root counts. |
+| 2026-12-20 | Varied units | In every course, each taught sentence brings at least one new word; at most 4 of a unit's 20 taught sentences contain a name the unit is not about; one writer supplies at most 10 of them (section 11). A unit these rules leave short stays short. |
 
 ## 2. Product
 
@@ -70,7 +80,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 
 1. **First open:** a welcome screen in the device language (falling back to English) says what the app is in one sentence. One button: *Start*.
 2. **Course:** "I speak" and "I want to learn". Picking a launch language as "I speak" offers English to learn; picking English offers the ten launch languages.
-3. **Sign in:** Apple, Google or an email link. Needs a connection; offline, the screen says so and offers *Try again*.
+3. **Sign in:** Google or a six-digit email code (and Apple on iPhone). Needs a connection; offline, the screen says so and offers *Try again*.
 4. **First lesson, about 3 minutes:** about 5 new sentences, each heard (when audio exists), seen with its translation, and answered once with one multiple-choice question; then one short recall round on the same sentences.
 5. **Rhythm:** right after the first lesson: "How many days a week do you want to practise?" (3–7, default 4) and a reminder time (default: the current time of day). The reminder can be turned off. On the web there is no reminder (section 9). In the apps, a consent screen follows: crash reports and usage statistics, each off until the learner switches it on.
 6. **Today:** the home screen from then on (section 8).
@@ -90,6 +100,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 - **Agglutinative languages (Turkish, Indonesian):** a word counts as known only when its stem and every productive affix on it are known. Stage 4 defines the affix lists per language.
 - **Ordering details (owner, 2026-12-15):** ranks use lemma counts over all filtered sentences of the language; proper nouns never set a sentence's rank; one contributor's share of the counts is capped; compounds count as their own lemma and separable verbs as one. Units are filled frequency band first, then by topic within the band, and each build reports how far units depart from strict order.
 - **Affix lists (owner, 2026-12-15):** written as morpheme tags (Turkish from zeyrek's tags; Indonesian a closed list including the meN- variants), split into A1 affixes that must be known and A2 affixes that are not yet required, and checked by hand on 300 tokens per language before they are fixed here.
+- **Turkish A1 affixes (owner, 2026-12-20):** `A3pl` plural -lAr (also 3rd person plural on verbs); `P1sg` my -(I)m; `P2sg` your -(I)n; `P3sg` his/her/its -(s)I; `P1pl` our -(I)mIz; `P2pl` your (pl.) -(I)nIz; `P3pl` their -lArI; `Acc` accusative -(y)I; `Dat` dative -(y)A; `Loc` locative -DA; `Abl` ablative -DAn; `Gen` genitive -(n)In; `Ins` with -(y)lA; `Cop` copula -DIr; `Prog1` progressive -Iyor; `Past` past -DI; `Fut` future -(y)AcAk; `Aor` aorist -Ar/-Ir; `Neg` negation -mA; `Able` ability -(y)Abil; `Unable` inability -(y)AmA (Able + Neg in one suffix); `Inf1` infinitive -mAk (the dictionary form; gitmek istiyorum); `A1sg` I -(y)Im / -m; `A2sg` you -sIn / -n; `A1pl` we -(y)Iz / -k; `A2pl` you (pl.) -sInIz / -nIz.
 
 ## 5. Learning engine
 
@@ -161,7 +172,8 @@ First-exposure multiple choice never counts toward any measure.
 
 ## 6. Accounts and sync
 
-- **Sign-in:** Sign in with Apple, Google, and an email link, through the existing Supabase auth. Required before the first lesson.
+- **Sign-in:** Google and a six-digit email code, plus Sign in with Apple on iPhone, through the existing Supabase auth. Required before the first lesson.
+- **New phone (Android):** a learner who moves to a new phone arrives already signed in, through Android's Restore Credentials; the restore key is deleted at sign-out and with the account.
 - **Device first:** every answer is written locally first; lessons never wait for the network.
 - **Sync rule per entity** (section 7): review logs, can-do results, drill results, target changes and enrolments are append-only with unique ids and merge by union; settings use last-write-wins by timestamp; cards and practice days are never synced, because they are recomputed from the review log (FSRS with seeded fuzz is deterministic). So two devices never conflict.
 - **Server:** one Supabase table per synced entity, with row-level security so a learner reads and writes only their own rows, and only with a real account: an anonymous session can never read or write learner tables (owner, 2026-12-13). Stage 3 writes the migrations; Stage 5 builds the sync client with the sign-in screen (owner, 2026-12-13).
@@ -176,7 +188,8 @@ Every record belongs to one learner. The schema has a version number, starting a
 | Entity | Fields (v1) |
 |---|---|
 | Learner | the sign-in account: its id and created-at come from it; not stored as its own record (owner, 2026-12-13) |
-| Settings (synced, last-write-wins) | interface language (one of the 11), daily new limit, reminder on/off and time, weekly target, sound on/off, reduce motion, analytics consent, crash-report consent, updated at |
+| Settings (synced, last-write-wins) | interface language (one of the 11), daily new limit, reminder on/off and time, weekly target, sound on/off, reduce motion, updated at |
+| Device consent (local only) | crash reports and usage statistics, each off until switched on |
 | Course enrolment (synced, union) | unique id, course id (target + learner language), started at |
 | Review log (synced, union) | unique id, course, item id, timestamp (UTC, whole milliseconds), UTC offset at answer time, format (multiple choice / tiles / typing / speaking), first try correct, retried, hint used, revealed, skipped (speaking only), grade (Again / Hard / Good, stored as given at answer time; none for multiple choice or a skip), response time. Can-do task answers are not review logs. |
 | Can-do result (synced, union) | unique id, course, unit, self-rating, task correct, task total, timestamp, UTC offset |
@@ -191,13 +204,13 @@ Every record belongs to one learner. The schema has a version number, starting a
 
 ## 8. Screens
 
-Every screen: states for loading, empty, error and offline; Dynamic Type up to the largest size without clipping; screen-reader labels on every control and number; reduce motion respected; layouts mirror correctly for a future right-to-left language. Tabs: **Today · Read · Progress · You**.
+Every screen: states for loading, empty, error and offline; Dynamic Type up to the largest size without clipping; screen-reader labels on every control and number; reduce motion respected; layouts mirror correctly for a future right-to-left language; layouts fill foldable and wide screens and keep scroll position, typed text and playback when the window changes size. Tabs: **Today · Read · Progress · You**.
 
 | Screen | Purpose | Numbers it may show |
 |---|---|---|
 | Welcome | Say what the app is; *Start* | none |
 | Course picker | "I speak" / "I want to learn" | none |
-| Sign in | Apple, Google, email link | none |
+| Sign in | Google, email code, Apple (iPhone) | none |
 | Lesson (new sentences) | First exposure, then the recall round | position in lesson ("4 of 5") |
 | Review | Recall cards with locate–retry–reveal | position in session |
 | Lesson end | What was practised | sentences answered this session |
@@ -250,6 +263,7 @@ Chosen 2026-12-09 from three mockups. Each sentence is a seed the learner plants
 - **Per course:** items (sentence, translation, Tatoeba ids and both authors), tokens with gloss ids, audio clips with recorder and licence, units with can-do goals, reading shelves.
 - **Filters:** direct translations only, from owners who say they are native speakers, with no negative review; audio only under CC0, CC BY or CC BY-SA; nothing machine-written or machine-translated.
 - **More filters (owner, 2026-12-15):** sentences carrying a Tatoeba maintenance tag (such as `@check`, `@needs native check`, `@change`, `@wrong translation`) are left out, and so are English sentences of unknown origin. Selection only, never editing: sentences that open with a connective or lean on an unexplained pronoun are not chosen as unit or task sentences, nor are sentences heavy with proper names; a task sentence shares less than 80% of its words with any taught sentence.
+- **Varied units (owner, 2026-12-20):** taken in the order taught, every taught sentence holds at least one word that no earlier taught sentence of the course had. At most 4 taught sentences per unit contain a proper name, not counting a name that is one of the unit's own keywords (*Türkçe* in a unit on languages). One Tatoeba contributor supplies at most 10 taught sentences per unit. These rules only select; none of them pads a unit.
 - **Glosses:** from the learner-language edition of Wiktionary through Kaikki; for English learned from Indonesian or Swedish, from the translation tables of English Wiktionary (also Kaikki).
 - **Reproducible builds:** each Tatoeba export is archived unchanged with its date and SHA-256, every build names the export it used, and every shipped sentence matches the archive byte for byte.
 - **Attribution:** every item shows both authors and the sentence id on request; every clip shows its recorder and licence; the licences screen credits Tatoeba, Lingua Libre, Wiktionary (Kaikki) and py-fsrs; the gloss file is offered as a separate CC BY-SA download; CC material is never encrypted.

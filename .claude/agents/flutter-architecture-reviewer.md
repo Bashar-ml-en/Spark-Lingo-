@@ -31,7 +31,7 @@ Say what is new and what is reused, file by file. `test/no_old_app_test.dart` mu
 
 **Honesty:** every number shown to the learner comes from their own answers or the content. No invented streaks, percentages, ranks or "people learning" counts. `test/honesty_test.dart` must still pass.
 
-**Strings:** every new interface string exists in every interface language; plural strings use `trn`. No hard-coded English in widgets.
+**Strings:** every new interface string exists in every interface language; plural strings use ICU plurals in the ARB files. No hard-coded English in widgets.
 
 **Riverpod:** providers are declared in `lib/app/providers.dart` (or next to their view model). There is no `ref.read` inside `build`, and no mutable state held outside notifiers.
 

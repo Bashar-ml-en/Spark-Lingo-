@@ -7,9 +7,9 @@ every A1 affix written in it are known; A2 affixes are not yet required.
 The A1 list follows the Stage 4 research report (plural, possessives, cases,
 copula, progressive, past, future, aorist, negation, ability) plus the personal
 endings every finite verb carries, inability (-AmA) and the -mAk infinitive,
-added after the 300-token check (2026-12-16). It is a proposal from grammar descriptions,
-not a cited standard: it is fixed in the spec only after a hand check of 300
-tokens. Every other tag zeyrek writes is A2.
+added after the 300-token check (2026-12-16). It comes from grammar descriptions, not
+a cited standard, and is fixed in docs/SPEC.md section 4 (owner, 2026-12-20).
+Every other tag zeyrek writes is A2.
 """
 
 from __future__ import annotations

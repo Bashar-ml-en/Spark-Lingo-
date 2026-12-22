@@ -30,7 +30,12 @@ uv run spark-content audio-sizes 2026-12-12 eng 50   # HEAD only, 8 s apart; siz
 uv run spark-content gen-dart            # regenerate lib/engine/text/fold_tables.g.dart + golden
 uv run spark-content lemmas 2026-12-12 tur eng   # analyse every filtered sentence: ranking, stability, gold sample (~5 min each)
 uv run spark-content affixes 2026-12-12        # Turkish affix inventory + 300-token check sample (after lemmas)
+uv run spark-content glosses 2026-12-12 2026-10-01 tur   # gloss coverage over the whole language (needs the Kaikki extract)
+uv run spark-content goals 2026-12-12 goals/tr-en.topics.toml goals/tr-en.toml   # template for the owner; never overwrites
+uv run spark-content course 2026-12-12 2026-10-01 goals/tr-en.toml   # course file + gloss file; stops while a goal is empty
 ```
+Kaikki extracts live in `~/.cache/spark-lingo/content/kaikki/<dump date>/`; `glosses.read` refuses a cut-off file. Goals and statements are written by the owner, never by you: the topics file only suggests topics and keywords.
+
 Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Archives and reports live in `~/.cache/spark-lingo/content/` (override with `SPARK_CONTENT_CACHE`), never in git. An archived export is immutable: builds read it, never the live URLs, and `exports.verify` re-checks every SHA-256.
 
 ## Rules when changing the pipeline
@@ -39,7 +44,9 @@ Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Ar
 3. Every filter counts its drops by reason; report yields with the export date.
 4. Outside requests: generic User-Agent, no project name or contact detail; one request at a time with a pause. The Commons User-Agent needs a contact address the owner supplies.
 5. Check analyser licences by their *training data and every bundled vector or model* (Stanza's taggers were ruled out by the CC BY-NC-SA CoNLL 2017 vectors); name every analyser and version. Turkish: zeyrek; English: simplemma (spec, 2026-12-16).
-6. Course assets go under `assets/courses/` (the old-app guard forbids a `content/` asset folder).
+6. Words are settled once (`units.settled`): ranking, tokens and glosses all use the same word and the same two-letter code in `lemma_id`.
+7. The course file's tables are described twice, in `course_db.py` and `lib/data/services/content_database.dart`: change both, raise both versions and rebuild `test/data/fixtures/`.
+8. Course assets go under `assets/courses/` (the old-app guard forbids a `content/` asset folder).
 
 ## Before asking the owner to commit
 - `uv run pytest`, `pyright`, `flutter analyze`, `flutter test`, `flutter test --platform chrome test/engine`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse (Bash): a Flutter web build must bundle CanvasKit locally and must
-# never write to build/web (the tracked JS build).
+# always write to build/flutter_web.
 cmd="$(jq -r '.tool_input.command // empty')"
 case "$cmd" in
   *"flutter build web"*) ;;
@@ -9,7 +9,7 @@ esac
 reason=""
 case "$cmd" in *--no-web-resources-cdn*) ;; *) reason="it lacks --no-web-resources-cdn (CanvasKit would load from gstatic)" ;; esac
 if ! printf '%s' "$cmd" | grep -Eq -- '(-o|--output)[ =]+build/flutter_web'; then
-  reason="${reason:+$reason; }it does not write to build/flutter_web (the default build/web holds the tracked JS build)"
+  reason="${reason:+$reason; }it does not write to build/flutter_web (the only output folder our checks and hosting use)"
 fi
 if [ -n "$reason" ]; then
   echo "Blocked by .claude/hooks/guard_bash.sh: $reason. Use scripts/build_flutter_web.sh." >&2
