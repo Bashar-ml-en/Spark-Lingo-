@@ -192,7 +192,68 @@ void main() {
 
   test('the export is the backup file of everything saved', () async {
     await repo.addReviewLog(log('l1'));
-    expect(importBackup(await repo.exportBackupFile()).reviewLogs.single.id, 'l1');
+    final exported = await repo.exportBackupFile();
+    expect(importBackup(exported.file).reviewLogs.single.id, 'l1');
+    expect(exported.skipped, 0);
+  });
+
+  test('an import never changes this device\'s consent (owner, 2026-12-23)', () async {
+    final theirs = Settings.defaults(t0, interfaceLanguage: 'en').copyWith(
+      dailyNewLimit: 9,
+      analyticsConsent: true,
+      crashReportConsent: true,
+      updatedAt: t0.add(const Duration(hours: 1)),
+    );
+    final file = exportBackup(
+      LearnerData(
+        settings: theirs,
+        enrolments: const [],
+        reviewLogs: const [],
+        canDoResults: const [],
+        drillResults: const [],
+        targetChanges: const [],
+      ),
+    );
+    // Nothing saved yet: both stay off.
+    await repo.importBackup(file);
+    var saved = (await repo.loadAll()).settings!;
+    expect(saved.dailyNewLimit, 9);
+    expect((saved.analyticsConsent, saved.crashReportConsent), (false, false));
+    // Switched on here: a file with them off leaves them on.
+    await repo.saveSettings(saved.copyWith(crashReportConsent: true, updatedAt: t0.add(const Duration(hours: 2))));
+    await repo.importBackup(
+      exportBackup(
+        LearnerData(
+          settings: theirs.copyWith(analyticsConsent: false, crashReportConsent: false, updatedAt: t0.add(const Duration(hours: 3))),
+          enrolments: const [],
+          reviewLogs: const [],
+          canDoResults: const [],
+          drillResults: const [],
+          targetChanges: const [],
+        ),
+      ),
+    );
+    saved = (await repo.loadAll()).settings!;
+    expect((saved.analyticsConsent, saved.crashReportConsent), (false, true));
+  });
+
+  test('one damaged row is left out of the export and counted; loading still fails loudly', () async {
+    await repo.addReviewLog(log('l1'));
+    await repo.addReviewLog(log('l2', after: const Duration(minutes: 1)));
+    await db.customStatement("UPDATE review_logs SET format = 'nonsense' WHERE id = 'l2'");
+    await expectLater(repo.loadAll(), throwsStateError);
+    final exported = await repo.exportBackupFile();
+    expect(importBackup(exported.file).reviewLogs.map((l) => l.id), ['l1']);
+    expect(exported.skipped, 1);
+  });
+
+  test('a value of the wrong kind in one row cannot block the export either', () async {
+    await repo.addReviewLog(log('l1'));
+    await repo.addReviewLog(log('l2', after: const Duration(minutes: 1)));
+    await db.customStatement("UPDATE review_logs SET at_ms = 'soon' WHERE id = 'l2'");
+    final exported = await repo.exportBackupFile();
+    expect(importBackup(exported.file).reviewLogs.map((l) => l.id), ['l1']);
+    expect(exported.skipped, 1);
   });
 
   test('clearing removes everything (sign-out and account deletion)', () async {

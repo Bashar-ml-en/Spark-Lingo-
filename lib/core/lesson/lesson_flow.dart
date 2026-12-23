@@ -91,6 +91,7 @@ class LessonFlow extends ChangeNotifier {
     required this.cards,
     required this.save,
     required this.isNewLesson,
+    this.onError,
     DateTime Function()? clock,
     int Function(DateTime)? utcOffsetMinutes,
     String Function()? newId,
@@ -108,6 +109,9 @@ class LessonFlow extends ChangeNotifier {
   final String courseId;
   final List<LessonCard> cards;
   final Future<void> Function(ReviewLog log) save;
+
+  /// Told of a save that failed; the screen only says that it did.
+  final void Function(Object error, StackTrace stack)? onError;
 
   /// A lesson of new sentences starts with first exposure; a review does not.
   final bool isNewLesson;
@@ -216,8 +220,9 @@ class LessonFlow extends ChangeNotifier {
       await body();
     } on StateError {
       rethrow;
-    } catch (_) {
+    } catch (error, stack) {
       _saveFailed = true;
+      onError?.call(error, stack);
     } finally {
       _busy = false;
       _notify();
@@ -234,7 +239,8 @@ class LessonFlow extends ChangeNotifier {
   void dispose() {
     if (_stage == LessonStage.located && !_disposed) {
       final c = cards[_index];
-      unawaited(save(_log(c, c.format, firstTryCorrect: false, retried: false, revealed: false)).then((_) {}, onError: (_) {}));
+      unawaited(save(_log(c, c.format, firstTryCorrect: false, retried: false, revealed: false))
+          .then((_) {}, onError: (Object error, StackTrace stack) => onError?.call(error, stack)));
     }
     _disposed = true;
     super.dispose();

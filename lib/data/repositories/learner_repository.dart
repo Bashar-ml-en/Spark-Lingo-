@@ -13,7 +13,10 @@ import '../services/learner_database.dart';
 /// Rows become engine records through the engine's own constructors, so a
 /// damaged row fails loudly instead of feeding a wrong number to a screen.
 class LearnerRepository {
-  LearnerRepository(this._db);
+  LearnerRepository(this._db) {
+    // Saves made elsewhere too, such as in another browser tab.
+    _db.tableUpdates().listen((_) => _changed());
+  }
 
   final LearnerDatabase _db;
 
@@ -63,21 +66,44 @@ class LearnerRepository {
     String Function(T) canonical,
     Future<T?> Function() saved,
     Future<void> Function() write,
-  ) => _db.transaction(() async {
+  ) {
+    _changed();
+    return _db.transaction(() async {
     final kept = await saved();
     if (kept != null && canonical(kept).compareTo(canonical(record)) <= 0) return;
     await write();
-  });
+    });
+  }
 
   /// Saves [settings] unless the saved ones are newer or the same (last write
   /// wins). Saving the same settings again leaves their sync state alone.
-  Future<void> saveSettings(Settings settings) => _db.transaction(() async {
-    final current = await _loadSettings();
-    if (current == settings || Settings.merge(current, settings) != settings) return;
-    await _db.into(_db.learnerSettings).insertOnConflictUpdate(_settingsRow(settings));
-  });
+  Future<void> saveSettings(Settings settings) {
+    _changed();
+    return _db.transaction(() async {
+      final current = await _loadSettings();
+      if (current == settings || Settings.merge(current, settings) != settings) return;
+      await _db.into(_db.learnerSettings).insertOnConflictUpdate(_settingsRow(settings));
+    });
+  }
 
   // Reads.
+
+  Future<LearnerData>? _snapshot;
+
+  /// [loadAll], done once and shared until something is saved. A failed load
+  /// is not kept, so "Try again" loads again.
+  Future<LearnerData> snapshot() {
+    final kept = _snapshot;
+    if (kept != null) return kept;
+    final load = _snapshot = loadAll();
+    load.then<void>((_) {}, onError: (Object _) {
+      if (identical(_snapshot, load)) _snapshot = null;
+    });
+    return load;
+  }
+
+  /// Called as a save starts: a load asked for after this runs behind it.
+  void _changed() => _snapshot = null;
 
   /// Everything saved, as one merged, validated snapshot.
   Future<LearnerData> loadAll() => _db.transaction(() async {
@@ -151,12 +177,40 @@ class LearnerRepository {
 
   // Backup (spec 6, 7).
 
-  Future<String> exportBackupFile() async => exportBackup(await loadAll());
+  /// The one place a damaged row does not fail: it is left out and counted,
+  /// so it cannot block the learner's rescue copy (owner, 2026-12-23).
+  Future<({String file, int skipped})> exportBackupFile() => _db.transaction(() async {
+    var skipped = 0;
+    // Raw rows: drift's own reading fails the whole query on one bad value.
+    Future<List<T>> readable<R, T>(TableInfo<Table, R> table, T Function(R) read) async {
+      final out = <T>[];
+      for (final row in await _db.customSelect('SELECT * FROM ${table.actualTableName}').get()) {
+        try {
+          out.add(read(await table.map(row.data)));
+        } catch (_) {
+          skipped++;
+        }
+      }
+      return out;
+    }
+
+    final data = LearnerData(
+      settings: (await readable(_db.learnerSettings, _settings)).firstOrNull,
+      enrolments: await readable(_db.enrolments, _enrolment),
+      reviewLogs: await readable(_db.reviewLogs, _reviewLog),
+      canDoResults: await readable(_db.canDoResults, _canDo),
+      drillResults: await readable(_db.drillResults, _drill),
+      targetChanges: await readable(_db.targetChanges, _target),
+    );
+    return (file: exportBackup(data), skipped: skipped);
+  });
 
   /// Reads the whole file first, so a bad file changes nothing; then merges
-  /// it in one transaction (union, settings by last write wins).
+  /// it in one transaction (union, settings by last write wins). Consent is
+  /// asked on each device, so a file never changes it (owner, 2026-12-23).
   Future<void> importBackup(String file) async {
     final data = backup.importBackup(file);
+    _changed();
     await _db.transaction(() async {
       for (final e in data.enrolments) {
         await addEnrolment(e);
@@ -173,16 +227,28 @@ class LearnerRepository {
       for (final t in data.targetChanges) {
         await addTargetChange(t);
       }
-      if (data.settings != null) await saveSettings(data.settings!);
+      if (data.settings case final theirs?) {
+        final here = await _loadSettings();
+        await saveSettings(
+          theirs.copyWith(
+            analyticsConsent: here?.analyticsConsent ?? false,
+            crashReportConsent: here?.crashReportConsent ?? false,
+            updatedAt: theirs.updatedAt,
+          ),
+        );
+      }
     });
   }
 
   /// Removes everything on this device: sign-out and account deletion (spec 6).
-  Future<void> clearAll() => _db.transaction(() async {
-    for (final table in _db.allTables) {
-      await _db.delete(table).go();
-    }
-  });
+  Future<void> clearAll() {
+    _changed();
+    return _db.transaction(() async {
+      for (final table in _db.allTables) {
+        await _db.delete(table).go();
+      }
+    });
+  }
 
   // Rows to records and back.
 

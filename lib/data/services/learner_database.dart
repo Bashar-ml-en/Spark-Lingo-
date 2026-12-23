@@ -126,4 +126,11 @@ class LearnerDatabase extends _$LearnerDatabase {
   /// migration with a test that upgrades a v(n-1) database.
   @override
   int get schemaVersion => 1;
+
+  /// There is no migration yet, so a database of any other version is
+  /// refused and left as it is: never rebuilt, never wiped.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async => throw UnsupportedError('Saved data is version $from; this app reads version $to.'),
+  );
 }

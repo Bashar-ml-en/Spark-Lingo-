@@ -2,16 +2,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app/error_handling.dart';
 import 'app/locales.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
 import 'design/seed_packet.dart';
 import 'l10n/app_localizations.dart';
+import 'platform/error_log.dart';
 import 'platform/url_strategy.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  final log = ErrorLog();
+  installErrorHandlers(log);
   useCleanUrls();
-  runApp(const ProviderScope(child: SparkLingoApp()));
+  runApp(
+    ProviderScope(
+      // No silent retries: a failure shows at once, with "Try again".
+      retry: (_, _) => null,
+      observers: [ErrorLogObserver(log)],
+      overrides: [errorLogProvider.overrideWithValue(log)],
+      child: const SparkLingoApp(),
+    ),
+  );
 }
 
 class SparkLingoApp extends ConsumerStatefulWidget {

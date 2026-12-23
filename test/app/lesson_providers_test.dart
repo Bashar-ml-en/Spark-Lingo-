@@ -12,6 +12,7 @@ import 'package:spark_lingo/data/repositories/learner_repository.dart';
 import 'package:spark_lingo/data/services/content_database.dart';
 import 'package:spark_lingo/data/services/gloss_database.dart';
 import 'package:spark_lingo/data/services/learner_database.dart';
+import 'package:spark_lingo/engine/rhythm/rhythm.dart';
 
 NativeDatabase _copy(String path) {
   final dir = Directory.systemTemp.createTempSync('spark_wiring');
@@ -96,5 +97,30 @@ void main() {
     expect(after.dueNow + after.dueNextThreeDays, greaterThanOrEqualTo(1));
     final logs = (await container.read(learnerRepositoryProvider).loadAll()).reviewLogs;
     expect(logs, hasLength(10));
+  });
+
+  test('saved data is loaded once, and again after a change', () async {
+    final repository = container.read(learnerRepositoryProvider);
+    final first = await repository.snapshot();
+    await container.read(todayProvider.future);
+    expect(await repository.snapshot(), same(first));
+
+    TargetChange change(String id) => TargetChange(id: id, weeklyTarget: 5, at: DateTime.utc(2026, 12, 1), utcOffsetMinutes: 0);
+    await repository.addTargetChange(change('t1'));
+    expect((await repository.snapshot()).targetChanges, hasLength(1));
+
+    // Asked while a save is still running: it waits for the save.
+    final saving = repository.addTargetChange(change('t2'));
+    final during = repository.snapshot();
+    await saving;
+    expect((await during).targetChanges, hasLength(2));
+
+    // A save that starts while a load is running never strands that load.
+    await repository.addTargetChange(change('t3'));
+    final loading = repository.snapshot();
+    final later = repository.addTargetChange(change('t4'));
+    await loading;
+    await later;
+    expect((await repository.snapshot()).targetChanges, hasLength(4));
   });
 }

@@ -19,6 +19,7 @@ import '../engine/review/review.dart';
 import '../engine/rhythm/rhythm.dart';
 import '../engine/time/local_date.dart';
 import '../engine/session/session_builder.dart';
+import '../platform/error_log.dart';
 import '../platform/app_environment.dart';
 import 'locales.dart';
 
@@ -48,6 +49,9 @@ final learnerRepositoryProvider = Provider<LearnerRepository>((ref) {
   ref.onDispose(db.close);
   return LearnerRepository(db);
 });
+
+/// The log of errors on this device (spec 6).
+final errorLogProvider = Provider<ErrorLog>((ref) => ErrorLog());
 
 /// The current course and its glosses, opened from the app's assets
 /// (lib/data/services/content_files.dart). Tests override it.
@@ -182,6 +186,7 @@ final lessonFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
     cards: lessonCards(items, peers, courseId),
     isNewLesson: true,
     save: ref.read(learnerRepositoryProvider).addReviewLog,
+    onError: ref.read(errorLogProvider).record,
   );
   ref.onDispose(flow.dispose);
   return flow;
@@ -211,6 +216,7 @@ final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
     cards: reviewCards(due, courseId),
     isNewLesson: false,
     save: ref.read(learnerRepositoryProvider).addReviewLog,
+    onError: ref.read(errorLogProvider).record,
   );
   ref.onDispose(flow.dispose);
   return flow;
@@ -230,7 +236,7 @@ typedef _Built = ({
 Future<_Built> _buildSession(Ref ref) async {
   final courseId = ref.watch(currentCourseProvider);
   final content = await ref.watch(contentRepositoryProvider.future);
-  final data = await ref.read(learnerRepositoryProvider).loadAll();
+  final data = await ref.read(learnerRepositoryProvider).snapshot();
   final clock = DateTime.now();
   // Whole milliseconds, as every saved time is (spec 7).
   final now = DateTime.fromMillisecondsSinceEpoch(

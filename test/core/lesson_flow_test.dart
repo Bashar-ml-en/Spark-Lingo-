@@ -191,4 +191,19 @@ void main() {
     f.dispose();
     await answering; // would assert in debug without the guard
   });
+
+  test('a failed save is reported, so it can be logged', () async {
+    final reported = <Object>[];
+    final item = _item(1, 'Merhaba dünya', 'Hello world');
+    final f = LessonFlow(
+      courseId: 'tr-en',
+      cards: reviewCards([(item, AnswerFormat.typing)], 'tr-en'),
+      isNewLesson: false,
+      save: (_) async => throw Exception('disk full'),
+      onError: (error, _) => reported.add(error),
+    );
+    await f.reveal();
+    expect(f.saveFailed, isTrue);
+    expect(reported, hasLength(1));
+  });
 }

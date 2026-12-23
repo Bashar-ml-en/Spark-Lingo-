@@ -66,6 +66,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-22 | Fonts | Bitter and Golos Text are bundled from their official repositories under the SIL Open Font Licence, with the licence files. |
 | 2026-12-23 | Platform code | The data layer may ask `lib/platform/` how to store and open files; only `lib/platform/` picks code by platform (`test/architecture_test.dart`). |
 | 2026-12-23 | Web course files | On the web, course files are bundled Flutter assets served from the app's own origin (under `assets/assets/content/`, with content-hashed names), not `/courses/`. |
+| 2026-12-23 | Protecting progress | Android backs up progress only; the backup file can be imported as well as exported, never changing consent; a small local error log is kept (section 6). |
 
 ## 2. Product
 
@@ -184,6 +185,9 @@ First-exposure multiple choice never counts toward any measure.
 - **Sync rule per entity** (section 7): review logs, can-do results, drill results, target changes and enrolments are append-only with unique ids and merge by union; settings use last-write-wins by timestamp; cards and practice days are never synced, because they are recomputed from the review log (FSRS with seeded fuzz is deterministic). So two devices never conflict.
 - **Server:** one Supabase table per synced entity, with row-level security so a learner reads and writes only their own rows, and only with a real account: an anonymous session can never read or write learner tables (owner, 2026-12-13). Stage 3 writes the migrations; Stage 5 builds the sync client with the sign-in screen (owner, 2026-12-13).
 - **Backup export:** the learner can download all their data as one file (format in 7).
+- **Backup import** (owner, 2026-12-23): the learner can restore that file, after confirming. It merges with what is saved (the sync rules below) and never changes the device's consent choices. A row too damaged to read is left out of an export and counted.
+- **Android backup** (owner, 2026-12-23): Android's cloud backup and device transfer carry the learner's progress, not the course copies or the error log. Device consent stays out too, when it is built.
+- **Error log** (owner, 2026-12-23): a small log on the device only, holding when, the error's type and where in the code it happened, never its message or anything the learner wrote. It is capped in size and never sent anywhere.
 - **Account deletion:** in *You*, with a confirmation that says what is deleted. The existing `delete-account` function is updated to delete the new tables, then local data is cleared.
 - **Sign out:** if answers have not synced yet, sign-out waits and says "N answers haven't synced yet. Connect to the internet to keep them." An option to sign out anyway states that those N answers will be lost. After sign-out nothing stays on the device.
 

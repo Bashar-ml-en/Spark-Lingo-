@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older (spec 6): the learner's progress is backed up; the
+     course copies (rebuilt from the app) and the error log are not. -->
+<full-backup-content>
+    <exclude domain="file" path="content/" />
+    <exclude domain="file" path="error_log.txt" />
+</full-backup-content>
