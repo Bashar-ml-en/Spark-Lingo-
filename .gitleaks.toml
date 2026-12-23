@@ -28,5 +28,6 @@ secretGroup = 0
 [[rules]]
 id = "revenuecat-secret-key"
 description = "RevenueCat secret API key"
-regex = '''sk_[A-Za-z0-9_-]{20,}'''
+# \b: without it, names like test_task_... match.
+regex = '''\bsk_[A-Za-z0-9_-]{20,}'''
 secretGroup = 0
