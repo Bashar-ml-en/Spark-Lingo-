@@ -1,6 +1,7 @@
-[allowlist]
-description = "Whitelist historical credentials that have been revoked or rotated"
-regexes = [
-    '''AIzaSyCzaL1X4DXUp2jHVF7q7P8CcDilFiojrZ4''',
-    '''sb_publishable_vbNyj5TF4r0ueJfj7w3tvg_JBYbmCU6'''
-]
+# One finding per line: commit:file:rule:line. These are two client keys in old history
+# (a Firebase API key and a Supabase publishable key). Anything else is still reported.
+8a10ca0fb0929db8b40a5acda7f1e7f1f10af994:.gitleaksignore:gcp-api-key:4
+793139c5502fd253c5560f6217f5b2a86e358127:lib/firebase_options.dart:gcp-api-key:26
+793139c5502fd253c5560f6217f5b2a86e358127:lib/firebase_options.dart:gcp-api-key:36
+793139c5502fd253c5560f6217f5b2a86e358127:lib/firebase_options.dart:gcp-api-key:44
+010d9bc7e97fa901c0e91627bf8aa99be12c0cf5:lib/core/constants/supabase_config.dart:generic-api-key:3
