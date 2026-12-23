@@ -18,7 +18,6 @@ on:
       - 'scripts/*fallback_fonts.mjs'
       - 'scripts/check_flutter_web.mjs'
   push:
-    branches: [main]
     paths:
       - 'lib/**'
       - 'test/**'
@@ -35,6 +34,11 @@ on:
 
 permissions:
   contents: read
+
+# Every branch is checked; a newer push replaces the run still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
