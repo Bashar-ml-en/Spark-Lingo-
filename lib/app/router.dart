@@ -5,8 +5,7 @@ import '../features/shell/app_shell.dart';
 import '../features/today/today_screen.dart';
 
 /// The four tabs (docs/SPEC.md, section 8), with a lesson and the reviews
-/// opening full screen above them. Read, Progress and You come in their own
-/// Phase 2 PRs.
+/// opening full screen above them. Read, Progress and You come in M3.
 GoRouter buildRouter() => GoRouter(
   routes: [
     StatefulShellRoute.indexedStack(

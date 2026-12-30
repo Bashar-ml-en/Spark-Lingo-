@@ -47,8 +47,8 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// A tab whose screen comes in a later Phase 2 PR: its name and one honest
-/// line, nothing pretended.
+/// A tab whose screen comes in M3: its name and one honest line, nothing
+/// pretended.
 class NotBuiltTab extends StatelessWidget {
   const NotBuiltTab({super.key, required this.title});
 

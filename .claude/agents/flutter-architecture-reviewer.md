@@ -1,6 +1,6 @@
 ---
 name: flutter-architecture-reviewer
-description: Reviews Spark Lingo Flutter changes against docs/SPEC.md, the layer rules (MVVM), Riverpod wiring, the honesty rule and the no-copy rule (nothing ported from the old JS app). Use before asking the owner to approve a Flutter PR or after a feature is built.
+description: Reviews Spark Lingo Flutter changes against docs/SPEC.md, the layer rules, Riverpod wiring, the honesty rule and the no-copy rule (nothing ported from the old JS app). Use before asking the owner to approve a Flutter PR or after a feature is built.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -19,13 +19,13 @@ Say what is new and what is reused, file by file. `test/no_old_app_test.dart` mu
 
 **Spec:** the change does what `docs/SPEC.md` says; behaviour beyond the spec is a finding.
 
-**Layers** (Flutter's official MVVM guide):
+**Layers:**
 - `lib/engine/` is pure Dart, written test-first from the spec. It imports nothing from Flutter, `app/`, `data/` or `features/`. FSRS is tested against its published reference examples.
 - `lib/core/` holds `Result`, `Command` and typed models. It has no Flutter widgets.
 - `lib/data/services/` wrap one outside thing each (storage, assets). `lib/data/repositories/` are the only code that reads or writes the saved data model.
 - `lib/platform/` holds every app-versus-web difference. No `kIsWeb` or `Platform.` checks elsewhere.
-- `lib/features/<name>/` has a view (widgets only) and a view model. Views never import `engine/` or `data/`; they read view models and providers from `lib/app/providers.dart`.
-- Async user actions go through a `Command` (double-tap guard, busy and error state).
+- `lib/features/<name>/` has views (widgets only). Views never import `engine/` or `data/`; they read providers from `lib/app/providers.dart`, which return view classes and flows from `lib/core/`.
+- An async user action runs one at a time, shows when it is busy and reports a failure (as `LessonFlow` does).
 
 **Data:** saved state is read through typed models, never raw string keys outside repositories and models. The data model is versioned; a change to it comes with a migration test.
 
@@ -33,7 +33,7 @@ Say what is new and what is reused, file by file. `test/no_old_app_test.dart` mu
 
 **Strings:** every new interface string exists in every interface language; plural strings use ICU plurals in the ARB files. No hard-coded English in widgets.
 
-**Riverpod:** providers are declared in `lib/app/providers.dart` (or next to their view model). There is no `ref.read` inside `build`, and no mutable state held outside notifiers.
+**Riverpod:** providers are declared in `lib/app/providers.dart` . There is no `ref.read` inside `build`, and no mutable state held outside notifiers.
 
 ## Output
 

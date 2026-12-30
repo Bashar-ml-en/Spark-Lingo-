@@ -91,8 +91,14 @@ jobs:
       # A real browser opens the build, starts a lesson, goes Back and starts again.
       - name: Open the web app in Chrome
         run: node scripts/open_flutter_web.mjs
+      # Logs need a sign-in; the last lines of a failure are put on the run's page.
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: |
+          set -o pipefail
+          if ! flutter build apk --debug 2>&1 | tee apk.log; then
+            tail -n 40 apk.log | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
+            exit 1
+          fi
       # actions/upload-artifact v4.6.2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

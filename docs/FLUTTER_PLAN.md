@@ -1,5 +1,30 @@
 # Spark Lingo: a new Flutter app, built from research
 
+What works today is in `docs/STATUS.md`. This file holds the milestones and, below them, the history of decisions.
+
+## Milestones (owner, 2026-12-30)
+
+Each ends with something the owner can hold. One is active at a time. These names replace every earlier stage, phase, round and chunk.
+
+| Milestone | The owner can touch | Done when |
+|---|---|---|
+| **M1 Trust** | An APK from a direct link | The owner finishes a lesson and a review on their phone, and the same journey passes on an Android emulator |
+| **M2 One good course** | Turkish for English speakers, with real goals and sensible sentences | The owner has approved the goals, and the community's flags are resolved |
+| **M3 Whole app** | A new APK after each group of screens | All 15 screens of the spec work with the Turkish course |
+| **M4 Twenty courses** | Courses arriving in batches inside the test app | Every course passes the M2 bar |
+| **M5 Release** | The Google Play test, then the public app | Google approves it |
+
+- Nothing is public until all 20 courses are ready.
+- **M3 order** (owner, 2026-12-23): You and Licences with backup export; Welcome, course picker and rhythm setup; Read and Reader; Progress; Can-do check; Consent, then Firebase; Sign in and the sync client; phone features (reminders, haptics, device voice). Each screen gets a Stitch draft and the owner's pick.
+- **M4** is the largest unknown: the course tool builds only Turkish for English speakers. English as the taught language, and the other nine languages' analysers, are not built.
+- **M5:** signing, store page, privacy and deletion pages, production server, Google's 14-day test with 12 or more testers, release. The name waits for a trademark lawyer's view; until then no domain, icon, store page or Play entry.
+- **Sync client** (owner, 2026-12-13), with the sign-in screen: sends unsynced records to the Supabase tables and pulls the other devices' records, under the rules in `docs/SPEC.md` section 6. Uploads skip records the server already has (it refuses updates), and never send a miss whose lesson is still open; settings are read back after every push and merged by last write wins; pulled records are saved as already synced; pulls go by `sync_seq` with an overlap; sign-out waits for unsynced answers.
+- **Before a course update ships:** a rebuild carries earlier course ids forward, so a sentence Tatoeba merges or removes becomes a retired item or an alias instead of vanishing (spec, 2026-12-15).
+
+How a change is finished, and what to do when a bug resists, is in `CLAUDE.md`.
+
+# History of decisions
+
 ## Decisions (owner, 2026-12-07)
 - **The Flutter app replaces the old JS app entirely.** It is not a port. Nothing of the old app's behaviour, engine, data model, content files, language list or screen flow carries over by default; any reuse needs the owner's yes first.
 - **Engine:** rebuilt from the research. The old engine is only a reference for published maths, such as FSRS.
@@ -68,47 +93,3 @@ Done early instead of waiting for the last stage. The old app was used only for 
   - the layer rules;
   - the self-hosted web build;
   - the Claude tooling.
-
-## Stages (a plan and the owner's approval before each)
-1. **Research:** content sources (licence, quality, size, audio), launch languages (demand, learnability, content, device voices) and the learning-engine design from the evidence. The owner chooses the source and the languages.
-2. **Product spec (`docs/SPEC.md`, no code):**
-   - the learner journey;
-   - the curriculum;
-   - the new data model;
-   - the screens and the design direction.
-
-   The owner approves it.
-3. **Engine, test-first (`lib/engine/`):** written from the spec. FSRS is tested against its published reference examples.
-4. **Content pipeline:**
-   - for the chosen source and languages;
-   - licences and attribution shipped with the content;
-   - native-speaker review;
-   - every interface string in each launch language.
-   - **Method (owner, 2026-12-15):** from `reports/Spark Lingo Stage 4 content pipeline.md`. Small test-first PRs:
-     - round 1: spec amendments; the `content-pipeline` skill and reviewer agent; `tool/content/` skeleton with archived, hashed exports; the Tatoeba filter with measured yields; the audio registry with measured sizes; one normalisation fold shared by Python and Dart; gen-l10n with ARB tests;
-     - round 2 (after the measured yields are reported): lemmatizer with a gold sample, affix inventories, gloss linker, frequency order, units (owner-written goals), shelves, the course database and its Dart checks, the app's content repository, the review workflow, credits, audio packs, then all 20 courses;
-     - pilot Turkish–English both ways, then Indonesian, then the rest.
-     - open before content ships (review, 2026-12-21): the step that opens course files from app assets opens them read-only and never leaves an empty file behind when one is missing; a rebuild carries earlier course ids forward, so a sentence Tatoeba merges or removes becomes a retired item or an alias instead of vanishing (spec, 2026-12-15).
-5. **Screens:** one PR each, built from the spec, with screenshots in the browser preview and the iOS simulator, plus the reviewer agents.
-   - **Sync client** (owner, 2026-12-13), in the sign-in PR or right after it: sends unsynced records to the Supabase tables and pulls the other devices' records, under the rules in `docs/SPEC.md` section 6. Uploads skip records the server already has (it refuses updates); settings are read back after every push and merged by last write wins; pulled records are saved as already synced; pulls go by `sync_seq` with an overlap; sign-out waits for unsynced answers.
-6. **Release on Google Play** (owner, 2026-12-20; removing the old app, the former stage 6, was done early on 2026-12-09). From `reports/Spark Lingo Google Play launch.md`:
-   - Phase 1: one Turkish–English lesson and review, offline, on a real phone.
-   - Phase 2: every screen, sign-in, sync and phone features, with Turkish–English. Order (owner, 2026-12-23); each screen gets a Stitch draft, the owner's pick, its own plan and PR:
-     1. app shell (Today · Read · Progress · You) and Today;
-     2. You and Licences, with backup export;
-     3. Welcome, course picker and rhythm setup;
-     4. Read and Reader (shelves, glosses on tap);
-     5. Progress;
-     6. Can-do check;
-     7. Consent, then Firebase;
-     8. Sign in and the sync client;
-     9. phone features: reminders, haptics, device voice (after the Phase 1 phone trial).
-   - Phase 3: all 20 courses reviewed by native speakers; the 11 interface languages are translated by Claude as strings are written (owner, 2026-12-22), so no paid interface translation.
-   - Phase 4: signing, store page, privacy and deletion pages, production server, the 14-day test with 12 or more testers, release.
-   - The name waits for a trademark lawyer's view; until then no domain, icon, store page or Play entry. A plan and the owner's approval before each phase.
-
-## Every PR
-- `flutter analyze` clean and `flutter test` green, including `test/no_old_app_test.dart` and `test/architecture_test.dart`.
-- `scripts/build_flutter_web.sh` passes its self-hosting check.
-- The reviewer agents run.
-- The PR says plainly what is new and what is reused.
