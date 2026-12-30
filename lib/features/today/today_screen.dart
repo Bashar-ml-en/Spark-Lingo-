@@ -21,24 +21,27 @@ class TodayScreen extends ConsumerStatefulWidget {
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   late final AppLifecycleListener _lifecycle;
-  Timer? _midnight;
+  Timer? _next;
   bool _opening = false;
 
   @override
   void initState() {
     super.initState();
-    // Today stays mounted under the tabs: refresh it when the app comes back
-    // and when the learner's day changes, so the date and counts stay true.
+    // Today stays mounted under the tabs: refresh it when the app comes back,
+    // when the learner's day changes and when the next review falls due, so
+    // the date, the counts and the Review button stay true.
     _lifecycle = AppLifecycleListener(onResume: _refresh);
-    _scheduleMidnight();
+    _scheduleRefresh(null);
   }
 
-  void _scheduleMidnight() {
-    final now = DateTime.now();
-    final next = DateTime(now.year, now.month, now.day + 1);
-    _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
+  void _scheduleRefresh(DateTime? nextReviewAt) {
+    final now = ref.read(clockProvider)();
+    var at = DateTime(now.year, now.month, now.day + 1);
+    if (nextReviewAt != null && nextReviewAt.isBefore(at)) at = nextReviewAt;
+    _next?.cancel();
+    _next = Timer(at.difference(now) + const Duration(seconds: 1), () {
+      _scheduleRefresh(null);
       _refresh();
-      _scheduleMidnight();
     });
   }
 
@@ -46,7 +49,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   void dispose() {
-    _midnight?.cancel();
+    _next?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -69,6 +72,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final m = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final today = ref.watch(todayProvider);
+    ref.listen(todayProvider, (_, next) {
+      if (next case AsyncData(:final value, isLoading: false)) _scheduleRefresh(value.nextReviewAt);
+    });
 
     return BandedPage(
       overline: today.whenOrNull(data: (v) => t.courseName(v.targetLanguage)),
@@ -80,19 +86,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             child: CircularProgressIndicator(semanticsLabel: t.loading),
           ),
         ],
-        error: (_, _) => [
+        error: (error, _) => [
           Semantics(
             header: true,
-            child: Text(t.loadError, style: theme.textTheme.titleLarge),
+            child: Text(loadErrorText(t, error), style: theme.textTheme.titleLarge),
           ),
           const SizedBox(height: 24),
           Semantics(
             identifier: 'today-retry',
             child: FilledButton(
               onPressed: () {
-                if (ref.read(contentRepositoryProvider).hasError) {
-                  ref.invalidate(contentRepositoryProvider);
-                }
+                openAgain(ref);
                 _refresh();
               },
               child: Text(t.tryAgain),

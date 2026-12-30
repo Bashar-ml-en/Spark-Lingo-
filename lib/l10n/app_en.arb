@@ -42,6 +42,10 @@
   "@loadError": {
     "description": "Shown when the course file cannot be opened."
   },
+  "progressError": "Your saved progress could not be opened.",
+  "@progressError": {
+    "description": "Shown when the learner's saved answers cannot be opened."
+  },
   "tryAgain": "Try again",
   "@tryAgain": {
     "description": "Button that tries to open the course again."

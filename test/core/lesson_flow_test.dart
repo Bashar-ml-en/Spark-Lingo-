@@ -27,6 +27,11 @@ final _items = [
   _item(3, 'Tom memnun değildi.', "Tom wasn't pleased."),
 ];
 
+/// Keeps [log] as the app's storage does: a retry completes the saved miss.
+void _keep(List<ReviewLog> saved, ReviewLog log) => saved
+  ..removeWhere((l) => l.id == log.id)
+  ..add(log);
+
 void main() {
   late List<ReviewLog> saved;
   late DateTime now;
@@ -39,7 +44,7 @@ void main() {
       courseId: 'tr-en',
       cards: cards ?? lessonCards(_items, {for (final i in _items) i.id: _items}, 'tr-en'),
       isNewLesson: lesson,
-      save: (l) async => saved.add(l),
+      save: (l) async => _keep(saved, l),
       clock: () => now = now.add(const Duration(seconds: 3)),
       utcOffsetMinutes: (_) => 180,
       newId: () => 'log${n++}',
@@ -86,7 +91,7 @@ void main() {
     await f.submit(['Tom', 'değildi', 'memnun']);
     expect(f.stage, LessonStage.located);
     expect(f.wrongWord, 1);
-    expect(saved, isEmpty);
+    expect(saved.single.grade, Rating.again);
     await f.submit(['Tom', 'memnun', 'değildi']);
     expect(f.stage, LessonStage.right);
     expect(saved.single.grade, Rating.hard);
@@ -150,7 +155,8 @@ void main() {
   test('leaving at the located stage keeps the miss as Again', () async {
     final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.tiles)], 'tr-en'));
     await f.submit(['Tom', 'değildi', 'memnun']);
-    expect(saved, isEmpty);
+    // Already saved, before anything is closed.
+    expect(saved.single.grade, Rating.again);
     f.dispose();
     await Future<void>.delayed(Duration.zero);
     expect(saved.single.grade, Rating.again);

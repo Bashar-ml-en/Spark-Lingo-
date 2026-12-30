@@ -34,18 +34,23 @@ final _items = [
 
 late List<ReviewLog> saved;
 
+/// As the app's storage does: a retry completes the saved miss.
+Future<void> _keep(ReviewLog log) async => saved
+  ..removeWhere((l) => l.id == log.id)
+  ..add(log);
+
 LessonFlow _lesson() => LessonFlow(
   courseId: 'tr-en',
   cards: lessonCards(_items, {for (final i in _items) i.id: _items}, 'tr-en'),
   isNewLesson: true,
-  save: (l) async => saved.add(l),
+  save: _keep,
 );
 
 LessonFlow _review(AnswerFormat format) => LessonFlow(
   courseId: 'tr-en',
   cards: reviewCards([(_items[1], format)], 'tr-en'),
   isNewLesson: false,
-  save: (l) async => saved.add(l),
+  save: _keep,
 );
 
 Widget _app({required bool review, required LessonFlow flow, bool dark = false, String lang = 'en', Locale? locale, bool rtl = false}) {

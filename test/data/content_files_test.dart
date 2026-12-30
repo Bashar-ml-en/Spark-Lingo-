@@ -86,6 +86,19 @@ void main() {
     expect(names(), isEmpty);
   });
 
+  test('a copy damaged on the phone is replaced from the app', () async {
+    final first = CourseDatabase(await openShippedContent(_file('tr-en', _course), directory: dir.path));
+    await first.select(first.courseMeta).get();
+    await first.close();
+    final copy = Directory('${dir.path}/content').listSync().whereType<File>().single;
+    copy.writeAsBytesSync(_course.sublist(0, _course.length ~/ 2));
+
+    final again = CourseDatabase(await openShippedContent(_file('tr-en', _course), directory: dir.path));
+    addTearDown(again.close);
+    expect(await again.select(again.courseMeta).get(), isNotEmpty);
+    expect(copy.readAsBytesSync(), _course);
+  });
+
   test('a missing asset is unreadable and leaves no file', () async {
     final missing = ShippedFile(
       name: 'tr-en',

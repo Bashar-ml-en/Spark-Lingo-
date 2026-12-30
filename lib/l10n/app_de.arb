@@ -8,6 +8,7 @@
   "homeNothingNew": "Für heute keine neuen Sätze mehr. Komm morgen wieder.",
   "homeNothingDue": "Gerade gibt es nichts zu wiederholen.",
   "loadError": "Der Kurs konnte nicht geöffnet werden.",
+  "progressError": "Dein gespeicherter Fortschritt konnte nicht geöffnet werden.",
   "tryAgain": "Erneut versuchen",
   "sessionPosition": "{position} von {total}",
   "sessionClose": "Schließen",

@@ -51,6 +51,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadError => 'The course could not be opened.';
 
   @override
+  String get progressError => 'Your saved progress could not be opened.';
+
+  @override
   String get tryAgain => 'Try again';
 
   @override

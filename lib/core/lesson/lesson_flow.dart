@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show ChangeNotifier;
@@ -108,6 +107,9 @@ class LessonFlow extends ChangeNotifier {
 
   final String courseId;
   final List<LessonCard> cards;
+
+  /// Saves an answer. Called again with the same id when a retry completes a
+  /// miss: the later one replaces it.
   final Future<void> Function(ReviewLog log) save;
 
   /// Told of a save that failed; the screen only says that it did.
@@ -126,6 +128,10 @@ class LessonFlow extends ChangeNotifier {
   late DateTime _shownAt;
   String? _picked;
   int? _wrongWord;
+
+  /// The saved miss that the retry or the reveal completes.
+  String? _missId;
+
   final _answered = <String>{};
   var _busy = false;
   var _saveFailed = false;
@@ -194,6 +200,11 @@ class LessonFlow extends ChangeNotifier {
       _wrongWord = null;
       _stage = LessonStage.right;
     } else if (!retry) {
+      // Saved now, as Again (5.2): leaving, or the app being closed by the
+      // phone, before the retry cannot turn the miss into Good.
+      final miss = _log(c, c.format, firstTryCorrect: false, retried: false, revealed: false);
+      await save(miss);
+      _missId = miss.id;
       _wrongWord = wrong;
       _stage = LessonStage.located;
     } else {
@@ -233,15 +244,8 @@ class LessonFlow extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// Leaving with a located answer keeps the miss: wrong once, left before
-  /// the retry, graded Again (5.2), so coming back cannot turn it into Good.
   @override
   void dispose() {
-    if (_stage == LessonStage.located && !_disposed) {
-      final c = cards[_index];
-      unawaited(save(_log(c, c.format, firstTryCorrect: false, retried: false, revealed: false))
-          .then((_) {}, onError: (Object error, StackTrace stack) => onError?.call(error, stack)));
-    }
     _disposed = true;
     super.dispose();
   }
@@ -260,6 +264,7 @@ class LessonFlow extends ChangeNotifier {
       throw StateError('cannot move on at $_stage');
     }
     _picked = null;
+    _missId = null;
     if (_index + 1 < cards.length) {
       _index++;
       _stage = _inRecall || !isNewLesson ? LessonStage.recall : LessonStage.meet;
@@ -293,7 +298,7 @@ class LessonFlow extends ChangeNotifier {
   }) {
     final at = _now();
     return ReviewLog.answered(
-      id: _newId(),
+      id: _missId ?? _newId(),
       courseId: courseId,
       itemId: c.item.id,
       at: at,

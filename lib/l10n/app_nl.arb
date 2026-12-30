@@ -8,6 +8,7 @@
   "homeNothingNew": "Vandaag geen nieuwe zinnen meer. Kom morgen terug.",
   "homeNothingDue": "Er valt nu niets te herhalen.",
   "loadError": "De cursus kon niet worden geopend.",
+  "progressError": "Je opgeslagen voortgang kon niet worden geopend.",
   "tryAgain": "Opnieuw proberen",
   "sessionPosition": "{position} van {total}",
   "sessionClose": "Sluiten",

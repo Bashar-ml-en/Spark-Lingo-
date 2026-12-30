@@ -25,14 +25,12 @@ class LessonScreen extends ConsumerWidget {
         .when(
           loading: () =>
               const _Frame(child: Center(child: CircularProgressIndicator())),
-          error: (_, _) => _Frame(
+          error: (error, _) => _Frame(
             child: _Message(
-              text: t.loadError,
+              text: loadErrorText(t, error),
               action: t.tryAgain,
               onPressed: () {
-                if (ref.read(contentRepositoryProvider).hasError) {
-                  ref.invalidate(contentRepositoryProvider);
-                }
+                openAgain(ref);
                 ref.invalidate(provider);
               },
               id: 'lesson-retry',

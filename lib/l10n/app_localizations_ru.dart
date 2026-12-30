@@ -55,6 +55,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loadError => 'Не удалось открыть курс.';
 
   @override
+  String get progressError => 'Не удалось открыть сохранённый прогресс.';
+
+  @override
   String get tryAgain => 'Повторить попытку';
 
   @override

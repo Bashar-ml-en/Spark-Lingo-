@@ -49,6 +49,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get loadError => 'Kursus tidak dapat dibuka.';
 
   @override
+  String get progressError => 'Kemajuanmu yang tersimpan tidak dapat dibuka.';
+
+  @override
   String get tryAgain => 'Coba lagi';
 
   @override

@@ -1,9 +1,8 @@
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:ui' show Locale;
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:flutter/widgets.dart' show WidgetsBinding, WidgetsBindingObserver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/date_symbol_data_local.dart' show dateTimeSymbolMap;
 
 import '../core/content/course.dart';
 import '../core/lesson/lesson_flow.dart';
@@ -19,9 +18,11 @@ import '../engine/review/review.dart';
 import '../engine/rhythm/rhythm.dart';
 import '../engine/time/local_date.dart';
 import '../engine/session/session_builder.dart';
+import '../l10n/app_localizations.dart';
 import '../platform/error_log.dart';
 import '../platform/app_environment.dart';
 import 'locales.dart';
+import 'week_start.dart';
 
 export '../core/lesson/lesson_flow.dart';
 export '../core/today/today_view.dart';
@@ -32,10 +33,31 @@ final appEnvironmentProvider = Provider<AppEnvironment>(
   (ref) => AppEnvironment.current,
 );
 
+/// The time now. Tests set it to walk through a learner's days.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// The phone's own language and country, now and whenever they change.
+final deviceLocaleProvider = Provider<Locale>((ref) {
+  final binding = WidgetsBinding.instance;
+  final observer = _LocaleObserver(ref.invalidateSelf);
+  binding.addObserver(observer);
+  ref.onDispose(() => binding.removeObserver(observer));
+  return binding.platformDispatcher.locale;
+});
+
+class _LocaleObserver with WidgetsBindingObserver {
+  _LocaleObserver(this.changed);
+
+  final void Function() changed;
+
+  @override
+  void didChangeLocales(List<Locale>? locales) => changed();
+}
+
 /// The interface language: the device language when it is one of the
 /// interface languages, otherwise English.
 final uiLanguageProvider = Provider<String>((ref) {
-  final device = PlatformDispatcher.instance.locale.languageCode;
+  final device = ref.watch(deviceLocaleProvider).languageCode;
   return interfaceLanguages.contains(device) ? device : 'en';
 });
 
@@ -46,7 +68,8 @@ final currentCourseProvider = Provider<String>((ref) => 'tr-en');
 /// The learner's data on this device. Tests override it with an in-memory one.
 final learnerRepositoryProvider = Provider<LearnerRepository>((ref) {
   final db = LearnerDatabase.open();
-  ref.onDispose(db.close);
+  // Closing a database that never opened fails too; there is nothing to save.
+  ref.onDispose(() => db.close().ignore());
   return LearnerRepository(db);
 });
 
@@ -79,22 +102,19 @@ final contentRepositoryProvider = FutureProvider<ContentRepository>((
   return ContentRepository.open(courseDb, glossDb);
 });
 
-/// What the learner can do now in the current course (spec 5.8): reviews
-/// due, new sentences still to come today, and whether a lesson is ready
-/// (a lesson may also finish sentences already met but not yet recalled).
-/// Refreshed after each session.
 /// The first day of the learner's week (DateTime.monday … DateTime.sunday),
-/// from the device's region, not the interface language (5.4): English in
-/// Britain starts on Monday, in the United States on Sunday.
-final firstDayOfWeekProvider = Provider<int>((ref) {
-  final device = WidgetsBinding.instance.platformDispatcher.locale;
-  final symbols = dateTimeSymbolMap();
-  final data =
-      symbols['${device.languageCode}_${device.countryCode}'] ??
-      symbols[device.languageCode];
-  // intl counts from Monday = 0; with no data, the ISO week (Monday).
-  return data == null ? DateTime.monday : data.FIRSTDAYOFWEEK + 1;
-});
+/// from the device's country (5.4).
+final firstDayOfWeekProvider = Provider<int>((ref) => firstDayOfWeek(ref.watch(deviceLocaleProvider)));
+
+/// Opens the course and the learner's data anew, for "Try again": a database
+/// connection that failed to open stays failed.
+void openAgain(WidgetRef ref) {
+  ref.invalidate(contentRepositoryProvider);
+  ref.invalidate(learnerRepositoryProvider);
+}
+
+/// What could not be opened, in the learner's words.
+String loadErrorText(AppLocalizations t, Object error) => error is UnreadableProgress ? t.progressError : t.loadError;
 
 /// Today (spec 8).
 final todayProvider = FutureProvider.autoDispose<TodayView>((ref) async {
@@ -142,6 +162,7 @@ final todayProvider = FutureProvider.autoDispose<TodayView>((ref) async {
       from: b.now,
       to: b.now.add(const Duration(days: 3)),
     ),
+    nextReviewAt: nextReviewAt(b.replayed, courseId: b.courseId, after: b.now),
     unit: progress == null
         ? null
         : (
@@ -185,7 +206,8 @@ final lessonFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
     courseId: courseId,
     cards: lessonCards(items, peers, courseId),
     isNewLesson: true,
-    save: ref.read(learnerRepositoryProvider).addReviewLog,
+    clock: ref.read(clockProvider),
+    save: ref.read(learnerRepositoryProvider).saveAnswer,
     onError: ref.read(errorLogProvider).record,
   );
   ref.onDispose(flow.dispose);
@@ -215,7 +237,8 @@ final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
     courseId: courseId,
     cards: reviewCards(due, courseId),
     isNewLesson: false,
-    save: ref.read(learnerRepositoryProvider).addReviewLog,
+    clock: ref.read(clockProvider),
+    save: ref.read(learnerRepositoryProvider).saveAnswer,
     onError: ref.read(errorLogProvider).record,
   );
   ref.onDispose(flow.dispose);
@@ -236,8 +259,13 @@ typedef _Built = ({
 Future<_Built> _buildSession(Ref ref) async {
   final courseId = ref.watch(currentCourseProvider);
   final content = await ref.watch(contentRepositoryProvider.future);
-  final data = await ref.read(learnerRepositoryProvider).snapshot();
-  final clock = DateTime.now();
+  final LearnerData data;
+  try {
+    data = await ref.read(learnerRepositoryProvider).snapshot();
+  } on Object catch (e, stack) {
+    Error.throwWithStackTrace(UnreadableProgress(e), stack);
+  }
+  final clock = ref.read(clockProvider)();
   // Whole milliseconds, as every saved time is (spec 7).
   final now = DateTime.fromMillisecondsSinceEpoch(
     clock.millisecondsSinceEpoch,

@@ -14,6 +14,14 @@ void main() {
     const Locale('de', 'DE'): DateTime.monday,
     const Locale('ar', 'EG'): DateTime.saturday,
     const Locale('tr'): DateTime.monday,
+    // The country decides, not the language of the phone.
+    const Locale('en', 'TR'): DateTime.monday,
+    const Locale('en', 'DE'): DateTime.monday,
+    const Locale('en', 'NL'): DateTime.monday,
+    const Locale('en', 'JP'): DateTime.sunday,
+    const Locale('de', 'US'): DateTime.sunday,
+    const Locale('en', 'AE'): DateTime.monday,
+    const Locale('en'): DateTime.sunday,
   };
   for (final MapEntry(key: locale, value: first) in cases.entries) {
     testWidgets('$locale starts the week on day $first', (tester) async {

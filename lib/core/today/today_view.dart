@@ -20,6 +20,7 @@ class TodayView {
     required this.unit,
     required this.newLeftToday,
     required this.lessonReady,
+    this.nextReviewAt,
     this.reduceMotion = false,
   });
 
@@ -41,6 +42,10 @@ class TodayView {
   /// Reviews due now, and those falling due in the next 3 days.
   final int dueNow;
   final int dueNextThreeDays;
+
+  /// When the next review not yet due falls due, so Today can refresh then;
+  /// never shown. Null when no card is waiting.
+  final DateTime? nextReviewAt;
 
   /// The unit of the next new sentence: its goal and "started X of Y";
   /// null once the whole course is started.

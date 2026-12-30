@@ -31,6 +31,19 @@ class LearnerRepository {
     () => _db.into(_db.reviewLogs).insert(_reviewLogRow(l), mode: InsertMode.insertOrReplace),
   );
 
+  /// Saves an answer from a lesson. A first miss is saved at once, so closing
+  /// the app cannot lose it; the retry then completes the same record (5.2).
+  /// A record the server already has is final and stays as it is, so sync must
+  /// not send a miss whose lesson is still open.
+  Future<void> saveAnswer(ReviewLog l) {
+    _changed();
+    return _db.transaction(() async {
+      final kept = await (_db.select(_db.reviewLogs)..where((t) => t.id.equals(l.id))).getSingleOrNull();
+      if (kept != null && !kept.pendingSync) return;
+      await _db.into(_db.reviewLogs).insert(_reviewLogRow(l), mode: InsertMode.insertOrReplace);
+    });
+  }
+
   Future<void> addEnrolment(Enrolment e) => _addRecord(
     e,
     (r) => r.canonical,

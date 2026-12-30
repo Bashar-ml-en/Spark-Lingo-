@@ -8,7 +8,7 @@ import 'content_storage_io.dart'
     as host;
 
 /// Opens the content file [name] whose SHA-256 is [sha]. [bytes] is read only
-/// when no stored copy exists; [directory] replaces the app folder in tests.
+/// when no good stored copy exists; [directory] replaces the app folder in tests.
 Future<QueryExecutor> openShippedStorage(
   String name,
   String sha,

@@ -8,6 +8,7 @@
   "homeNothingNew": "Il n’y a plus de nouvelles phrases aujourd’hui. Revenez demain.",
   "homeNothingDue": "Rien à réviser pour le moment.",
   "loadError": "Impossible d’ouvrir le cours.",
+  "progressError": "Impossible d’ouvrir votre progression enregistrée.",
   "tryAgain": "Réessayer",
   "sessionPosition": "{position} sur {total}",
   "sessionClose": "Fermer",

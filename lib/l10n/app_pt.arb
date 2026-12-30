@@ -8,6 +8,7 @@
   "homeNothingNew": "Não há mais frases novas hoje. Volte amanhã.",
   "homeNothingDue": "Nada para revisar agora.",
   "loadError": "Não foi possível abrir o curso.",
+  "progressError": "Não foi possível abrir seu progresso salvo.",
   "tryAgain": "Tentar de novo",
   "sessionPosition": "{position} de {total}",
   "sessionClose": "Fechar",

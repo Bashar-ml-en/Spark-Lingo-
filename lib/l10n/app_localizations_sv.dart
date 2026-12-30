@@ -51,6 +51,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loadError => 'Kursen kunde inte öppnas.';
 
   @override
+  String get progressError => 'Dina sparade framsteg kunde inte öppnas.';
+
+  @override
   String get tryAgain => 'Försök igen';
 
   @override

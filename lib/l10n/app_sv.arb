@@ -8,6 +8,7 @@
   "homeNothingNew": "Inga fler nya meningar i dag. Kom tillbaka i morgon.",
   "homeNothingDue": "Inget att repetera just nu.",
   "loadError": "Kursen kunde inte öppnas.",
+  "progressError": "Dina sparade framsteg kunde inte öppnas.",
   "tryAgain": "Försök igen",
   "sessionPosition": "{position} av {total}",
   "sessionClose": "Stäng",

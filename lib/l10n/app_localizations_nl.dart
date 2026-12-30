@@ -51,6 +51,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get loadError => 'De cursus kon niet worden geopend.';
 
   @override
+  String get progressError =>
+      'Je opgeslagen voortgang kon niet worden geopend.';
+
+  @override
   String get tryAgain => 'Opnieuw proberen';
 
   @override

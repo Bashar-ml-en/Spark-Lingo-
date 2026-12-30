@@ -29,4 +29,21 @@ void main() {
     expect(Directionality.of(context), TextDirection.ltr);
     expect(MaterialLocalizations.of(context).backButtonTooltip, isNot('Back'));
   });
+
+  testWidgets('changing the phone\'s language changes the app without a restart', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('en', 'GB')];
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'GB');
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      ProviderScope(overrides: [todayProvider.overrideWith((ref) async => fakeToday())], child: const SparkLingoApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsOneWidget);
+
+    tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
+    tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsNothing);
+    expect(Localizations.localeOf(tester.element(find.byType(Scaffold).first)).languageCode, 'de');
+  });
 }

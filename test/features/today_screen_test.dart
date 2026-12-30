@@ -7,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:spark_lingo/app/providers.dart';
+import 'package:spark_lingo/data/repositories/content_repository.dart';
+import 'package:spark_lingo/data/repositories/learner_repository.dart';
+import 'package:spark_lingo/data/services/learner_database.dart';
 import 'package:spark_lingo/design/seed_packet.dart';
 import 'package:spark_lingo/features/today/today_screen.dart';
 import 'package:spark_lingo/l10n/app_localizations.dart';
@@ -15,7 +18,7 @@ import '../support/today_fake.dart';
 
 List<String> opened = [];
 
-Widget _app(Future<TodayView> Function() view, {bool dark = false, String lang = 'en', bool rtl = false, bool disableAnimations = false}) {
+Widget _app(Future<TodayView> Function() view, {bool dark = false, String lang = 'en', bool rtl = false, bool disableAnimations = false, DateTime? now}) {
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const Scaffold(body: TodayScreen())),
@@ -24,7 +27,10 @@ Widget _app(Future<TodayView> Function() view, {bool dark = false, String lang =
     ],
   );
   return ProviderScope(
-    overrides: [todayProvider.overrideWith((ref) => view())],
+    overrides: [
+      todayProvider.overrideWith((ref) => view()),
+      if (now != null) clockProvider.overrideWithValue(() => now),
+    ],
     child: MaterialApp.router(
       routerConfig: router,
       theme: seedPacketTheme(dark: dark),
@@ -53,6 +59,10 @@ Future<void> _pump(WidgetTester tester, TodayView v, {bool dark = false, String 
 }
 
 Finder _id(String id) => find.bySemanticsIdentifier(id);
+
+class _NoContent extends Fake implements ContentRepository {}
+
+class _NoLearner extends Fake implements LearnerRepository {}
 
 void main() {
   setUp(() => opened = []);
@@ -138,6 +148,58 @@ void main() {
     expect(find.text('The course could not be opened.'), findsOneWidget);
     await tester.tap(_id('today-retry'));
     await tester.pumpAndSettle();
+    expect(find.text('2 of 4'), findsOneWidget);
+  });
+
+  testWidgets('a review that falls due while Today is open unlocks by itself', (tester) async {
+    final now = DateTime(2026, 12, 9, 20);
+    var calls = 0;
+    await tester.pumpWidget(_app(() async {
+      calls++;
+      return calls == 1 ? fakeToday(dueNow: 0, nextReviewAt: now.add(const Duration(minutes: 10))) : fakeToday(dueNow: 5);
+    }, now: now));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.descendant(of: _id('today-review'), matching: find.byType(FilledButton))).onPressed, isNull);
+    await tester.pump(const Duration(minutes: 9));
+    expect(calls, 1);
+    await tester.pump(const Duration(minutes: 1, seconds: 2));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.text('5 sentences to review'), findsOneWidget);
+  });
+
+  testWidgets('saved progress that cannot be opened says so, and trying again opens it anew', (tester) async {
+    var opens = 0;
+    final router = GoRouter(routes: [GoRoute(path: '/', builder: (_, _) => const Scaffold(body: TodayScreen()))]);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          contentRepositoryProvider.overrideWithValue(AsyncData(_NoContent())),
+          learnerRepositoryProvider.overrideWith((ref) {
+            opens++;
+            return _NoLearner();
+          }),
+          todayProvider.overrideWith((ref) async {
+            await ref.watch(contentRepositoryProvider.future);
+            ref.read(learnerRepositoryProvider);
+            if (opens == 1) throw const UnreadableProgress('no database');
+            return fakeToday();
+          }),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: seedPacketTheme(dark: false),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Your saved progress could not be opened.'), findsOneWidget);
+    await tester.tap(_id('today-retry'));
+    await tester.pumpAndSettle();
+    expect(opens, 2);
     expect(find.text('2 of 4'), findsOneWidget);
   });
 

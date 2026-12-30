@@ -161,6 +161,12 @@ abstract class AppLocalizations {
   /// **'The course could not be opened.'**
   String get loadError;
 
+  /// Shown when the learner's saved answers cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved progress could not be opened.'**
+  String get progressError;
+
   /// Button that tries to open the course again.
   ///
   /// In en, this message translates to:

@@ -11,6 +11,7 @@ TodayView fakeToday({
   bool lessonReady = true,
   ({String goal, int started, int size})? unit = (goal: 'Names and greetings', started: 5, size: 25),
   List<DayMark>? marks,
+  DateTime? nextReviewAt,
 }) {
   const p = DayMark.practised, t = DayMark.target, r = DayMark.rest;
   final m = marks ?? [p, p, t, t, r, r, r];
@@ -26,5 +27,6 @@ TodayView fakeToday({
     unit: unit,
     newLeftToday: newLeft,
     lessonReady: lessonReady,
+    nextReviewAt: nextReviewAt,
   );
 }

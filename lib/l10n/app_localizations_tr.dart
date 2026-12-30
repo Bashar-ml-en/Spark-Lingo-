@@ -48,6 +48,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loadError => 'Kurs açılamadı.';
 
   @override
+  String get progressError => 'Kayıtlı ilerlemen açılamadı.';
+
+  @override
   String get tryAgain => 'Yeniden dene';
 
   @override

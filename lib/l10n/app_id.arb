@@ -8,6 +8,7 @@
   "homeNothingNew": "Tidak ada kalimat baru lagi hari ini. Kembali lagi besok.",
   "homeNothingDue": "Belum ada yang perlu diulang.",
   "loadError": "Kursus tidak dapat dibuka.",
+  "progressError": "Kemajuanmu yang tersimpan tidak dapat dibuka.",
   "tryAgain": "Coba lagi",
   "sessionPosition": "{position} dari {total}",
   "sessionClose": "Tutup",

@@ -50,6 +50,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loadError => 'No se pudo abrir el curso.';
 
   @override
+  String get progressError => 'No se pudo abrir tu progreso guardado.';
+
+  @override
   String get tryAgain => 'Reintentar';
 
   @override

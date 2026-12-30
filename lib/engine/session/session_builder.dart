@@ -65,6 +65,18 @@ int reviewsDueBetween(
     .where((c) => c.key.courseId == courseId && c.memory.due.isAfter(from) && !c.memory.due.isAfter(to))
     .length;
 
+/// When the next card of [courseId] falls due after [after]; null when none
+/// is waiting.
+DateTime? nextReviewAt(ReplayResult replayed, {required String courseId, required DateTime after}) {
+  DateTime? next;
+  for (final c in replayed.cards.values) {
+    final due = c.memory.due;
+    if (c.key.courseId != courseId || !due.isAfter(after)) continue;
+    if (next == null || due.isBefore(next)) next = due;
+  }
+  return next;
+}
+
 /// Builds the session for [courseId] at [now] (UTC), with the learner at
 /// [utcOffsetMinutes]. [itemOrder] is the course's teaching order from the
 /// content files, without the reserved can-do task sentences.

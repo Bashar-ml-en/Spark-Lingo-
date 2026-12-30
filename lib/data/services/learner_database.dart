@@ -134,3 +134,12 @@ class LearnerDatabase extends _$LearnerDatabase {
     onUpgrade: (m, from, to) async => throw UnsupportedError('Saved data is version $from; this app reads version $to.'),
   );
 }
+
+/// The learner's saved data cannot be opened or read. It is never replaced by
+/// an empty one: that would look like lost progress.
+class UnreadableProgress implements Exception {
+  const UnreadableProgress(this.cause);
+  final Object cause;
+  @override
+  String toString() => 'UnreadableProgress: $cause';
+}

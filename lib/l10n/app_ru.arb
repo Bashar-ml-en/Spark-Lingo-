@@ -8,6 +8,7 @@
   "homeNothingNew": "На сегодня новых предложений больше нет. Возвращайтесь завтра.",
   "homeNothingDue": "Сейчас повторять нечего.",
   "loadError": "Не удалось открыть курс.",
+  "progressError": "Не удалось открыть сохранённый прогресс.",
   "tryAgain": "Повторить попытку",
   "sessionPosition": "{position} из {total}",
   "sessionClose": "Закрыть",

@@ -2,6 +2,7 @@
 // folder and opened read-only with SQLite.
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,7 +16,8 @@ Future<QueryExecutor> openShipped(
 }) async {
   final folder = Directory('${directory ?? (await getApplicationSupportDirectory()).path}/content');
   final file = File('${folder.path}/$name-$sha.db');
-  if (!file.existsSync()) {
+  // A copy damaged on the phone is written again from the app's own.
+  if (!file.existsSync() || (await sha256.bind(file.openRead()).first).toString() != sha) {
     final data = await bytes(); // checked before anything is written
     await folder.create(recursive: true);
     final part = File('${file.path}.part');

@@ -8,6 +8,7 @@
   "homeNothingNew": "Bugünlük yeni cümle kalmadı. Yarın yine gel.",
   "homeNothingDue": "Şu an tekrar edilecek bir şey yok.",
   "loadError": "Kurs açılamadı.",
+  "progressError": "Kayıtlı ilerlemen açılamadı.",
   "tryAgain": "Yeniden dene",
   "sessionPosition": "{position} / {total}",
   "sessionClose": "Kapat",
