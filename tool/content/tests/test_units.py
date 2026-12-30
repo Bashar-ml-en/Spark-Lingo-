@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from itertools import combinations
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def test_a_unit_never_pads() -> None:
     assert sorted(u.taught) == [1, 2, 3, 4, 5]  # short, and 50 is off the goal
     assert u.tasks == []
     made = units.report([u], {i: i for i in range(60)})
-    assert made["units"] == [{"id": "home", "taught": 5, "tasks": 0, "hardest_rank": u.hardest_rank, "short": True}]
+    assert made["units"] == [{"id": "home", "taught": 5, "tasks": 0, "hardest_rank": u.hardest_rank, "short": True, "phrases_not_taught": []}]
 
 
 def test_keywords_take_turns() -> None:
@@ -209,6 +210,12 @@ def test_the_words_a_goal_asks_for_are_never_too_rare() -> None:
     assert u.taught == [1]
 
 
+def _surface(c: units.Candidate, i: int, surface: str) -> units.Candidate:
+    """`c` with word `i` written as `surface`, its dictionary form unchanged."""
+    tokens = tuple(replace(t, surface=surface) if j == i else t for j, t in enumerate(c.tokens))
+    return replace(c, tokens=tokens)
+
+
 def _with(c: units.Candidate, i: int, *tags: str) -> units.Candidate:
     t = c.tokens[i]
     marked = Token(t.surface, t.lemma, t.upos, (), tuple(("x", tag) for tag in tags))
@@ -221,9 +228,17 @@ def test_a_plain_unit_has_no_past_or_negative_outside_its_phrases() -> None:
         _with(cand(2, "ev", "gitmek/VERB"), 1, "Past"),
         _with(cand(3, "ev", "bilmek/VERB"), 1, "Neg"),
         cand(4, "ev", "b", "değil/VERB"),
+        _surface(cand(6, "ev", "c", "değil/VERB"), 2, "değilim"),
         _with(cand(5, "memnun/ADJ", "olmak/VERB"), 1, "Past"),
     ]
     assert fill([said("memnun olmak", keywords=("ev",), plain=True)], cands)[0].taught == [5, 1]
+
+
+def test_the_report_names_phrases_no_taught_sentence_holds() -> None:
+    cands = [cand(1, "merhaba"), cand(2, "ev", "a")]
+    us = fill([said("merhaba", "iyi geceler", keywords=("ev",))], cands)
+    made = units.report(us, {1: 1, 2: 2})["units"]
+    assert isinstance(made, list) and made[0]["phrases_not_taught"] == ["iyi geceler"]
 
 
 def test_a_sentence_off_topic_here_can_still_serve_another_unit() -> None:

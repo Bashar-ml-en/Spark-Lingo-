@@ -121,7 +121,7 @@ def _unexplained(c: Candidate, code: str) -> bool:
 class Goal:
     id: str
     level: str
-    goal: str  # in the learner's language, written by a person
+    goal: str  # in the learner's language, approved by the owner
     statements: tuple[str, ...]
     keywords: tuple[str, ...]  # dictionary forms in the course language
     rejected: frozenset[int] = frozenset()  # Tatoeba ids a reviewer turned down, for the whole course
@@ -180,6 +180,7 @@ class Unit:
     taught: list[int] = field(default_factory=list[int])  # easiest first
     tasks: list[int] = field(default_factory=list[int])  # never taught before the check
     hardest_rank: int = 0
+    phrases_not_taught: list[str] = field(default_factory=list[str])
 
 
 def overlap(a: Candidate, b: Candidate) -> float:
@@ -233,7 +234,7 @@ def _all_bring_new(picked: Iterable[_Pick], known: set[Word]) -> bool:
 def _is_plain(c: Candidate, said: frozenset[int], code: str) -> bool:
     """Is it free of past tense and negatives, leaving out the words at `said`?"""
     return not any(
-        PAST_OR_NEGATIVE.intersection(tag for _, tag in t.affixes) or fold(t.surface, code) in NEGATIVE_WORDS.get(code, frozenset())
+        PAST_OR_NEGATIVE.intersection(tag for _, tag in t.affixes) or NEGATIVE_WORDS.get(code, frozenset()).intersection((fold(t.surface, code), fold(t.lemma, code)))
         for i, t in enumerate(c.tokens)
         if i not in said
     )
@@ -353,6 +354,8 @@ def fill(goals: Sequence[Goal], candidates: Iterable[Candidate], ranking: order.
         picked = _easiest_first(picked)
         taught = [p.c for p in picked]
         unit.taught = [c.sentence_id for c in taught]
+        in_unit = set(unit.taught)
+        unit.phrases_not_taught = [p for p in goal.phrases if not any(c.sentence_id in in_unit for _, _, _, _, c, _ in by_phrase.get(p, []))]
         unit.hardest_rank = max((ranking.rank[key(w)] for c in taught for w in c.counted_words), default=0)
         all_taught += taught
         taught_words |= {w for c in taught for w in c.counted_words}
@@ -385,7 +388,7 @@ def report(units: Sequence[Unit], rank_of: Mapping[int, int]) -> dict[str, objec
     sequence = [s for u in units for s in u.taught]
     return {
         "units": [
-            {"id": u.goal.id, "taught": len(u.taught), "tasks": len(u.tasks), "hardest_rank": u.hardest_rank, "short": len(u.taught) < TAUGHT or not u.tasks}
+            {"id": u.goal.id, "taught": len(u.taught), "tasks": len(u.tasks), "hardest_rank": u.hardest_rank, "short": len(u.taught) < TAUGHT or not u.tasks, "phrases_not_taught": u.phrases_not_taught}
             for u in units
         ],
         "taught": len(sequence),

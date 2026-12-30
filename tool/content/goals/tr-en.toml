@@ -34,7 +34,8 @@ phrases = [
 ]
 plain = true
 off_topic = [4118747, 4809232, 4061363, 12073518, 2053041]
-rejected = []
+# From the content review of 2026-12-30; no unit uses these.
+rejected = [3592802, 4068977, 4865303, 4806798, 12041022, 4235127, 2112175, 4245365, 4727076, 4681058, 3308810, 3931393, 5409555, 4455368, 4751168, 1258644, 5029943, 4427918, 4632451, 5249192, 3209198, 4639867, 8490725, 4391366, 751736, 1475587, 7557850, 1104317, 475591, 5866712, 2098807, 6680568]
 
 [[unit]]
 id = "family"
@@ -52,7 +53,7 @@ phrases = [
   "büyükbabam", "evli misin",
 ]
 plain = true
-off_topic = [1707202, 1707201, 8192344, 5359844]
+off_topic = [1707202, 1707201, 8192344, 5359844, 8355071]
 rejected = []
 
 [[unit]]
@@ -71,6 +72,7 @@ phrases = [
   "ışığı aç", "ışığı kapat",
 ]
 plain = true
+off_topic = [1069811]
 rejected = []
 
 [[unit]]
@@ -83,10 +85,10 @@ statements = [
   "I can say that I am hungry or thirsty.",
 ]
 phrases = [
-  "su istiyorum", "çay istiyorum", "kahve istiyorum", "bir bardak su", "bir fincan kahve", "bir fincan çay",
-  "açım", "aç mısın", "susadım", "çay içiyorum", "kahve içerim", "kahve seviyorum",
-  "çay severim", "ekmek yiyorum", "elma yiyor", "süt içiyor", "et yemem", "yemek hazır",
-  "lezzetli", "afiyet olsun", "hesap lütfen", "ne yiyorsun", "ne içmek istersin",
+  "su istiyorum", "çay istiyorum", "kahve istiyorum", "bir bardak su", "bir fincan kahve", "açım",
+  "aç mısın", "susadım", "çay içiyorum", "kahve içerim", "kahve seviyorum", "çay severim",
+  "balık severim", "kahve sevmem", "ekmek yiyorum", "yemek hazır", "lezzetli", "afiyet olsun",
+  "ne içmek istersin", "bir menü",
 ]
 off_topic = [4799900]
 rejected = []
@@ -140,9 +142,9 @@ phrases = [
   "tuvalet nerede", "banyo nerede", "istasyon nerede", "otel nerede", "hastane nerede", "banka nerede",
   "nerede yaşıyorsun", "neredeyim", "neredesin", "buraya yakın", "en yakın", "çok uzak",
   "uzak mı", "uzak değil", "sola dön", "sağa dön", "sağda", "solda",
-  "düz git", "yolun", "kayboldum", "haritada", "burası neresi",
+  "düz gidin", "kayboldum",
 ]
-off_topic = [6016887, 5745782, 12071974, 3955005, 3018346, 13604193, 6116495]
+off_topic = [6016887, 5745782, 12071974, 3955005, 3018346, 13604193, 6116495, 5782511]
 rejected = []
 
 [[unit]]
@@ -160,7 +162,7 @@ phrases = [
   "bunu alıyorum", "param yok", "paran var mı", "para üstü", "kredi kartı", "mağaza",
   "dükkan", "indirim", "nakit", "alışverişe",
 ]
-off_topic = [5775833, 5849511, 4074243, 2926864, 8221887, 4711207]
+off_topic = [5775833, 5849511, 4074243, 2926864, 8221887, 4711207, 5867930]
 rejected = []
 
 [[unit]]
@@ -173,12 +175,12 @@ statements = [
   "I can say how I travel.",
 ]
 phrases = [
-  "otobüs durağı", "otobüse", "otobüsle", "otobüs geldi", "tren ne zaman", "trene",
-  "trenle", "treni", "bir taksi", "taksi çağır", "taksiye", "uçakla",
-  "uçak", "havaalanına", "bilet", "biletim", "arabayla", "arabam",
-  "bisikletle", "yürüyerek", "bir sonraki tren", "bir sonraki otobüs", "istasyona",
+  "otobüs durağı", "otobüse", "otobüsle", "ne zaman kalkıyor", "kaçta kalkıyor", "ne zaman hareket ediyor",
+  "trene", "trenle", "bir taksi", "taksiye", "uçakla", "havaalanına",
+  "bir bilet", "bilet aldım", "biletim", "arabayla", "bisikletle", "yürüyerek",
+  "bir sonraki tren", "bir sonraki otobüs",
 ]
-off_topic = [5412912, 3059541, 6001907, 6000091, 7657729]
+off_topic = [5412912, 3059541, 6001907, 6000091, 7657729, 3454780, 8184537]
 rejected = []
 
 [[unit]]
@@ -196,6 +198,7 @@ phrases = [
   "yağmur yağacak", "kar yağıyor", "kar yağacak", "yağmur durdu", "hava durumu", "dışarısı soğuk",
   "üşüyorum", "şemsiye", "güneş parlıyor",
 ]
+off_topic = [4609653]
 rejected = []
 
 [[unit]]
@@ -211,9 +214,9 @@ phrases = [
   "ben bir öğretmenim", "öğretmenim", "ben bir öğrenciyim", "öğrenciyim", "ben bir doktorum", "işin ne",
   "ne iş", "işim var", "nerede çalışıyorsun", "burada çalışıyorum", "çalışıyorum", "çok çalış",
   "okula gidiyorum", "okulda", "üniversitede", "ders çalış", "ofiste", "işsizim",
-  "sınavı", "bu kitabı", "meşgulüm",
+  "sınavı", "meşgulüm",
 ]
-off_topic = [3940715, 5250347, 5940611, 4304788, 4169325]
+off_topic = [3940715, 5250347, 5940611, 4304788, 4169325, 4763154, 6115476, 3658431]
 rejected = []
 
 [[unit]]
@@ -227,11 +230,11 @@ statements = [
 ]
 phrases = [
   "hastayım", "hasta mısın", "yorgunum", "başım ağrıyor", "dişim ağrıyor", "karnım ağrıyor",
-  "sırtım ağrıyor", "midem", "ateşim var", "soğuk aldım", "öksürük", "doktora",
+  "sırtım ağrıyor", "midem", "ateşim var", "soğuk aldım", "doktora",
   "bir doktor", "doktor çağır", "hastanede", "hastaneye", "ilaç", "alerjim var",
   "kendimi iyi", "geçmiş olsun", "daha iyi hissediyorum",
 ]
-off_topic = [1256840]
+off_topic = [1256840, 4580707, 2572052, 4767645, 4693571]
 rejected = []
 
 [[unit]]
@@ -245,11 +248,11 @@ statements = [
 ]
 phrases = [
   "müzik dinle", "müzik dinliyorum", "müziği severim", "müzik seviyorum", "futbol oyna", "futbol oynuyor",
-  "tenis oyna", "satranç", "piyano çal", "gitar çal", "yüzmeyi", "yüzebilir",
-  "kitap okuyorum", "kitap okumayı", "film izle", "şarkı söyle", "dans et", "televizyon izliyor",
-  "seyahat etmeyi", "yemek yapmayı", "ne yapmayı seversin", "hobim",
+  "tenis oyna", "satranç", "piyano çal", "gitar çal", "yüzmeyi", "kitap okuyorum",
+  "kitap okumayı", "sinemaya gitmeyi", "filmleri", "dans et", "seyahat etmeyi", "yemek yapmayı",
+  "beklemeyi sevmem", "ne yapmayı seversin",
 ]
-off_topic = [1621559, 5721266]
+off_topic = [1621559, 5721266, 10799160]
 rejected = []
 
 [[unit]]
@@ -262,10 +265,10 @@ statements = [
   "I can ask what a word means or ask someone to speak slowly.",
 ]
 phrases = [
-  "türkçe konuş", "türkçe biliyor", "türkçe öğreniyorum", "ingilizce konuşabilir misin", "ingilizce biliyor", "ingilizce konuşuyor",
-  "fransızca", "almanca", "anlamıyorum", "anlıyorum", "anladın mı", "anlıyor musun",
-  "bu ne demek", "ne anlama geliyor", "yavaş konuş", "daha yavaş", "tekrar eder", "bu kelime",
-  "sözlük", "ana dilim", "dil öğren",
+  "türkçe biliyor", "türkçe", "ingilizce konuşabilir misin", "ingilizce biliyor", "ingilizce konuşabiliyorum", "fransızca biliyorum",
+  "fransızca konuşurum", "fransızca konuşuyorum", "almanca", "anlamıyorum", "anlıyorum", "anladın mı",
+  "anlıyor musun", "bu ne demek", "ne anlama geliyor", "yavaş konuş", "daha yavaş", "tekrar eder",
+  "bu kelime", "ana dilim",
 ]
 off_topic = [6057180, 2316671, 4773860, 6811563]
 rejected = []
@@ -282,10 +285,10 @@ statements = [
 phrases = [
   "çok güzelsin", "çok güzel", "çok uzun boylu", "uzun boylu", "mavi gözlü", "mavi gözleri",
   "kahverengi gözleri", "saçları", "kısa saç", "uzun saç", "çok genç", "yaşlı",
-  "mutluyum", "mutlu musun", "üzgünüm", "üzgün", "kızgın", "çok akıllı",
-  "çok nazik", "yakışıklı", "komik", "utangaç", "güçlü",
+  "mutluyum", "mutlu musun", "üzgün", "kızgın", "çok akıllı", "çok nazik",
+  "yakışıklı", "güçlü",
 ]
-off_topic = [4210397, 8544463, 3066136]
+off_topic = [4210397, 8544463, 3066136, 3082836]
 rejected = []
 
 [[unit]]
@@ -300,8 +303,8 @@ statements = [
 phrases = [
   "şapka", "elbise", "bu elbise", "gömlek", "ceket", "ceketini",
   "ayakkabı", "ayakkabılarım", "ayakkabılarını çıkar", "çorap", "pantolon", "palto",
-  "kravat", "eldiven", "kırmızı bir elbise", "mavi bir", "siyah", "beyaz",
-  "giyiyor", "çok büyük", "gözlük",
+  "kravat", "eldiven", "kırmızı bir elbise", "siyah", "beyaz", "giyiyor",
+  "çok büyük", "gözlük",
 ]
 keywords = ["giymek"]
 off_topic = [4746460, 946542, 3853413]
@@ -322,7 +325,7 @@ phrases = [
   "ata bin", "balık", "balıklar", "inekler", "hayvanları", "bu hayvan",
   "tavşan", "fare", "aslan", "fil",
 ]
-off_topic = [6089073, 6105534]
+off_topic = [6089073, 6105534, 1090525]
 rejected = []
 
 [[unit]]
@@ -336,10 +339,11 @@ statements = [
 ]
 phrases = [
   "telefon çalıyor", "telefon numaran", "telefon numarası", "telefonum", "telefona", "telefonda",
-  "telefonu", "beni ara", "seni arayacağım", "seni ararım", "tekrar ara", "daha sonra ara",
-  "mesaj", "mesajını", "bir mesaj", "bir mektup", "mektup yaz", "mektubu",
-  "e-posta", "alo", "kim arıyor", "cevap ver",
+  "telefonu", "ile konuşmak istiyorum", "tom'la konuşabilir miyim", "beni ara", "seni arayacağım", "seni ararım",
+  "tekrar ara", "daha sonra ara", "mesaj", "mesajını", "bir mesaj", "bir mektup",
+  "mektup yaz", "e-posta",
 ]
+off_topic = [3563644, 4687301, 3507512]
 rejected = []
 
 [[unit]]
@@ -352,10 +356,10 @@ statements = [
   "I can say when something happened.",
 ]
 phrases = [
-  "dün", "dün gece", "dün akşam", "dün ne yaptın", "dün neredeydin", "geçen hafta",
-  "geçen yıl", "geçen ay", "geçen yaz", "geçen pazar", "geçen gece", "bu sabah",
-  "iki gün önce", "üç yıl önce", "bir saat önce", "bir hafta önce", "gittim", "gördüm",
-  "yedim", "tanıştım",
+  "dün", "dün gece", "dün akşam", "dün ne yedin", "dün neredeydin", "ne yaptın",
+  "geçen hafta", "geçen yıl", "geçen ay", "geçen yaz", "geçen pazar", "geçen gece",
+  "bu sabah", "iki gün önce", "üç yıl önce", "bir saat önce", "bir hafta önce", "gittim",
+  "gördüm", "yedim",
 ]
 off_topic = [1594594, 2601601, 3756616, 3446030, 2998759]
 rejected = []
@@ -372,7 +376,8 @@ statements = [
 phrases = [
   "yarın", "yarın ne", "yarın sabah", "yarın akşam", "yarın gece", "gelecek hafta",
   "gelecek ay", "gelecek yıl", "gelecek yaz", "bu akşam", "bu hafta sonu", "ne yapacaksın",
-  "gidelim", "birlikte", "benimle gel", "gelmek ister misin", "gitmek ister misin", "planın var mı",
-  "planım", "buluşalım", "görüşelim", "sinemaya",
+  "gidelim", "birlikte", "benimle gel", "gelmek ister misin", "gitmek ister misin", "memnuniyetle",
+  "yarın gelemem", "buluşalım",
 ]
+off_topic = [6026682, 5950703]
 rejected = []
