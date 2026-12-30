@@ -22,6 +22,7 @@ class TodayScreen extends ConsumerStatefulWidget {
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   late final AppLifecycleListener _lifecycle;
   Timer? _next;
+  GoRouterDelegate? _routes;
   bool _opening = false;
 
   @override
@@ -50,20 +51,33 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   @override
   void dispose() {
     _next?.cancel();
+    _routes?.removeListener(_routeChanged);
     _lifecycle.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final routes = GoRouter.of(context).routerDelegate;
+    if (routes == _routes) return;
+    _routes?.removeListener(_routeChanged);
+    _routes = routes..addListener(_routeChanged);
+  }
+
   /// Opens a lesson or the reviews once, however fast the taps.
-  Future<void> _open(String path) async {
+  void _open(String path) {
     if (_opening) return;
     _opening = true;
-    try {
-      await context.push(path);
-    } finally {
-      _opening = false;
-      if (mounted) _refresh();
-    }
+    unawaited(context.push(path));
+  }
+
+  /// Back on Today, however the learner left the lesson: Done, the close
+  /// button, or the browser's own Back, which never completes the push.
+  void _routeChanged() {
+    if (!mounted || !_opening || _routes!.state.uri.path != '/') return;
+    _opening = false;
+    _refresh();
   }
 
   @override

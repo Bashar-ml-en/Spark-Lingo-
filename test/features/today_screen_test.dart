@@ -122,6 +122,26 @@ void main() {
     expect(opened, ['lesson']);
   });
 
+  testWidgets('after the browser goes back, Today is fresh and opens a lesson again', (tester) async {
+    var views = 0;
+    await tester.pumpWidget(_app(() async {
+      views++;
+      return fakeToday();
+    }));
+    await tester.pumpAndSettle();
+    for (final times in [1, 2]) {
+      await tester.ensureVisible(_id('today-start-lesson'));
+      await tester.pumpAndSettle();
+      await tester.tap(_id('today-start-lesson'));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(times));
+      // As a browser does it: the address changes, nothing is popped.
+      GoRouter.of(tester.element(find.text('lesson'))).go('/');
+      await tester.pumpAndSettle();
+      expect(views, times + 1);
+    }
+  });
+
   testWidgets('Review opens the reviews when some are due', (tester) async {
     await _pump(tester, fakeToday());
     await tester.tap(_id('today-review'));
