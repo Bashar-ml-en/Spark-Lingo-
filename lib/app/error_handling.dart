@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/services/learner_database.dart' show UnreadableProgress;
 import '../platform/error_log.dart';
 
 /// Framework and async errors. Each is still reported as before.
@@ -26,5 +27,5 @@ final class ErrorLogObserver extends ProviderObserver {
 
   @override
   void providerDidFail(ProviderObserverContext context, Object error, StackTrace stackTrace) =>
-      log.record(error, stackTrace);
+      log.record(error is UnreadableProgress ? error.cause : error, stackTrace);
 }

@@ -1,6 +1,6 @@
 # What works today
 
-The only place that says how far Spark Lingo is. Updated with every change; last on 2026-12-30.
+The only place that says how far Spark Lingo is. Updated with every change; last on 2026-12-31.
 
 **Now:** M1 Trust, with the first part of M2. **Next step:** the owner finishes a lesson and a review on their own phone.
 
@@ -53,15 +53,15 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Part | Status | Evidence, or what is missing |
 |---|---|---|
-| Answers saved on the phone, kept after closing the app | 🔵 Passes tests | `test/journey/learner_journey_test.dart` (database on disk), Android emulator |
-| A first wrong answer kept if the app closes before the retry | 🔵 Passes tests | `test/core/lesson_flow_test.dart` |
+| Answers saved on the phone, kept after closing the app | 🔵 Passes tests | `test/journey/learner_journey_test.dart` closes and reopens the database on disk. The Android emulator rebuilds the app without ending its process, so a real restart is for the phone trial |
+| A first wrong answer kept if the app closes before the retry | 🔵 Passes tests | `test/journey/learner_journey_test.dart` |
 | Review dates (FSRS-6) | 🔵 Passes tests | `test/engine/fsrs/`, against py-fsrs's own results |
 | Days practised this week, weekly target | 🔵 Passes tests | `test/engine/rhythm/`. The target cannot be changed yet |
 | Interface in 11 languages | 🔵 Passes tests | `test/app/l10n_test.dart` checks they are complete, not that they read well |
 | Web version | 🔵 Passes tests | `scripts/open_flutter_web.mjs` starts a lesson in Chrome |
 | Accuracy and known-word numbers | 🟡 Built, not reachable | `lib/engine/measures/`; needs Progress |
 | Backup file, export and restore | 🟡 Built, not reachable | `lib/engine/backup/`; needs You |
-| Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; needs Reader |
+| Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; needs Reader, and corrections (below) |
 | Error log on the phone | 🟡 Built, not reachable | Written by `lib/platform/error_log.dart`; no screen shows it |
 | Server tables for synced progress | 🟡 Built, not reachable | `supabase/migrations/`. Only its text is checked: never run in a test. Whether a live project has it is not known |
 | Account deletion | 🟡 Built, not reachable | `supabase/functions/delete-account/`; needs sign-in |
@@ -74,7 +74,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Course | Status | Evidence, or what is missing |
 |---|---|---|
-| Turkish for English speakers | 🔵 Passes tests | 20 units, 400 taught sentences, 100 for checks. Goals are a draft **waiting for the owner's approval**; sentences are **not checked by the community yet** ([review sheet](review/tr-en-sentences.md)) |
+| Turkish for English speakers | 🔵 Passes tests | 20 units, 400 taught sentences, 100 for checks. An AI review removed 32 bad sentences on 2026-12-31. Goals are a draft **waiting for the owner's approval**; sentences are **not checked by the community yet** ([review sheet](review/tr-en-sentences.md)) |
 | English for Turkish speakers | ⚪ Not built | M4. The course tool cannot build English as the taught language yet |
 | The other 18 courses | ⚪ Not built | M4 |
 
@@ -82,15 +82,18 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Problem | When |
 |---|---|
-| 🔴 A one-word sentence (*Merhaba.*) gives a single tile, so the exercise answers itself | Owner's decision |
+| 🔴 A one-word sentence (*Merhaba.*) gives a single tile, so the exercise answers itself. The first three sentences of the first lesson are like this | Owner's decision |
 | 🔴 One saved answer that cannot be read stops the whole app, with a message | M3, with the export button |
 | 🔴 Answers saved while the phone's clock was wrong can come back at the wrong time | M3 |
 | 🔴 A course update cannot yet mark a merged or withdrawn sentence: it just leaves the course (answers to it stay saved, and it is never due) | M4, before the first course update |
+| 🔴 Some word meanings are wrong or crude: *adım* (my name) is read as "step", *yedi* (seven) as "to eat", and a few entries list insulting or sexual senses. No screen shows meanings yet | M3, before Reader |
+| 🔴 On the web, a damaged stored course is not replaced (on a phone it is) | M3 |
+| 🔴 Once a course can merge two sentences, a review of the old one would stay due. No shipped course does this yet | M4, before the first course update |
 | Suspected, not reproduced: a browser that blocks storage may lose progress when the tab closes | M3 |
 
 ## Waiting for the owner
 
-1. Try the APK: a lesson, close the app, a review, in airplane mode.
+1. Try the **trial-2** APK (not trial-1, which has the old faults and the old course). Uninstall any earlier test build first. In airplane mode: a lesson, close the app, open it, and ten minutes later a review.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
 3. One-word sentences: keep one tile, add extra words, or ask for typing (this would change the 22 December decision on tiles).
 4. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.

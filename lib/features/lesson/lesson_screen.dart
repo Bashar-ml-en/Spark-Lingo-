@@ -20,9 +20,10 @@ class LessonScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = review ? reviewFlowProvider : lessonFlowProvider;
     final t = AppLocalizations.of(context);
-    return ref
-        .watch(provider)
-        .when(
+    final lesson = ref.watch(provider);
+    return lesson.when(
+          // Trying again after an error shows that it is working.
+          skipLoadingOnRefresh: !lesson.hasError,
           loading: () =>
               const _Frame(child: Center(child: CircularProgressIndicator())),
           error: (error, _) => _Frame(

@@ -91,6 +91,7 @@ try {
   await send('Network.enable');
   await send('Runtime.enable');
   await send('Page.enable');
+  if (process.env.SLOW) await send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) });
   await send('Page.navigate', { url: `${site}/` });
   // Flutter builds the readable page once a screen reader asks for it.
   await until('the app starts', '!!document.querySelector("flt-semantics-placeholder")');
@@ -116,6 +117,8 @@ server.close();
 rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 if (failed) {
   console.error(failed.message);
+  // GitHub's logs need a sign-in; this line shows on the run's page.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error::${failed.message.slice(0, 3000).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
   process.exit(1);
 }
 process.exit(0);

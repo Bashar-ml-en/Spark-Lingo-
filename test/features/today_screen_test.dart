@@ -1,6 +1,8 @@
 // Today (spec 8): this week's rhythm, the reviews due now and in the next 3
 // days, and the current unit as "X of Y". Every number comes from the view
 // the engine built from saved answers; the screen adds none.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -167,6 +169,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('The course could not be opened.'), findsOneWidget);
     await tester.tap(_id('today-retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 4'), findsOneWidget);
+  });
+
+  testWidgets('a lesson opened again with the browser\'s Forward refreshes Today when it closes', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(_app(() async {
+      calls++;
+      return fakeToday();
+    }));
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.byType(TodayScreen)));
+    await tester.ensureVisible(_id('today-start-lesson'));
+    await tester.pumpAndSettle();
+    await tester.tap(_id('today-start-lesson'));
+    await tester.pumpAndSettle();
+    final lesson = router.routerDelegate.currentConfiguration;
+    router.go('/');
+    await tester.pumpAndSettle();
+    final before = calls;
+    router.restore(lesson); // what the browser does on Forward
+    await tester.pumpAndSettle();
+    expect(find.text('lesson'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('lesson'), findsNothing);
+    expect(calls, before + 1);
+  });
+
+  testWidgets('Try again shows that it is working, and cannot be tapped twice', (tester) async {
+    var calls = 0;
+    final second = Completer<TodayView>();
+    await tester.pumpWidget(_app(() async {
+      if (++calls == 1) throw StateError('no');
+      return second.future;
+    }));
+    await tester.pumpAndSettle();
+    await tester.tap(_id('today-retry'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(_id('today-retry'), findsNothing);
+    second.complete(fakeToday());
     await tester.pumpAndSettle();
     expect(find.text('2 of 4'), findsOneWidget);
   });

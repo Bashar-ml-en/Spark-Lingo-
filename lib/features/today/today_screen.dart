@@ -24,6 +24,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Timer? _next;
   GoRouterDelegate? _routes;
   bool _opening = false;
+  bool _away = false;
 
   @override
   void initState() {
@@ -72,12 +73,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     unawaited(context.push(path));
   }
 
-  /// Back on Today, however the learner left the lesson: Done, the close
-  /// button, or the browser's own Back, which never completes the push.
+  /// Back on Today, however the learner left it and came back: Done, the close
+  /// button, another tab, or the browser's own Back and Forward, which never
+  /// complete the push.
   void _routeChanged() {
-    if (!mounted || !_opening || _routes!.state.uri.path != '/') return;
-    _opening = false;
-    _refresh();
+    if (!mounted) return;
+    if (_routes!.state.uri.path != '/') {
+      _away = true;
+    } else if (_away) {
+      _away = _opening = false;
+      _refresh();
+    }
   }
 
   @override
@@ -95,6 +101,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       title: t.tabToday,
       subtitle: today.whenOrNull(data: (v) => m.formatFullDate(v.today)),
       children: today.when(
+        // Trying again after an error shows that it is working.
+        skipLoadingOnRefresh: !today.hasError,
         loading: () => [
           Center(
             child: CircularProgressIndicator(semanticsLabel: t.loading),

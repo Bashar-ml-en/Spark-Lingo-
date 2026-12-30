@@ -53,7 +53,8 @@ Rating? gradeFor({
   return Rating.again; // wrong once, left before the retry
 }
 
-/// One answer, stored raw and synced by union (spec 7). Never edited. The
+/// One answer, stored raw and synced by union (spec 7). Never edited, except
+/// that a retry completes the miss saved just before it (5.2). The
 /// [grade] is stored as given at answer time, so a later change to the 5.2
 /// rules never regrades old answers or moves their due dates.
 class ReviewLog {
@@ -165,10 +166,15 @@ class ReviewLog {
   /// Wrong first, then right on the located retry, with no hint (5.2).
   bool get fixedOnRetry => grade != null && retried && !revealed && !hintUsed;
 
+  /// Wrong once and left before the retry: the only log a later copy completes.
+  bool get isOpenMiss =>
+      format.isProductive && !skipped && !firstTryCorrect && !retried && !hintUsed && !revealed;
+
   /// Every field, in a fixed order: two logs with one id but different
-  /// content (a bug or a damaged import) resolve the same way everywhere.
+  /// content resolve the same way everywhere. A miss sorts after its completed
+  /// answer, so an older copy of the miss never undoes the retry.
   String get canonical => [
-    id, courseId, itemId, at.millisecondsSinceEpoch, utcOffsetMinutes, format.name, //
+    id, isOpenMiss, courseId, itemId, at.millisecondsSinceEpoch, utcOffsetMinutes, format.name, //
     firstTryCorrect, retried, hintUsed, revealed, grade?.name, responseTimeMs, skipped,
   ].join('\u0000');
 

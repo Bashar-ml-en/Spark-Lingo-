@@ -100,6 +100,42 @@ void main() {
     expect(logs, hasLength(10));
   });
 
+  test('Today knows when the next review falls due', () async {
+    final now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch, isUtc: true);
+    await container.read(learnerRepositoryProvider).addReviewLog(ReviewLog.answered(
+      id: 'a', courseId: 'tr-en', itemId: (await content.teachingOrder()).first, at: now, utcOffsetMinutes: 0,
+      format: AnswerFormat.tiles, firstTryCorrect: true, retried: false, hintUsed: false, revealed: false, responseTimeMs: 1,
+    ));
+    final view = await container.read(todayProvider.future);
+    expect(view.dueNow, 0);
+    expect(view.nextReviewAt, now.add(const Duration(minutes: 10)));
+  });
+
+  test('saved progress that cannot be opened is named, and opens after Try again', () async {
+    final dir = Directory.systemTemp.createTempSync('spark_broken');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/learner.sqlite')..writeAsStringSync('not a database ' * 100);
+    final app = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        contentRepositoryProvider.overrideWith((ref) async => content),
+        learnerRepositoryProvider.overrideWith((ref) {
+          final db = LearnerDatabase(NativeDatabase(file));
+          ref.onDispose(() => db.close().ignore());
+          return LearnerRepository(db);
+        }),
+      ],
+    );
+    addTearDown(app.dispose);
+    final sub = app.listen(todayProvider, (_, _) {});
+    addTearDown(sub.close);
+    await expectLater(app.read(todayProvider.future), throwsA(isA<UnreadableProgress>()));
+    file.deleteSync();
+    app.invalidate(learnerRepositoryProvider);
+    app.invalidate(todayProvider);
+    expect((await app.read(todayProvider.future)).dueNow, 0);
+  });
+
   test('a sentence that left the course is never counted as due', () async {
     ReviewLog log(String item) => ReviewLog.answered(
       id: 'log-$item', courseId: 'tr-en', itemId: item, at: DateTime.utc(2026, 12, 1, 9), utcOffsetMinutes: 0,

@@ -60,7 +60,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-20 | Turkish A1 affixes | The 26 morpheme tags below (section 4), after a 300-token check by an AI model (97.7% segmented correctly); a native speaker confirms them in the course review. Every other tag is A2. |
 | 2026-12-20 | Derived words | A derived word with its own dictionary entry (Turkish *oyuncu*, *önemli*) counts as its own word; otherwise its root counts. |
 | 2026-12-20 | Varied units | In every course, each taught sentence brings at least one new word; at most 4 of a unit's 20 taught sentences contain a name the unit is not about; one writer supplies at most 10 of them (section 11). A unit these rules leave short stays short. |
-| 2026-12-22 | Interface translation | Claude translates every new interface string into all 11 interface languages as it is built. A native speaker's check is welcome but not required. This covers interface strings only; course sentences, translations and goals stay human-written. Replaces "translated by native speakers with a second native review" (2026-12-15). |
+| 2026-12-22 | Interface translation | Claude translates every new interface string into all 11 interface languages as it is built. A native speaker's check is welcome but not required. This covers interface strings only; course sentences and translations stay human-written (goals: see 2026-12-30). Replaces "translated by native speakers with a second native review" (2026-12-15). |
 | 2026-12-22 | First-exposure choice | The multiple-choice question offers the sentence's own human translation and three human translations of other sentences in the same unit, in a fixed shuffled order. |
 | 2026-12-22 | Tiles | The tile format shows only the sentence's own words, shuffled; no extra words. |
 | 2026-12-22 | Fonts | Bitter and Golos Text are bundled from their official repositories under the SIL Open Font Licence, with the licence files. |
@@ -95,7 +95,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 5. **Rhythm:** right after the first lesson: "How many days a week do you want to practise?" (3–7, default 4) and a reminder time (default: the current time of day). The reminder can be turned off. On the web there is no reminder (section 9). In the apps, a consent screen follows: crash reports and usage statistics, each off until the learner switches it on.
 6. **Today:** the home screen from then on (section 8).
 7. **Return visit:** due reviews come first, then new sentences up to the daily limit, then the next unit.
-8. **Missed days or a missed week:** nothing is lost and nothing is said about it. Reviews that piled up are capped per session (section 5.7), and a new week starts fresh (on the first day of the week where the learner lives, section 5.4).
+8. **Missed days or a missed week:** nothing is lost and nothing is said about it. Reviews that piled up are capped per session (section 5.8), and a new week starts fresh (on the first day of the week where the learner lives, section 5.4).
 9. **Changing course:** from *You*. Each course keeps its own progress; the week's practice days count across courses.
 
 ## 4. Curriculum
@@ -305,7 +305,7 @@ Proposed during writing and approved by the owner with the whole spec on 2026-12
 10. *Words you can produce* from the report becomes **Sentences you can produce**, because FSRS tracks sentences, not single words.
 11. Fuzz is **seeded** from card and log ids so every device computes the same due dates.
 12. Each unit sets aside **3–5 task sentences** for its can-do check.
-13. The week starts on the **locale's** first day of the week.
+13. The week starts on the first day of the week in the learner's **country** (section 5.4).
 14. A **consent screen** after rhythm setup, with crash reports and usage statistics both **off** by default (apps only; Firebase as already decided, gated by consent). Usage statistics carry no sentence text, answers or recordings.
 15. Reading shelves have at least **100 word tokens**.
 16. The spec mentions only **Kaikki** for glosses: CC-CEDICT and JMdict (listed in the Stage 1 decision) cover Chinese and Japanese, which are not in the launch set.

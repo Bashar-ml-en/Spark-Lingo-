@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spark_lingo/data/repositories/learner_repository.dart';
 import 'package:spark_lingo/data/services/learner_database.dart';
 import 'package:spark_lingo/engine/backup/backup.dart';
+import 'package:spark_lingo/engine/fsrs/rating.dart';
 import 'package:spark_lingo/engine/measures/measures.dart';
 import 'package:spark_lingo/engine/model/model.dart';
 import 'package:spark_lingo/engine/review/review.dart';
@@ -263,6 +264,36 @@ void main() {
     await repo.clearAll();
     expect(exportBackup(await repo.loadAll()), exportBackup(LearnerData.empty));
     expect(await repo.hasUnsynced(), isFalse);
+  });
+
+  ReviewLog answer({required bool retried, int seconds = 0}) => ReviewLog.answered(
+    id: 'x', courseId: 'es-en', itemId: 's1', at: t0.add(Duration(seconds: seconds)), utcOffsetMinutes: 60,
+    format: AnswerFormat.tiles, firstTryCorrect: false, retried: retried, hintUsed: false, revealed: false, responseTimeMs: 1800,
+  );
+
+  test('a retry completes the saved miss: one record, graded Hard', () async {
+    await repo.saveAnswer(answer(retried: false));
+    expect((await repo.loadAll()).reviewLogs.single.grade, Rating.again);
+    await repo.saveAnswer(answer(retried: true, seconds: 20));
+    expect((await repo.loadAll()).reviewLogs.single.grade, Rating.hard);
+  });
+
+  test('an older copy of the miss never undoes the completed answer, in any order', () async {
+    final miss = answer(retried: false), done = answer(retried: true, seconds: 20);
+    await repo.addReviewLog(done);
+    await repo.addReviewLog(miss);
+    expect((await repo.loadAll()).reviewLogs.single.grade, Rating.hard);
+    await repo.clearAll();
+    await repo.addReviewLog(miss);
+    await repo.addReviewLog(done);
+    expect((await repo.loadAll()).reviewLogs.single.grade, Rating.hard);
+    for (final both in [[miss, done], [done, miss]]) {
+      expect(replay(both).cards.values.single.lastGrade, Rating.hard);
+      expect(LearnerData(
+        settings: null, enrolments: const [], reviewLogs: both,
+        canDoResults: const [], drillResults: const [], targetChanges: const [],
+      ).reviewLogs.single.grade, Rating.hard);
+    }
   });
 
   test('a repeated id keeps the lower canonical copy, in any order (same as the backup merge)', () async {
