@@ -20,7 +20,7 @@ dependencies:
   # Already used by drift_flutter; named here because the content-file
   # opener uses them directly (lib/platform/content_storage_io.dart).
   path_provider: ^2.1.6
-  sqlite3: ^3.9.3
+  sqlite3: ^3.9.4
   # SHA-256 of shipped content files (lib/data/services/content_files.dart).
   crypto: ^3.0.8
   flutter_localizations:
