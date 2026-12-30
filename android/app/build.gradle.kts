@@ -29,11 +29,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // The owner's test key, set only by .github/workflows/trial-apk.yml. The
+    // store's upload key is a different one and comes with M5.
+    val trialKeystore: String? = System.getenv("TRIAL_KEYSTORE")
+    if (trialKeystore != null) {
+        signingConfigs.create("trial") {
+            storeFile = file(trialKeystore)
+            storeType = "PKCS12"
+            storePassword = System.getenv("TRIAL_KEYSTORE_PASSWORD")
+            keyAlias = "trial"
+            keyPassword = System.getenv("TRIAL_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the test key, the debug key, so `flutter run --release` works.
+            signingConfig = signingConfigs.getByName(if (trialKeystore != null) "trial" else "debug")
         }
     }
 }
