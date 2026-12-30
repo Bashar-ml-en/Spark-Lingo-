@@ -67,6 +67,9 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-23 | Platform code | The data layer may ask `lib/platform/` how to store and open files; only `lib/platform/` picks code by platform (`test/architecture_test.dart`). |
 | 2026-12-23 | Web course files | On the web, course files are bundled Flutter assets served from the app's own origin (under `assets/assets/content/`, with content-hashed names), not `/courses/`. |
 | 2026-12-23 | Protecting progress | Android backs up progress only; the backup file can be imported as well as exported, never changing consent; a small local error log is kept (section 6). |
+| 2026-12-30 | Can-do goals | Claude drafts each unit's goal and statements in simple English; the owner edits and approves them before release. Still never copied from CEFR, ACTFL or a course book. Replaces "written by a person" (section 4) and "written in the owner's own words" (2026-12-15). Course sentences and their translations stay human-written. |
+| 2026-12-30 | Choosing sentences | A goal names phrases (words said side by side) as well as keywords; how they choose is in section 11. |
+| 2026-12-30 | Community check | Speakers from the community (Reddit first) check each course from a numbered sheet. A sentence two people flag leaves the course. The app and the store say *community-checked*, never *reviewed by a native speaker*. Replaces native-speaker review for sentences and goals. |
 
 ## 2. Product
 
@@ -92,7 +95,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 5. **Rhythm:** right after the first lesson: "How many days a week do you want to practise?" (3–7, default 4) and a reminder time (default: the current time of day). The reminder can be turned off. On the web there is no reminder (section 9). In the apps, a consent screen follows: crash reports and usage statistics, each off until the learner switches it on.
 6. **Today:** the home screen from then on (section 8).
 7. **Return visit:** due reviews come first, then new sentences up to the daily limit, then the next unit.
-8. **Missed days or a missed week:** nothing is lost and nothing is said about it. Reviews that piled up are capped per session (section 5.7), and the week starts fresh on Monday.
+8. **Missed days or a missed week:** nothing is lost and nothing is said about it. Reviews that piled up are capped per session (section 5.7), and a new week starts fresh (on the first day of the week where the learner lives, section 5.4).
 9. **Changing course:** from *You*. Each course keeps its own progress; the week's practice days count across courses.
 
 ## 4. Curriculum
@@ -100,7 +103,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 - **Course** = one target language + one learner language. 20 at launch.
 - **Item** = one Tatoeba sentence with its direct human translation, plus its words (tokens linked to glosses) and audio when a licensed clip exists.
 - **Order:** sentences are ranked by the frequency of the hardest word they contain (rarest word rank, from that language's Tatoeba word counts), so the most useful words come first.
-- **Unit** = about 20 taught sentences plus 3–5 reserved task sentences, grouped under one A1–A2 can-do goal written for the course (for example "introduce yourself"). Goals are written by a person and reviewed by a native speaker; sentences are only selected, never written or edited.
+- **Unit** = about 20 taught sentences plus 3–5 reserved task sentences, grouped under one A1–A2 can-do goal written for the course (for example "introduce yourself"). Goals are drafted by Claude and approved by the owner, and the community checks each course (owner, 2026-12-30); sentences are only selected, never written or edited.
 - **Session size:** new sentences arrive 5 at a time.
 - **Can-do check** at the end of each unit (section 5.5).
 - **Reading shelves:** sets of Tatoeba sentences on one theme, ordered as a short read. A shelf unlocks at 95% known-word coverage and is labelled *easy read* at 98% (section 5.6).
@@ -128,7 +131,7 @@ First-exposure multiple choice never counts toward any measure.
 - **Do not build:** multiple choice as the main review format; a "words learned" count of cards merely seen.
 
 ### 5.2 Feedback: locate, one retry, then reveal
-- **Rule:** on a wrong answer, mark the first wrong word without showing the answer, and allow one retry. After a second miss, reveal the Tatoeba answer, plus a short "why" only if a person wrote a note for that pattern. Hints (first letter, then the key word) only on request.
+- **Rule:** on a wrong answer, mark the first wrong word without showing the answer, and allow one retry. The miss is saved at once, as Again, and the retry completes the same record, so closing the app loses nothing. After a second miss, reveal the Tatoeba answer, plus a short "why" only if a person wrote a note for that pattern. Hints (first letter, then the key word) only on request.
 - **FSRS grade** (owner decision): first-try correct = Good; correct after the located retry = Hard; correct after a hint or the reveal, or wrong after the retry = Again. The app never records Easy, but the engine implements all four grades, because the published test vectors use Easy.
 - **Honest number:** *Fixed on retry* = retries correct ÷ first attempts wrong, last 30 days (today and the 29 local dates before), shown after 10 errors.
 - **Do not build:** unlimited retries graded as correct; generated grammar explanations; a score % per lesson.
@@ -147,7 +150,7 @@ First-exposure multiple choice never counts toward any measure.
 
 ### 5.4 Forgiving weekly rhythm
 - **Rule:** the learner's target is 3–7 days a week. A day counts when at least one review or new sentence is answered. Unfilled days stay neutral; rest days are automatic. One reminder at the chosen time on days the target is not yet met; no follow-up after a missed day.
-- **Week:** starts on the first day of the week for the learner's locale. Days use the learner's local date at the time of each answer.
+- **Week:** starts on the first day of the week in the learner's country (the phone's region, from Unicode CLDR), whatever language the phone is in. Days use the learner's local date at the time of each answer.
 - **Runs:** this week counts once it meets the target and never breaks a run while still under way; a past week below its target ends the current run. Answers dated after today's local date are left out until that date comes.
 - **Counts shown:** *Days practised this week: X of target*; *weeks on rhythm* (current run and best run, a week counting when it met the target in force that week, from the target-change records in section 7); *days practised in the last 66*.
 - **Do not build:** streaks that are lost, countdowns, streak repair, leagues, "21 days to a habit".
@@ -274,6 +277,7 @@ Chosen 2026-12-09 from three mockups. Each sentence is a seed the learner plants
 - **Filters:** direct translations only, from owners who say they are native speakers, with no negative review; audio only under CC0, CC BY or CC BY-SA; nothing machine-written or machine-translated.
 - **More filters (owner, 2026-12-15):** sentences carrying a Tatoeba maintenance tag (such as `@check`, `@needs native check`, `@change`, `@wrong translation`) are left out, and so are English sentences of unknown origin. Selection only, never editing: sentences that open with a connective or lean on an unexplained pronoun are not chosen as unit or task sentences, nor are sentences heavy with proper names; a task sentence shares less than 80% of its words with any taught sentence.
 - **Varied units (owner, 2026-12-20):** taken in the order taught, every taught sentence holds at least one word that no earlier taught sentence of the course had. At most 4 taught sentences per unit contain a proper name, not counting a name that is one of the unit's own keywords (*Türkçe* in a unit on languages). One Tatoeba contributor supplies at most 10 taught sentences per unit. These rules only select; none of them pads a unit.
+- **Goal phrases (owner, 2026-12-30):** a goal may name phrases, such as *adın ne*. A sentence serves a phrase when it holds those words side by side. Phrases come before keywords and take turns; each picks sentences without a name first, then the shortest, then the one with the most common words, and the unit is taught in the order of its phrases. Words inside a phrase are never too rare, and one word alone (*Merhaba.*) is a sentence only when it is a phrase. A *plain* unit, such as the first, leaves out past tense and negatives outside its phrases. The goals file lists sentences that miss one goal (`off_topic`) and sentences no unit may use (`rejected`).
 - **Glosses:** from the learner-language edition of Wiktionary through Kaikki; for English learned from Indonesian or Swedish, from the translation tables of English Wiktionary (also Kaikki).
 - **Reproducible builds:** each Tatoeba export is archived unchanged with its date and SHA-256, every build names the export it used, and every shipped sentence matches the archive byte for byte.
 - **Attribution:** every item shows both authors and the sentence id on request; every clip shows its recorder and licence; the licences screen credits Tatoeba, Lingua Libre, Wiktionary (Kaikki) and py-fsrs; the gloss file is offered as a separate CC BY-SA download; CC material is never encrypted.

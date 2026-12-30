@@ -62,7 +62,7 @@ final uiLanguageProvider = Provider<String>((ref) {
 });
 
 /// The course being learned. Fixed to the pilot course until the course
-/// picker arrives (Phase 2); then it comes from the learner's enrolment.
+/// picker arrives (M3); then it comes from the learner's enrolment.
 final currentCourseProvider = Provider<String>((ref) => 'tr-en');
 
 /// The learner's data on this device. Tests override it with an in-memory one.
@@ -272,7 +272,17 @@ Future<_Built> _buildSession(Ref ref) async {
     isUtc: true,
   );
   final offset = clock.timeZoneOffset.inMinutes;
-  final replayed = replay(data.reviewLogs);
+  // A rebuilt course can drop a sentence the learner has practised. Its answers
+  // stay saved, but it can no longer be shown, so it is never due.
+  final known = await content.itemIds();
+  final all = replay(data.reviewLogs);
+  final replayed = ReplayResult(
+    cards: {
+      for (final e in all.cards.entries)
+        if (e.key.courseId != courseId || known.contains(e.key.itemId)) e.key: e.value,
+    },
+    firstLog: all.firstLog,
+  );
   final order = await content.teachingOrder();
   final session = buildSession(
     courseId: courseId,

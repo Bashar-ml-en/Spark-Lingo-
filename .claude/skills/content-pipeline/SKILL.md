@@ -33,8 +33,9 @@ uv run spark-content affixes 2026-12-12        # Turkish affix inventory + 300-t
 uv run spark-content glosses 2026-12-12 2026-10-01 tur   # gloss coverage over the whole language (needs the Kaikki extract)
 uv run spark-content goals 2026-12-12 goals/tr-en.topics.toml goals/tr-en.toml   # template for the owner; never overwrites
 uv run spark-content course 2026-12-12 2026-10-01 goals/tr-en.toml   # course file + gloss file; stops while a goal is empty
+uv run spark-content review ../../assets/content/tr-en.db ../../docs/review/tr-en-sentences.md   # numbered sheet for the community
 ```
-Kaikki extracts live in `~/.cache/spark-lingo/content/kaikki/<dump date>/`; `glosses.read` refuses a cut-off file. Goals and statements are written by the owner, never by you: the topics file only suggests topics and keywords.
+Kaikki extracts live in `~/.cache/spark-lingo/content/kaikki/<dump date>/`; `glosses.read` refuses a cut-off file. Goals, statements and phrases are drafted by you and approved by the owner (SPEC, 2026-12-30); mark a draft as a draft. Phrases only search: never write a sentence.
 
 Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Archives and reports live in `~/.cache/spark-lingo/content/` (override with `SPARK_CONTENT_CACHE`), never in git. An archived export is immutable: builds read it, never the live URLs, and `exports.verify` re-checks every SHA-256.
 
@@ -49,6 +50,7 @@ Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Ar
 8. Course assets go under `assets/content/` with their SHA-256 in `assets/content/SHA256SUMS` (the old-app guard forbids only the old `content/*.json` folders and a bare `content/` asset line).
 
 ## Before asking the owner to commit
-- `uv run pytest`, `pyright`, `flutter analyze`, `flutter test`, `flutter test --platform chrome test/engine`.
-- Run the `content-pipeline-reviewer` agent and `flutter-architecture-reviewer` (for Dart changes).
+- `uv run pytest`, `pyright`, `flutter analyze`, `flutter test`. A course change also needs a new review sheet and new `SHA256SUMS`.
+- Read every sentence the build chose, unit by unit: the rules match words, not meaning. Move misses to `off_topic`.
+- Run the `content-pipeline-reviewer` agent.
 - Report measured numbers plainly, with the export date; never round up a yield.

@@ -120,6 +120,12 @@ class ContentRepository {
     ];
   }
 
+  /// Every sentence id [item] can answer for, merged ones included.
+  Future<Set<String>> itemIds() async => {
+    for (final i in await _course.select(_course.items).get()) '${i.id}',
+    for (final a in await _course.select(_course.aliases).get()) '${a.oldId}',
+  };
+
   /// The sentence a learner's record points to, or null when this course has
   /// none. A merged sentence resolves to the one that replaced it, so old
   /// answers keep working and are never rewritten (owner, 2026-12-15).

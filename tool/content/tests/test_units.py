@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
@@ -41,7 +42,8 @@ def test_a_derived_word_is_one_word_everywhere() -> None:
     ("words", "reason"),
     [
         (("ev", "büyük/ADJ"), None),
-        (("ev",), "length"),
+        (("ev",), None),  # only a goal's own phrase may use it: see below
+        (tuple(f"w{i}" for i in range(11)), "length"),
         (("ama/CCONJ", "ev", "büyük/ADJ"), "opens_with_connective"),
         (("Ali/PROPN", "Veli/PROPN", "ev", "gitmek/VERB"), "many_names"),
         (("Ali/PROPN", "ev", "gitmek/VERB"), None),
@@ -183,3 +185,56 @@ def test_goals_must_be_written_by_a_person(tmp_path: Path) -> None:
     p.write_text('[[unit]]\nid = "home"\nlevel = "A1"\ngoal = ""\nstatements = []\nkeywords = ["ev"]\n', encoding="utf-8")
     with pytest.raises(units.GoalsIncomplete, match="home: goal is empty; home: needs 1 to 3 statements"):
         units.read_goals(p)
+
+
+def said(*phrases: str, keywords: tuple[str, ...] = (), **more: object) -> units.Goal:
+    return units.Goal("greetings", "A1", "g", ("s",), keywords, phrases=phrases, **more)  # type: ignore[arg-type]
+
+
+def test_a_phrase_finds_the_words_side_by_side_and_teaches_in_its_own_order() -> None:
+    cands = [cand(1, "ad", "ne"), cand(2, "ad", "bilmek/VERB", "ne"), cand(3, "merhaba/INTJ", "dünya"), cand(4, "ad", "ne", "senin")]
+    (u,) = fill([said("merhaba", "ad ne")], cands)
+    assert u.taught == [3, 1, 4]  # the phrases' order, then the shorter sentence; 2 only holds the words
+
+
+def test_one_word_is_a_sentence_only_when_the_goal_asks_for_it() -> None:
+    cands = [cand(1, "merhaba/INTJ"), cand(2, "ev")]
+    assert fill([said("merhaba", keywords=("ev",))], cands)[0].taught == [1]
+
+
+def test_the_words_a_goal_asks_for_are_never_too_rare() -> None:
+    cands = [cand(1, "günaydın/INTJ", "anne"), cand(2, "günaydın/INTJ", "nadir")]
+    ranking = order.Ranking(1.0, {}, {}, Counter(), {order.key(Word("günaydın", "INTJ")): 9000, order.key(Word("anne", "NOUN")): 5, order.key(Word("nadir", "NOUN")): 8000})
+    (u,) = units.fill([said("günaydın")], cands, ranking, {1: "1", 2: "2"}, "tur")
+    assert u.taught == [1]
+
+
+def _with(c: units.Candidate, i: int, *tags: str) -> units.Candidate:
+    t = c.tokens[i]
+    marked = Token(t.surface, t.lemma, t.upos, (), tuple(("x", tag) for tag in tags))
+    return units.Candidate(c.sentence_id, c.owner, (*c.tokens[:i], marked, *c.tokens[i + 1 :]), c.words)
+
+
+def test_a_plain_unit_has_no_past_or_negative_outside_its_phrases() -> None:
+    cands = [
+        cand(1, "ev", "a"),
+        _with(cand(2, "ev", "gitmek/VERB"), 1, "Past"),
+        _with(cand(3, "ev", "bilmek/VERB"), 1, "Neg"),
+        cand(4, "ev", "b", "değil/VERB"),
+        _with(cand(5, "memnun/ADJ", "olmak/VERB"), 1, "Past"),
+    ]
+    assert fill([said("memnun olmak", keywords=("ev",), plain=True)], cands)[0].taught == [5, 1]
+
+
+def test_a_sentence_off_topic_here_can_still_serve_another_unit() -> None:
+    cands = [cand(1, "hava", "ölmek/VERB")]
+    weather = units.Goal("weather", "A1", "g", ("s",), ("hava",), off_topic=frozenset({1}))
+    a, b = fill([weather, goal("other", "ölmek")], cands)
+    assert (a.taught, b.taught) == ([], [1])
+
+
+def test_a_goals_file_may_name_phrases_instead_of_keywords(tmp_path: Path) -> None:
+    p = tmp_path / "goals.toml"
+    p.write_text('[[unit]]\nid = "hi"\nlevel = "A1"\ngoal = "g"\nstatements = ["s"]\nphrases = ["adın ne"]\nplain = true\noff_topic = [7]\n', encoding="utf-8")
+    (g,) = units.read_goals(p)
+    assert (g.phrases, g.keywords, g.plain, g.off_topic) == (("adın ne",), (), True, frozenset({7}))

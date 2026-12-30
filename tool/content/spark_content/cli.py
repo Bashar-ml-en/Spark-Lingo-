@@ -9,6 +9,7 @@
   glosses DATE DUMP LANG  gloss file and missing words for one side (tur or eng), after lemmas
   goals DATE TOPICS OUT   a goals file to finish by hand: each topic with its sentences (Turkish)
   course DATE DUMP GOALS  the course file and its gloss file, from a finished goals file (Turkish)
+  review COURSE OUT       a numbered sheet of a course file's sentences, for people to check
   gen-dart                write the Dart fold tables and golden cases
 """
 
@@ -19,7 +20,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import affixes, analysis, audio, course, exports, filters, fold, glosses, units
+from . import affixes, analysis, audio, course, exports, filters, fold, glosses, review, units
 
 CACHE = Path(os.environ.get("SPARK_CONTENT_CACHE", Path.home() / ".cache" / "spark-lingo" / "content"))
 
@@ -142,6 +143,13 @@ def main(argv: list[str] | None = None) -> int:
         result = course.build(ready, goals, dictionary, glosses.Source(name, url, dump, exports.sha256_of(extract)), out, date)
         print(out)
         print(_report(f"course-{date}-{code}-en.json", result))
+    elif command == "review":
+        if len(rest) != 2:
+            print(__doc__)
+            return 2
+        Path(rest[1]).parent.mkdir(parents=True, exist_ok=True)
+        Path(rest[1]).write_text(review.sheet(Path(rest[0])), encoding="utf-8")
+        print(rest[1])
     elif command == "gen-dart":
         root = Path(__file__).resolve().parents[3]
         fold.write_dart(root)

@@ -1,13 +1,13 @@
 """Fill a course's units with Tatoeba sentences (docs/SPEC.md sections 4 and 11).
 
-People write the goals and their keywords (a goals file); this module only
-selects. It never pads: a unit that cannot be filled with sentences on its goal
+A goals file names each goal with its phrases (words said side by side, such as
+"adın ne") and its keywords (dictionary forms); this module only selects. It never pads: a unit that cannot be filled with sentences on its goal
 stays short and the report says so.
 
 Order of work: `settled` gives every sentence the words it counts as, the
 ranking runs over those words, `eligible` keeps sentences fit to teach, and
-`fill` takes the easiest ones for each goal in turn, as long as each brings a
-new word and no name or writer takes over the unit.
+`fill` takes the easiest ones for each goal in turn, phrases before keywords, as
+long as each brings a new word and no name or writer takes over the unit.
 """
 
 from __future__ import annotations
@@ -30,8 +30,12 @@ TASKS = (3, 5)
 MAX_OVERLAP = 0.8  # a task sentence shares less than this with any taught sentence (section 11)
 MAX_NAMED = 4  # taught sentences per unit with a name in them (section 11)
 MAX_BY_ONE = 10  # taught sentences per unit from one writer: half a full unit (section 11)
-WORDS = (2, 10)  # counted words in a unit sentence (proposed)
+WORDS = (1, 10)  # counted words in a unit sentence (proposed); one only when it is a goal's own phrase
 MAX_RANK = 3000  # no unit sentence needs a rarer word than this (proposed)
+
+# What a plain unit leaves out, outside its own phrases: past tense and negatives (section 11).
+PAST_OR_NEGATIVE = frozenset({"Past", "Narr", "Neg", "Unable"})
+NEGATIVE_WORDS = {"tur": frozenset({"değil", "yok"})}
 
 # A sentence leaning on one of these, with no earlier noun or name to explain it, is not chosen.
 UNEXPLAINED = {"tur": frozenset({"o", "bu", "şu", "onlar", "bunlar", "şunlar"}), "eng": frozenset({"he", "she", "it", "they", "this", "that", "these", "those"})}
@@ -121,6 +125,9 @@ class Goal:
     statements: tuple[str, ...]
     keywords: tuple[str, ...]  # dictionary forms in the course language
     rejected: frozenset[int] = frozenset()  # Tatoeba ids a reviewer turned down, for the whole course
+    phrases: tuple[str, ...] = ()  # words as written, side by side, in the order they are taught
+    plain: bool = False  # no past tense or negatives (see PAST_OR_NEGATIVE)
+    off_topic: frozenset[int] = frozenset()  # Tatoeba ids that miss this goal but may serve another
 
 
 class GoalsIncomplete(Exception):
@@ -139,6 +146,9 @@ def read_goals(path: Path) -> list[Goal]:
             tuple(s.strip() for s in u.get("statements", []) if s.strip()),
             tuple(k.strip() for k in u.get("keywords", []) if k.strip()),
             frozenset(int(i) for i in u.get("rejected", [])),
+            tuple(k.strip() for k in u.get("phrases", []) if k.strip()),
+            bool(u.get("plain", False)),
+            frozenset(int(i) for i in u.get("off_topic", [])),
         )
         name = g.id or f"unit {n}"
         if not g.id or g.id in {x.id for x in goals}:
@@ -149,8 +159,8 @@ def read_goals(path: Path) -> list[Goal]:
             problems.append(f"{name}: goal is empty")
         if not 1 <= len(g.statements) <= 3:
             problems.append(f"{name}: needs 1 to 3 statements")
-        if not g.keywords:
-            problems.append(f"{name}: needs keywords")
+        if not g.keywords and not g.phrases:
+            problems.append(f"{name}: needs phrases or keywords")
         goals.append(g)
     if not goals:
         problems.append("no units")
@@ -197,18 +207,64 @@ def keyword(k: str, code: str) -> str:
     return f"={k}" if k[:1].isupper() else fold(k, code)
 
 
-def _easiest_first(picked: Iterable[tuple[int, Candidate]]) -> list[tuple[int, Candidate]]:
-    return sorted(picked, key=lambda t: (t[0], len(t[1].counted_words), t[1].sentence_id))
+@dataclass(frozen=True)
+class _Pick:
+    """A sentence as one phrase or keyword found it."""
+
+    slot: int  # the phrase it is taught under; keywords share the slot after the last phrase
+    ease: tuple[int, int]  # lowest is easiest: length then rarest word for a phrase, the reverse for a keyword
+    c: Candidate
 
 
-def _all_bring_new(picked: Iterable[tuple[int, Candidate]], known: set[Word]) -> bool:
+def _easiest_first(picked: Iterable[_Pick]) -> list[_Pick]:
+    return sorted(picked, key=lambda p: (p.slot, *p.ease, p.c.sentence_id))
+
+
+def _all_bring_new(picked: Iterable[_Pick], known: set[Word]) -> bool:
     """Taught in order, does every sentence hold a word not met before it?"""
     seen = set(known)
-    for _, c in _easiest_first(picked):
-        if seen.issuperset(c.counted_words):
+    for p in _easiest_first(picked):
+        if seen.issuperset(p.c.counted_words):
             return False
-        seen.update(c.counted_words)
+        seen.update(p.c.counted_words)
     return True
+
+
+def _is_plain(c: Candidate, said: frozenset[int], code: str) -> bool:
+    """Is it free of past tense and negatives, leaving out the words at `said`?"""
+    return not any(
+        PAST_OR_NEGATIVE.intersection(tag for _, tag in t.affixes) or fold(t.surface, code) in NEGATIVE_WORDS.get(code, frozenset())
+        for i, t in enumerate(c.tokens)
+        if i not in said
+    )
+
+
+class _Phrases:
+    """Finds where goals' phrases stand in sentences."""
+
+    def __init__(self, goals: Sequence[Goal], code: str) -> None:
+        self._code = code
+        self._folded: dict[str, str] = {}
+        self._by_first: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+        for phrase in {p for g in goals for p in g.phrases}:
+            words = tuple(self._fold(w) for w in phrase.split())
+            self._by_first.setdefault(words[0], []).append((phrase, words))
+
+    def _fold(self, text: str) -> str:
+        if text not in self._folded:
+            self._folded[text] = fold(text, self._code)
+        return self._folded[text]
+
+    def of(self, c: Candidate) -> dict[str, frozenset[int]]:
+        """Each phrase in the sentence, with the places of its tokens."""
+        at = [i for i, t in enumerate(c.tokens) if t.upos != "PUNCT"]
+        words = [self._fold(c.tokens[i].surface) for i in at]
+        found: dict[str, frozenset[int]] = {}
+        for n, w in enumerate(words):
+            for phrase, wanted in self._by_first.get(w, []):
+                if phrase not in found and tuple(words[n : n + len(wanted)]) == wanted:
+                    found[phrase] = frozenset(at[n : n + len(wanted)])
+        return found
 
 
 def _named(c: Candidate, about: set[str]) -> bool:
@@ -219,12 +275,25 @@ def _named(c: Candidate, about: set[str]) -> bool:
 def fill(goals: Sequence[Goal], candidates: Iterable[Candidate], ranking: order.Ranking, cues: Mapping[int, str], code: str, max_rank: int = MAX_RANK) -> list[Unit]:
     """Units in goal order. `cues` maps a sentence to its translation, folded: two
     taught sentences never share one, because the learner could not tell which is asked."""
+    phrases = _Phrases(goals, code)
+    by_phrase: dict[str, list[tuple[bool, int, int, int, Candidate, frozenset[int]]]] = {}
     pool: list[tuple[int, int, int, Candidate]] = []
     for c in candidates:
+        if not c.counted_words:
+            continue
+        for phrase, at in phrases.of(c).items():
+            # The goal asks for these words, so only the others can be too rare.
+            others = [w for i, w in enumerate(c.words) if i not in at and counted(w)]
+            rank = max((ranking.rank[key(w)] for w in others), default=0)
+            if rank <= max_rank:
+                named = any(w.upos == "PROPN" for w in c.words)
+                by_phrase.setdefault(phrase, []).append((named, len(c.counted_words), rank, c.sentence_id, c, at))
         ranks = [ranking.rank[key(w)] for w in c.counted_words]
-        if ranks and max(ranks) <= max_rank:
+        if len(ranks) > 1 and max(ranks) <= max_rank:
             pool.append((max(ranks), len(ranks), c.sentence_id, c))
     pool.sort(key=lambda t: t[:3])
+    for found in by_phrase.values():
+        found.sort(key=lambda t: t[:4])  # without a name first, then the shortest
     used: set[int] = {sid for g in goals for sid in g.rejected}
     used_cues: set[str] = set()
     taught_words: set[Word] = set()
@@ -246,25 +315,35 @@ def fill(goals: Sequence[Goal], candidates: Iterable[Candidate], ranking: order.
 
     for goal in goals:
         unit = Unit(goal)
-        picked: list[tuple[int, Candidate]] = []
+        picked: list[_Pick] = []
         about = {keyword(k, code) for k in goal.keywords}
+        # One list per phrase, then one per keyword, each easiest first.
+        lists = [
+            [_Pick(slot, (length, rank), c) for _, length, rank, _, c, at in by_phrase.get(phrase, []) if c.sentence_id not in goal.off_topic and (not goal.plain or _is_plain(c, at, code))]
+            for slot, phrase in enumerate(goal.phrases)
+        ] + [
+            [_Pick(len(goal.phrases), (rank, len(c.counted_words)), c) for rank, c in by_lemma.get(keyword(k, code), []) if c.sentence_id not in goal.off_topic and (not goal.plain or _is_plain(c, frozenset(), code))]
+            for k in goal.keywords
+        ]
 
-        def varied(rank: int, c: Candidate, picked: list[tuple[int, Candidate]] = picked, about: set[str] = about) -> bool:
+        def varied(p: _Pick, picked: list[_Pick] = picked, about: set[str] = about) -> bool:
+            c = p.c
             if taught_words.issuperset(c.counted_words):
                 return False
-            if sum(o.owner == c.owner for _, o in picked) >= MAX_BY_ONE:
+            if sum(o.c.owner == c.owner for o in picked) >= MAX_BY_ONE:
                 return False
-            if _named(c, about) and sum(_named(o, about) for _, o in picked) >= MAX_NAMED:
+            if _named(c, about) and sum(_named(o.c, about) for o in picked) >= MAX_NAMED:
                 return False
-            return _all_bring_new([*picked, (rank, c)], taught_words)
+            return _all_bring_new([*picked, p], taught_words)
 
-        # The keywords take turns, so one common word cannot fill the unit.
-        queues = [iter(by_lemma.get(keyword(k, code), [])) for k in goal.keywords]
+        # Phrases and keywords take turns, so one common word cannot fill the unit.
+        queues = [iter(found) for found in lists]
         while queues and len(picked) < TAUGHT:
             for q in list(queues):
-                for rank, c in q:
-                    if free(c) and varied(rank, c) and all(overlap(c, o) < MAX_OVERLAP for _, o in picked) and all(shared(r, c) < MAX_OVERLAP for r in reserved):
-                        picked.append((rank, c))
+                for p in q:
+                    c = p.c
+                    if free(c) and varied(p) and all(overlap(c, o.c) < MAX_OVERLAP for o in picked) and all(shared(r, c) < MAX_OVERLAP for r in reserved):
+                        picked.append(p)
                         take(c)
                         break
                 else:
@@ -272,19 +351,19 @@ def fill(goals: Sequence[Goal], candidates: Iterable[Candidate], ranking: order.
                 if len(picked) == TAUGHT:
                     break
         picked = _easiest_first(picked)
-        unit.taught = [c.sentence_id for _, c in picked]
-        unit.hardest_rank = max((r for r, _ in picked), default=0)
-        all_taught += [c for _, c in picked]
-        taught_words |= {w for _, c in picked for w in c.counted_words}
-        taught_affixes |= {a for _, c in picked for a in _a1(c)}
+        taught = [p.c for p in picked]
+        unit.taught = [c.sentence_id for c in taught]
+        unit.hardest_rank = max((ranking.rank[key(w)] for c in taught for w in c.counted_words), default=0)
+        all_taught += taught
+        taught_words |= {w for c in taught for w in c.counted_words}
+        taught_affixes |= {a for c in taught for a in _a1(c)}
         # Task sentences: on the goal, unseen, and made only of words and A1 affixes taught by now.
-        lists = [by_lemma.get(keyword(k, code), []) for k in goal.keywords]
         tasks: list[Candidate] = []
         for row in zip_longest(*lists):
             for item in row:
                 if item is None or len(tasks) == TASKS[1]:
                     continue
-                c = item[1]
+                c = item.c
                 if free(c) and set(c.counted_words) <= taught_words and _a1(c) <= taught_affixes and all(shared(c, o) < MAX_OVERLAP for o in all_taught) and all(max(shared(c, o), shared(o, c)) < MAX_OVERLAP for o in [*reserved, *tasks]):
                     tasks.append(c)
                     take(c)

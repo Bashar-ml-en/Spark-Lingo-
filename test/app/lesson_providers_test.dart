@@ -12,6 +12,7 @@ import 'package:spark_lingo/data/repositories/learner_repository.dart';
 import 'package:spark_lingo/data/services/content_database.dart';
 import 'package:spark_lingo/data/services/gloss_database.dart';
 import 'package:spark_lingo/data/services/learner_database.dart';
+import 'package:spark_lingo/engine/review/review.dart';
 import 'package:spark_lingo/engine/rhythm/rhythm.dart';
 
 NativeDatabase _copy(String path) {
@@ -97,6 +98,25 @@ void main() {
     expect(after.dueNow + after.dueNextThreeDays, greaterThanOrEqualTo(1));
     final logs = (await container.read(learnerRepositoryProvider).loadAll()).reviewLogs;
     expect(logs, hasLength(10));
+  });
+
+  test('a sentence that left the course is never counted as due', () async {
+    ReviewLog log(String item) => ReviewLog.answered(
+      id: 'log-$item', courseId: 'tr-en', itemId: item, at: DateTime.utc(2026, 12, 1, 9), utcOffsetMinutes: 0,
+      format: AnswerFormat.tiles, firstTryCorrect: true, retried: false, hintUsed: false, revealed: false, responseTimeMs: 1,
+    );
+    final kept = (await content.teachingOrder()).first;
+    final repository = container.read(learnerRepositoryProvider);
+    await repository.addReviewLog(log('999999999'));
+    await repository.addReviewLog(log(kept));
+    final sub = container.listen(reviewFlowProvider, (_, _) {});
+    addTearDown(sub.close);
+    final view = await container.read(todayProvider.future);
+    final reviews = await container.read(reviewFlowProvider.future);
+    expect(reviews.cards.map((c) => c.item.id), [kept]);
+    expect(view.dueNow, reviews.total);
+    // The answer itself is kept: it was earned.
+    expect((await repository.snapshot()).reviewLogs, hasLength(2));
   });
 
   test('saved data is loaded once, and again after a change', () async {

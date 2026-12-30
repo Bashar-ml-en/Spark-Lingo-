@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from spark_content import course_db, order, units
+from spark_content import course_db, order, review, units
 from spark_content.filters import Pair
 from spark_content.lemmas import Token, lemma_id
 from spark_content.order import Word
@@ -79,3 +79,16 @@ def test_the_lowest_translation_id_is_chosen() -> None:
     chosen = course_db.one_translation([_pair(eid=90), _pair(eid=70), _pair(eid=80)])
     assert chosen[7].english.id == 70
     assert Word("ev", "NOUN") == TOKENS[0].word
+
+
+def test_the_review_sheet_numbers_every_sentence_and_credits_both_writers(tmp_path: Path) -> None:
+    out = tmp_path / "tr-en.db"
+    _write(out, _pair())
+    sheet = review.sheet(out)
+    assert "## home: Goal (A1)" in sheet
+    assert f"| 1 | {TEXT} | There is water at home. | [7](https://tatoeba.org/sentences/show/7) ali | [70](https://tatoeba.org/sentences/show/70) john |" in sheet
+    assert "not checked by the community yet" in sheet
+
+
+def test_the_review_sheet_keeps_a_bar_inside_its_cell(tmp_path: Path) -> None:
+    assert review.cell("a | b") == "a \\| b"
