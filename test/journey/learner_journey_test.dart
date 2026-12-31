@@ -95,6 +95,57 @@ void main() {
     expect(done.dueNow, 0);
   });
 
+  test('the phone run in docs/TRIAL.md shows what the script promises', () async {
+    var phone = await open();
+    addTearDown(() => phone.close());
+    Future<void> finish(LessonFlow flow, {String? mistakeOn}) async {
+      while (flow.stage != LessonStage.done) {
+        switch (flow.stage) {
+          case LessonStage.meet:
+            await flow.choose(flow.card!.item.translation.text);
+          case LessonStage.recall when flow.card!.item.sentence.text == mistakeOn:
+            await flow.submit(flow.card!.words.reversed.toList());
+            expect(flow.stage, LessonStage.located);
+            await flow.submit(flow.card!.words);
+          case LessonStage.recall:
+            await flow.submit(flow.card!.words);
+          default:
+            flow.next();
+        }
+      }
+    }
+
+    Future<int> dueNow() async {
+      phone.app.invalidate(todayProvider);
+      return (await phone.app.read(todayProvider.future)).dueNow;
+    }
+
+    final lesson = phone.app.listen(lessonFlowProvider, (_, _) {});
+    await finish(await phone.app.read(lessonFlowProvider.future), mistakeOn: 'İyi akşamlar.');
+    lesson.close();
+    final seen = <String, int>{'lesson end': await dueNow()};
+    final end = now;
+    for (final m in [2, 5, 11]) {
+      now = end.add(Duration(minutes: m));
+      seen['$m minutes'] = await dueNow();
+    }
+    final review = phone.app.listen(reviewFlowProvider, (_, _) {});
+    await finish(await phone.app.read(reviewFlowProvider.future));
+    review.close();
+    seen['review end'] = await dueNow();
+    now = now.add(const Duration(minutes: 11));
+    seen['11 minutes after the review'] = await dueNow();
+    expect(seen, {
+      'lesson end': 0,
+      '2 minutes': 0,
+      '5 minutes': 0,
+      '11 minutes': 5,
+      'review end': 0,
+      // The sentence that was missed has one more short step.
+      '11 minutes after the review': 1,
+    });
+  });
+
   test('a miss is kept even when the app is killed before the retry', () async {
     var phone = await open();
     final sub = phone.app.listen(lessonFlowProvider, (_, _) {});

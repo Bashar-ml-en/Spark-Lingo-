@@ -16,15 +16,15 @@ Nothing is 🟢 yet.
 
 ## The sprints, in order
 
-One sprint is active at a time. The next one starts only when the gate before it is passed. (Sprint 1 is M1 in the [plan](FLUTTER_PLAN.md), sprint 2 is M2, and so on.)
+Each sprint is one milestone of the [plan](FLUTTER_PLAN.md), M1 to M5. One is active at a time, and the next starts only when the gate before it is passed.
 
 ```mermaid
 flowchart TB
-  S1["▶ Sprint 1: Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
-  S2["◐ Sprint 2: One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, community flags resolved"| S3
-  S3["○ Sprint 3: Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone"| S4
-  S4["○ Sprint 4: Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the sprint 2 gate"| S5
-  S5["○ Sprint 5: Release on Google Play"]
+  S1["▶ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
+  S2["◐ M2 One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, community flags resolved"| S3
+  S3["○ M3 Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone"| S4
+  S4["○ M4 Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the M2 gate"| S5
+  S5["○ M5 Release<br/>on Google Play"]
   classDef now fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
   classDef part fill:#fff3d6,stroke:#a8751a,color:#3f2a05
   classDef wait fill:#f4f4f4,stroke:#9a9a9a,color:#333
@@ -125,12 +125,12 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Lessons learned
 
-A mistake counts as learned only when something now stops it from coming back.
+A mistake counts as learned only when something now stops it from coming back. Where nothing does yet, the row says so.
 
 | What went wrong | Why | What stops it now |
 |---|---|---|
 | trial-1 went out with known faults and "Test goal" titles | The APK was published before the faults were fixed, and nothing tested it | `trial-apk.yml` runs every app test before a second job may publish |
 | Today's buttons died after the browser's Back; the first repair missed Forward | Tests used the app's own buttons only | `scripts/open_flutter_web.mjs` uses Back in a real browser, and a widget test covers Forward |
 | Three repairs had tests that would have passed without them | The tests replaced the very part that was repaired | They now use the real database and the real providers, and each new test is seen failing first |
-| Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Every sentence of a build is read before it ships; misses go to `rejected` or `off_topic`; the community is the next check |
+| Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Not fully stopped yet. Bad sentences found by reading go to `rejected` or `off_topic` and cannot return, but reading a new build is a habit, not a check. The community check is meant to close this |
 | The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | The journey picks a longer sentence; the exercise itself is an open problem above |

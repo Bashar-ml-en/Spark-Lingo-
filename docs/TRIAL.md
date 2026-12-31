@@ -1,6 +1,6 @@
 # Phone trial: the owner's run
 
-This run is the gate between sprint 1 and sprint 2 (`docs/STATUS.md`). About 25 minutes, most of it waiting. Do every step in order. If one fails, stop, take a screenshot and note the step number: the fault is fixed, a new numbered build is made, and the **whole** run is repeated.
+This run is the gate between M1 and M2 (`docs/STATUS.md`). About 25 minutes, most of it waiting. Do every step in order. If one fails, stop, take a screenshot and note the step number: the fault is fixed, a new numbered build is made, and the **whole** run is repeated.
 
 | | Do this | It passes when |
 |---|---|---|
@@ -14,7 +14,7 @@ This run is the gate between sprint 1 and sprint 2 (`docs/STATUS.md`). About 25 
 | 8 | Close the app fully: swipe it away in the list of recent apps. Open it again | *This week* still says 1 of 4 |
 | 9 | Lock the phone and wait at least 11 minutes. Do not change the clock | |
 | 10 | Open the app | *Review* can be pressed, with 5 sentences to review |
-| 11 | Do the review, then close the app fully and open it once more | "Nothing to review right now." is still there |
+| 11 | Do the review, then at once close the app fully and open it once more | "Nothing to review right now." is there. About ten minutes later the sentence you got wrong comes back: that is right |
 | 12 | Turn airplane mode off. Write *pass*, or the step that failed | |
 
 **Known before you start, so not a failure:** *Merhaba*, *Selam* and *Günaydın* show a single tile, which gives the answer away. The Read, Progress and You tabs say they are not built yet. There is no sound.
@@ -22,6 +22,8 @@ This run is the gate between sprint 1 and sprint 2 (`docs/STATUS.md`). About 25 
 **What a pass proves:** this build works on this phone. It does not prove that it works on every Android phone, or that a new learner finds it clear. For that, three to five people with different phones try it later.
 
 **Always a failure, however small it looks:** an answer that is lost or changed, a crash, or a number that is not true.
+
+The app's side of this run is replayed by `test/journey/learner_journey_test.dart`; only the phone can prove the rest.
 
 ## Results
 
