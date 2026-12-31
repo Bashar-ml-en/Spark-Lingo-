@@ -1,6 +1,6 @@
 # Phone trial: the owner's run
 
-This run is the gate between M1 and M2 (`docs/STATUS.md`). About 25 minutes, most of it waiting. Do every step in order. If one fails, stop, take a screenshot and note the step number: the fault is fixed, a new numbered build is made, and the **whole** run is repeated.
+This run was the gate between M1 and M2 (`docs/STATUS.md`), and is repeated with each new trial. About 25 minutes, most of it waiting. Do every step in order. If one fails, stop, take a screenshot and note the step number: the fault is fixed, a new numbered build is made, and the **whole** run is repeated.
 
 | | Do this | It passes when |
 |---|---|---|
@@ -29,4 +29,4 @@ The app's side of this run is replayed by `test/journey/learner_journey_test.dar
 
 | Date | Build | Phone, Android | Result | Step and note |
 |---|---|---|---|---|
-| 2026-12-31 | trial-2 | not noted yet | not finished | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-3). Today showed 1 of 4 with 0 of 20 started at 8:39 pm; on 2027-01-01 it shows 5 of 20 for the finished lesson, so no answer was lost. Not known: whether the lesson was finished after that screenshot, or Today showed an old number for a while. Ten replays never showed an old number. Left to do: steps 9 to 12, the review |
+| 2026-12-31 to 2027-01-01 | trial-2 | not noted yet | **pass**, reported by the owner | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-3). Today showed 1 of 4 with 0 of 20 started at 8:39 pm; on 2027-01-01 it shows 5 of 20 for the finished lesson, so no answer was lost. Not known: whether the lesson was finished after that screenshot, or Today showed an old number for a while. Ten replays never showed an old number |

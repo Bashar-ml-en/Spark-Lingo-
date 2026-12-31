@@ -1,8 +1,8 @@
 # What works today
 
-The only place that says how far Spark Lingo is. Updated with every change; last on 2026-12-31.
+The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
 
-**Now:** M1 Trust, with the first part of M2. **Next step:** the owner finishes the [phone run](TRIAL.md) with trial-2; it installs and opens on their phone.
+**Now:** M2 One good course. M1 passed its gate on 2027-01-01: the owner did a lesson and a review on their phone. **Next step:** trial-3 with the fixes, and the owner's check of the 20 goals.
 
 | Mark | Means |
 |---|---|
@@ -12,7 +12,7 @@ The only place that says how far Spark Lingo is. Updated with every change; last
 | 🔴 Broken | Known to be wrong |
 | ⚪ Not built | Nothing yet |
 
-Nothing is 🟢 yet.
+The first 🟢 came with trial-2 on 2027-01-01, on one phone (the owner's; [the run](TRIAL.md)).
 
 ## The sprints, in order
 
@@ -20,20 +20,20 @@ Each sprint is one milestone of the [plan](FLUTTER_PLAN.md), M1 to M5. One is ac
 
 ```mermaid
 flowchart TB
-  S1["▶ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
-  S2["◐ M2 One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, every sentence community-checked"| S3
+  S1["✔ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
+  S2["▶ M2 One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, every sentence community-checked"| S3
   S3["○ M3 Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone"| S4
   S4["○ M4 Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the M2 gate"| S5
   S5["○ M5 Release<br/>on Google Play"]
   classDef now fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
-  classDef part fill:#fff3d6,stroke:#a8751a,color:#3f2a05
+  classDef done fill:#dcf3e0,stroke:#2e7d46,color:#0f3319
   classDef wait fill:#f4f4f4,stroke:#9a9a9a,color:#333
-  class S1 now
-  class S2 part
+  class S1 done
+  class S2 now
   class S3,S4,S5 wait
 ```
 
-▶ active · ◐ prepared, waiting for the gate before it · ○ not started
+✔ gate passed · ▶ active · ○ not started
 
 Every sprint takes the same six steps: **research** the step, **plan** it, **build** it test-first, **validate** it on a phone, **monitor** what goes wrong, **learn** (a row in the table at the end).
 
@@ -42,18 +42,18 @@ Every sprint takes the same six steps: **research** the step, **plan** it, **bui
 ```mermaid
 flowchart LR
   W["⚪ Welcome"] --> C["⚪ Course picker"] --> S["⚪ Sign in"] --> L
-  L["🔵 Lesson"] --> E["🔵 Lesson end"]
+  L["🟢 Lesson"] --> E["🟢 Lesson end"]
   E --> Rh["⚪ Rhythm setup"] --> Co["⚪ Consent"] --> T
-  E --> T["🔵 Today"]
+  E --> T["🟢 Today"]
   T --> L
-  T --> R["🔵 Review"] --> E
+  T --> R["🟢 Review"] --> E
   T -.-> K["⚪ Can-do check"]
   T --- Rd["⚪ Read"] --> Re["⚪ Reader"]
   T --- P["⚪ Progress"]
   T --- Y["⚪ You"] --> Li["⚪ Licences"]
-  classDef blue fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
+  classDef green fill:#dcf3e0,stroke:#2e7d46,color:#0f3319
   classDef none fill:#f4f4f4,stroke:#9a9a9a,color:#333
-  class L,E,T,R blue
+  class L,E,T,R green
   class W,C,S,Rh,Co,K,Rd,Re,P,Y,Li none
 ```
 
@@ -63,10 +63,10 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Screen | Status | Evidence, or what is missing |
 |---|---|---|
-| Today | 🔵 Passes tests | `test/features/today_screen_test.dart`, `test/journey/`, Android emulator |
-| Lesson | 🔵 Passes tests | `test/features/lesson_screen_test.dart`, `test/journey/`, Android emulator |
-| Review | 🔵 Passes tests | Same tests as Lesson |
-| Lesson end | 🔵 Passes tests | Same tests as Lesson |
+| Today | 🟢 Proven on phone | trial-2, 2027-01-01; `test/features/today_screen_test.dart`, `test/journey/`, Android emulator |
+| Lesson | 🟢 Proven on phone | trial-2, 2027-01-01; `test/features/lesson_screen_test.dart`, `test/journey/`, Android emulator |
+| Review | 🟢 Proven on phone | trial-2, 2027-01-01; Same tests as Lesson |
+| Lesson end | 🟢 Proven on phone | trial-2, 2027-01-01; Same tests as Lesson |
 | Welcome, Course picker, Sign in, Rhythm setup, Consent | ⚪ Not built | M3 |
 | Can-do check | ⚪ Not built | M3. The course already holds its 5 unseen sentences per unit |
 | Read, Progress, You | ⚪ Not built | M3. Their tabs open and say so |
@@ -76,7 +76,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Part | Status | Evidence, or what is missing |
 |---|---|---|
-| Answers saved on the phone, kept after closing the app | 🔵 Passes tests | `test/journey/learner_journey_test.dart` closes and reopens the database on disk. The Android emulator rebuilds the app without ending its process, so a real restart is for the phone trial |
+| Answers saved on the phone, kept after closing the app | 🟢 Proven on phone | trial-2, 2027-01-01; `test/journey/learner_journey_test.dart` closes and reopens the database on disk. The Android emulator runs it in a compiled build too |
 | A first wrong answer kept if the app closes before the retry | 🔵 Passes tests | `test/journey/learner_journey_test.dart` |
 | Review dates (FSRS-6) | 🔵 Passes tests | `test/engine/fsrs/`, against py-fsrs's own results |
 | Days practised this week, weekly target | 🔵 Passes tests | `test/engine/rhythm/`. The target cannot be changed yet |
@@ -120,7 +120,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Waiting for the owner
 
-1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. On the owner's phone it installed, opened, and kept a finished lesson (5 of 20 started). The review is still to do.
+1. Make the permanent test key (once), so that trial-3 and later trials install over each other. Then repeat the [phone run](TRIAL.md) with trial-3.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
 3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
 4. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
