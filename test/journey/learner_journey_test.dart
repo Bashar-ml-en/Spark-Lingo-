@@ -174,6 +174,27 @@ void main() {
     });
   });
 
+  test('left after the five questions: the day counts, and the same five come back', () async {
+    final phone = await open();
+    addTearDown(phone.close);
+    final lesson = phone.app.listen(lessonFlowProvider, (_, _) {});
+    final flow = await phone.app.read(lessonFlowProvider.future);
+    final met = [for (final c in flow.cards) c.item.id];
+    while (flow.stage != LessonStage.recall) {
+      flow.stage == LessonStage.meet ? await flow.choose(flow.card!.options.first) : flow.next();
+    }
+    lesson.close();
+    await phone.app.pump();
+    phone.app.invalidate(todayProvider);
+    final v = await phone.app.read(todayProvider.future);
+    // One answer makes a day (5.4), but a sentence starts at its recall round (5.8).
+    expect((v.daysThisWeek, v.dueNow, v.dueNextThreeDays, v.unit!.started, v.newLeftToday), (1, 0, 0, 0, 5));
+
+    final again = phone.app.listen(lessonFlowProvider, (_, _) {});
+    expect([for (final c in (await phone.app.read(lessonFlowProvider.future)).cards) c.item.id], met);
+    again.close();
+  });
+
   test('a miss is kept even when the app is killed before the retry', () async {
     var phone = await open();
     final sub = phone.app.listen(lessonFlowProvider, (_, _) {});

@@ -5,10 +5,10 @@ This run is the gate between M1 and M2 (`docs/STATUS.md`). About 25 minutes, mos
 | | Do this | It passes when |
 |---|---|---|
 | 1 | Note the build (for example trial-2), phone model and Android version | |
-| 2 | Uninstall any older test build, download the APK and install it. Android warns that it is not from a store: that is expected. Screenshot any other warning | *Spark Lingo* is on the phone |
+| 2 | Uninstall any older test build, download the APK and install it. Android warns that it is not from a store: that is expected. *App not installed* means that an older test build is still on the phone. Screenshot any other warning | *Spark Lingo* is on the phone |
 | 3 | Open the app | Today opens, and *Review* cannot be pressed yet. If old progress is there, Android restored it from a backup: Settings > Apps > Spark Lingo > Storage > Clear data, then open it again |
 | 4 | Turn on airplane mode | |
-| 5 | Press *Start a lesson*. Answer the five questions | Each shows *Right.*, or marks the right meaning |
+| 5 | Press *Start a lesson*. Answer the five questions. The lesson is only half done here, so go on | Each shows *Right.*, or marks the right meaning |
 | 6 | Now build the five sentences from tiles. On *İyi akşamlar*, build it wrong once, on purpose | The app marks where to look and lets you try again |
 | 7 | Finish the lesson and note the time | *Lesson done*, "You answered 5 sentences this session" |
 | 8 | Close the app fully: swipe it away in the list of recent apps. Open it again | *This week* still says 1 of 4 |
@@ -29,4 +29,4 @@ The app's side of this run is replayed by `test/journey/learner_journey_test.dar
 
 | Date | Build | Phone, Android | Result | Step and note |
 |---|---|---|---|---|
-| | trial-2 | | not run yet | |
+| 2026-12-31 | trial-2 | not noted yet | not finished | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-3). Today showed 1 of 4 with 0 of 20 started, as it does when a lesson is left after its five questions; to be confirmed by the owner |

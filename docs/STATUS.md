@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2026-12-31.
 
-**Now:** M1 Trust, with the first part of M2. **Next step:** the owner does the [phone run](TRIAL.md) with trial-2.
+**Now:** M1 Trust, with the first part of M2. **Next step:** the owner finishes the [phone run](TRIAL.md) with trial-2; it installs and opens on their phone.
 
 | Mark | Means |
 |---|---|
@@ -106,6 +106,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Problem | When |
 |---|---|
 | 🔴 In trial-2, a one-word sentence (*Merhaba.*) gives a single tile, so the exercise answers itself | Fixed in the code on 2026-12-31 with wrong tiles (owner); reaches a phone with trial-3 |
+| 🔴 In trial-2, the cards on the tab pages scroll under the phone's clock and icons (seen on the owner's phone) | Fixed in the code on 2026-12-31; reaches a phone with trial-3 |
 | 🔴 One saved answer that cannot be read stops the whole app, with a message | M3, with the export button |
 | 🔴 Answers saved while the phone's clock was wrong can come back at the wrong time | M3 |
 | 🔴 A course update cannot yet mark a merged or withdrawn sentence: it just leaves the course (answers to it stay saved, and it is never due) | M4, before the first course update |
@@ -116,7 +117,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Waiting for the owner
 
-1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. Nobody has run it on a phone.
+1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. It installed and opened on the owner's phone on 2026-12-31; the run itself is not finished.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
 3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
 4. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
@@ -132,4 +133,6 @@ A mistake counts as learned only when something now stops it from coming back. W
 | Three repairs had tests that would have passed without them | The tests replaced the very part that was repaired | They now use the real database and the real providers, and each new test is seen failing first |
 | Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Not fully stopped yet. Bad sentences found by reading go to `rejected` or `off_topic` and cannot return, but reading a new build is a habit, not a check. The community check is meant to close this, and nothing is checked yet: a sentence will count only when three readers answered for it |
 | The first answer counter could call a sentence checked when it was not (found in review, before any real answer) | It trusted its file, counted every sentence a reader did not name as OK, and its first repair could drop a reported problem while correcting another answer | Only named sentences have an answer, a correction touches nothing else, damaged lines are refused or listed, and `test_review.py` covers these cases |
+| trial-2 would not install over trial-1, and Android gave no reason | Each trial is signed with a new throwaway key | The phone run now explains the message. It ends only with one permanent test key, which the owner makes before trial-3 |
+| The cards slid under the phone's clock | The tests ran without a status bar | `banded_page_test.dart` has one |
 | The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | `shipped_course_test.dart` fails if any sentence of the course can answer itself, and `learner_journey_test.dart` if the app's own lesson or review shows one |
