@@ -120,7 +120,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Waiting for the owner
 
-1. Make the permanent test key (once), so that trial-3 and later trials install over each other. Then repeat the [phone run](TRIAL.md) with trial-3.
+1. Repeat the [phone run](TRIAL.md) with trial-3. It is the first trial signed with the permanent test key, so later trials install over it.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
 3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
 4. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
