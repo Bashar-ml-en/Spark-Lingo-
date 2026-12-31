@@ -7,12 +7,16 @@ on:
   pull_request:
     paths:
       - 'tool/content/**'
+      - 'assets/content/**'
+      - 'docs/review/**'
       - 'lib/engine/text/**'
       - 'test/engine/text/**'
       - '.github/workflows/content.yml'
   push:
     paths:
       - 'tool/content/**'
+      - 'assets/content/**'
+      - 'docs/review/**'
       - 'lib/engine/text/**'
       - 'test/engine/text/**'
       - '.github/workflows/content.yml'

@@ -9,7 +9,7 @@ Each ends with something the owner can hold. One is active at a time. These name
 | Milestone | The owner can touch | Done when |
 |---|---|---|
 | **M1 Trust** | An APK from a direct link | The owner finishes a lesson and a review on their phone, and the same journey passes on an Android emulator |
-| **M2 One good course** | Turkish for English speakers, with real goals and sensible sentences | The owner has approved the goals, and the community's flags are resolved |
+| **M2 One good course** | Turkish for English speakers, with real goals and sensible sentences | The owner has approved the goals, and every sentence is community-checked (`docs/SPEC.md`, 2026-12-31) |
 | **M3 Whole app** | A new APK after each group of screens | All 15 screens of the spec work with the Turkish course |
 | **M4 Twenty courses** | Courses arriving in batches inside the test app | Every course passes the M2 bar |
 | **M5 Release** | The Google Play test, then the public app | Google approves it |

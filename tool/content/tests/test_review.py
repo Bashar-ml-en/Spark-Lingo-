@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from spark_content import review
+from spark_content.cli import main
+from spark_content.review import Answer
+
+_ROWS = [
+    (9019450, "Merhaba.", "soliloquist", 538123, "Hi.", "CM", "greetings", "teach"),
+    (473723, "Teşekkürler!", "soliloquist", 448645, "Thanks!", "CK", "greetings", "teach"),
+    (373288, "Hoş geldin!", "duran", 4771541, "Welcome!", "gar|borg", "greetings", "task"),
+    (476708, "Nerelisin?", "deyta", 370703, "Where are you from?", "saeb", "travel", "teach"),
+]
+
+
+def _course(path: Path, changed: str | None = None, turned: bool = False) -> Path:
+    """Two units of real Tatoeba pairs: 1 to 3 (the third for the check), then 4.
+    [changed] is another English text for 4; [turned] swaps 1 and 2."""
+    with sqlite3.connect(path) as db:
+        db.executescript(
+            "CREATE TABLE meta (key, value); CREATE TABLE unit (id, n, level, goal); CREATE TABLE statement (unit_id, n, text);"
+            "CREATE TABLE item (id, text, author, translation_id, translation, translation_author);"
+            "CREATE TABLE unit_item (unit_id, role, n, item_id);"
+        )
+        db.executemany("INSERT INTO meta VALUES (?, ?)", [("course_id", "tr-en"), ("export_date", "2026-12-12")])
+        db.executemany("INSERT INTO unit VALUES (?, ?, 'A1', ?)", [("greetings", 1, "Say hello"), ("travel", 2, "Travel")])
+        db.execute("INSERT INTO statement VALUES ('greetings', 0, 'I can say hello.')")
+        for n, (sid, text, author, tid, english, translator, unit, role) in enumerate(_ROWS):
+            db.execute("INSERT INTO item VALUES (?, ?, ?, ?, ?, ?)", (sid, text, author, tid, changed if changed and n == 3 else english, translator))
+            db.execute("INSERT INTO unit_item VALUES (?, ?, ?, ?)", (unit, role, 1 - n if turned and n < 2 else n, sid))
+    return path
+
+
+def _save(course: Path, file: Path, reader: str, said: str, replace: bool = False) -> None:
+    new = review.reply(course, review.build_code(course), reader, "native", said)
+    review.add(file, new, replace=review.sheet_of(course, new) if replace else ())
+
+
+def _status(course: Path, file: Path) -> dict[int, str]:
+    return {row.number: s for s, found in review.tally(course, review.read(file)).items() for row in found}
+
+
+@pytest.fixture
+def course(tmp_path: Path) -> Path:
+    return _course(tmp_path / "c.db")
+
+
+@pytest.fixture
+def file(tmp_path: Path) -> Path:
+    return tmp_path / "answers" / "tr-en.tsv"
+
+
+# The rule.
+
+
+@pytest.mark.parametrize(
+    ("given", "status"),
+    [
+        ((), "open"),
+        (("ok", "ok"), "open"),  # two readers are not enough
+        (("ok", "ok", "ok"), "checked"),
+        (("ok", "ok", "not sure"), "checked"),
+        (("ok", "not sure", "not sure"), "open"),  # three readers, but one OK
+        (("problem: odd",), "hold"),
+        (("ok", "ok", "ok", "problem: odd"), "hold"),  # OKs never outvote a problem
+        (("problem: odd", "ok", "problem: odd"), "remove"),
+        (("ok", "ok", "ok", "problem"), "open"),  # no reason given yet: never checked
+        (("problem: odd", "problem"), "hold"),
+    ],
+)
+def test_the_owners_rule(given: tuple[str, ...], status: str) -> None:
+    answers = [Answer(f"R{n:02}", 1, 2, "x", a.split(":")[0], a.partition(": ")[2]) for n, a in enumerate(given, 1)]
+    assert review.status(answers) == status
+
+
+# The sheets.
+
+
+def test_each_unit_has_its_own_sheet_with_one_numbering_and_both_credits(course: Path) -> None:
+    sheets = review.sheets(course)
+    assert list(sheets) == ["README.md", "01-greetings.md", "02-travel.md"]
+    first, second = sheets["01-greetings.md"], sheets["02-travel.md"]
+    assert (
+        "| 1 | Merhaba. | Hi. | [9019450](https://tatoeba.org/sentences/show/9019450) soliloquist"
+        " | [538123](https://tatoeba.org/sentences/show/538123) CM |" in first
+    )
+    assert "gar\\|borg |" in first  # a bar stays inside its cell
+    assert "| 4 | Nerelisin? |" in second and "Nerelisin?" not in first
+    assert first.index("| 2 |") < first.index("| 3 | Hoş geldin!")
+    for text in ("grew up speaking Turkish", "rude or unkind", "OK (numbers): ___"):
+        assert text in first
+    assert "[greetings](01-greetings.md)" in sheets["README.md"]
+
+
+def test_the_sheets_never_assume_an_answer_or_state_a_count(course: Path) -> None:
+    for text in review.sheets(course).values():
+        assert "others" not in text
+        assert "not checked" not in text  # it would be false one day; docs/STATUS.md has the count
+
+
+def test_the_sheets_of_an_earlier_build_go_and_other_files_stay(course: Path, tmp_path: Path) -> None:
+    folder = tmp_path / "sheets"
+    review.write_sheets(course, folder)
+    (folder / "07-gone.md").write_text("an earlier build")
+    (folder / "notes.md").write_text("not ours")
+    review.write_sheets(course, folder)
+    assert sorted(p.name for p in folder.iterdir()) == ["01-greetings.md", "02-travel.md", "README.md", "notes.md"]
+
+
+@pytest.mark.parametrize("name", ["README.md", "01-mine.md"])
+def test_a_folder_that_is_not_ours_is_left_alone(course: Path, tmp_path: Path, name: str) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / name).write_text("mine")
+    with pytest.raises(review.Unclear, match="not a folder of sheets"):
+        review.write_sheets(course, tmp_path / "docs")
+    assert [p.read_text() for p in (tmp_path / "docs").iterdir()] == ["mine"]
+
+
+def test_the_build_code_changes_with_the_order_and_the_text(course: Path, tmp_path: Path) -> None:
+    codes = {review.build_code(c) for c in (course, _course(tmp_path / "t.db", turned=True), _course(tmp_path / "e.db", changed="Where from?"))}
+    assert len(codes) == 3
+    assert review.build_code(_course(tmp_path / "same.db")) in codes
+
+
+# A reply.
+
+
+def test_a_reply_is_saved_by_tatoeba_number_and_only_for_what_was_answered(course: Path) -> None:
+    found = review.reply(course, review.build_code(course), "R01", "native", "1-2 ok; 2 problem: too\n short")
+    assert found == [
+        Answer("R01", 9019450, 538123, review.rows(course)[0].texts, "ok", ""),
+        Answer("R01", 473723, 448645, review.rows(course)[1].texts, "problem", "too short"),
+    ]  # 3 was not named, so it has no answer
+
+
+@pytest.mark.parametrize(
+    ("reader", "native", "said", "why"),
+    [
+        ("ali_1990", "native", "1 ok", "code"),
+        ("Rana", "native", "1 ok", "code"),
+        ("R001", "native", "1 ok", "code"),  # R01 again under another spelling
+        ("R٠١", "native", "1 ok", "code"),
+        ("R01", "no", "1 ok", "grew up"),
+        ("R01", "native", "", "no answers"),
+        ("R01", "native", "1-9 ok", "9"),
+        ("R01", "native", "3-1 ok", "3-1"),
+        ("R01", "native", "3-4 ok", "one sheet"),
+        ("R01", "native", "2 not sure; 2 ok", "twice"),
+        ("R01", "native", "1-2 ok; 2-3 not sure", "twice"),
+        ("R01", "native", "1-2 problem: odd", "each problem"),
+        ("R01", "native", "2 maybe", "2 maybe"),
+        ("R01", "native", "2 ok: fine", "2 ok: fine"),
+        ("R01", "native", "2 problem: ali@example.com says odd", "contact"),
+        ("R01", "native", "2 problem: u/ali says odd", "contact"),
+        ("R01", "native", "2 problem: see https://reddit.com/x", "contact"),
+        ("R01", "native", "2 problem: " + "x" * 81, "80"),
+    ],
+)
+def test_a_reply_that_is_not_clear_is_refused(course: Path, reader: str, native: str, said: str, why: str) -> None:
+    with pytest.raises(review.Unclear, match=why):
+        review.reply(course, review.build_code(course), reader, native, said)
+
+
+def test_a_late_reply_is_saved_against_the_course_it_was_read_on(course: Path, file: Path, tmp_path: Path) -> None:
+    new = _course(tmp_path / "new.db", changed="Where from?", turned=True)
+    with pytest.raises(review.Unclear, match="another build"):
+        review.reply(new, review.build_code(course), "R01", "native", "1 ok")
+    _save(course, file, "R01", "1 ok")
+    assert [r.number for r in review.rows(new) if review.answers_for(r, review.read(file))] == [2]  # Merhaba. moved
+
+
+# The answers file.
+
+
+def test_a_reader_counts_once_and_a_reply_can_be_corrected(course: Path, file: Path) -> None:
+    _save(course, file, "R01", "1-3 ok")
+    _save(course, file, "R02", "1 ok")
+    before = file.read_bytes()
+    with pytest.raises(review.Unclear, match="R01 already"):
+        _save(course, file, "R01", "2 problem: odd")
+    assert file.read_bytes() == before
+    _save(course, file, "R01", "2 problem: odd", replace=True)
+    assert [(a.reader, a.sentence, a.answer) for a in review.read(file)] == [("R02", 9019450, "ok"), ("R01", 473723, "problem")]
+
+
+def test_the_count_ignores_answers_to_a_text_that_changed_and_says_so(course: Path, file: Path, tmp_path: Path) -> None:
+    for reader in ("R01", "R02", "R03"):
+        _save(course, file, reader, "1-3 ok; 1 problem: odd" if reader == "R01" else "1-3 ok")
+        _save(course, file, reader, "4 ok")
+    assert _status(course, file) == {1: "hold", 2: "checked", 3: "checked", 4: "checked"}
+    new = _course(tmp_path / "new.db", changed="Where from?")
+    assert _status(new, file)[4] == "open"
+    assert "3 answers are for texts that are not in this course" in review.report(new, file)
+    assert "not in this course" not in review.report(course, file)
+
+
+def test_both_numbers_and_the_texts_must_match(course: Path) -> None:
+    row = review.rows(course)[0]
+    right = Answer("R01", row.sentence, row.translation, row.texts, "ok", "")
+    others = [Answer("R02", 1, row.translation, row.texts, "ok", ""), Answer("R03", row.sentence, 1, row.texts, "ok", ""), Answer("R04", row.sentence, row.translation, "x", "ok", "")]
+    assert review.answers_for(row, [right, *others]) == [right]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("\tproblem\t", "\tProblem\t", "line 4"),
+        ("\tproblem\todd", "\tprob", "line 4"),
+        ("R03\t", "ali\t", "line 4"),
+        ("R03\t", "R01\t", "line 4.*twice"),
+        ("odd", "u/ali says odd", "line 4"),
+        ("reader\t", "who\t", "line 1"),
+        ("\tok\t\n", '\tok\t"\n', "line 2"),  # a quotation mark must not swallow the lines after it
+    ],
+)
+def test_a_damaged_file_is_refused_not_counted(course: Path, file: Path, old: str, new: str, why: str) -> None:
+    for reader, said in (("R01", "1 ok"), ("R02", "1 ok"), ("R03", "1 problem: odd")):
+        _save(course, file, reader, said)
+    text = file.read_text(encoding="utf-8")
+    assert old in text
+    file.write_text(text.replace(old, new, 1), encoding="utf-8")
+    with pytest.raises(review.Unclear, match=why):
+        review.read(file)
+
+
+def test_a_failed_save_leaves_the_file_as_it_was(course: Path, file: Path) -> None:
+    _save(course, file, "R01", "1-3 ok")
+    before = file.read_bytes()
+    with pytest.raises(UnicodeEncodeError):
+        _save(course, file, "R02", "1 problem: odd \udcff")
+    assert file.read_bytes() == before
+
+
+def test_the_commands_write_the_sheets_save_a_reply_and_count(course: Path, file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    def run(*args: str) -> tuple[int, str]:
+        return main([args[0], str(course), *args[1:]]), capsys.readouterr().out
+
+    code, answers = review.build_code(course), str(file)
+    assert run("review", str(tmp_path / "sheets"))[0] == 0
+    assert run("tally", answers) == (1, f"{answers} does not exist\n")
+    status, out = run("answer", answers, code, "R01", "native", "1-3 ok; 1 problem: odd")
+    assert (status, "R01: 2 ok, 1 problem, 0 not sure" in out, "new file" in out, answers in out) == (0, True, True, True)
+    status, out = run("answer", answers, code, "R02", "native", "1 problem: rude; 2 problem")
+    assert (status, "new file" in out) == (0, False)
+    status, out = run("answer", answers, code, "R01", "native", "1 ok")
+    assert (status, "not saved" in out) == (1, True)
+    assert run("correct", answers, code, "R02", "native", "1 problem: rude; 3 problem: old")[0] == 0
+    status, out = run("tally", answers)
+    assert status == 0
+    for text in ("tr-en", code, "2026-12-12", answers, "0 of 4 sentences community-checked", "hold: 1", "remove: 1", "open: 2"):
+        assert text in out
+    assert "remove 9019450 Merhaba. = Hi. (R01: odd; R02: rude)" in out
+    assert "hold 373288 Hoş geldin! = Welcome! (R02: old)" in out
+
+
+def test_the_sheets_in_the_repository_belong_to_the_shipped_course() -> None:
+    root = Path(__file__).resolve().parents[3]
+    folder = root / "docs/review/tr-en"
+    assert {p.name: p.read_text(encoding="utf-8") for p in folder.iterdir()} == review.sheets(root / "assets/content/tr-en.db")

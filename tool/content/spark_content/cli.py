@@ -9,7 +9,10 @@
   glosses DATE DUMP LANG  gloss file and missing words for one side (tur or eng), after lemmas
   goals DATE TOPICS OUT   a goals file to finish by hand: each topic with its sentences (Turkish)
   course DATE DUMP GOALS  the course file and its gloss file, from a finished goals file (Turkish)
-  review COURSE OUT       a numbered sheet of a course file's sentences, for people to check
+  review COURSE FOLDER    numbered sheets of a course file's sentences, one per unit, for people to check
+  answer COURSE FILE BUILD READER native SAID   save one reply: "1-25 ok; 7 problem: odd word order; 12 not sure"
+  correct ... (as answer)                       replace what this reader said for that sheet
+  tally COURSE FILE       how many sentences are community-checked, on hold, to remove or open
   gen-dart                write the Dart fold tables and golden cases
 """
 
@@ -147,9 +150,38 @@ def main(argv: list[str] | None = None) -> int:
         if len(rest) != 2:
             print(__doc__)
             return 2
-        Path(rest[1]).parent.mkdir(parents=True, exist_ok=True)
-        Path(rest[1]).write_text(review.sheet(Path(rest[0])), encoding="utf-8")
+        try:
+            review.write_sheets(Path(rest[0]), Path(rest[1]))
+        except review.Unclear as e:
+            print(f"not written: {e}")
+            return 1
         print(rest[1])
+    elif command in ("answer", "correct"):
+        if len(rest) != 6:
+            print(__doc__)
+            return 2
+        source, file = Path(rest[0]), Path(rest[1])
+        try:
+            new = review.reply(source, *rest[2:])
+            fresh = not file.exists()
+            review.add(file, new, replace=review.sheet_of(source, new) if command == "correct" else ())
+        except review.Unclear as e:
+            print(f"not saved: {e}")
+            return 1
+        said = ", ".join(f"{sum(a.answer == kind for a in new)} {kind}" for kind in ("ok", "problem", "not sure"))
+        print(f"{rest[3]}: {said}, in {file}{' (new file)' if fresh else ''}")
+    elif command == "tally":
+        if len(rest) != 2:
+            print(__doc__)
+            return 2
+        if not Path(rest[1]).exists():
+            print(f"{rest[1]} does not exist")
+            return 1
+        try:
+            print(review.report(Path(rest[0]), Path(rest[1])))
+        except review.Unclear as e:
+            print(f"not counted: {e}")
+            return 1
     elif command == "gen-dart":
         root = Path(__file__).resolve().parents[3]
         fold.write_dart(root)

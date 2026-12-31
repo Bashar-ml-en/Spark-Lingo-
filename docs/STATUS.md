@@ -21,7 +21,7 @@ Each sprint is one milestone of the [plan](FLUTTER_PLAN.md), M1 to M5. One is ac
 ```mermaid
 flowchart TB
   S1["▶ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
-  S2["◐ M2 One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, community flags resolved"| S3
+  S2["◐ M2 One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, every sentence community-checked"| S3
   S3["○ M3 Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone"| S4
   S4["○ M4 Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the M2 gate"| S5
   S5["○ M5 Release<br/>on Google Play"]
@@ -97,7 +97,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Course | Status | Evidence, or what is missing |
 |---|---|---|
-| Turkish for English speakers | 🔵 Passes tests | 20 units, 400 taught sentences, 100 for checks. An AI review removed 32 bad sentences on 2026-12-31. Goals are a draft **waiting for the owner's approval**; sentences are **not checked by the community yet** ([review sheet](review/tr-en-sentences.md)) |
+| Turkish for English speakers | 🔵 Passes tests | 20 units, 400 taught sentences, 100 for checks. An AI review removed 32 bad sentences on 2026-12-31. Goals are a draft **waiting for the owner's approval**; sentences are **not checked by the community yet**: 0 of 500 ([20 sheets](review/tr-en/README.md)) |
 | English for Turkish speakers | ⚪ Not built | M4. The course tool cannot build English as the taught language yet |
 | The other 18 courses | ⚪ Not built | M4 |
 
@@ -119,8 +119,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. Nobody has run it on a phone.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
 3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-4. Community check: today only problems are written down, so a sentence nobody read looks approved. Should readers also mark each sentence OK, with three readers for each? This extends the 30 December rule.
-5. Post the review sheet, and under which name (the name waits for a trademark lawyer).
+4. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
 
 ## Lessons learned
 
@@ -131,5 +130,5 @@ A mistake counts as learned only when something now stops it from coming back. W
 | trial-1 went out with known faults and "Test goal" titles | The APK was published before the faults were fixed, and nothing tested it | `trial-apk.yml` runs every app test before a second job may publish |
 | Today's buttons died after the browser's Back; the first repair missed Forward | Tests used the app's own buttons only | `scripts/open_flutter_web.mjs` uses Back in a real browser, and a widget test covers Forward |
 | Three repairs had tests that would have passed without them | The tests replaced the very part that was repaired | They now use the real database and the real providers, and each new test is seen failing first |
-| Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Not fully stopped yet. Bad sentences found by reading go to `rejected` or `off_topic` and cannot return, but reading a new build is a habit, not a check. The community check is meant to close this |
+| Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Not fully stopped yet. Bad sentences found by reading go to `rejected` or `off_topic` and cannot return, but reading a new build is a habit, not a check. The community check is meant to close this, and nothing is checked yet: a sentence will count only when three readers answered for it |
 | The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | `shipped_course_test.dart` fails if any sentence of the course can answer itself, and `learner_journey_test.dart` if the app's own lesson or review shows one |

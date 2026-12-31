@@ -13,8 +13,8 @@
 #   rejected    sentence numbers no unit may use (wrong, odd or unkind)
 #
 # Sentences are only selected, never written or edited: a phrase that no real
-# sentence contains finds nothing. The review sheet
-# (docs/review/tr-en-sentences.md) shows what each unit teaches.
+# sentence contains finds nothing. The review sheets (docs/review/tr-en/) show
+# what each unit teaches.
 # Goals are not copied from CEFR, ACTFL or a course book.
 
 [[unit]]
