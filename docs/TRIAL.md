@@ -29,4 +29,4 @@ The app's side of this run is replayed by `test/journey/learner_journey_test.dar
 
 | Date | Build | Phone, Android | Result | Step and note |
 |---|---|---|---|---|
-| 2026-12-31 | trial-2 | not noted yet | not finished | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-3). Today showed 1 of 4 with 0 of 20 started, as it does when a lesson is left after its five questions; to be confirmed by the owner |
+| 2026-12-31 | trial-2 | not noted yet | not finished | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-3). **Open question:** Today showed 1 of 4 with 0 of 20 started, and the owner says they finished a lesson. Ten replays of a finished lesson on the trial-2 code, with taps on the real screens and the app left at different moments, all showed 5 of 20. A finished trial-1 lesson read by trial-2 (simulated) shows exactly what the phone showed. Android's source refuses a backup from an app signed with another key, so how trial-1's answers could have stayed is not known |

@@ -1,6 +1,21 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import 'seed_packet.dart';
+
+/// Pine behind the phone's status bar, at the top of a screen. Pine is dark
+/// in both themes, so the clock and icons on it are always light.
+class PineBand extends StatelessWidget {
+  const PineBand({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light,
+    child: ColoredBox(color: SeedPacket.of(context).pine, child: child),
+  );
+}
 
 /// A main screen (spec 10): the pine band, then the content, capped at a
 /// readable width. The band scrolls with the content, so large text and
@@ -24,15 +39,11 @@ class BandedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     TextStyle? onBand(TextStyle? s) => s?.copyWith(color: onPine);
-    final pine = SeedPacket.of(context).pine;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Pine stays behind the phone's clock and icons; the page scrolls below them.
-        ColoredBox(
-          color: pine,
-          child: SizedBox(height: MediaQuery.paddingOf(context).top),
-        ),
+        PineBand(child: SizedBox(height: MediaQuery.paddingOf(context).top)),
         Expanded(
           child: MediaQuery.removePadding(
             context: context,
@@ -41,7 +52,7 @@ class BandedPage extends StatelessWidget {
               slivers: [
                 SliverToBoxAdapter(
                   child: ColoredBox(
-                    color: pine,
+                    color: SeedPacket.of(context).pine,
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
@@ -78,16 +89,20 @@ class BandedPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: children,
+                SliverSafeArea(
+                  top: false,
+                  bottom: false,
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: children,
+                          ),
                         ),
                       ),
                     ),

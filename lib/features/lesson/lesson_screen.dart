@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../design/banded_page.dart';
 import '../../design/seed_packet.dart';
 import '../../l10n/app_localizations.dart';
 import 'lesson_end_view.dart';
@@ -86,14 +87,12 @@ class _Frame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = SeedPacket.of(context);
     final t = AppLocalizations.of(context);
     return Scaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ColoredBox(
-            color: p.pine,
+          PineBand(
             child: SafeArea(
               bottom: false,
               child: Padding(

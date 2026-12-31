@@ -107,6 +107,8 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 |---|---|
 | 🔴 In trial-2, a one-word sentence (*Merhaba.*) gives a single tile, so the exercise answers itself | Fixed in the code on 2026-12-31 with wrong tiles (owner); reaches a phone with trial-3 |
 | 🔴 In trial-2, the cards on the tab pages scroll under the phone's clock and icons (seen on the owner's phone) | Fixed in the code on 2026-12-31; reaches a phone with trial-3 |
+| 🔴 In trial-2, on a phone in light mode, the clock is dark on dark green (found in review, not yet seen on a phone) | Fixed in the code on 2026-12-31; reaches a phone with trial-3 |
+| 🔴 With a keyboard, moving backwards can select a button that is off screen, without scrolling to it | M3 |
 | 🔴 One saved answer that cannot be read stops the whole app, with a message | M3, with the export button |
 | 🔴 Answers saved while the phone's clock was wrong can come back at the wrong time | M3 |
 | 🔴 A course update cannot yet mark a merged or withdrawn sentence: it just leaves the course (answers to it stay saved, and it is never due) | M4, before the first course update |

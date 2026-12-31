@@ -5,6 +5,7 @@
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/rendering.dart' show SemanticsData, SemanticsNode;
+import 'package:flutter/services.dart' show SystemChrome;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,6 +126,14 @@ void main() {
     await _tapId(tester, 'lesson-end-done');
     expect(find.text('home'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('the phone\'s clock stays light on the pine band, in light mode too', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 72);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(review: false, flow: _lesson()));
+    await tester.pumpAndSettle();
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   });
 
   testWidgets('a wrong order is located in umber, retried once, then right', (tester) async {
