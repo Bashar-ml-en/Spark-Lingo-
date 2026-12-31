@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 219 | O buraya yürüyerek geldi. | He arrived here on foot. | [4757100](https://tatoeba.org/sentences/show/4757100) deyta | [4513251](https://tatoeba.org/sentences/show/4513251) XenoKat |
 | 220 | Bir sonraki tren nereye gidiyor? | Where's the next train going? | [4020785](https://tatoeba.org/sentences/show/4020785) deyta | [4015727](https://tatoeba.org/sentences/show/4015727) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

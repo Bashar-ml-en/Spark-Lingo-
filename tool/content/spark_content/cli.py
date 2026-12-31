@@ -11,7 +11,7 @@
   course DATE DUMP GOALS  the course file and its gloss file, from a finished goals file (Turkish)
   review COURSE FOLDER    numbered sheets of a course file's sentences, one per unit, for people to check
   answer COURSE FILE BUILD READER native SAID   save one reply: "1-25 ok; 7 problem: odd word order; 12 not sure"
-  correct ... (as answer)                       replace what this reader said for that sheet
+  correct ... (as answer)                       replace what this reader said for these numbers only
   tally COURSE FILE       how many sentences are community-checked, on hold, to remove or open
   gen-dart                write the Dart fold tables and golden cases
 """
@@ -152,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         try:
             review.write_sheets(Path(rest[0]), Path(rest[1]))
-        except review.Unclear as e:
+        except (review.Unclear, OSError) as e:
             print(f"not written: {e}")
             return 1
         print(rest[1])
@@ -164,12 +164,14 @@ def main(argv: list[str] | None = None) -> int:
         try:
             new = review.reply(source, *rest[2:])
             fresh = not file.exists()
-            review.add(file, new, replace=review.sheet_of(source, new) if command == "correct" else ())
-        except review.Unclear as e:
+            gone = review.add(file, new, replace=command == "correct")
+        except (review.Unclear, OSError, UnicodeEncodeError) as e:
             print(f"not saved: {e}")
             return 1
         said = ", ".join(f"{sum(a.answer == kind for a in new)} {kind}" for kind in ("ok", "problem", "not sure"))
         print(f"{rest[3]}: {said}, in {file}{' (new file)' if fresh else ''}")
+        for a in gone:
+            print(f"  {a.sentence} was: {a.answer}{': ' + a.note if a.note else ''}")
     elif command == "tally":
         if len(rest) != 2:
             print(__doc__)

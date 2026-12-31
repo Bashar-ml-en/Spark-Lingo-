@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 119 | Bugün pazartesi. | Today is Monday. | [516320](https://tatoeba.org/sentences/show/516320) duran | [516321](https://tatoeba.org/sentences/show/516321) CK |
 | 120 | Çok geç kaldım. | I was very late. | [5853975](https://tatoeba.org/sentences/show/5853975) deyta | [5853239](https://tatoeba.org/sentences/show/5853239) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

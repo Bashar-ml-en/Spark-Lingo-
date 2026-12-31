@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 319 | Tom yemek yapmayı biliyor mu? | Does Tom know how to cook? | [6969676](https://tatoeba.org/sentences/show/6969676) duran | [6887126](https://tatoeba.org/sentences/show/6887126) CK |
 | 320 | Eğlenmek için ne yapmayı seversin? | What do you like to do for fun? | [5900670](https://tatoeba.org/sentences/show/5900670) duran | [5898834](https://tatoeba.org/sentences/show/5898834) pyn |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 469 | Oyunu gördüm. | I saw the game. | [3869653](https://tatoeba.org/sentences/show/3869653) duran | [3824467](https://tatoeba.org/sentences/show/3824467) CK |
 | 470 | Hepsini yedim. | I ate all of it. | [5864785](https://tatoeba.org/sentences/show/5864785) deyta | [5850917](https://tatoeba.org/sentences/show/5850917) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

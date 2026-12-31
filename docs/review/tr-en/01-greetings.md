@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 19 | Tamam, yarın görüşürüz. | OK, see you tomorrow. | [9418649](https://tatoeba.org/sentences/show/9418649) deyta | [9418428](https://tatoeba.org/sentences/show/9418428) CK |
 | 20 | Şimdilik hoşça kal. | Bye for now. | [3056639](https://tatoeba.org/sentences/show/3056639) Themis06 | [2167181](https://tatoeba.org/sentences/show/2167181) AlanF_US |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

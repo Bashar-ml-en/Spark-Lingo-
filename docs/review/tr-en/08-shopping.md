@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 194 | Nakit nerede? | Where's the cash? | [5884900](https://tatoeba.org/sentences/show/5884900) deyta | [5901339](https://tatoeba.org/sentences/show/5901339) CK |
 | 195 | "Neredeydin?" "Alışverişe gittim." | "Where were you?" "I went shopping." | [3691661](https://tatoeba.org/sentences/show/3691661) maydoo | [3690695](https://tatoeba.org/sentences/show/3690695) Hybrid |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

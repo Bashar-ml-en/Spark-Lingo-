@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 69 | Hava kararıyor. Lütfen ışığı aç. | It's getting dark. Please turn the light on. | [6847593](https://tatoeba.org/sentences/show/6847593) deyta | [6846869](https://tatoeba.org/sentences/show/6846869) CK |
 | 70 | Işığı kapat ve uyu. | Turn off the light and go to sleep. | [4904381](https://tatoeba.org/sentences/show/4904381) duran | [3177862](https://tatoeba.org/sentences/show/3177862) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

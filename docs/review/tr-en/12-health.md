@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 294 | Geçmiş olsun! | Get well soon! | [645645](https://tatoeba.org/sentences/show/645645) deyta | [645644](https://tatoeba.org/sentences/show/645644) CK |
 | 295 | Şimdiden kendimi daha iyi hissediyorum. | I feel better already. | [4103721](https://tatoeba.org/sentences/show/4103721) deyta | [2325983](https://tatoeba.org/sentences/show/2325983) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

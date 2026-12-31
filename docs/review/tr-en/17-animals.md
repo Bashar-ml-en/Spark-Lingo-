@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 419 | Bir aslan hakkında konuşuyorum. | I'm talking about a lion. | [4775781](https://tatoeba.org/sentences/show/4775781) deyta | [4300451](https://tatoeba.org/sentences/show/4300451) Lindoula |
 | 420 | Bir fil düşünmeyin. | Don't think of an elephant. | [5929012](https://tatoeba.org/sentences/show/5929012) deyta | [5902030](https://tatoeba.org/sentences/show/5902030) Pixel |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

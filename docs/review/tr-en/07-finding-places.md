@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 169 | Lütfen düz gidin. | Please go straight. | [6363775](https://tatoeba.org/sentences/show/6363775) duran | [6357715](https://tatoeba.org/sentences/show/6357715) CK |
 | 170 | Üzgünüm, kayboldum. | Sorry, I got lost. | [13442600](https://tatoeba.org/sentences/show/13442600) deyta | [13442586](https://tatoeba.org/sentences/show/13442586) sundown |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

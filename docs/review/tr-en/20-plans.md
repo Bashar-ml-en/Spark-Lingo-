@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 494 | Yarın gelemem. Yapılacak birçok işim var. | I can't come tomorrow. I've got a lot of work to do. | [4158627](https://tatoeba.org/sentences/show/4158627) deyta | [2055175](https://tatoeba.org/sentences/show/2055175) CK |
 | 495 | Büromda buluşalım. | Let's meet at my office. | [6824704](https://tatoeba.org/sentences/show/6824704) deyta | [6824110](https://tatoeba.org/sentences/show/6824110) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

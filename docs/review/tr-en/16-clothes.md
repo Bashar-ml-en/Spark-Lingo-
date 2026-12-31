@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 394 | Çok büyük. | It's too big. | [2532369](https://tatoeba.org/sentences/show/2532369) duran | [435409](https://tatoeba.org/sentences/show/435409) CK |
 | 395 | Gözlük nerede? | Where are the glasses? | [3652258](https://tatoeba.org/sentences/show/3652258) duran | [3645320](https://tatoeba.org/sentences/show/3645320) karloelkebekio |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 344 | Bu kelime öyle kullanılmaz. | This word isn't used like that. | [5536523](https://tatoeba.org/sentences/show/5536523) duran | [542570](https://tatoeba.org/sentences/show/542570) CM |
 | 345 | Birden fazla ana dilim var. | I have multiple native languages. | [6120431](https://tatoeba.org/sentences/show/6120431) deyta | [6118890](https://tatoeba.org/sentences/show/6118890) mailohilohi |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

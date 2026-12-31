@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 444 | Bir mektup yazdı. | He wrote a letter. | [2786527](https://tatoeba.org/sentences/show/2786527) Gulo_Luscus | [415439](https://tatoeba.org/sentences/show/415439) FeuDRenais |
 | 445 | E-posta adresin ne? | What's your email address? | [2838437](https://tatoeba.org/sentences/show/2838437) Gulo_Luscus | [2838173](https://tatoeba.org/sentences/show/2838173) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

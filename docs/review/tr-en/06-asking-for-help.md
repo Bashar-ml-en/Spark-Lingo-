@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 144 | Ben yapabilirim, sorun değil. | I can do it, no problem. | [2723995](https://tatoeba.org/sentences/show/2723995) Gulo_Luscus | [2663535](https://tatoeba.org/sentences/show/2663535) CK |
 | 145 | "Yardımın için teşekkürler." "Lafını etmeye değmez." | "Thanks for your help." "Don't mention it." | [9937120](https://tatoeba.org/sentences/show/9937120) soliloquist | [9936126](https://tatoeba.org/sentences/show/9936126) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

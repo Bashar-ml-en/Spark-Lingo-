@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 44 | Büyükbabam hasta. | My grandpa is sick. | [5349174](https://tatoeba.org/sentences/show/5349174) duran | [5343670](https://tatoeba.org/sentences/show/5343670) lolawesome65 |
 | 45 | Evli misin? | Are you married? | [477105](https://tatoeba.org/sentences/show/477105) duran | [413058](https://tatoeba.org/sentences/show/413058) CM |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 94 | Ben ekmek yiyorum. | I am eating bread. | [4995299](https://tatoeba.org/sentences/show/4995299) duran | [4864604](https://tatoeba.org/sentences/show/4864604) jarbv |
 | 95 | Lezzetli! | Delicious! | [8196272](https://tatoeba.org/sentences/show/8196272) smtylmz84 | [7917598](https://tatoeba.org/sentences/show/7917598) fpp |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

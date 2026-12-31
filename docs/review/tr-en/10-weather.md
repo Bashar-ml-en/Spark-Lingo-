@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 244 | Pencereyi açma! Üşüyorum! | Don't open the window! I'm cold! | [13590082](https://tatoeba.org/sentences/show/13590082) deyta | [11797299](https://tatoeba.org/sentences/show/11797299) nelli14 |
 | 245 | O şemsiye benim. | That umbrella belongs to me. | [4727484](https://tatoeba.org/sentences/show/4727484) tulin | [4665744](https://tatoeba.org/sentences/show/4665744) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

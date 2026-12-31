@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 369 | Yakışıklı mı? | Is he cute? | [5428117](https://tatoeba.org/sentences/show/5428117) oligophile | [2722493](https://tatoeba.org/sentences/show/2722493) Hybrid |
 | 370 | Güçlü değilim. | I'm not strong. | [3331362](https://tatoeba.org/sentences/show/3331362) deyta | [3330171](https://tatoeba.org/sentences/show/3330171) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

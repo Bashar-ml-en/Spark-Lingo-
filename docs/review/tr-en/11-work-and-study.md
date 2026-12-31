@@ -55,7 +55,7 @@ reasons shortened, and never with your name.
 | 269 | Sınavı geçtin. | You've passed the exam. | [6786770](https://tatoeba.org/sentences/show/6786770) deyta | [6786267](https://tatoeba.org/sentences/show/6786267) CK |
 | 270 | Gerçekten meşgulüm. | I really am busy. | [3521663](https://tatoeba.org/sentences/show/3521663) deyta | [2046666](https://tatoeba.org/sentences/show/2046666) CK |
 
-**Not taught: the app asks these at the end of the unit**
+**Not taught: the app will ask these at the end of the unit**
 
 | No. | Sentence | English | Source | English source |
 |---|---|---|---|---|

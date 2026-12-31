@@ -17,7 +17,6 @@ import hashlib
 import os
 import re
 import sqlite3
-from collections.abc import Iterable
 from dataclasses import astuple, dataclass
 from pathlib import Path
 
@@ -163,7 +162,7 @@ def sheets(course: Path) -> dict[str, str]:
         first, last = mine[0].number, mine[-1].number
         lines = [SHEET.format(**about, number=number, unit=unit, level=level, goal=goal, first=first, last=last)]
         lines += [f"- {text}" for of, text in statements if of == unit]
-        for role, title in (("teach", "Taught, in this order"), ("task", "Not taught: the app asks these at the end of the unit")):
+        for role, title in (("teach", "Taught, in this order"), ("task", "Not taught: the app will ask these at the end of the unit")):
             if part := [r for r in mine if r.role == role]:
                 lines += ["", f"**{title}**", "", "| No. | Sentence | English | Source | English source |", "|---|---|---|---|---|"]
                 lines += [
@@ -201,7 +200,8 @@ def _checked_answer(a: Answer) -> Answer:
         raise Unclear(f'"{a.answer}" is not ok, problem or not sure')
     if a.note and a.answer != "problem":
         raise Unclear(f'only a problem has a reason, not "{a.answer}"')
-    if re.search(r"@|\bu/|://|www\.", a.note, re.IGNORECASE):
+    # Not every name can be recognised; whoever saves a reply shortens the reason in their own words.
+    if re.search(r"[@_#]|\b[ur]/\w{3}|://|\w\.\w\w|[0-9]{6}", a.note):
         raise Unclear("the reason holds a name, a link or another contact: leave it out")
     if len(a.note) > NOTE_LENGTH:
         raise Unclear(f"the reason is longer than {NOTE_LENGTH} letters: shorten it")
@@ -245,20 +245,16 @@ def reply(course: Path, code: str, reader: str, native: str, said: str) -> list[
     ]
 
 
-def sheet_of(course: Path, answers: list[Answer]) -> list[Row]:
-    """All sentences on the sheet these answers are for."""
-    every = rows(course)
-    units = {r.unit for r in every if answers_for(r, answers)}
-    return [r for r in every if r.unit in units]
-
-
 def _key(a: Answer) -> tuple[str, int, int, str]:
     return (a.reader, a.sentence, a.translation, a.texts)
 
 
 def read(file: Path) -> list[Answer]:
     """The saved answers. A line that is not whole and clear stops the count."""
-    lines = file.read_text(encoding="utf-8").split("\n")
+    try:
+        lines = file.read_text(encoding="utf-8").split("\n")
+    except (OSError, UnicodeDecodeError) as e:
+        raise Unclear(f"{file} cannot be read: {e}") from e
     if tuple(lines[0].split("\t")) != FIELDS:
         raise Unclear(f"{file} line 1: not an answers file")
     out: list[Answer] = []
@@ -282,22 +278,27 @@ def read(file: Path) -> list[Answer]:
     return out
 
 
-def add(file: Path, new: list[Answer], replace: Iterable[Row] = ()) -> None:
-    """Adds one reader's reply, all of it or nothing. Their earlier answers for the
-    sentences in [replace] go first; otherwise a second answer is refused."""
+def add(file: Path, new: list[Answer], replace: bool = False) -> list[Answer]:
+    """Adds one reader's reply, all of it or nothing. A second answer to a sentence is
+    refused, unless [replace]: then every answer must have an earlier one, which it
+    replaces. Their other answers stay. Returns the replaced answers."""
     old = read(file) if file.exists() else []
-    gone = {(new[0].reader, r.sentence, r.translation, r.texts) for r in replace}
-    old = [a for a in old if _key(a) not in gone]
-    have = {_key(a) for a in old}
-    for a in new:
-        if _key(a) in have:
-            raise Unclear(f"{a.reader} already answered for sentence {a.sentence}: use correct to replace that sheet's answers")
+    keys = {_key(a) for a in new}
+    gone = [a for a in old if _key(a) in keys]
+    if gone and not replace:
+        raise Unclear(f"{gone[0].reader} already answered for sentence {gone[0].sentence}: to change it, use correct")
+    if replace:
+        for a in new:
+            if _key(a) not in {_key(g) for g in gone}:
+                raise Unclear(f"{a.reader} has no answer to correct for sentence {a.sentence}")
+        old = [a for a in old if _key(a) not in keys]
     lines = ["\t".join(FIELDS), *("\t".join(map(str, astuple(a))) for a in [*old, *new])]
     data = ("\n".join(lines) + "\n").encode("utf-8")
     file.parent.mkdir(parents=True, exist_ok=True)
     whole = file.with_name(file.name + ".new")
     whole.write_bytes(data)
     os.replace(whole, file)
+    return gone
 
 
 def status(answers: list[Answer]) -> str:
@@ -329,14 +330,17 @@ def report(course: Path, file: Path) -> str:
     every = [r for part in found.values() for r in part]
     with _open(course) as db:
         meta = dict(db.execute("SELECT key, value FROM meta"))
-    used = sum(len(answers_for(r, answers)) for r in every)
+    here = {(r.sentence, r.translation, r.texts) for r in every}
+    lost = [a for a in answers if (a.sentence, a.translation, a.texts) not in here]
     lines = [
         f"{meta['course_id']}, build {build_code(course)}, export {meta.get('export_date', 'not known')}; answers: {file}",
+        f"{len(answers)} answers from {len({a.reader for a in answers})} readers",
         f"{len(found['checked'])} of {len(every)} sentences community-checked",
         *(f"{s}: {len(found[s])}" for s in ("hold", "remove", "open")),
     ]
-    if used < len(answers):
-        lines.append(f"{len(answers) - used} answers are for texts that are not in this course (now)")
+    if lost:
+        lines.append(f"{len(lost)} answers are for texts that are not in this course: an older build, or a damaged line")
+        lines += [f"  not counted {a.sentence} ({a.reader}: {a.note or 'no reason yet'})" for a in lost if a.answer == "problem"]
     for s in ("hold", "remove"):
         for row in found[s]:
             why = "; ".join(f"{a.reader}: {a.note}" for a in answers_for(row, answers) if a.note)
