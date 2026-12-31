@@ -5,7 +5,7 @@ This run was the gate between M1 and M2 (`docs/STATUS.md`), and is repeated with
 | | Do this | It passes when |
 |---|---|---|
 | 1 | Note the build (for example trial-2), phone model and Android version | |
-| 2 | Up to trial-3: uninstall any older test build first (this erases its progress). From trial-4 on: install over the last one, and your progress stays. Download the APK and install it. Android warns that it is not from a store: that is expected. *App not installed* means that an older test build is still on the phone. Screenshot any other warning | *Spark Lingo* is on the phone |
+| 2 | If trial-1, trial-2 or trial-3 is on the phone, uninstall it first (this erases its progress). From trial-4 on, install over the last one, and your progress stays. Download the APK and install it. Android warns that it is not from a store: that is expected. *App not installed* means that an older test build is still on the phone. Screenshot any other warning | *Spark Lingo* is on the phone |
 | 3 | Open the app and scroll Today | Today opens, *Review* cannot be pressed yet, no text runs under the phone's clock, and the clock can be read. If old progress is there, Android restored it from a backup: Settings > Apps > Spark Lingo > Storage > Clear data, then open it again |
 | 4 | Turn on airplane mode | |
 | 5 | Press *Start a lesson*. Answer the five questions. The lesson is only half done here, so go on | Each shows *Right.*, or marks the right meaning |
@@ -29,4 +29,4 @@ The app's side of this run is replayed by `test/journey/learner_journey_test.dar
 
 | Date | Build | Phone, Android | Result | Step and note |
 |---|---|---|---|---|
-| 2026-12-31 to 2027-01-01 | trial-2 | not noted yet | **pass**, reported by the owner | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-3). Today showed 1 of 4 with 0 of 20 started at 8:39 pm; on 2027-01-01 it shows 5 of 20 for the finished lesson, so no answer was lost. Not known: whether the lesson was finished after that screenshot, or Today showed an old number for a while. Ten replays never showed an old number |
+| 2026-12-31 to 2027-01-01 | trial-2 | not noted yet | **pass**, reported by the owner | Installed after trial-1 was removed; Today opens. Text scrolls under the clock (fixed for trial-4). Today showed 1 of 4 with 0 of 20 started at 8:39 pm; on 2027-01-01 it shows 5 of 20 for the finished lesson, so no answer was lost. Not known: whether the lesson was finished after that screenshot, or Today showed an old number for a while. Ten replays never showed an old number |

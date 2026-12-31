@@ -28,6 +28,27 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      # Every trial is signed with the owner's test key, so it installs over the
+      # last one. A missing or wrong key stops the build here: trial-3 fell back
+      # to a throwaway key and only a warning said so.
+      - name: Load the owner's test key
+        env:
+          TRIAL_KEYSTORE_BASE64: ${{ secrets.TRIAL_KEYSTORE_BASE64 }}
+          TRIAL_KEYSTORE_PASSWORD: ${{ secrets.TRIAL_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$TRIAL_KEYSTORE_BASE64" ]; then
+            echo "::error::GitHub has no repository secret named TRIAL_KEYSTORE_BASE64."; exit 1
+          fi
+          if [ -z "$TRIAL_KEYSTORE_PASSWORD" ]; then
+            echo "::error::GitHub has no repository secret named TRIAL_KEYSTORE_PASSWORD."; exit 1
+          fi
+          if ! printf '%s' "$TRIAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/trial.p12"; then
+            echo "::error::TRIAL_KEYSTORE_BASE64 is not the text that step 2 copied."; exit 1
+          fi
+          if ! keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/trial.p12" -storepass:env TRIAL_KEYSTORE_PASSWORD -alias trial > /dev/null 2>&1; then
+            echo "::error::TRIAL_KEYSTORE_PASSWORD does not open the key in TRIAL_KEYSTORE_BASE64."; exit 1
+          fi
+          echo "TRIAL_KEYSTORE=$RUNNER_TEMP/trial.p12" >> "$GITHUB_ENV"
       # subosito/flutter-action v2.23.0
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
@@ -38,18 +59,6 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Analyze and test
         run: flutter analyze && flutter test
-      # With the owner's test key every trial installs over the last one.
-      # Without it the build falls back to this machine's throwaway debug key.
-      - name: Load the test key, when there is one
-        env:
-          TRIAL_KEYSTORE_BASE64: ${{ secrets.TRIAL_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$TRIAL_KEYSTORE_BASE64" ]; then
-            printf '%s' "$TRIAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/trial.p12"
-            echo "TRIAL_KEYSTORE=$RUNNER_TEMP/trial.p12" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No test key: this APK will not install over an earlier trial."
-          fi
       - name: Build the APK
         env:
           TRIAL_KEYSTORE_PASSWORD: ${{ secrets.TRIAL_KEYSTORE_PASSWORD }}
@@ -67,16 +76,6 @@ jobs:
           path: spark-lingo-trial.apk
           if-no-files-found: error
           retention-days: 1
-      - name: Say how it is signed
-        id: signing
-        run: |
-          if [ -n "${TRIAL_KEYSTORE:-}" ]; then
-            echo "note=It installs over any earlier test build signed with the same test key." >> "$GITHUB_OUTPUT"
-          else
-            echo "note=Uninstall any earlier test build first: this erases its test progress." >> "$GITHUB_OUTPUT"
-          fi
-    outputs:
-      note: ${{ steps.signing.outputs.note }}
 
   # Only this job may write to the repository, and it runs no build code.
   publish:
@@ -91,10 +90,9 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTE: ${{ needs.apk.outputs.note }}
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name spark-lingo-trial
           gh release create "$GITHUB_REF_NAME" spark-lingo-trial.apk \
             --repo "$GITHUB_REPOSITORY" --prerelease --verify-tag \
             --title "Test build $GITHUB_REF_NAME" \
-            --notes "A test build for trying the app on an Android phone. Not a finished app: see docs/STATUS.md for what works. $NOTE Built from $GITHUB_SHA."
+            --notes "A test build for trying the app on an Android phone. Not a finished app: see docs/STATUS.md for what works. It installs over trial-4 and later. Uninstall trial-1, trial-2 or trial-3 first: that erases their progress. Built from $GITHUB_SHA."
