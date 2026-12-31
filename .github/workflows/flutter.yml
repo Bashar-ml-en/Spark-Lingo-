@@ -8,6 +8,7 @@ on:
       - 'lib/**'
       - 'test/**'
       - 'integration_test/**'
+      - 'test_driver/**'
       - 'assets/**'
       - 'supabase/**'
       - 'drift_schemas/**'
@@ -27,6 +28,7 @@ on:
       - 'lib/**'
       - 'test/**'
       - 'integration_test/**'
+      - 'test_driver/**'
       - 'assets/**'
       - 'supabase/**'
       - 'drift_schemas/**'
@@ -132,7 +134,9 @@ jobs:
         run: flutter pub get --enforce-lockfile
       # Built before the emulator starts, so it does not wait on Gradle.
       - name: Build the app
-        run: flutter build apk --debug --target-platform android-x64 --target integration_test/journey_test.dart
+        run: |
+          flutter build apk --profile --target-platform android-x64 --target integration_test/journey_test.dart
+          flutter build apk --debug --target-platform android-x64 --target integration_test/journey_test.dart
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -144,4 +148,8 @@ jobs:
           api-level: 34
           arch: x86_64
           disable-animations: true
-          script: flutter test integration_test -d emulator-5554
+          # First the test build, then a profile build: compiled ahead of time, as on a phone.
+          script: |
+            flutter test integration_test -d emulator-5554
+            adb uninstall com.sparklingo.spark_lingo || true
+            flutter drive --profile --use-application-binary build/app/outputs/flutter-apk/app-profile.apk --driver test_driver/integration_test.dart --target integration_test/journey_test.dart -d emulator-5554

@@ -101,12 +101,14 @@ Future<void> screenJourney(WidgetTester tester, {List<Override> overrides = cons
   expect(flow.stage, LessonStage.done);
   await _tap(tester, 'lesson-end-done');
   await _waitFor(tester, find.text('1 of 4'));
+  await _waitFor(tester, find.text('Sentences started: 5 of 20'));
 
   // The app is closed, and opened again eleven minutes later.
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpWidget(app(const Duration(minutes: 11)));
   await _waitFor(tester, _id('today-review'));
+  expect(find.text('Sentences started: 5 of 20'), findsOneWidget);
   expect(_reviewOn(tester), isTrue);
 
   await _tap(tester, 'today-review');
