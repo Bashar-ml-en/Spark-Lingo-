@@ -194,14 +194,7 @@ final lessonFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
       ? const <String>[]
       : [for (final n in session.lessons.first) n.itemId];
   final items = await _items(content, ids);
-  final peers = <String, List<CourseItem>>{};
-  for (final unit in await content.units()) {
-    if (!unit.taught.any(ids.contains)) continue;
-    final unitItems = await _items(content, unit.taught);
-    for (final id in unit.taught) {
-      peers[id] = unitItems;
-    }
-  }
+  final peers = await _unitPeers(content, ids);
   final flow = LessonFlow(
     courseId: courseId,
     cards: lessonCards(items, peers, courseId),
@@ -233,9 +226,13 @@ final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
     final item = await content.item(card.key.itemId);
     if (item != null) due.add((item, card.nextFormat));
   }
+  final peers = await _unitPeers(content, [
+    for (final (item, format) in due)
+      if (format == AnswerFormat.tiles && needsWrongTiles(item)) item.id,
+  ]);
   final flow = LessonFlow(
     courseId: courseId,
-    cards: reviewCards(due, courseId),
+    cards: reviewCards(due, peers, courseId),
     isNewLesson: false,
     clock: ref.read(clockProvider),
     save: ref.read(learnerRepositoryProvider).saveAnswer,
@@ -244,6 +241,20 @@ final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
   ref.onDispose(flow.dispose);
   return flow;
 });
+
+/// The taught sentences of each unit that holds one of [ids], by sentence.
+Future<Map<String, List<CourseItem>>> _unitPeers(ContentRepository content, List<String> ids) async {
+  final peers = <String, List<CourseItem>>{};
+  if (ids.isEmpty) return peers;
+  for (final unit in await content.units()) {
+    if (!unit.taught.any(ids.contains)) continue;
+    final unitItems = await _items(content, unit.taught);
+    for (final id in unit.taught) {
+      peers[id] = unitItems;
+    }
+  }
+  return peers;
+}
 
 typedef _Built = ({
   Session session,

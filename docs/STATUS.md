@@ -105,23 +105,22 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Problem | When |
 |---|---|
-| 🔴 A one-word sentence (*Merhaba.*) gives a single tile, so the exercise answers itself. The first three sentences of the first lesson are like this | Owner's decision |
+| 🔴 In trial-2, a one-word sentence (*Merhaba.*) gives a single tile, so the exercise answers itself | Fixed in the code on 2026-12-31 with wrong tiles (owner); reaches a phone with trial-3 |
 | 🔴 One saved answer that cannot be read stops the whole app, with a message | M3, with the export button |
 | 🔴 Answers saved while the phone's clock was wrong can come back at the wrong time | M3 |
 | 🔴 A course update cannot yet mark a merged or withdrawn sentence: it just leaves the course (answers to it stay saved, and it is never due) | M4, before the first course update |
 | 🔴 Some word meanings are wrong or crude: *adım* (my name) is read as "step", *yedi* (seven) as "to eat", and a few entries list insulting or sexual senses. No screen shows meanings yet | M3, before Reader |
 | 🔴 On the web, a damaged stored course is not replaced (on a phone it is) | M3 |
-| 🔴 Once a course can merge two sentences, a review of the old one would stay due. No shipped course does this yet | M4, before the first course update |
+| 🔴 Once a course can merge or withdraw sentences, a review of the old one would stay due, and a withdrawn one-word sentence would show a single tile again. No shipped course does this yet | M4, before the first course update |
 | Suspected, not reproduced: a browser that blocks storage may lose progress when the tab closes | M3 |
 
 ## Waiting for the owner
 
 1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. Nobody has run it on a phone.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
-3. One-word sentences (11 of the 400): add tiles with other words of the unit, or leave them unscored until typing. Adding tiles changes the 22 December decision.
-4. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-5. Community check: today only problems are written down, so a sentence nobody read looks approved. Should readers also mark each sentence OK, with three readers for each? This extends the 30 December rule.
-6. Post the review sheet, and under which name (the name waits for a trademark lawyer).
+3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
+4. Community check: today only problems are written down, so a sentence nobody read looks approved. Should readers also mark each sentence OK, with three readers for each? This extends the 30 December rule.
+5. Post the review sheet, and under which name (the name waits for a trademark lawyer).
 
 ## Lessons learned
 
@@ -133,4 +132,4 @@ A mistake counts as learned only when something now stops it from coming back. W
 | Today's buttons died after the browser's Back; the first repair missed Forward | Tests used the app's own buttons only | `scripts/open_flutter_web.mjs` uses Back in a real browser, and a widget test covers Forward |
 | Three repairs had tests that would have passed without them | The tests replaced the very part that was repaired | They now use the real database and the real providers, and each new test is seen failing first |
 | Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Not fully stopped yet. Bad sentences found by reading go to `rejected` or `off_topic` and cannot return, but reading a new build is a habit, not a check. The community check is meant to close this |
-| The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | The journey picks a longer sentence; the exercise itself is an open problem above |
+| The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | `shipped_course_test.dart` fails if any sentence of the course can answer itself, and `learner_journey_test.dart` if the app's own lesson or review shows one |

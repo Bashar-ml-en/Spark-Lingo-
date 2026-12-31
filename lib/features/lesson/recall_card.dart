@@ -55,7 +55,7 @@ class CreditLine extends StatelessWidget {
 }
 
 /// Recall (spec 5.1, 5.2): the cue in the learner's language; the learner
-/// builds the sentence from its own words or types it. A wrong answer marks
+/// builds the sentence from tiles or types it. A wrong answer marks
 /// the first wrong word in umber and allows one retry; then the sentence is
 /// shown. Every answer is saved by the [LessonFlow].
 class RecallCard extends StatefulWidget {

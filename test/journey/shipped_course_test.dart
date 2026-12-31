@@ -8,6 +8,7 @@ import 'package:spark_lingo/core/content/course.dart';
 import 'package:spark_lingo/core/lesson/lesson_flow.dart';
 import 'package:spark_lingo/data/repositories/content_repository.dart';
 import 'package:spark_lingo/engine/lesson/lesson.dart';
+import 'package:spark_lingo/engine/review/review.dart';
 
 import '../support/shipped_course.dart';
 
@@ -54,5 +55,32 @@ void main() {
       }
     }
     expect(problems, isEmpty);
+  });
+
+  test('no sentence answers itself: a one-word sentence has three wrong tiles, in a lesson and in a review', () async {
+    final problems = <String>[];
+    var oneWord = 0;
+    for (final u in await content.units()) {
+      final items = <CourseItem>[for (final id in u.taught) (await content.item(id))!];
+      final peers = {for (final i in items) i.id: items};
+      final cards = [
+        ...lessonCards(items, peers, shippedCourse),
+        ...reviewCards([for (final i in items) (i, AnswerFormat.tiles)], peers, shippedCourse),
+      ];
+      for (final card in cards) {
+        final text = card.item.sentence.text;
+        if (card.words.length > 1) {
+          if (card.tiles.length != card.words.length) problems.add('${u.id}: extra tiles for "$text"');
+          continue;
+        }
+        oneWord++;
+        if (card.tiles.length != 4 || !card.tiles.contains(card.words.single)) problems.add('${u.id}: ${card.tiles} for "$text"');
+        final right = card.tiles.where((t) => firstWrongWord([t], text, 'tr') == null);
+        if (right.length != 1) problems.add('${u.id}: ${right.length} right tiles for "$text"');
+        if (card.tiles.any((t) => t[0] != t[0].toUpperCase())) problems.add('${u.id}: a small letter gives "$text" away: ${card.tiles}');
+      }
+    }
+    expect(problems, isEmpty);
+    expect(oneWord, greaterThan(0));
   });
 }

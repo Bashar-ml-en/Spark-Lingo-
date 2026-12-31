@@ -82,8 +82,8 @@ Future<void> screenJourney(WidgetTester tester, {List<Override> overrides = cons
     await _waitFor(tester, _id('lesson-continue'));
     await _tap(tester, 'lesson-continue');
   }
-  // One mistake, on the first sentence of more than one word (a single tile
-  // cannot be laid wrong): the last word is left out, then put right.
+  // One mistake, on the first sentence of more than one word: the last word
+  // is left out, then put right.
   var mistakes = 0;
   while (flow.stage == LessonStage.recall) {
     final card = flow.card!;

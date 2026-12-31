@@ -1,7 +1,7 @@
 /// What a lesson shows for one sentence (spec 3, 5.1, 5.2 and the owner's
-/// 2026-12-22 rows). Everything shown is human text from the course: the
-/// choice offers other sentences' translations and the tiles are the
-/// sentence's own words. Orders are seeded, so the same card always looks the
+/// 2026-12-22 and 2026-12-31 rows). Everything shown is human text from the
+/// course: the choice offers other sentences' translations, and the tiles are
+/// the sentence's own words, with wrong ones only for a one-word sentence. Orders are seeded, so the same card always looks the
 /// same on every device and in tests.
 library;
 
@@ -31,6 +31,19 @@ List<String> tileWords(Iterable<String> tokens) => [
   for (final t in tokens)
     if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(t)) t,
 ];
+
+/// Up to three wrong tiles for a sentence of one word, [right], which alone
+/// would answer itself (owner, 2026-12-31). They are first words of the
+/// longer sentences among [peers] (the tile words of its unit's sentences):
+/// - a first word, because it has a capital letter as [right] has;
+/// - never a word that is a whole sentence of the unit, because it could be
+///   right too (Merhaba and Selam both greet).
+List<String> wrongTiles(String right, Iterable<List<String>> peers, {required String seed, required String lang}) {
+  final all = peers.toList();
+  final taken = {fold(right, lang), for (final p in all) if (p.length == 1) fold(p.single, lang)};
+  final first = [for (final p in all) if (p.length > 1 && taken.add(fold(p.first, lang))) p.first];
+  return _shuffled(first, '$seed/wrong').take(3).toList();
+}
 
 /// [words] shuffled by [seed], never left in the sentence's own order when
 /// another order exists.

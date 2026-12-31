@@ -87,7 +87,7 @@ void main() {
   });
 
   test('a wrong answer marks the first wrong word; right on the retry is Hard', () async {
-    final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.tiles)], 'tr-en'));
+    final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.tiles)], const {}, 'tr-en'));
     await f.submit(['Tom', 'değildi', 'memnun']);
     expect(f.stage, LessonStage.located);
     expect(f.wrongWord, 1);
@@ -99,7 +99,7 @@ void main() {
   });
 
   test('a missed retry shows the answer and is Again', () async {
-    final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.typing)], 'tr-en'));
+    final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.typing)], const {}, 'tr-en'));
     await f.submit(['Tom', 'memnun']);
     await f.submit(['Tom', 'mutlu', 'değildi']);
     expect(f.stage, LessonStage.revealed);
@@ -109,14 +109,14 @@ void main() {
   });
 
   test('asking for the answer is Again', () async {
-    final f = flow(lesson: false, cards: reviewCards([(_items[0], AnswerFormat.tiles)], 'tr-en'));
+    final f = flow(lesson: false, cards: reviewCards([(_items[0], AnswerFormat.tiles)], const {}, 'tr-en'));
     await f.reveal();
     expect(saved.single.grade, Rating.again);
     expect(f.answeredCount, 1);
   });
 
   test('typing ignores case and punctuation but not accents', () async {
-    final f = flow(lesson: false, cards: reviewCards([(_items[1], AnswerFormat.typing)], 'tr-en'));
+    final f = flow(lesson: false, cards: reviewCards([(_items[1], AnswerFormat.typing)], const {}, 'tr-en'));
     await f.submit(['nasil', 'bildin']);
     expect(f.stage, LessonStage.located);
     expect(f.wrongWord, 0);
@@ -125,7 +125,7 @@ void main() {
   });
 
   test('a review has no first exposure', () {
-    final f = flow(lesson: false, cards: reviewCards([(_items[0], AnswerFormat.tiles)], 'tr-en'));
+    final f = flow(lesson: false, cards: reviewCards([(_items[0], AnswerFormat.tiles)], const {}, 'tr-en'));
     expect(f.stage, LessonStage.recall);
     expect(f.card!.options, isEmpty);
     expect(() => f.choose('x'), throwsStateError);
@@ -153,7 +153,7 @@ void main() {
   });
 
   test('leaving at the located stage keeps the miss as Again', () async {
-    final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.tiles)], 'tr-en'));
+    final f = flow(lesson: false, cards: reviewCards([(_items[2], AnswerFormat.tiles)], const {}, 'tr-en'));
     await f.submit(['Tom', 'değildi', 'memnun']);
     // Already saved, before anything is closed.
     expect(saved.single.grade, Rating.again);
@@ -189,7 +189,7 @@ void main() {
   test('closing while an answer is saving does not notify a disposed flow', () async {
     final f = LessonFlow(
       courseId: 'tr-en',
-      cards: reviewCards([(_items[0], AnswerFormat.tiles)], 'tr-en'),
+      cards: reviewCards([(_items[0], AnswerFormat.tiles)], const {}, 'tr-en'),
       isNewLesson: false,
       save: (_) => Future<void>.delayed(const Duration(milliseconds: 5)),
     );
@@ -203,7 +203,7 @@ void main() {
     final item = _item(1, 'Merhaba dünya', 'Hello world');
     final f = LessonFlow(
       courseId: 'tr-en',
-      cards: reviewCards([(item, AnswerFormat.typing)], 'tr-en'),
+      cards: reviewCards([(item, AnswerFormat.typing)], const {}, 'tr-en'),
       isNewLesson: false,
       save: (_) async => throw Exception('disk full'),
       onError: (error, _) => reported.add(error),
@@ -211,5 +211,16 @@ void main() {
     await f.reveal();
     expect(f.saveFailed, isTrue);
     expect(reported, hasLength(1));
+  });
+
+  test('a wrong tile for a one-word sentence is a miss, and the right one may follow', () async {
+    final word = _item(9, 'Merhaba.', 'Hi.');
+    final f = flow(lesson: false, cards: reviewCards([(word, AnswerFormat.tiles)], {word.id: [word, ..._items]}, 'tr-en'));
+    expect(f.card!.tiles, unorderedEquals(['Merhaba', 'Herkes', 'Nasıl', 'Tom']));
+    await f.submit(['Nasıl']);
+    expect((f.stage, f.wrongWord), (LessonStage.located, 0));
+    await f.submit(['Merhaba']);
+    expect(f.stage, LessonStage.right);
+    expect(saved.single.grade, isNot(Rating.good), reason: 'not remembered at the first try');
   });
 }

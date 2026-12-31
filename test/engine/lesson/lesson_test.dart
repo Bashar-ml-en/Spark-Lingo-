@@ -1,6 +1,7 @@
 // Spec 3 (first lesson), 5.1 (tiles), 5.2 (locate, one retry, reveal) and the
 // owner's 2026-12-22 rows: the choice's wrong options are other human
-// translations from the same unit; tiles are only the sentence's own words.
+// translations from the same unit; tiles are only the sentence's own words,
+// but a one-word sentence gets wrong tiles too (owner, 2026-12-31).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spark_lingo/engine/lesson/lesson.dart';
 
@@ -55,6 +56,40 @@ void main() {
     test('a single word or identical words cannot be out of order', () {
       expect(shuffledTiles(['Gel'], seed: 'k'), ['Gel']);
       expect(shuffledTiles(['evet', 'evet'], seed: 'k'), ['evet', 'evet']);
+    });
+
+    group('of a one-word sentence', () {
+      const unit = [
+        ['Merhaba'], ['Selam'], ['İyi', 'akşamlar'], ['İyi', 'geceler'], ['Çok', 'teşekkür', 'ederim'], //
+        ['Benim', 'adım', 'Tom'], ['Senin', 'adın', 'ne'], ['Selam', 'Tom'],
+      ];
+      List<String> wrong(String right, {List<List<String>> peers = unit, String seed = 'k'}) =>
+          wrongTiles(right, peers, seed: seed, lang: 'tr');
+
+      test('are three first words of longer sentences, so a capital letter gives nothing away', () {
+        for (var i = 0; i < 50; i++) {
+          final tiles = wrong('Merhaba', seed: 's$i');
+          expect(tiles, hasLength(3));
+          expect(tiles.toSet(), hasLength(3), reason: 'İyi starts two sentences');
+          expect(['İyi', 'Çok', 'Benim', 'Senin'], containsAll(tiles));
+        }
+      });
+
+      test('never offer a word that is a whole sentence: it could be a right answer too', () {
+        for (var i = 0; i < 50; i++) {
+          expect(wrong('Merhaba', seed: 's$i'), isNot(contains('Selam')), reason: 'Selam also means hello');
+        }
+      });
+
+      test('never repeat the answer, however it is written', () {
+        expect(wrong('İyi', peers: [['İYİ', 'akşamlar'], ['Çok', 'iyi']]), ['Çok']);
+      });
+
+      test('are the same for the same seed, and fewer when the unit has fewer', () {
+        expect(wrong('Merhaba'), wrong('Merhaba'));
+        expect(wrong('Merhaba', peers: [['Çok', 'iyi']]), ['Çok']);
+        expect(wrong('Merhaba', peers: const []), isEmpty);
+      });
     });
 
     test('words of a sentence leave punctuation out', () {

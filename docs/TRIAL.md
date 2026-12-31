@@ -17,7 +17,7 @@ This run is the gate between M1 and M2 (`docs/STATUS.md`). About 25 minutes, mos
 | 11 | Do the review, then at once close the app fully and open it once more | "Nothing to review right now." is there. About ten minutes later the sentence you got wrong comes back: that is right |
 | 12 | Turn airplane mode off. Write *pass*, or the step that failed | |
 
-**Known before you start, so not a failure:** *Merhaba*, *Selam* and *Günaydın* show a single tile, which gives the answer away. The Read, Progress and You tabs say they are not built yet. There is no sound.
+**Known before you start, so not a failure:** in trial-2 only, *Merhaba*, *Selam* and *Günaydın* show a single tile, which gives the answer away. From trial-3 on they show four; a single tile is then a failure. The Read, Progress and You tabs say they are not built yet. There is no sound.
 
 **What a pass proves:** this build works on this phone. It does not prove that it works on every Android phone, or that a new learner finds it clear. For that, three to five people with different phones try it later.
 

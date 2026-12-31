@@ -62,7 +62,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-20 | Varied units | In every course, each taught sentence brings at least one new word; at most 4 of a unit's 20 taught sentences contain a name the unit is not about; one writer supplies at most 10 of them (section 11). A unit these rules leave short stays short. |
 | 2026-12-22 | Interface translation | Claude translates every new interface string into all 11 interface languages as it is built. A native speaker's check is welcome but not required. This covers interface strings only; course sentences and translations stay human-written (goals: see 2026-12-30). Replaces "translated by native speakers with a second native review" (2026-12-15). |
 | 2026-12-22 | First-exposure choice | The multiple-choice question offers the sentence's own human translation and three human translations of other sentences in the same unit, in a fixed shuffled order. |
-| 2026-12-22 | Tiles | The tile format shows only the sentence's own words, shuffled; no extra words. |
+| 2026-12-22 | Tiles | The tile format shows only the sentence's own words, shuffled; no extra words (changed on 2026-12-31 for one-word sentences only). |
 | 2026-12-22 | Fonts | Bitter and Golos Text are bundled from their official repositories under the SIL Open Font Licence, with the licence files. |
 | 2026-12-23 | Platform code | The data layer may ask `lib/platform/` how to store and open files; only `lib/platform/` picks code by platform (`test/architecture_test.dart`). |
 | 2026-12-23 | Web course files | On the web, course files are bundled Flutter assets served from the app's own origin (under `assets/assets/content/`, with content-hashed names), not `/courses/`. |
@@ -70,6 +70,7 @@ Evidence behind the engine rules lives in `reports/Spark Lingo Stage 1 research.
 | 2026-12-30 | Can-do goals | Claude drafts each unit's goal and statements in simple English; the owner edits and approves them before release. Still never copied from CEFR, ACTFL or a course book. Replaces "written by a person" (section 4) and "written in the owner's own words" (2026-12-15). Course sentences and their translations stay human-written. |
 | 2026-12-30 | Choosing sentences | A goal names phrases (words said side by side) as well as keywords; how they choose is in section 11. |
 | 2026-12-30 | Community check | Speakers from the community (Reddit first) check each course from a numbered sheet. A sentence two people flag leaves the course. The app and the store say *community-checked*, never *reviewed by a native speaker*. Replaces native-speaker review for sentences and goals. |
+| 2026-12-31 | One-word sentences | A sentence of one word (*Merhaba.*) gets up to three wrong tiles, because its own tile alone would answer it. They are first words of longer sentences in the same unit (a capital letter gives nothing away), never a word that is a whole sentence of the unit (*Selam* could be right too). Every other sentence still shows only its own words. |
 
 ## 2. Product
 
@@ -126,7 +127,7 @@ First-exposure multiple choice never counts toward any measure.
 
 ### 5.1 Recall-first cards
 - **Rule:** first exposure is receptive (hear, see, one multiple-choice answer). Every later meeting gives the cue in the learner's language or as audio, and the learner builds (tiles), types or says the target before the reveal.
-- **Format ladder:** tiles until two first-try tile successes, then typing. Speaking is offered where speech recognition exists (5.7). The ladder is a bet; Stage 5 logs format per attempt so it can be measured.
+- **Format ladder:** tiles until two first-try tile successes, then typing. A one-word sentence has wrong tiles too (2026-12-31). Speaking is offered where speech recognition exists (5.7). The ladder is a bet; Stage 5 logs format per attempt so it can be measured.
 - **Honest numbers:** *Recall accuracy, last 7 days* (today and the 6 local dates before) = productive attempts right on the first try without a hint or the reveal ÷ all graded productive attempts (skipped speaking answers excluded), per format, shown after 20 attempts, labelled "not a fluency measure". *Sentences you can produce* = cards answered correctly on the first try, without a hint, in a productive format more than a day after first exposure, with no Again since; all time; shown after 10 such cards; labelled "sentences you have produced from memory, not every sentence you could say".
 - **Do not build:** multiple choice as the main review format; a "words learned" count of cards merely seen.
 

@@ -39,7 +39,8 @@ class LessonCard {
   /// The multiple-choice options at first exposure; empty in a review.
   final List<String> options;
 
-  /// The sentence's own words, shuffled (tiles format).
+  /// The sentence's own words, shuffled (tiles format); a one-word sentence
+  /// has wrong tiles among them (owner, 2026-12-31).
   final List<String> tiles;
 
   /// Tiles or typing (the format ladder, 5.1).
@@ -49,12 +50,12 @@ class LessonCard {
   bool get typing => format == AnswerFormat.typing;
 
   /// The sentence's words in order, as tiles must be laid.
-  List<String> get words => tileWords(item.tokens.map(item.surface));
+  List<String> get words => _words(item);
 }
 
 /// Builds the cards for a lesson of new sentences: each gets a choice from
 /// the translations of [unitPeers] (other sentences of its unit, owner
-/// 2026-12-22) and its own words as tiles.
+/// 2026-12-22) and its tiles.
 List<LessonCard> lessonCards(List<CourseItem> items, Map<String, List<CourseItem>> unitPeers, String courseId) => [
   for (final item in items)
     LessonCard(
@@ -65,21 +66,42 @@ List<LessonCard> lessonCards(List<CourseItem> items, Map<String, List<CourseItem
         seed: '$courseId/${item.id}',
         lang: courseId.split('-').last,
       ),
-      tiles: shuffledTiles(tileWords(item.tokens.map(item.surface)), seed: '$courseId/${item.id}'),
+      tiles: _tiles(item, unitPeers[item.id], courseId),
       format: AnswerFormat.tiles,
     ),
 ];
 
 /// Builds the cards for due reviews, each in the format the ladder gives it.
-List<LessonCard> reviewCards(List<(CourseItem, AnswerFormat)> due, String courseId) => [
+/// [unitPeers] is needed only for the sentences that [needsWrongTiles].
+List<LessonCard> reviewCards(List<(CourseItem, AnswerFormat)> due, Map<String, List<CourseItem>> unitPeers, String courseId) => [
   for (final (item, format) in due)
     LessonCard(
       item: item,
       options: const [],
-      tiles: shuffledTiles(tileWords(item.tokens.map(item.surface)), seed: '$courseId/${item.id}'),
+      tiles: _tiles(item, unitPeers[item.id], courseId),
       format: format,
     ),
 ];
+
+/// Whether [item] is one word, so that its own tile would answer it.
+bool needsWrongTiles(CourseItem item) => _words(item).length == 1;
+
+List<String> _words(CourseItem item) => tileWords(item.tokens.map(item.surface));
+
+List<String> _tiles(CourseItem item, List<CourseItem>? peers, String courseId) {
+  final words = _words(item);
+  final seed = '$courseId/${item.id}';
+  return shuffledTiles([
+    ...words,
+    if (words.length == 1)
+      ...wrongTiles(
+        words.single,
+        [for (final p in peers ?? const <CourseItem>[]) if (p.id != item.id) _words(p)],
+        seed: seed,
+        lang: courseId.split('-').first,
+      ),
+  ], seed: seed);
+}
 
 /// A lesson (first exposure, then one recall round) or a review session
 /// (recall only), as spec 3, 5.1 and 5.2 describe. Every answer becomes a

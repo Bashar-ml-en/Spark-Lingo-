@@ -95,6 +95,34 @@ void main() {
     expect(done.dueNow, 0);
   });
 
+  test('a one-word sentence has the same four tiles in its lesson and in its review', () async {
+    final phone = await open();
+    addTearDown(phone.close);
+    Map<String, List<String>> oneWord(LessonFlow f) => {
+      for (final c in f.cards) if (c.words.length == 1) c.item.sentence.text: c.tiles,
+    };
+    final lesson = phone.app.listen(lessonFlowProvider, (_, _) {});
+    final flow = await phone.app.read(lessonFlowProvider.future);
+    final met = oneWord(flow);
+    expect(met, isNotEmpty);
+    expect(met.values.map((t) => t.length), everyElement(4));
+    while (flow.stage != LessonStage.done) {
+      switch (flow.stage) {
+        case LessonStage.meet:
+          await flow.choose(flow.card!.item.translation.text);
+        case LessonStage.recall:
+          await flow.submit(flow.card!.words);
+        default:
+          flow.next();
+      }
+    }
+    lesson.close();
+    now = now.add(const Duration(minutes: 11));
+    final review = phone.app.listen(reviewFlowProvider, (_, _) {});
+    expect(oneWord(await phone.app.read(reviewFlowProvider.future)), met);
+    review.close();
+  });
+
   test('the phone run in docs/TRIAL.md shows what the script promises', () async {
     var phone = await open();
     addTearDown(() => phone.close());

@@ -48,7 +48,7 @@ LessonFlow _lesson() => LessonFlow(
 
 LessonFlow _review(AnswerFormat format) => LessonFlow(
   courseId: 'tr-en',
-  cards: reviewCards([(_items[1], format)], 'tr-en'),
+  cards: reviewCards([(_items[1], format)], const {}, 'tr-en'),
   isNewLesson: false,
   save: _keep,
 );
@@ -141,6 +141,25 @@ void main() {
     await _build(tester, ['Nasıl', 'bildin']);
     expect(find.text('Right.'), findsOneWidget);
     expect(saved.single.retried, isTrue);
+  });
+
+  testWidgets('a one-word sentence shows wrong tiles; a wrong one is marked, then the right one is accepted', (tester) async {
+    final word = _item(9, 'Merhaba.', 'Hi.');
+    final flow = LessonFlow(
+      courseId: 'tr-en',
+      cards: reviewCards([(word, AnswerFormat.tiles)], {word.id: [word, ..._items]}, 'tr-en'),
+      isNewLesson: false,
+      save: _keep,
+    );
+    await tester.pumpWidget(_app(review: true, flow: flow));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsIdentifier(RegExp(r'^bank-tile-')), findsNWidgets(3));
+    await _build(tester, ['Nasıl']);
+    expect(find.text('Look again at the marked word. One more try.'), findsOneWidget);
+    await _tapId(tester, 'recall-start-over');
+    await _build(tester, ['Merhaba']);
+    expect(find.text('Right.'), findsOneWidget);
+    expect((saved.single.grade!.name, saved.single.firstTryCorrect), ('hard', false), reason: 'right on the retry (spec 5.2)');
   });
 
   testWidgets('the mark disappears once the answer changes, and Check stays put', (tester) async {
