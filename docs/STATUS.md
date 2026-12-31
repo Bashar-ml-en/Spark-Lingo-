@@ -115,11 +115,12 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | 🔴 Some word meanings are wrong or crude: *adım* (my name) is read as "step", *yedi* (seven) as "to eat", and a few entries list insulting or sexual senses. No screen shows meanings yet | M3, before Reader |
 | 🔴 On the web, a damaged stored course is not replaced (on a phone it is) | M3 |
 | 🔴 Once a course can merge or withdraw sentences, a review of the old one would stay due, and a withdrawn one-word sentence would show a single tile again. No shipped course does this yet | M4, before the first course update |
+| Suspected, not reproduced: Today may show an old count for a while after a lesson (the owner's phone, trial-2: 0 of 20, later 5 of 20) | Watch in the trial-3 run |
 | Suspected, not reproduced: a browser that blocks storage may lose progress when the tab closes | M3 |
 
 ## Waiting for the owner
 
-1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. It installed and opened on the owner's phone on 2026-12-31; the run itself is not finished.
+1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. On the owner's phone it installed, opened, and kept a finished lesson (5 of 20 started). The review is still to do.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
 3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
 4. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
