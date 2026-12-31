@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2026-12-31.
 
-**Now:** M1 Trust, with the first part of M2. **Next step:** the owner finishes a lesson and a review on their own phone.
+**Now:** M1 Trust, with the first part of M2. **Next step:** the owner does the [phone run](TRIAL.md) with trial-2.
 
 | Mark | Means |
 |---|---|
@@ -13,6 +13,29 @@ The only place that says how far Spark Lingo is. Updated with every change; last
 | ⚪ Not built | Nothing yet |
 
 Nothing is 🟢 yet.
+
+## The sprints, in order
+
+One sprint is active at a time. The next one starts only when the gate before it is passed. (Sprint 1 is M1 in the [plan](FLUTTER_PLAN.md), sprint 2 is M2, and so on.)
+
+```mermaid
+flowchart TB
+  S1["▶ Sprint 1: Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
+  S2["◐ Sprint 2: One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, community flags resolved"| S3
+  S3["○ Sprint 3: Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone"| S4
+  S4["○ Sprint 4: Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the sprint 2 gate"| S5
+  S5["○ Sprint 5: Release on Google Play"]
+  classDef now fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
+  classDef part fill:#fff3d6,stroke:#a8751a,color:#3f2a05
+  classDef wait fill:#f4f4f4,stroke:#9a9a9a,color:#333
+  class S1 now
+  class S2 part
+  class S3,S4,S5 wait
+```
+
+▶ active · ◐ prepared, waiting for the gate before it · ○ not started
+
+Every sprint takes the same six steps: **research** the step, **plan** it, **build** it test-first, **validate** it on a phone, **monitor** what goes wrong, **learn** (a row in the table at the end).
 
 ## The app on one page
 
@@ -93,8 +116,21 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Waiting for the owner
 
-1. Try the **trial-2** APK (not trial-1, which has the old faults and the old course). Uninstall any earlier test build first. In airplane mode: a lesson, close the app, open it, and ten minutes later a review.
+1. Do the [phone run](TRIAL.md) with **trial-2** (not trial-1, which has the old faults and the old course). GitHub built it on 2026-12-31 after all tests passed; its download was checked and holds the tested course. Nobody has run it on a phone.
 2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
-3. One-word sentences: keep one tile, add extra words, or ask for typing (this would change the 22 December decision on tiles).
+3. One-word sentences (11 of the 400): add tiles with other words of the unit, or leave them unscored until typing. Adding tiles changes the 22 December decision.
 4. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-5. Post the review sheet, and under which name (the name waits for a trademark lawyer).
+5. Community check: today only problems are written down, so a sentence nobody read looks approved. Should readers also mark each sentence OK, with three readers for each? This extends the 30 December rule.
+6. Post the review sheet, and under which name (the name waits for a trademark lawyer).
+
+## Lessons learned
+
+A mistake counts as learned only when something now stops it from coming back.
+
+| What went wrong | Why | What stops it now |
+|---|---|---|
+| trial-1 went out with known faults and "Test goal" titles | The APK was published before the faults were fixed, and nothing tested it | `trial-apk.yml` runs every app test before a second job may publish |
+| Today's buttons died after the browser's Back; the first repair missed Forward | Tests used the app's own buttons only | `scripts/open_flutter_web.mjs` uses Back in a real browser, and a widget test covers Forward |
+| Three repairs had tests that would have passed without them | The tests replaced the very part that was repaired | They now use the real database and the real providers, and each new test is seen failing first |
+| Weather taught "Tom died from asphyxiation" | The rules match words, not meaning | Every sentence of a build is read before it ships; misses go to `rejected` or `off_topic`; the community is the next check |
+| The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | The journey picks a longer sentence; the exercise itself is an open problem above |

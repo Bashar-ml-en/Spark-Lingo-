@@ -1,0 +1,30 @@
+# Phone trial: the owner's run
+
+This run is the gate between sprint 1 and sprint 2 (`docs/STATUS.md`). About 25 minutes, most of it waiting. Do every step in order. If one fails, stop, take a screenshot and note the step number: the fault is fixed, a new numbered build is made, and the **whole** run is repeated.
+
+| | Do this | It passes when |
+|---|---|---|
+| 1 | Note the build (for example trial-2), phone model and Android version | |
+| 2 | Uninstall any older test build, download the APK and install it. Android warns that it is not from a store: that is expected. Screenshot any other warning | *Spark Lingo* is on the phone |
+| 3 | Open the app | Today opens, and *Review* cannot be pressed yet. If old progress is there, Android restored it from a backup: Settings > Apps > Spark Lingo > Storage > Clear data, then open it again |
+| 4 | Turn on airplane mode | |
+| 5 | Press *Start a lesson*. Answer the five questions | Each shows *Right.*, or marks the right meaning |
+| 6 | Now build the five sentences from tiles. On *İyi akşamlar*, build it wrong once, on purpose | The app marks where to look and lets you try again |
+| 7 | Finish the lesson and note the time | *Lesson done*, "You answered 5 sentences this session" |
+| 8 | Close the app fully: swipe it away in the list of recent apps. Open it again | *This week* still says 1 of 4 |
+| 9 | Lock the phone and wait at least 11 minutes. Do not change the clock | |
+| 10 | Open the app | *Review* can be pressed, with 5 sentences to review |
+| 11 | Do the review, then close the app fully and open it once more | "Nothing to review right now." is still there |
+| 12 | Turn airplane mode off. Write *pass*, or the step that failed | |
+
+**Known before you start, so not a failure:** *Merhaba*, *Selam* and *Günaydın* show a single tile, which gives the answer away. The Read, Progress and You tabs say they are not built yet. There is no sound.
+
+**What a pass proves:** this build works on this phone. It does not prove that it works on every Android phone, or that a new learner finds it clear. For that, three to five people with different phones try it later.
+
+**Always a failure, however small it looks:** an answer that is lost or changed, a crash, or a number that is not true.
+
+## Results
+
+| Date | Build | Phone, Android | Result | Step and note |
+|---|---|---|---|---|
+| | trial-2 | | not run yet | |
