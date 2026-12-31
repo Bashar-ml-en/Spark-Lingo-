@@ -227,6 +227,13 @@ def test_a_damaged_file_is_refused_not_counted(course: Path, file: Path, old: st
         review.read(file)
 
 
+def test_the_report_lists_problems_that_still_need_a_reason(course: Path, file: Path) -> None:
+    _save(course, file, "R01", "1 ok; 2 problem")
+    assert "ask why 473723 Teşekkürler! = Thanks! (R01)" in review.report(course, file)
+    _save(course, file, "R01", "1 ok; 2 problem: odd", replace=True)
+    assert "ask why" not in review.report(course, file)
+
+
 def test_a_failed_save_leaves_the_file_as_it_was(course: Path, file: Path) -> None:
     _save(course, file, "R01", "1-3 ok")
     before = file.read_bytes()

@@ -323,7 +323,7 @@ def tally(course: Path, answers: list[Answer]) -> dict[str, list[Row]]:
 
 
 def report(course: Path, file: Path) -> str:
-    """The count in words, with every sentence that must leave the course."""
+    """The count in words, with every sentence that must leave the course or needs a reason."""
     answers = read(file)
     found = tally(course, answers)
     every = [r for part in found.values() for r in part]
@@ -341,4 +341,7 @@ def report(course: Path, file: Path) -> str:
         for row in found[s]:
             why = "; ".join(f"{a.reader}: {a.note}" for a in answers_for(row, answers) if a.note)
             lines.append(f"  {s} {row.sentence} {row.text} = {row.english} ({why})")
+    for row in every:
+        if who := [a.reader for a in answers_for(row, answers) if a.answer == "problem" and not a.note]:
+            lines.append(f"  ask why {row.sentence} {row.text} = {row.english} ({', '.join(who)})")
     return "\n".join(lines)
