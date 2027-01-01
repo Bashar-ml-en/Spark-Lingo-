@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
 
-**Now:** M2 One good course. M1 passed its gate on 2027-01-01: the owner did a lesson and a review on their phone. **Next step:** trial-4 with the fixes, signed with the owner's test key, and the first community sheet.
+**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** the You and Licences screens with backup. The phone run with trial-4 waits for the owner's test key.
 
 | Mark | Means |
 |---|---|
@@ -21,19 +21,19 @@ Each sprint is one milestone of the [plan](FLUTTER_PLAN.md), M1 to M5. One is ac
 ```mermaid
 flowchart TB
   S1["✔ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
-  S2["▶ M2 One good course<br/>Turkish for English speakers"] -->|"Gate: goals approved, every sentence community-checked"| S3
-  S3["○ M3 Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone"| S4
+  S2["Ⅱ M2 One good course<br/>20 goals approved, 0 of 500 sentences checked"] -->|"Paused by the owner: the app comes first"| S3
+  S3["▶ M3 Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone, then every sentence community-checked"| S4
   S4["○ M4 Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the M2 gate"| S5
   S5["○ M5 Release<br/>on Google Play"]
   classDef now fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
   classDef done fill:#dcf3e0,stroke:#2e7d46,color:#0f3319
   classDef wait fill:#f4f4f4,stroke:#9a9a9a,color:#333
   class S1 done
-  class S2 now
-  class S3,S4,S5 wait
+  class S3 now
+  class S2,S4,S5 wait
 ```
 
-✔ gate passed · ▶ active · ○ not started
+✔ gate passed · ▶ active · Ⅱ paused · ○ not started
 
 Every sprint takes the same six steps: **research** the step, **plan** it, **build** it test-first, **validate** it on a phone, **monitor** what goes wrong, **learn** (a row in the table at the end).
 
@@ -122,7 +122,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 1. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
 2. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-3. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
+3. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
 
 ## Lessons learned
 

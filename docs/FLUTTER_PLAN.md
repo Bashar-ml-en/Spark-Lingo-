@@ -14,6 +14,7 @@ Each ends with something the owner can hold. One is active at a time. These name
 | **M4 Twenty courses** | Courses arriving in batches inside the test app | Every course passes the M2 bar |
 | **M5 Release** | The Google Play test, then the public app | Google approves it |
 
+- **Order changed** (owner, 2027-01-01): M3 comes before the rest of M2. The app is finished first; then the community checks the 500 sentences, before M4. The 20 goals are approved.
 - Nothing is released until all 20 courses are ready. Trial APKs are the one exception (owner, 2026-12-30): GitHub pre-releases that anyone with the link can download.
 - **M3 order** (owner, 2026-12-23): You and Licences with backup export; Welcome, course picker and rhythm setup; Read and Reader; Progress; Can-do check; Consent, then Firebase; Sign in and the sync client; phone features (reminders, haptics, device voice). Each screen gets a Stitch draft and the owner's pick.
 - **M4** is the largest unknown: the course tool builds only Turkish for English speakers. English as the taught language, and the other nine languages' analysers, are not built.
