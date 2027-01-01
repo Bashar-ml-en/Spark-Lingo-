@@ -168,6 +168,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String courseName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
+      'en': 'Anglais',
       'tr': 'Turc',
       'other': '$language',
     });
@@ -303,7 +304,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sourceSentences => 'Phrases et traductions';
 
   @override
-  String get sourceGlosses => 'Sens des mots : une sélection, texte inchangé';
+  String get sourceGlosses => 'Sens des mots : une sélection, texte inchangé';
 
   @override
   String get sourceTiming => 'Moment des révisions';
@@ -370,7 +371,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce fichier n’est pas une sauvegarde que cette version de Spark Lingo peut lire. Rien n’a été modifié.';
 
   @override
-  String get restoreQuestion => 'Restaurer cette sauvegarde ?';
+  String get restoreQuestion => 'Restaurer cette sauvegarde ?';
 
   @override
   String restoreAnswers(int count) {
@@ -396,4 +397,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get restoreError =>
       'La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié.';
+
+  @override
+  String get welcomeLine =>
+      'Apprenez une langue avec de vraies phrases, quelques minutes par jour.';
+
+  @override
+  String get startButton => 'Commencer';
+
+  @override
+  String get coursePickerTitle => 'Choisissez votre cours';
+
+  @override
+  String get iSpeak => 'Je parle';
+
+  @override
+  String get iWantToLearn => 'Je veux apprendre';
+
+  @override
+  String get rhythmTitle => 'Votre semaine';
+
+  @override
+  String get rhythmQuestion =>
+      'Combien de jours par semaine voulez-vous pratiquer ?';
+
+  @override
+  String get rhythmAnyDays =>
+      'Les jours que vous voulez. Les jours de repos font partie du programme.';
+
+  @override
+  String rhythmLater(String tab) {
+    return 'Vous pourrez changer ce choix plus tard dans « $tab ».';
+  }
 }

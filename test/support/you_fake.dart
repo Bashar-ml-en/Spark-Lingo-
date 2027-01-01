@@ -4,14 +4,17 @@ import 'package:spark_lingo/data/services/learner_database.dart' show Unreadable
 
 /// The learner's choices without a database.
 class FakeYou extends YouNotifier {
-  FakeYou({this.saves = true, this.broken = false});
+  FakeYou({this.saves = true, this.broken = false, this.targetChosen = true});
 
   final bool saves;
   final bool broken;
+  final bool targetChosen;
 
   @override
   Future<YouView> build() async =>
-      broken ? throw const UnreadableProgress('broken') : const YouView(weeklyTarget: 4, dailyNewLimit: 19, reduceMotion: false);
+      broken
+      ? throw const UnreadableProgress('broken')
+      : YouView(weeklyTarget: 4, dailyNewLimit: 19, reduceMotion: false, targetChosen: targetChosen);
 
   Future<bool> _set(YouView v) async {
     if (saves) state = AsyncData(v);
@@ -19,7 +22,7 @@ class FakeYou extends YouNotifier {
   }
 
   @override
-  Future<bool> setWeeklyTarget(int target) => _set(state.requireValue.copyWith(weeklyTarget: target));
+  Future<bool> setWeeklyTarget(int target) => _set(state.requireValue.copyWith(weeklyTarget: target, targetChosen: true));
   @override
   Future<bool> setDailyNewLimit(int limit) => _set(state.requireValue.copyWith(dailyNewLimit: limit));
   @override

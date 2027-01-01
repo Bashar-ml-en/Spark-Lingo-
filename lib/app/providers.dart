@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart' show WidgetsBinding, WidgetsBindingObserve
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/content/course.dart';
+import '../core/content/courses.dart';
 import '../core/lesson/lesson_flow.dart';
 import '../core/record_id.dart';
 import '../core/today/today_view.dart';
@@ -20,6 +21,7 @@ import '../data/services/gloss_database.dart';
 import '../data/services/learner_database.dart';
 import '../engine/backup/backup.dart' show LearnerData;
 import '../engine/backup/backup.dart' as backup show importBackup;
+import '../engine/model/enrolment.dart';
 import '../engine/model/settings.dart';
 import '../engine/review/review.dart';
 import '../engine/rhythm/rhythm.dart';
@@ -32,6 +34,7 @@ import '../platform/backup_files.dart';
 import 'locales.dart';
 import 'week_start.dart';
 
+export '../core/content/courses.dart';
 export '../core/lesson/lesson_flow.dart';
 export '../core/today/today_view.dart';
 export '../core/you/picked_backup.dart';
@@ -73,9 +76,71 @@ final uiLanguageProvider = Provider<String>((ref) {
   return interfaceLanguages.contains(device) ? device : 'en';
 });
 
-/// The course being learned. Fixed to the pilot course until the course
-/// picker arrives (M3); then it comes from the learner's enrolment.
-final currentCourseProvider = Provider<String>((ref) => 'tr-en');
+/// The course the learner chose last; null for a new learner (spec 3).
+final chosenCourseProvider = AsyncNotifierProvider<ChosenCourse, String?>(ChosenCourse.new);
+
+class ChosenCourse extends AsyncNotifier<String?> {
+  Future<bool>? _choosing;
+
+  @override
+  Future<String?> build() async {
+    final data = await _progress(ref.watch(learnerRepositoryProvider));
+    bool shipped(String courseId) => shippedCourses.contains(courseId);
+    return data.enrolments.map((e) => e.courseId).where(shipped).lastOrNull ??
+        // Answers saved before there was a course picker.
+        data.reviewLogs.map((l) => l.courseId).where(shipped).lastOrNull;
+  }
+
+  /// Saves the course. False when it could not be saved. A second tap while
+  /// the first is being saved is the same choice.
+  Future<bool> choose(String courseId) => _choosing ??= _choose(courseId).whenComplete(() => _choosing = null);
+
+  Future<bool> _choose(String courseId) async {
+    if (state.value == courseId) return true;
+    try {
+      final learner = ref.read(learnerRepositoryProvider);
+      final data = await _progress(learner);
+      await learner.addEnrolment(
+        Enrolment(id: newRecordId(), courseId: courseId, startedAt: _nowAfter(ref, data.enrolments.lastOrNull?.startedAt)),
+      );
+      if (ref.mounted) state = AsyncData(courseId);
+      return true;
+    } on Object catch (e, stack) {
+      unawaited(ref.read(errorLogProvider).record(e, stack));
+      return false;
+    }
+  }
+}
+
+/// Whether this is a new learner, who starts at Welcome. Null until saved
+/// progress has been read. Progress that cannot be read is not a new learner:
+/// Today then says what is wrong.
+final firstRunProvider = Provider<bool?>((ref) {
+  final chosen = ref.watch(chosenCourseProvider);
+  if (chosen.hasError) return false;
+  return chosen.hasValue ? chosen.value == null : null;
+});
+
+/// The course being learned.
+final currentCourseProvider = Provider<String>(
+  (ref) => ref.watch(chosenCourseProvider.select((c) => c.value)) ?? shippedCourses.first,
+);
+
+/// Everything saved on this device, or [UnreadableProgress].
+Future<LearnerData> _progress(LearnerRepository learner) async {
+  try {
+    return await learner.snapshot();
+  } on Object catch (e, stack) {
+    Error.throwWithStackTrace(UnreadableProgress(e), stack);
+  }
+}
+
+/// Now, but always after [last], the newest saved record of the same kind: a
+/// clock set back must not make the learner's newest choice lose to an older one.
+DateTime _nowAfter(Ref ref, DateTime? last) {
+  final now = DateTime.fromMillisecondsSinceEpoch(ref.read(clockProvider)().millisecondsSinceEpoch, isUtc: true);
+  return last == null || now.isAfter(last) ? now : last.add(const Duration(milliseconds: 1));
+}
 
 /// The learner's data on this device. Tests override it with an in-memory one.
 final learnerRepositoryProvider = Provider<LearnerRepository>((ref) {
@@ -202,21 +267,14 @@ class YouNotifier extends AsyncNotifier<YouView> {
   late YouView _saved;
 
   @override
-  Future<YouView> build() async => _saved = _view(await _load(ref.watch(learnerRepositoryProvider)));
-
-  static Future<LearnerData> _load(LearnerRepository learner) async {
-    try {
-      return await learner.snapshot();
-    } on Object catch (e, stack) {
-      Error.throwWithStackTrace(UnreadableProgress(e), stack);
-    }
-  }
+  Future<YouView> build() async => _saved = _view(await _progress(ref.watch(learnerRepositoryProvider)));
 
   static YouView _view(LearnerData data) => YouView(
     // The same history Today reads, so the two screens never disagree.
     weeklyTarget: data.targetChanges.isEmpty ? defaultWeeklyTarget : data.targetChanges.last.weeklyTarget,
     dailyNewLimit: data.settings?.dailyNewLimit ?? defaultDailyNewLimit,
     reduceMotion: data.settings?.reduceMotion ?? false,
+    targetChosen: data.targetChanges.isNotEmpty,
   );
 
   Future<bool> setDailyNewLimit(int limit) => _change(
@@ -229,25 +287,37 @@ class YouNotifier extends AsyncNotifier<YouView> {
     (learner, data) => learner.saveSettings(_settings(data, (s, at) => s.copyWith(reduceMotion: on, updatedAt: at))),
   );
 
-  Future<bool> setWeeklyTarget(int target) => _change((v) => v.copyWith(weeklyTarget: target), (learner, data) {
-    final at = _after(data.targetChanges.lastOrNull?.at);
+  Future<bool> setWeeklyTarget(int target) => _change((v) => v.copyWith(weeklyTarget: target, targetChosen: true), (learner, data) {
+    final at = _nowAfter(ref, data.targetChanges.lastOrNull?.at);
     TargetChange change(int target, DateTime at) => TargetChange(
       id: newRecordId(),
       weeklyTarget: target,
       at: at,
       utcOffsetMinutes: ref.read(clockProvider)().timeZoneOffset.inMinutes,
     );
-    return learner.saveWeeklyTarget(_settings(data, (s, at) => s.copyWith(weeklyTarget: target, updatedAt: at)), [
+    // Without saved settings, only the target is saved: a full record of
+    // defaults would be newer than a backup's real choices and win over them.
+    final settings = data.settings == null
+        ? null
+        : _settings(data, (s, at) => s.copyWith(weeklyTarget: target, updatedAt: at));
+    return learner.saveWeeklyTarget(settings, [
       // Past weeks were practised under the default: the first change writes
       // that down, or they would be judged by the new target (5.4).
-      if (data.targetChanges.isEmpty) change(defaultWeeklyTarget, at.subtract(const Duration(milliseconds: 1))),
+      if (data.targetChanges.isEmpty && target != defaultWeeklyTarget)
+        change(defaultWeeklyTarget, at.subtract(const Duration(milliseconds: 1))),
       change(target, at),
     ]);
   });
 
   Settings _settings(LearnerData data, Settings Function(Settings now, DateTime at) change) {
-    final at = _after(data.settings?.updatedAt);
-    return change(data.settings ?? Settings.defaults(at, interfaceLanguage: ref.read(uiLanguageProvider)), at);
+    final at = _nowAfter(ref, data.settings?.updatedAt);
+    final now =
+        data.settings ??
+        Settings.defaults(at, interfaceLanguage: ref.read(uiLanguageProvider)).copyWith(
+          weeklyTarget: _view(data).weeklyTarget,
+          updatedAt: at,
+        );
+    return change(now, at);
   }
 
   /// Shows the change at once and saves it after the ones before it. False
@@ -264,7 +334,7 @@ class YouNotifier extends AsyncNotifier<YouView> {
       try {
         // Asked for now, not at the tap: "Try again" may have reopened it.
         final learner = ref.read(learnerRepositoryProvider);
-        final data = await _load(learner);
+        final data = await _progress(learner);
         await save(learner, data);
         _saved = shown(_view(data));
         return true;
@@ -316,6 +386,7 @@ class YouNotifier extends AsyncNotifier<YouView> {
     await ref.read(learnerRepositoryProvider).importBackup(picked.file);
     ref
       ..invalidateSelf()
+      ..invalidate(chosenCourseProvider)
       ..invalidate(todayProvider);
   });
 
@@ -326,13 +397,6 @@ class YouNotifier extends AsyncNotifier<YouView> {
       unawaited(ref.read(errorLogProvider).record(e, stack));
       rethrow;
     }
-  }
-
-  /// Now, but always after [last], the newest saved record of the same kind: a
-  /// clock set back must not make the learner's newest choice lose to an older one.
-  DateTime _after(DateTime? last) {
-    final now = DateTime.fromMillisecondsSinceEpoch(ref.read(clockProvider)().millisecondsSinceEpoch, isUtc: true);
-    return last == null || now.isAfter(last) ? now : last.add(const Duration(milliseconds: 1));
   }
 }
 
@@ -448,12 +512,7 @@ typedef _Built = ({
 Future<_Built> _buildSession(Ref ref) async {
   final courseId = ref.watch(currentCourseProvider);
   final content = await ref.watch(contentRepositoryProvider.future);
-  final LearnerData data;
-  try {
-    data = await ref.read(learnerRepositoryProvider).snapshot();
-  } on Object catch (e, stack) {
-    Error.throwWithStackTrace(UnreadableProgress(e), stack);
-  }
+  final data = await _progress(ref.read(learnerRepositoryProvider));
   final clock = ref.read(clockProvider)();
   // Whole milliseconds, as every saved time is (spec 7).
   final now = DateTime.fromMillisecondsSinceEpoch(

@@ -40,7 +40,7 @@
   "tabProgress": "Прогресс",
   "tabYou": "Вы",
   "notBuiltYet": "Эта часть приложения ещё не готова.",
-  "courseName": "{language, select, tr{Турецкий} other{{language}}}",
+  "courseName": "{language, select, en{Английский} tr{Турецкий} other{{language}}}",
   "thisWeek": "Эта неделя",
   "daysPractised": "Дни занятий на этой неделе",
   "daysOfTarget": "{days} из {target}",
@@ -92,5 +92,14 @@
   "restoreExplain": "Копия добавится к тому, что сохранено здесь. Ответы не удаляются. Более новые настройки из файла заменят здешние.",
   "restoreNow": "Восстановить",
   "backupRestored": "Данные восстановлены.",
-  "restoreError": "Не удалось восстановить данные. Ничего не изменилось."
+  "restoreError": "Не удалось восстановить данные. Ничего не изменилось.",
+  "welcomeLine": "Учите язык на настоящих предложениях, несколько минут в день.",
+  "startButton": "Начать",
+  "coursePickerTitle": "Выберите курс",
+  "iSpeak": "Мой язык",
+  "iWantToLearn": "Я хочу выучить",
+  "rhythmTitle": "Ваша неделя",
+  "rhythmQuestion": "Сколько дней в неделю вы хотите заниматься?",
+  "rhythmAnyDays": "В любые дни. Дни отдыха входят в план.",
+  "rhythmLater": "Это можно изменить позже на вкладке «{tab}»."
 }

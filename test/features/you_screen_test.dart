@@ -8,6 +8,7 @@ import 'package:spark_lingo/app/providers.dart';
 import 'package:spark_lingo/data/services/content_database.dart' show UnreadableContent;
 import 'package:spark_lingo/main.dart';
 
+import '../support/course_fake.dart';
 import '../support/today_fake.dart';
 import '../support/you_fake.dart';
 
@@ -42,6 +43,7 @@ Future<void> _openYou(
         uiLanguageProvider.overrideWithValue(lang),
         todayProvider.overrideWith((ref) async => fakeToday()),
         youProvider.overrideWith(you),
+        chosenCourseProvider.overrideWith(FakeCourse.new),
         courseCreditsProvider.overrideWith((ref) async => noCredits ? throw const UnreadableContent('gone') : _credits),
       ],
       child: const SparkLingoApp(),

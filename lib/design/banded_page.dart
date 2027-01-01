@@ -18,6 +18,13 @@ class PineBand extends StatelessWidget {
   );
 }
 
+/// For `Semantics.namesRoute` on a page's title, as AppBar does it: Android
+/// says the title when the page opens; iOS finds it itself.
+bool? get titleNamesRoute => switch (defaultTargetPlatform) {
+  TargetPlatform.iOS || TargetPlatform.macOS => null,
+  _ => true,
+};
+
 /// A main screen (spec 10): the pine band, then the content, capped at a
 /// readable width. The band scrolls with the content, so large text and
 /// landscape phones keep room to read; only the strip behind the phone's
@@ -29,8 +36,9 @@ class BandedPage extends StatelessWidget {
     this.overline,
     this.subtitle,
     this.onBack,
+    bool? namesPage,
     required this.children,
-  });
+  }) : namesPage = namesPage ?? onBack != null;
 
   final String title;
   final String? overline;
@@ -38,6 +46,10 @@ class BandedPage extends StatelessWidget {
 
   /// Shows a back arrow above the title, for a page opened from another.
   final VoidCallback? onBack;
+
+  /// Says the title when the page opens, as AppBar does. Not for a tab, which
+  /// the learner has just named by pressing it.
+  final bool namesPage;
   final List<Widget> children;
 
   @override
@@ -85,13 +97,7 @@ class BandedPage extends StatelessWidget {
                               padding: const EdgeInsetsDirectional.only(start: 12),
                               child: Semantics(
                                 header: true,
-                                // Says the new page's name when it opens, as AppBar does.
-                                namesRoute: onBack == null
-                                    ? null
-                                    : switch (defaultTargetPlatform) {
-                                        TargetPlatform.iOS || TargetPlatform.macOS => null,
-                                        _ => true,
-                                      },
+                                namesRoute: namesPage ? titleNamesRoute : null,
                                 child: Text(
                                   title,
                                   style: onBand(theme.textTheme.headlineLarge),

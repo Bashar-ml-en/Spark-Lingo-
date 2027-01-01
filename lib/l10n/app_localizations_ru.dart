@@ -171,6 +171,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String courseName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
+      'en': 'Английский',
       'tr': 'Турецкий',
       'other': '$language',
     });
@@ -408,4 +409,34 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get restoreError =>
       'Не удалось восстановить данные. Ничего не изменилось.';
+
+  @override
+  String get welcomeLine =>
+      'Учите язык на настоящих предложениях, несколько минут в день.';
+
+  @override
+  String get startButton => 'Начать';
+
+  @override
+  String get coursePickerTitle => 'Выберите курс';
+
+  @override
+  String get iSpeak => 'Мой язык';
+
+  @override
+  String get iWantToLearn => 'Я хочу выучить';
+
+  @override
+  String get rhythmTitle => 'Ваша неделя';
+
+  @override
+  String get rhythmQuestion => 'Сколько дней в неделю вы хотите заниматься?';
+
+  @override
+  String get rhythmAnyDays => 'В любые дни. Дни отдыха входят в план.';
+
+  @override
+  String rhythmLater(String tab) {
+    return 'Это можно изменить позже на вкладке «$tab».';
+  }
 }

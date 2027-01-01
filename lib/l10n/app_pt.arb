@@ -40,7 +40,7 @@
   "tabProgress": "Progresso",
   "tabYou": "Você",
   "notBuiltYet": "Esta parte do app ainda não está pronta.",
-  "courseName": "{language, select, tr{Turco} other{{language}}}",
+  "courseName": "{language, select, en{Inglês} tr{Turco} other{{language}}}",
   "thisWeek": "Esta semana",
   "daysPractised": "Dias praticados nesta semana",
   "daysOfTarget": "{days} de {target}",
@@ -92,5 +92,14 @@
   "restoreExplain": "O backup é somado ao que está salvo aqui. Nenhuma resposta é apagada. As configurações mais recentes do arquivo substituem as daqui.",
   "restoreNow": "Restaurar",
   "backupRestored": "Backup restaurado.",
-  "restoreError": "Não foi possível restaurar o backup. Nada foi alterado."
+  "restoreError": "Não foi possível restaurar o backup. Nada foi alterado.",
+  "welcomeLine": "Aprenda um idioma com frases reais, alguns minutos por dia.",
+  "startButton": "Começar",
+  "coursePickerTitle": "Escolha seu curso",
+  "iSpeak": "Eu falo",
+  "iWantToLearn": "Quero aprender",
+  "rhythmTitle": "Sua semana",
+  "rhythmQuestion": "Quantos dias por semana você quer praticar?",
+  "rhythmAnyDays": "Os dias que quiser. Os dias de descanso fazem parte do plano.",
+  "rhythmLater": "Você pode mudar isso depois em “{tab}”."
 }

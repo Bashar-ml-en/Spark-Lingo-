@@ -162,6 +162,7 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String courseName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
+      'en': 'Bahasa Inggris',
       'tr': 'Bahasa Turki',
       'other': '$language',
     });
@@ -383,4 +384,35 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get restoreError =>
       'Cadangan tidak dapat dipulihkan. Tidak ada yang diubah.';
+
+  @override
+  String get welcomeLine =>
+      'Belajar bahasa dari kalimat nyata, beberapa menit sehari.';
+
+  @override
+  String get startButton => 'Mulai';
+
+  @override
+  String get coursePickerTitle => 'Pilih kursusmu';
+
+  @override
+  String get iSpeak => 'Saya berbicara';
+
+  @override
+  String get iWantToLearn => 'Saya ingin belajar';
+
+  @override
+  String get rhythmTitle => 'Minggumu';
+
+  @override
+  String get rhythmQuestion => 'Berapa hari seminggu kamu ingin berlatih?';
+
+  @override
+  String get rhythmAnyDays =>
+      'Hari apa saja boleh. Hari istirahat adalah bagian dari rencana.';
+
+  @override
+  String rhythmLater(String tab) {
+    return 'Kamu bisa mengubahnya nanti di “$tab”.';
+  }
 }

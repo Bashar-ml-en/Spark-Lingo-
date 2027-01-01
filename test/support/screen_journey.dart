@@ -1,5 +1,6 @@
-// A learner's first evening, done with taps on the real screens: a lesson
-// with one mistake, the app closed, the app opened later, the reviews.
+// A learner's first evening, done with taps on the real screens: Welcome,
+// the course, a lesson with one mistake, the weekly rhythm, the app closed,
+// the app opened later, the reviews.
 // Runs on an Android emulator (integration_test/journey_test.dart).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -70,10 +71,9 @@ Future<void> screenJourney(WidgetTester tester, {List<Override> overrides = cons
   );
 
   await tester.pumpWidget(app(Duration.zero));
-  await _waitFor(tester, _id('today-start-lesson'));
-  expect(_reviewOn(tester), isFalse);
-
-  await _tap(tester, 'today-start-lesson');
+  await _waitFor(tester, _id('welcome-start'));
+  await _tap(tester, 'welcome-start');
+  await _tap(tester, 'course-continue');
   await _waitFor(tester, _id('choice-0'));
   final flow = _flow(tester, lessonFlowProvider);
   while (flow.stage == LessonStage.meet) {
@@ -100,8 +100,14 @@ Future<void> screenJourney(WidgetTester tester, {List<Override> overrides = cons
   expect(mistakes, 1);
   expect(flow.stage, LessonStage.done);
   await _tap(tester, 'lesson-end-done');
-  await _waitFor(tester, find.text('1 of 4'));
+
+  // The weekly rhythm is asked once, after the first lesson.
+  await _waitFor(tester, _id('rhythm-target-6'));
+  await _tap(tester, 'rhythm-target-6');
+  await _tap(tester, 'rhythm-continue');
+  await _waitFor(tester, find.text('1 of 6'));
   await _waitFor(tester, find.text('Sentences started: 5 of 20'));
+  expect(_reviewOn(tester), isFalse);
 
   // On You the learner chooses five days a week; Today follows at once.
   await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('You')));

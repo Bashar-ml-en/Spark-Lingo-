@@ -6,6 +6,7 @@ import 'package:spark_lingo/app/locales.dart';
 import 'package:spark_lingo/app/providers.dart';
 import 'package:spark_lingo/main.dart';
 
+import '../support/course_fake.dart';
 import '../support/today_fake.dart';
 import '../support/you_fake.dart';
 
@@ -21,7 +22,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(overrides: [
         uiLanguageProvider.overrideWithValue('ru'),
-        todayProvider.overrideWith((ref) async => fakeToday(dueNow: 0, newLeft: 0, lessonReady: false)), youProvider.overrideWith(FakeYou.new),
+        todayProvider.overrideWith((ref) async => fakeToday(dueNow: 0, newLeft: 0, lessonReady: false)), youProvider.overrideWith(FakeYou.new), chosenCourseProvider.overrideWith(FakeCourse.new),
       ], child: const SparkLingoApp()),
     );
     await tester.pumpAndSettle();
@@ -36,7 +37,7 @@ void main() {
     tester.platformDispatcher.localeTestValue = const Locale('en', 'GB');
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
-      ProviderScope(overrides: [todayProvider.overrideWith((ref) async => fakeToday()), youProvider.overrideWith(FakeYou.new)], child: const SparkLingoApp()),
+      ProviderScope(overrides: [todayProvider.overrideWith((ref) async => fakeToday()), youProvider.overrideWith(FakeYou.new), chosenCourseProvider.overrideWith(FakeCourse.new)], child: const SparkLingoApp()),
     );
     await tester.pumpAndSettle();
     expect(find.text('This week'), findsOneWidget);

@@ -40,7 +40,7 @@
   "tabProgress": "İlerleme",
   "tabYou": "Sen",
   "notBuiltYet": "Uygulamanın bu bölümü henüz hazır değil.",
-  "courseName": "{language, select, tr{Türkçe} other{{language}}}",
+  "courseName": "{language, select, en{İngilizce} tr{Türkçe} other{{language}}}",
   "thisWeek": "Bu hafta",
   "daysPractised": "Bu hafta çalışılan günler",
   "daysOfTarget": "{target} günün {days} günü",
@@ -92,5 +92,14 @@
   "restoreExplain": "Yedek, burada kayıtlı olanlara eklenir. Hiçbir cevap silinmez. Dosyadaki daha yeni ayarlar buradakilerin yerine geçer.",
   "restoreNow": "Geri yükle",
   "backupRestored": "Yedek geri yüklendi.",
-  "restoreError": "Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi."
+  "restoreError": "Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.",
+  "welcomeLine": "Gerçek cümlelerle bir dil öğren, günde birkaç dakika.",
+  "startButton": "Başla",
+  "coursePickerTitle": "Kursunu seç",
+  "iSpeak": "Konuştuğum dil",
+  "iWantToLearn": "Öğrenmek istediğim dil",
+  "rhythmTitle": "Haftan",
+  "rhythmQuestion": "Haftada kaç gün çalışmak istiyorsun?",
+  "rhythmAnyDays": "İstediğin günler. Dinlenme günleri planın parçası.",
+  "rhythmLater": "Bunu daha sonra “{tab}” sekmesinde değiştirebilirsin."
 }

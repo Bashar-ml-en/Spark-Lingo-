@@ -40,7 +40,7 @@
   "tabProgress": "Kemajuan",
   "tabYou": "Kamu",
   "notBuiltYet": "Bagian aplikasi ini belum selesai dibuat.",
-  "courseName": "{language, select, tr{Bahasa Turki} other{{language}}}",
+  "courseName": "{language, select, en{Bahasa Inggris} tr{Bahasa Turki} other{{language}}}",
   "thisWeek": "Minggu ini",
   "daysPractised": "Hari berlatih minggu ini",
   "daysOfTarget": "{days} dari {target}",
@@ -92,5 +92,14 @@
   "restoreExplain": "Cadangan ditambahkan ke yang tersimpan di sini. Tidak ada jawaban yang dihapus. Pengaturan yang lebih baru di berkas menggantikan yang ada di sini.",
   "restoreNow": "Pulihkan",
   "backupRestored": "Cadangan dipulihkan.",
-  "restoreError": "Cadangan tidak dapat dipulihkan. Tidak ada yang diubah."
+  "restoreError": "Cadangan tidak dapat dipulihkan. Tidak ada yang diubah.",
+  "welcomeLine": "Belajar bahasa dari kalimat nyata, beberapa menit sehari.",
+  "startButton": "Mulai",
+  "coursePickerTitle": "Pilih kursusmu",
+  "iSpeak": "Saya berbicara",
+  "iWantToLearn": "Saya ingin belajar",
+  "rhythmTitle": "Minggumu",
+  "rhythmQuestion": "Berapa hari seminggu kamu ingin berlatih?",
+  "rhythmAnyDays": "Hari apa saja boleh. Hari istirahat adalah bagian dari rencana.",
+  "rhythmLater": "Kamu bisa mengubahnya nanti di “{tab}”."
 }

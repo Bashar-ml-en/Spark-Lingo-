@@ -40,7 +40,7 @@
   "tabProgress": "Fortschritt",
   "tabYou": "Du",
   "notBuiltYet": "Dieser Teil der App ist noch nicht fertig.",
-  "courseName": "{language, select, tr{Türkisch} other{{language}}}",
+  "courseName": "{language, select, en{Englisch} tr{Türkisch} other{{language}}}",
   "thisWeek": "Diese Woche",
   "daysPractised": "Übungstage diese Woche",
   "daysOfTarget": "{days} von {target}",
@@ -92,5 +92,14 @@
   "restoreExplain": "Die Sicherung wird zu dem hinzugefügt, was hier gespeichert ist. Keine Antwort wird gelöscht. Neuere Einstellungen in der Datei ersetzen die hiesigen.",
   "restoreNow": "Wiederherstellen",
   "backupRestored": "Sicherung wiederhergestellt.",
-  "restoreError": "Die Sicherung konnte nicht wiederhergestellt werden. Es wurde nichts geändert."
+  "restoreError": "Die Sicherung konnte nicht wiederhergestellt werden. Es wurde nichts geändert.",
+  "welcomeLine": "Lerne eine Sprache mit echten Sätzen, ein paar Minuten am Tag.",
+  "startButton": "Los geht’s",
+  "coursePickerTitle": "Wähle deinen Kurs",
+  "iSpeak": "Ich spreche",
+  "iWantToLearn": "Ich möchte lernen",
+  "rhythmTitle": "Deine Woche",
+  "rhythmQuestion": "An wie vielen Tagen pro Woche möchtest du üben?",
+  "rhythmAnyDays": "Welche Tage, entscheidest du. Ruhetage gehören dazu.",
+  "rhythmLater": "Du kannst das später unter „{tab}“ ändern."
 }

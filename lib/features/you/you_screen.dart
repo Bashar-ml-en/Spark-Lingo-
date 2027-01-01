@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../design/banded_page.dart';
 import '../../design/paper_card.dart';
-import '../../design/seed_packet.dart';
+import '../../design/target_choices.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/load_error.dart';
 
@@ -101,17 +101,12 @@ class _PracticeCard extends ConsumerWidget {
             children: [
               Text(t.targetLabel, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final n in weeklyTargetChoices)
-                    _TargetChoice(
-                      days: n,
-                      chosen: n == view.weeklyTarget,
-                      onTap: () => unawaited(change(you.setWeeklyTarget(n))),
-                    ),
-                ],
+              TargetChoices(
+                choices: weeklyTargetChoices,
+                chosen: view.weeklyTarget,
+                label: t.targetChoice,
+                identifier: 'you-target',
+                onChosen: (n) => unawaited(change(you.setWeeklyTarget(n))),
               ),
             ],
           ),
@@ -315,61 +310,6 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
                 ),
         ),
       ],
-    );
-  }
-}
-
-/// One weekly target: marigold with an ink edge when chosen, so colour is
-/// never the only sign.
-class _TargetChoice extends StatelessWidget {
-  const _TargetChoice({required this.days, required this.chosen, required this.onTap});
-
-  final int days;
-  final bool chosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ink = theme.colorScheme.onSurface;
-    return Semantics(
-      container: true,
-      identifier: 'you-target-$days',
-      label: AppLocalizations.of(context).targetChoice(days),
-      button: true,
-      inMutuallyExclusiveGroup: true,
-      checked: chosen,
-      child: Material(
-        color: chosen ? SeedPacket.of(context).marigold : theme.colorScheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: chosen ? ink : theme.colorScheme.outline,
-            width: chosen ? 2 : 1,
-          ),
-        ),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          // Still a button when chosen, so the keyboard's focus stays on it.
-          onTap: chosen ? () {} : onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: ExcludeSemantics(
-                child: Text(
-                  '$days',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: chosen ? onMarigold : ink,
-                    fontWeight: chosen ? FontWeight.w700 : null,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -26,6 +26,12 @@ class _FullDisk extends LearnerRepository {
     if (failures-- > 0) throw StateError('disk full');
     return super.saveSettings(settings);
   }
+
+  @override
+  Future<void> addTargetChange(TargetChange change) async {
+    if (failures > 0) throw StateError('disk full');
+    return super.addTargetChange(change);
+  }
 }
 
 void main() {
@@ -70,7 +76,7 @@ void main() {
     );
     expect(saved.targetChanges.last.weeklyTarget, 6);
     c.invalidate(youProvider);
-    expect(await c.read(youProvider.future), const YouView(weeklyTarget: 6, dailyNewLimit: 12, reduceMotion: true));
+    expect(await c.read(youProvider.future), const YouView(weeklyTarget: 6, dailyNewLimit: 12, reduceMotion: true, targetChosen: true));
     expect(c.read(reduceMotionProvider), isTrue);
   });
 
@@ -137,7 +143,7 @@ void main() {
     await c.read(youProvider.future);
     await learner.addTargetChange(TargetChange(id: 'other', weeklyTarget: 6, at: now.toUtc(), utcOffsetMinutes: 0));
     await c.read(youProvider.notifier).setReduceMotion(true);
-    expect(c.read(youProvider).requireValue, const YouView(weeklyTarget: 6, dailyNewLimit: 10, reduceMotion: true));
+    expect(c.read(youProvider).requireValue, const YouView(weeklyTarget: 6, dailyNewLimit: 10, reduceMotion: true, targetChosen: true));
   });
 
   test('a choice made just before "Try again" is saved in the reopened database', () async {

@@ -353,10 +353,10 @@ abstract class AppLocalizations {
   /// **'This part of the app is not built yet.'**
   String get notBuiltYet;
 
-  /// The language being learned, by its language code.
+  /// A language, by its code: the one being learned or the one the learner speaks.
   ///
   /// In en, this message translates to:
-  /// **'{language, select, tr{Turkish} other{{language}}}'**
+  /// **'{language, select, en{English} tr{Turkish} other{{language}}}'**
   String courseName(String language);
 
   /// Title of Today's weekly rhythm card.
@@ -670,6 +670,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backup could not be restored. Nothing was changed.'**
   String get restoreError;
+
+  /// The one sentence on Welcome: what the app is.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn a language from real sentences, a few minutes a day.'**
+  String get welcomeLine;
+
+  /// The only button on Welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startButton;
+
+  /// Title of the course picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your course'**
+  String get coursePickerTitle;
+
+  /// Heading above the learner's own language. Language names stand below it on their own line, as in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'I speak'**
+  String get iSpeak;
+
+  /// Heading above the languages to learn. Language names stand below it on their own line, as in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to learn'**
+  String get iWantToLearn;
+
+  /// Title of the page asked once, after the first lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week'**
+  String get rhythmTitle;
+
+  /// Heading above the choices 3 to 7.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days a week do you want to practise?'**
+  String get rhythmQuestion;
+
+  /// Under the choices: the days are free and resting is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Any days you like. Rest days are part of the plan.'**
+  String get rhythmAnyDays;
+
+  /// Under the choices. {tab} is the name of the You tab.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later on “{tab}”.'**
+  String rhythmLater(String tab);
 }
 
 class _AppLocalizationsDelegate

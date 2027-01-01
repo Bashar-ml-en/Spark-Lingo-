@@ -75,7 +75,7 @@ void main() {
       (before.daysThisWeek, before.weeklyTarget, before.unit, before.newLeftToday, before.dueNow, before.dueNextThreeDays),
     );
     expect((after.daysThisWeek, after.weeklyTarget, after.unit!.started), (1, 6, 5));
-    expect(await fresh.read(youProvider.future), const YouView(weeklyTarget: 6, dailyNewLimit: 15, reduceMotion: false));
+    expect(await fresh.read(youProvider.future), const YouView(weeklyTarget: 6, dailyNewLimit: 15, reduceMotion: false, targetChosen: true));
   });
 
   test('cancelling saves and opens nothing', () async {

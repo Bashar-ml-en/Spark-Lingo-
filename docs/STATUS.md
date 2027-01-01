@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
 
-**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** Welcome, course picker and rhythm setup. Backup must still be tried on a phone: the tests cannot press the phone's own file screens. The phone run with trial-4 waits for the owner's test key.
+**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** Read and Reader. Backup and the first run (Welcome, course picker, weekly rhythm) must still be tried on a phone: the tests cannot press the phone's own file screens. The phone run with trial-4 waits for the owner's test key.
 
 | Mark | Means |
 |---|---|
@@ -22,7 +22,7 @@ Each sprint is one milestone of the [plan](FLUTTER_PLAN.md), M1 to M5. One is ac
 flowchart TB
   S1["✔ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
   S2["Ⅱ M2 One good course<br/>20 goals approved, 0 of 500 sentences checked"] -->|"Paused by the owner: the app comes first"| S3
-  S3["▶ M3 Whole app<br/>6 of 15 screens built"] -->|"Gate: all 15 screens work on the phone, then every sentence community-checked"| S4
+  S3["▶ M3 Whole app<br/>9 of 15 screens built"] -->|"Gate: all 15 screens work on the phone, then every sentence community-checked"| S4
   S4["○ M4 Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the M2 gate"| S5
   S5["○ M5 Release<br/>on Google Play"]
   classDef now fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
@@ -41,9 +41,11 @@ Every sprint takes the same six steps: **research** the step, **plan** it, **bui
 
 ```mermaid
 flowchart LR
-  W["⚪ Welcome"] --> C["⚪ Course picker"] --> S["⚪ Sign in"] --> L
+  W["🔵 Welcome"] --> C["🔵 Course picker"] --> L
+  C -.-> S["⚪ Sign in"] -.-> L
   L["🟢 Lesson"] --> E["🟢 Lesson end"]
-  E --> Rh["⚪ Rhythm setup"] --> Co["⚪ Consent"] --> T
+  E --> Rh["🔵 Rhythm setup"] --> T
+  Rh -.-> Co["⚪ Consent"] -.-> T
   E --> T["🟢 Today"]
   T --> L
   T --> R["🟢 Review"] --> E
@@ -55,11 +57,11 @@ flowchart LR
   classDef blue fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
   classDef none fill:#f4f4f4,stroke:#9a9a9a,color:#333
   class L,E,T,R green
-  class Y,Li blue
-  class W,C,S,Rh,Co,K,Rd,Re,P none
+  class Y,Li,W,C,Rh blue
+  class S,Co,K,Rd,Re,P none
 ```
 
-Today the app opens straight on Today with the Turkish course. The path that works is Today → Lesson → Lesson end → Today → Review. 6 of the 15 screens exist.
+A new learner goes Welcome → Course picker → first lesson → weekly rhythm → Today. Everyone else opens on Today. 9 of the 15 screens exist. Dotted lines are steps still to come.
 
 ## Screens
 
@@ -69,9 +71,12 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Lesson | 🟢 Proven on phone | trial-2, 2027-01-01; `test/features/lesson_screen_test.dart`, `test/journey/`, Android emulator |
 | Review | 🟢 Proven on phone | trial-2, 2027-01-01; Same tests as Lesson |
 | Lesson end | 🟢 Proven on phone | trial-2, 2027-01-01; Same tests as Lesson |
-| Welcome, Course picker, Sign in, Rhythm setup, Consent | ⚪ Not built | M3 |
+| Welcome | 🔵 Passes tests | `test/features/start_screens_test.dart`, `test/app/chosen_course_test.dart`, Android emulator |
+| Course picker | 🔵 Passes tests | Same tests. Offers only the courses in the app: Turkish for English speakers |
+| Rhythm setup | 🔵 Passes tests | Same tests. Missing: the reminder time, which comes with the phone features |
+| Sign in, Consent | ⚪ Not built | M3. Until sign-in exists, the first lesson follows the course picker directly |
 | Can-do check | ⚪ Not built | M3. The course already holds its 5 unseen sentences per unit |
-| You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day, reduce motion and backup work. Missing: the controls for parts not built yet (reminder, sound, consent, sign-in) |
+| You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day, reduce motion and backup work. Missing: changing the course, and the controls for parts not built yet (reminder, sound, consent, sign-in) |
 | Licences | 🔵 Passes tests | Same tests. Names and licences come from the course files. Missing: the word-meaning file download |
 | Read, Progress | ⚪ Not built | M3. Their tabs open and say so |
 | Reader | ⚪ Not built | M3 |
@@ -85,7 +90,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Review dates (FSRS-6) | 🔵 Passes tests | `test/engine/fsrs/`, against py-fsrs's own results |
 | Days practised this week, weekly target | 🔵 Passes tests | `test/engine/rhythm/`. The target can be changed on You; past weeks keep the old one |
 | Interface in 11 languages | 🔵 Passes tests | `test/app/l10n_test.dart` checks they are complete, not that they read well |
-| Web version | 🔵 Passes tests | `scripts/open_flutter_web.mjs` starts a lesson in Chrome |
+| Web version | 🔵 Passes tests | `scripts/open_flutter_web.mjs` goes through the first run in Chrome, starts a lesson and uses Back |
 | Accuracy and known-word numbers | 🟡 Built, not reachable | `lib/engine/measures/`; needs Progress |
 | Backup file, export and restore | 🔵 Passes tests | `test/app/backup_providers_test.dart` saves on one phone and restores on a new one, with the real database; the phone's file screens are replaced in tests. Files go through the `file_picker` package (owner, 2027-01-01) |
 | Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; needs Reader, and corrections (below) |
@@ -129,7 +134,8 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 1. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
 2. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-3. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
+3. Is this right? A learner counts as new, and sees Welcome, when the phone holds no chosen course and no answers. Progress that cannot be read shows its error, never Welcome. The spec did not say it; it is built this way.
+4. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
 
 ## Lessons learned
 
@@ -144,5 +150,6 @@ A mistake counts as learned only when something now stops it from coming back. W
 | The first answer counter could call a sentence checked when it was not (found in review, before any real answer) | It trusted its file, counted every sentence a reader did not name as OK, and its first repair could drop a reported problem while correcting another answer | Only named sentences have an answer, a correction touches nothing else, damaged lines are refused or listed, and `test_review.py` covers these cases |
 | trial-2 would not install over trial-1, and Android gave no reason | Each trial is signed with a new throwaway key | The phone run now explains the message. It ends only with one permanent test key, which the owner makes before trial-4 |
 | trial-3 was published without the test key, although it was built to carry it | A missing key was only a warning | The build now stops when a key or its password is missing or wrong (`.github/workflows/trial-apk.yml`) |
+| On a new phone, choosing the weekly rhythm and then restoring a backup lost the daily limit and *Reduce motion* (found in review, before any trial) | Saving one choice also saved defaults for the others, newer than the backup's | `chosen_course_test.dart` restores after the rhythm |
 | The cards slid under the phone's clock | The tests ran without a status bar | `banded_page_test.dart` has one |
 | The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | `shipped_course_test.dart` fails if any sentence of the course can answer itself, and `learner_journey_test.dart` if the app's own lesson or review shows one |

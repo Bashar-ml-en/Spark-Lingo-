@@ -152,7 +152,7 @@ First-exposure multiple choice never counts toward any measure.
 
 ### 5.4 Forgiving weekly rhythm
 - **Rule:** the learner's target is 3–7 days a week. A day counts when at least one review or new sentence is answered. Unfilled days stay neutral; rest days are automatic. One reminder at the chosen time on days the target is not yet met; no follow-up after a missed day.
-- **Week:** starts on the first day of the week in the learner's country (the phone's region, from Unicode CLDR), whatever language the phone is in. Days use the learner's local date at the time of each answer.
+- **Week:** starts on the first day of the week in the learner's country (the phone's region, from Unicode CLDR), whatever language the phone is in. A new weekly target counts for the whole current week at once; finished weeks keep the target they had (2027-01-01). Days use the learner's local date at the time of each answer.
 - **Runs:** this week counts once it meets the target and never breaks a run while still under way; a past week below its target ends the current run. Answers dated after today's local date are left out until that date comes.
 - **Counts shown:** *Days practised this week: X of target*; *weeks on rhythm* (current run and best run, a week counting when it met the target in force that week, from the target-change records in section 7); *days practised in the last 66*.
 - **Do not build:** streaks that are lost, countdowns, streak repair, leagues, "21 days to a habit".
@@ -189,7 +189,7 @@ First-exposure multiple choice never counts toward any measure.
 - **Device first:** every answer is written locally first; lessons never wait for the network.
 - **Sync rule per entity** (section 7): review logs, can-do results, drill results, target changes and enrolments are append-only with unique ids and merge by union; settings use last-write-wins by timestamp; cards and practice days are never synced, because they are recomputed from the review log (FSRS with seeded fuzz is deterministic). So two devices never conflict.
 - **Server:** one Supabase table per synced entity, with row-level security so a learner reads and writes only their own rows, and only with a real account: an anonymous session can never read or write learner tables (owner, 2026-12-13). Stage 3 writes the migrations; Stage 5 builds the sync client with the sign-in screen (owner, 2026-12-13).
-- **Backup export:** the learner can download all their data as one file (format in 7).
+- **Backup export:** the learner can save all their data as one file (format in 7), where they choose, named `spark-lingo-backup-YYYY-MM-DD.json`. The phone's own file screens do this through the `file_picker` package, so the app needs no permission (owner, 2027-01-01).
 - **Backup import** (owner, 2026-12-23): the learner can restore that file, after confirming. It merges with what is saved (the sync rules below) and never changes the device's consent choices. A row too damaged to read is left out of an export and counted.
 - **Android backup** (owner, 2026-12-23): Android's cloud backup and device transfer carry the learner's progress, not the course copies or the error log. Device consent stays out too, when it is built.
 - **Error log** (owner, 2026-12-23): a small log on the device only, holding when, the error's type and where in the code it happened, never its message or anything the learner wrote. It is capped in size and never sent anywhere.

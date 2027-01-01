@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Opens the built web app in a real browser and starts a lesson: Today must
-// load from the shipped course, the first sentence must show its choices,
+// Opens the built web app in a real browser as a new learner: Welcome, the
+// course, then the first lesson must show its choices from the shipped course,
 // the browser's Back must work, and no request may leave our own site. Uses
 // the Chrome already on the machine.
 //   CHROME=/path/to/chrome node scripts/open_flutter_web.mjs [build dir]
@@ -70,7 +70,8 @@ try {
     waiting.set(++n, r);
     socket.send(JSON.stringify({ id: n, method, params }));
   });
-  const run = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.result?.value;
+  // No answer while the browser is between two pages.
+  const run = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result?.result?.value;
   const until = async (what, expression) => {
     for (let i = 0; i < 240; i++) {
       if (await run(expression)) return;
@@ -96,17 +97,22 @@ try {
   // Flutter builds the readable page once a screen reader asks for it.
   await until('the app starts', '!!document.querySelector("flt-semantics-placeholder")');
   await run('document.querySelector("flt-semantics-placeholder").click()');
-  await until('Today shows the course', `!!${at('today-start-lesson')}`);
-  await click('today-start-lesson');
+  await click('welcome-start');
+  await click('course-continue');
   await until('a lesson shows its first sentence', `!!${at('choice-3')}`);
-  // The browser's own Back button, then the lesson again.
+  // The browser's own Back button leads to Today, never to Welcome again.
   await run('history.back()');
   await until('Back returns to Today', `!!${at('today-start-lesson')} && !${at('choice-3')}`);
   await click('today-start-lesson');
   await until('a lesson opens again after Back', `!!${at('choice-3')}`);
+  // Back from Today leaves the app: the first run is not in the history.
+  await run('history.back()');
+  await until('Back returns to Today again', `!!${at('today-start-lesson')} && !${at('choice-3')}`);
+  await run('history.back()');
+  await until('Back from Today leaves the app', `location.href === 'about:blank'`);
   if (outside.size) throw new Error(`requests left our site:\n${[...outside].join('\n')}`);
   if (errors.length) throw new Error(`errors in the browser:\n${errors.join('\n')}`);
-  console.log('The web app opened, showed Today, started a lesson, went back and started it again; no request left the site.');
+  console.log('The web app opened on Welcome, took a course, started its first lesson, went back to Today, started it again, and Back left the app; no request left the site.');
 } catch (e) {
   failed = e;
 }

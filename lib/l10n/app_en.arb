@@ -196,9 +196,9 @@
   "@notBuiltYet": {
     "description": "Shown on a tab whose screen is not built yet."
   },
-  "courseName": "{language, select, tr{Turkish} other{{language}}}",
+  "courseName": "{language, select, en{English} tr{Turkish} other{{language}}}",
   "@courseName": {
-    "description": "The language being learned, by its language code.",
+    "description": "A language, by its code: the one being learned or the one the learner speaks.",
     "placeholders": {
       "language": {
         "type": "String"
@@ -473,5 +473,46 @@
   "restoreError": "The backup could not be restored. Nothing was changed.",
   "@restoreError": {
     "description": "Shown when restoring failed; it is all or nothing."
+  },
+  "welcomeLine": "Learn a language from real sentences, a few minutes a day.",
+  "@welcomeLine": {
+    "description": "The one sentence on Welcome: what the app is."
+  },
+  "startButton": "Start",
+  "@startButton": {
+    "description": "The only button on Welcome."
+  },
+  "coursePickerTitle": "Choose your course",
+  "@coursePickerTitle": {
+    "description": "Title of the course picker."
+  },
+  "iSpeak": "I speak",
+  "@iSpeak": {
+    "description": "Heading above the learner's own language. Language names stand below it on their own line, as in a list."
+  },
+  "iWantToLearn": "I want to learn",
+  "@iWantToLearn": {
+    "description": "Heading above the languages to learn. Language names stand below it on their own line, as in a list."
+  },
+  "rhythmTitle": "Your week",
+  "@rhythmTitle": {
+    "description": "Title of the page asked once, after the first lesson."
+  },
+  "rhythmQuestion": "How many days a week do you want to practise?",
+  "@rhythmQuestion": {
+    "description": "Heading above the choices 3 to 7."
+  },
+  "rhythmAnyDays": "Any days you like. Rest days are part of the plan.",
+  "@rhythmAnyDays": {
+    "description": "Under the choices: the days are free and resting is fine."
+  },
+  "rhythmLater": "You can change this later on “{tab}”.",
+  "@rhythmLater": {
+    "description": "Under the choices. {tab} is the name of the You tab.",
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
   }
 }

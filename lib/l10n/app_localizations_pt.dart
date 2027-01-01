@@ -164,6 +164,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String courseName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
+      'en': 'Inglês',
       'tr': 'Turco',
       'other': '$language',
     });
@@ -392,4 +393,35 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get restoreError =>
       'Não foi possível restaurar o backup. Nada foi alterado.';
+
+  @override
+  String get welcomeLine =>
+      'Aprenda um idioma com frases reais, alguns minutos por dia.';
+
+  @override
+  String get startButton => 'Começar';
+
+  @override
+  String get coursePickerTitle => 'Escolha seu curso';
+
+  @override
+  String get iSpeak => 'Eu falo';
+
+  @override
+  String get iWantToLearn => 'Quero aprender';
+
+  @override
+  String get rhythmTitle => 'Sua semana';
+
+  @override
+  String get rhythmQuestion => 'Quantos dias por semana você quer praticar?';
+
+  @override
+  String get rhythmAnyDays =>
+      'Os dias que quiser. Os dias de descanso fazem parte do plano.';
+
+  @override
+  String rhythmLater(String tab) {
+    return 'Você pode mudar isso depois em “$tab”.';
+  }
 }

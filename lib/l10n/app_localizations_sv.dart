@@ -164,6 +164,7 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String courseName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
+      'en': 'Engelska',
       'tr': 'Turkiska',
       'other': '$language',
     });
@@ -391,4 +392,34 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get restoreError =>
       'Säkerhetskopian kunde inte återställas. Inget har ändrats.';
+
+  @override
+  String get welcomeLine =>
+      'Lär dig ett språk med riktiga meningar, några minuter om dagen.';
+
+  @override
+  String get startButton => 'Börja';
+
+  @override
+  String get coursePickerTitle => 'Välj din kurs';
+
+  @override
+  String get iSpeak => 'Jag talar';
+
+  @override
+  String get iWantToLearn => 'Jag vill lära mig';
+
+  @override
+  String get rhythmTitle => 'Din vecka';
+
+  @override
+  String get rhythmQuestion => 'Hur många dagar i veckan vill du öva?';
+
+  @override
+  String get rhythmAnyDays => 'Vilka dagar du vill. Vilodagar ingår i planen.';
+
+  @override
+  String rhythmLater(String tab) {
+    return 'Du kan ändra det senare under ”$tab”.';
+  }
 }

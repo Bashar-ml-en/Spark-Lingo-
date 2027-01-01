@@ -160,6 +160,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String courseName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
+      'en': 'İngilizce',
       'tr': 'Türkçe',
       'other': '$language',
     });
@@ -385,4 +386,35 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get restoreError =>
       'Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.';
+
+  @override
+  String get welcomeLine =>
+      'Gerçek cümlelerle bir dil öğren, günde birkaç dakika.';
+
+  @override
+  String get startButton => 'Başla';
+
+  @override
+  String get coursePickerTitle => 'Kursunu seç';
+
+  @override
+  String get iSpeak => 'Konuştuğum dil';
+
+  @override
+  String get iWantToLearn => 'Öğrenmek istediğim dil';
+
+  @override
+  String get rhythmTitle => 'Haftan';
+
+  @override
+  String get rhythmQuestion => 'Haftada kaç gün çalışmak istiyorsun?';
+
+  @override
+  String get rhythmAnyDays =>
+      'İstediğin günler. Dinlenme günleri planın parçası.';
+
+  @override
+  String rhythmLater(String tab) {
+    return 'Bunu daha sonra “$tab” sekmesinde değiştirebilirsin.';
+  }
 }

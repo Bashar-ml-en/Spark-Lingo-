@@ -40,7 +40,7 @@
   "tabProgress": "Voortgang",
   "tabYou": "Jij",
   "notBuiltYet": "Dit deel van de app is nog niet gemaakt.",
-  "courseName": "{language, select, tr{Turks} other{{language}}}",
+  "courseName": "{language, select, en{Engels} tr{Turks} other{{language}}}",
   "thisWeek": "Deze week",
   "daysPractised": "Dagen geoefend deze week",
   "daysOfTarget": "{days} van {target}",
@@ -92,5 +92,14 @@
   "restoreExplain": "De back-up wordt toegevoegd aan wat hier is opgeslagen. Er worden geen antwoorden verwijderd. Nieuwere instellingen in het bestand vervangen die van hier.",
   "restoreNow": "Terugzetten",
   "backupRestored": "Back-up teruggezet.",
-  "restoreError": "De back-up kon niet worden teruggezet. Er is niets gewijzigd."
+  "restoreError": "De back-up kon niet worden teruggezet. Er is niets gewijzigd.",
+  "welcomeLine": "Leer een taal met echte zinnen, een paar minuten per dag.",
+  "startButton": "Beginnen",
+  "coursePickerTitle": "Kies je cursus",
+  "iSpeak": "Ik spreek",
+  "iWantToLearn": "Ik wil leren",
+  "rhythmTitle": "Jouw week",
+  "rhythmQuestion": "Hoeveel dagen per week wil je oefenen?",
+  "rhythmAnyDays": "Welke dagen je maar wilt. Rustdagen horen erbij.",
+  "rhythmLater": "Je kunt dit later wijzigen bij ‘{tab}’."
 }
