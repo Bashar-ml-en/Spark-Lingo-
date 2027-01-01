@@ -140,6 +140,17 @@ void main() {
   });
 
   group('weeks on rhythm', () {
+    test('this week uses the newest target, even one dated ahead by a wrong clock', () {
+      final ahead = [target(4, w1), target(6, const LocalDate(2027, 2, 1)), target(3, const LocalDate(2027, 2, 2))];
+      final logs = week(w6, [0, 1, 2]);
+      final thisWeek = rhythmOf(logs, targets: ahead);
+      expect((thisWeek.target, thisWeek.currentRun), (3, 1));
+      // Known problem (docs/STATUS.md): once that week is over, it is judged
+      // by the last target dated before its end.
+      final nextWeek = rhythmOf(logs, targets: ahead, at: now.add(const Duration(days: 7)));
+      expect((nextWeek.target, nextWeek.currentRun), (3, 0));
+    });
+
     test('runs count weeks that met the target in force that week', () {
       final logs = [
         ...week(w1, [0, 2, 4]), // met (3)

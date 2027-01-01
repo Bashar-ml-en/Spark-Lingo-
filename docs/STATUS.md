@@ -115,6 +115,9 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | 🔴 With a keyboard, moving backwards can select a button that is off screen, without scrolling to it | M3 |
 | 🔴 One saved answer that cannot be read stops the whole app, with a message | M3, with the export button |
 | 🔴 Answers saved while the phone's clock was wrong can come back at the wrong time | M3 |
+| 🔴 If the weekly target was changed while the phone's clock was days ahead, a finished week can be judged by an older target, so a run of weeks could drop. No screen shows runs yet | M3, before Progress |
+| 🔴 On the web, with the app open in two tabs, You in one tab shows a choice made in the other only after the next change there. Restoring a backup and sync must refresh You too, once they exist | M3, with backup |
+| 🔴 *Reduce motion* stops page changes and the app's own animations, but not the small ones inside Flutter's controls (the switch itself, the tab marker); the phone's own setting stops those too | M3 |
 | 🔴 A course update cannot yet mark a merged or withdrawn sentence: it just leaves the course (answers to it stay saved, and it is never due) | M4, before the first course update |
 | 🔴 Some word meanings are wrong or crude: *adım* (my name) is read as "step", *yedi* (seven) as "to eat", and a few entries list insulting or sexual senses. No screen shows meanings yet | M3, before Reader |
 | 🔴 On the web, a damaged stored course is not replaced (on a phone it is) | M3 |

@@ -211,22 +211,23 @@ class YouNotifier extends AsyncNotifier<YouView> {
 
   Future<bool> setDailyNewLimit(int limit) => _change(
     (v) => v.copyWith(dailyNewLimit: limit),
-    (learner, data, at) => learner.saveSettings(_settings(data, at).copyWith(dailyNewLimit: limit, updatedAt: at)),
+    (learner, data) => learner.saveSettings(_settings(data, (s, at) => s.copyWith(dailyNewLimit: limit, updatedAt: at))),
   );
 
   Future<bool> setReduceMotion(bool on) => _change(
     (v) => v.copyWith(reduceMotion: on),
-    (learner, data, at) => learner.saveSettings(_settings(data, at).copyWith(reduceMotion: on, updatedAt: at)),
+    (learner, data) => learner.saveSettings(_settings(data, (s, at) => s.copyWith(reduceMotion: on, updatedAt: at))),
   );
 
-  Future<bool> setWeeklyTarget(int target) => _change((v) => v.copyWith(weeklyTarget: target), (learner, data, at) {
+  Future<bool> setWeeklyTarget(int target) => _change((v) => v.copyWith(weeklyTarget: target), (learner, data) {
+    final at = _after(data.targetChanges.lastOrNull?.at);
     TargetChange change(int target, DateTime at) => TargetChange(
       id: newRecordId(),
       weeklyTarget: target,
       at: at,
       utcOffsetMinutes: ref.read(clockProvider)().timeZoneOffset.inMinutes,
     );
-    return learner.saveWeeklyTarget(_settings(data, at).copyWith(weeklyTarget: target, updatedAt: at), [
+    return learner.saveWeeklyTarget(_settings(data, (s, at) => s.copyWith(weeklyTarget: target, updatedAt: at)), [
       // Past weeks were practised under the default: the first change writes
       // that down, or they would be judged by the new target (5.4).
       if (data.targetChanges.isEmpty) change(defaultWeeklyTarget, at.subtract(const Duration(milliseconds: 1))),
@@ -234,25 +235,28 @@ class YouNotifier extends AsyncNotifier<YouView> {
     ]);
   });
 
-  Settings _settings(LearnerData data, DateTime at) =>
-      data.settings ?? Settings.defaults(at, interfaceLanguage: ref.read(uiLanguageProvider));
+  Settings _settings(LearnerData data, Settings Function(Settings now, DateTime at) change) {
+    final at = _after(data.settings?.updatedAt);
+    return change(data.settings ?? Settings.defaults(at, interfaceLanguage: ref.read(uiLanguageProvider)), at);
+  }
 
   /// Shows the change at once and saves it after the ones before it. False
   /// when it could not be saved; the screen then shows what is saved.
   Future<bool> _change(
     YouView Function(YouView) shown,
-    Future<void> Function(LearnerRepository learner, LearnerData data, DateTime at) save,
+    Future<void> Function(LearnerRepository learner, LearnerData data) save,
   ) {
     final before = state.value;
     if (before == null) return Future.value(false);
     state = AsyncData(shown(before));
     _waiting++;
-    final learner = ref.read(learnerRepositoryProvider);
     final done = _saving.then((_) async {
       try {
+        // Asked for now, not at the tap: "Try again" may have reopened it.
+        final learner = ref.read(learnerRepositoryProvider);
         final data = await _load(learner);
-        await save(learner, data, _after(data));
-        _saved = shown(_saved);
+        await save(learner, data);
+        _saved = shown(_view(data));
         return true;
       } on Object catch (e, stack) {
         ref.read(errorLogProvider).record(e, stack);
@@ -270,15 +274,11 @@ class YouNotifier extends AsyncNotifier<YouView> {
     });
   }
 
-  /// Now, but never before the last saved choice: a clock set back must not
-  /// make the learner's newest choice lose to an older one.
-  DateTime _after(LearnerData data) {
-    var at = DateTime.fromMillisecondsSinceEpoch(ref.read(clockProvider)().millisecondsSinceEpoch, isUtc: true);
-    for (final last in [data.settings?.updatedAt, data.targetChanges.lastOrNull?.at]) {
-      // Two milliseconds: the first target change writes one just before it.
-      if (last != null && !at.isAfter(last)) at = last.add(const Duration(milliseconds: 2));
-    }
-    return at;
+  /// Now, but always after [last], the newest saved record of the same kind: a
+  /// clock set back must not make the learner's newest choice lose to an older one.
+  DateTime _after(DateTime? last) {
+    final now = DateTime.fromMillisecondsSinceEpoch(ref.read(clockProvider)().millisecondsSinceEpoch, isUtc: true);
+    return last == null || now.isAfter(last) ? now : last.add(const Duration(milliseconds: 1));
   }
 }
 

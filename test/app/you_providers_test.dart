@@ -119,6 +119,51 @@ void main() {
     expect(rhythm.target, 3);
   });
 
+  test('another setting changed under a wrong clock does not misdate the target', () async {
+    final c = open();
+    await c.read(youProvider.future);
+    final you = c.read(youProvider.notifier);
+    now = now.add(const Duration(days: 30));
+    await you.setReduceMotion(true);
+    now = now.subtract(const Duration(days: 30));
+    await you.setWeeklyTarget(6);
+    final saved = await learner.loadAll();
+    expect(saved.targetChanges.last.at, now.toUtc());
+    expect((saved.settings!.weeklyTarget, saved.settings!.reduceMotion), (6, true));
+  });
+
+  test('a choice also brings in what was saved elsewhere, such as another tab', () async {
+    final c = open();
+    await c.read(youProvider.future);
+    await learner.addTargetChange(TargetChange(id: 'other', weeklyTarget: 6, at: now.toUtc(), utcOffsetMinutes: 0));
+    await c.read(youProvider.notifier).setReduceMotion(true);
+    expect(c.read(youProvider).requireValue, const YouView(weeklyTarget: 6, dailyNewLimit: 10, reduceMotion: true));
+  });
+
+  test('a choice made just before "Try again" is saved in the reopened database', () async {
+    final first = LearnerDatabase(NativeDatabase.memory());
+    final second = LearnerDatabase(NativeDatabase.memory());
+    var opened = 0;
+    final c = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        learnerRepositoryProvider.overrideWith((ref) {
+          final db = opened++ == 0 ? first : second;
+          ref.onDispose(db.close);
+          return LearnerRepository(db);
+        }),
+        uiLanguageProvider.overrideWithValue('en'),
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
+    addTearDown(c.dispose);
+    await c.read(youProvider.future);
+    final saving = c.read(youProvider.notifier).setDailyNewLimit(12);
+    c.invalidate(learnerRepositoryProvider);
+    expect(await saving, isTrue);
+    expect((await LearnerRepository(second).loadAll()).settings!.dailyNewLimit, 12);
+  });
+
   test('a first new target does not rewrite past weeks', () async {
     final c = open();
     await c.read(youProvider.future);
