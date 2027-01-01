@@ -80,6 +80,7 @@ A new learner goes Welcome → Course picker → first lesson → weekly rhythm 
 | Licences | 🔵 Passes tests | Same tests. Names and licences come from the course files. Missing: the word-meaning file download |
 | Read, Progress | ⚪ Not built | M3. Their tabs open and say so |
 | Reader | ⚪ Not built | M3 |
+| Reading shelves (content) | ⚪ Not built | The course file holds no shelves and the spec has no rule for choosing their sentences. Measured with a scratch script on 2027-01-01, nothing built: using only words and endings already taught, 19 of 20 themes fill a shelf of about 100 words; greetings does not. Some of those sentences are off-theme or oddly translated, so a person must read them |
 
 ## Under the screens
 
@@ -132,10 +133,11 @@ A new learner goes Welcome → Course picker → first lesson → weekly rhythm 
 
 ## Waiting for the owner
 
-1. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
+1. Make the permanent test key and save its two GitHub secrets: `bash scripts/make_trial_key.sh` leads through it. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
 2. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
 3. Is this right? A learner counts as new, and sees Welcome, when the phone holds no chosen course and no answers. Progress that cannot be read shows its error, never Welcome. The spec did not say it; it is built this way.
-4. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
+4. Which sentences go on the reading shelves, how many shelves come first, and whether the community check covers them. They would be new sentences, outside the 500.
+5. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
 
 ## Lessons learned
 
