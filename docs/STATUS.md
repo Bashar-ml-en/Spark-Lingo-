@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
 
-**Now:** M2 One good course. M1 passed its gate on 2027-01-01: the owner did a lesson and a review on their phone. **Next step:** trial-4 with the fixes, signed with the owner's test key, and the owner's check of the 20 goals.
+**Now:** M2 One good course. M1 passed its gate on 2027-01-01: the owner did a lesson and a review on their phone. **Next step:** trial-4 with the fixes, signed with the owner's test key, and the first community sheet.
 
 | Mark | Means |
 |---|---|
@@ -97,7 +97,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 | Course | Status | Evidence, or what is missing |
 |---|---|---|
-| Turkish for English speakers | 🔵 Passes tests | 20 units, 400 taught sentences, 100 for checks. An AI review removed 32 bad sentences on 2026-12-31. Goals are a draft **waiting for the owner's approval**; sentences are **not checked by the community yet**: 0 of 500 ([20 sheets](review/tr-en/README.md)) |
+| Turkish for English speakers | 🔵 Passes tests | 20 units, 400 taught sentences, 100 for checks. An AI review removed 32 bad sentences on 2026-12-31. Drafted by Claude, the 20 goals were approved by the owner on 2027-01-01; sentences are **not checked by the community yet**: 0 of 500 ([20 sheets](review/tr-en/README.md)) |
 | English for Turkish speakers | ⚪ Not built | M4. The course tool cannot build English as the taught language yet |
 | The other 18 courses | ⚪ Not built | M4 |
 
@@ -121,9 +121,8 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 ## Waiting for the owner
 
 1. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
-2. Read and correct the 20 goals in [`tr-en.toml`](../tool/content/goals/tr-en.toml).
-3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-4. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
+2. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
+3. Ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. All 500 sentences need at least three readers each, so at least 1,500 answers. Under which name to post is open (the name waits for a trademark lawyer).
 
 ## Lessons learned
 
