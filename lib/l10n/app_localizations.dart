@@ -448,6 +448,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loading;
+
+  /// Heading on You: the learner's practice settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practiceTitle;
+
+  /// Row on You: the course being learned.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get courseLabel;
+
+  /// Row on You: how many days a week the learner wants to practise.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice days a week'**
+  String get targetLabel;
+
+  /// Screen-reader label of one choice, 3 to 7.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day a week} other{{count} days a week}}'**
+  String targetChoice(int count);
+
+  /// Row on You: how many new sentences to start a day.
+  ///
+  /// In en, this message translates to:
+  /// **'New sentences a day'**
+  String get newADayLabel;
+
+  /// Read by a screen reader with the number of new sentences a day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} new sentence a day} other{{count} new sentences a day}}'**
+  String newADayCount(int count);
+
+  /// Button that lowers the number of new sentences a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer new sentences'**
+  String get fewerNew;
+
+  /// Button that raises the number of new sentences a day.
+  ///
+  /// In en, this message translates to:
+  /// **'More new sentences'**
+  String get moreNew;
+
+  /// Switch on You that stops animations.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get reduceMotion;
+
+  /// Shown when a choice on You could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice could not be saved. Please try again.'**
+  String get choiceSaveError;
+
+  /// Heading on You: about the app.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// Row on You, and the title of the page it opens: where the content comes from.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and licences'**
+  String get licencesTitle;
+
+  /// Row on You: the app's version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// First lines of the sources page.
+  ///
+  /// In en, this message translates to:
+  /// **'Volunteers wrote and translated the sentences in this app. They are shown unchanged.'**
+  String get licencesIntro;
+
+  /// What Tatoeba gives the course.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentences and translations'**
+  String get sourceSentences;
+
+  /// What Wiktionary gives the course. The licence asks us to say what was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meanings: a selection, wording unchanged'**
+  String get sourceGlosses;
+
+  /// What py-fsrs gives the app: when a review comes back.
+  ///
+  /// In en, this message translates to:
+  /// **'Review timing'**
+  String get sourceTiming;
+
+  /// What the two fonts are.
+  ///
+  /// In en, this message translates to:
+  /// **'Typefaces'**
+  String get sourceFonts;
+
+  /// Row and page title: the people who wrote or translated the sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence authors'**
+  String get sentenceAuthors;
+
+  /// First line of the authors page.
+  ///
+  /// In en, this message translates to:
+  /// **'These people wrote or translated the sentences of this course on Tatoeba.'**
+  String get sentenceAuthorsIntro;
+
+  /// Row that opens the licences of the software used.
+  ///
+  /// In en, this message translates to:
+  /// **'Software licences'**
+  String get softwareLicences;
+
+  /// The course on You: the language learned and the language it is taught in.
+  ///
+  /// In en, this message translates to:
+  /// **'{course, select, tr_en{Turkish for English speakers} other{{course}}}'**
+  String courseFullName(String course);
 }
 
 class _AppLocalizationsDelegate

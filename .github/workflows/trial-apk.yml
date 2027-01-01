@@ -62,7 +62,7 @@ jobs:
       - name: Build the APK
         env:
           TRIAL_KEYSTORE_PASSWORD: ${{ secrets.TRIAL_KEYSTORE_PASSWORD }}
-        run: flutter build apk --release --build-number "$GITHUB_RUN_NUMBER"
+        run: flutter build apk --release --build-number "$GITHUB_RUN_NUMBER" --dart-define=TRIAL="$GITHUB_REF_NAME"
       - name: Check that the APK holds the course and the database library
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk spark-lingo-trial.apk

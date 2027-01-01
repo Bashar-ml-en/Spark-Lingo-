@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/content/course.dart';
 import '../core/lesson/lesson_flow.dart';
+import '../core/record_id.dart';
 import '../core/today/today_view.dart';
+import '../core/you/you_view.dart';
 import '../data/repositories/content_repository.dart';
 import '../data/repositories/learner_repository.dart';
 import '../data/services/content_database.dart';
@@ -14,6 +16,7 @@ import '../data/services/content_files.dart';
 import '../data/services/gloss_database.dart';
 import '../data/services/learner_database.dart';
 import '../engine/backup/backup.dart' show LearnerData;
+import '../engine/model/settings.dart';
 import '../engine/review/review.dart';
 import '../engine/rhythm/rhythm.dart';
 import '../engine/time/local_date.dart';
@@ -26,7 +29,9 @@ import 'week_start.dart';
 
 export '../core/lesson/lesson_flow.dart';
 export '../core/today/today_view.dart';
+export '../core/you/you_view.dart';
 export '../platform/app_environment.dart' show AppEnvironment;
+export 'version.dart' show appVersionLabel;
 
 /// What this build can do (haptics, reminders, web). Tests override it.
 final appEnvironmentProvider = Provider<AppEnvironment>(
@@ -173,6 +178,125 @@ final todayProvider = FutureProvider.autoDispose<TodayView>((ref) async {
     newLeftToday: b.session.newLeftToday,
     reduceMotion: b.data.settings?.reduceMotion ?? false,
     lessonReady: b.session.lessons.isNotEmpty,
+  );
+});
+
+/// The learner's choices on You, saved as they are made.
+final youProvider = AsyncNotifierProvider<YouNotifier, YouView>(YouNotifier.new);
+
+class YouNotifier extends AsyncNotifier<YouView> {
+  Future<void> _saving = Future.value();
+  var _waiting = 0;
+
+  /// What is really saved, for when a choice could not be.
+  late YouView _saved;
+
+  @override
+  Future<YouView> build() async => _saved = _view(await _load(ref.watch(learnerRepositoryProvider)));
+
+  static Future<LearnerData> _load(LearnerRepository learner) async {
+    try {
+      return await learner.snapshot();
+    } on Object catch (e, stack) {
+      Error.throwWithStackTrace(UnreadableProgress(e), stack);
+    }
+  }
+
+  static YouView _view(LearnerData data) => YouView(
+    // The same history Today reads, so the two screens never disagree.
+    weeklyTarget: data.targetChanges.isEmpty ? defaultWeeklyTarget : data.targetChanges.last.weeklyTarget,
+    dailyNewLimit: data.settings?.dailyNewLimit ?? defaultDailyNewLimit,
+    reduceMotion: data.settings?.reduceMotion ?? false,
+  );
+
+  Future<bool> setDailyNewLimit(int limit) => _change(
+    (v) => v.copyWith(dailyNewLimit: limit),
+    (learner, data, at) => learner.saveSettings(_settings(data, at).copyWith(dailyNewLimit: limit, updatedAt: at)),
+  );
+
+  Future<bool> setReduceMotion(bool on) => _change(
+    (v) => v.copyWith(reduceMotion: on),
+    (learner, data, at) => learner.saveSettings(_settings(data, at).copyWith(reduceMotion: on, updatedAt: at)),
+  );
+
+  Future<bool> setWeeklyTarget(int target) => _change((v) => v.copyWith(weeklyTarget: target), (learner, data, at) {
+    TargetChange change(int target, DateTime at) => TargetChange(
+      id: newRecordId(),
+      weeklyTarget: target,
+      at: at,
+      utcOffsetMinutes: ref.read(clockProvider)().timeZoneOffset.inMinutes,
+    );
+    return learner.saveWeeklyTarget(_settings(data, at).copyWith(weeklyTarget: target, updatedAt: at), [
+      // Past weeks were practised under the default: the first change writes
+      // that down, or they would be judged by the new target (5.4).
+      if (data.targetChanges.isEmpty) change(defaultWeeklyTarget, at.subtract(const Duration(milliseconds: 1))),
+      change(target, at),
+    ]);
+  });
+
+  Settings _settings(LearnerData data, DateTime at) =>
+      data.settings ?? Settings.defaults(at, interfaceLanguage: ref.read(uiLanguageProvider));
+
+  /// Shows the change at once and saves it after the ones before it. False
+  /// when it could not be saved; the screen then shows what is saved.
+  Future<bool> _change(
+    YouView Function(YouView) shown,
+    Future<void> Function(LearnerRepository learner, LearnerData data, DateTime at) save,
+  ) {
+    final before = state.value;
+    if (before == null) return Future.value(false);
+    state = AsyncData(shown(before));
+    _waiting++;
+    final learner = ref.read(learnerRepositoryProvider);
+    final done = _saving.then((_) async {
+      try {
+        final data = await _load(learner);
+        await save(learner, data, _after(data));
+        _saved = shown(_saved);
+        return true;
+      } on Object catch (e, stack) {
+        ref.read(errorLogProvider).record(e, stack);
+        return false;
+      }
+    });
+    _saving = done;
+    return done.then((saved) {
+      _waiting--;
+      if (ref.mounted) {
+        if (_waiting == 0) state = AsyncData(_saved);
+        if (saved) ref.invalidate(todayProvider);
+      }
+      return saved;
+    });
+  }
+
+  /// Now, but never before the last saved choice: a clock set back must not
+  /// make the learner's newest choice lose to an older one.
+  DateTime _after(LearnerData data) {
+    var at = DateTime.fromMillisecondsSinceEpoch(ref.read(clockProvider)().millisecondsSinceEpoch, isUtc: true);
+    for (final last in [data.settings?.updatedAt, data.targetChanges.lastOrNull?.at]) {
+      // Two milliseconds: the first target change writes one just before it.
+      if (last != null && !at.isAfter(last)) at = last.add(const Duration(milliseconds: 2));
+    }
+    return at;
+  }
+}
+
+/// Whether the learner asked for less motion; the phone's own setting counts
+/// too (lib/main.dart).
+final reduceMotionProvider = Provider<bool>((ref) => ref.watch(youProvider.select((v) => v.value?.reduceMotion ?? false)));
+
+/// Who and what the course comes from (spec 11).
+final courseCreditsProvider = FutureProvider.autoDispose<CourseCredits>((ref) async {
+  final content = await ref.watch(contentRepositoryProvider.future);
+  final glosses = await content.glossCredits();
+  String gloss(String key) => glosses[key] ?? (throw UnreadableContent('the gloss file names no $key'));
+  return CourseCredits(
+    people: await content.people(),
+    sentenceLicences: await content.sentenceLicences(),
+    glossSource: gloss('source'),
+    glossLicence: gloss('licence'),
+    glossLicenceUrl: gloss('licence_url'),
   );
 });
 

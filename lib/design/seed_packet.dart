@@ -63,7 +63,8 @@ const bodyFont = 'GolosText';
 
 /// The app theme: platform controls coloured by the Seed packet, marigold for
 /// the primary action, and the two bundled fonts.
-ThemeData seedPacketTheme({required bool dark}) {
+/// With [still], pages change without moving.
+ThemeData seedPacketTheme({required bool dark, bool still = false}) {
   final p = dark ? SeedPacket.dark : SeedPacket.light;
   final scheme =
       ColorScheme.fromSeed(
@@ -80,6 +81,9 @@ ThemeData seedPacketTheme({required bool dark}) {
   final text = base.textTheme;
   return base.copyWith(
     scaffoldBackgroundColor: p.sage,
+    pageTransitionsTheme: still
+        ? PageTransitionsTheme(builders: {for (final p in TargetPlatform.values) p: const _NoTransition()})
+        : null,
     textTheme: text.copyWith(
       displayLarge: title(text.displayLarge),
       displayMedium: title(text.displayMedium),
@@ -113,4 +117,17 @@ ThemeData seedPacketTheme({required bool dark}) {
       ),
     ),
   );
+}
+
+class _NoTransition extends PageTransitionsBuilder {
+  const _NoTransition();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

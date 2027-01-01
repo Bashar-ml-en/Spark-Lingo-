@@ -99,6 +99,18 @@ class LearnerRepository {
     });
   }
 
+  /// Saves a new weekly target with its history, both or neither: Today reads
+  /// the history, the settings carry the choice to other devices (spec 7).
+  Future<void> saveWeeklyTarget(Settings settings, List<TargetChange> changes) {
+    _changed();
+    return _db.transaction(() async {
+      for (final c in changes) {
+        await addTargetChange(c);
+      }
+      await saveSettings(settings);
+    });
+  }
+
   // Reads.
 
   Future<LearnerData>? _snapshot;

@@ -53,6 +53,17 @@ class ContentRepository {
       r.key: r.value,
   };
 
+  /// Everyone who wrote or translated a sentence of the course, each once, in
+  /// alphabetical order (spec 11).
+  Future<List<String>> people() async => {
+    for (final i in await _course.select(_course.items).get()) ...[i.author, i.translationAuthor],
+  }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+  /// The licences the course's sentences and translations carry.
+  Future<List<String>> sentenceLicences() async => {
+    for (final i in await _course.select(_course.items).get()) ...[i.licence, i.translationLicence],
+  }.toList()..sort();
+
   /// The units in course order.
   Future<List<CourseUnit>> units() async {
     final units = await (_course.select(

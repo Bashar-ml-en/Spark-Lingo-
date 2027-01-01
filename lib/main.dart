@@ -6,6 +6,7 @@ import 'app/error_handling.dart';
 import 'app/locales.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
+import 'app/software_licences.dart';
 import 'design/seed_packet.dart';
 import 'l10n/app_localizations.dart';
 import 'platform/error_log.dart';
@@ -16,6 +17,7 @@ void main() {
   final log = ErrorLog();
   installErrorHandlers(log);
   useCleanUrls();
+  registerSoftwareLicences();
   runApp(
     ProviderScope(
       // No silent retries: a failure shows at once, with "Try again".
@@ -39,12 +41,20 @@ class _SparkLingoAppState extends ConsumerState<SparkLingoApp> {
 
   @override
   Widget build(BuildContext context) {
+    final still = ref.watch(reduceMotionProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
-      theme: seedPacketTheme(dark: false),
-      darkTheme: seedPacketTheme(dark: true),
+      theme: seedPacketTheme(dark: false, still: still),
+      darkTheme: seedPacketTheme(dark: true, still: still),
       routerConfig: _router,
+      // The learner's "Reduce motion": page changes and the app's own
+      // animations stop. Small ones inside Flutter's controls, such as the
+      // switch itself, follow only the phone's setting.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: still || MediaQuery.disableAnimationsOf(context)),
+        child: child!,
+      ),
       // The app's strings and Flutter's own labels follow the interface language.
       locale: Locale(ref.watch(uiLanguageProvider)),
       supportedLocales: supportedLocales,

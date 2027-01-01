@@ -231,4 +231,92 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loading => 'Memuat';
+
+  @override
+  String get practiceTitle => 'Latihan';
+
+  @override
+  String get courseLabel => 'Kursus';
+
+  @override
+  String get targetLabel => 'Hari latihan per minggu';
+
+  @override
+  String targetChoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari per minggu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newADayLabel => 'Kalimat baru per hari';
+
+  @override
+  String newADayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kalimat baru per hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fewerNew => 'Kurangi kalimat baru';
+
+  @override
+  String get moreNew => 'Tambah kalimat baru';
+
+  @override
+  String get reduceMotion => 'Kurangi gerakan';
+
+  @override
+  String get choiceSaveError => 'Pilihanmu tidak dapat disimpan. Coba lagi.';
+
+  @override
+  String get aboutTitle => 'Tentang';
+
+  @override
+  String get licencesTitle => 'Sumber dan lisensi';
+
+  @override
+  String get versionLabel => 'Versi';
+
+  @override
+  String get licencesIntro =>
+      'Kalimat di aplikasi ini ditulis dan diterjemahkan oleh sukarelawan. Kalimat ditampilkan tanpa perubahan.';
+
+  @override
+  String get sourceSentences => 'Kalimat dan terjemahan';
+
+  @override
+  String get sourceGlosses => 'Arti kata: pilihan, teks tidak diubah';
+
+  @override
+  String get sourceTiming => 'Waktu pengulangan';
+
+  @override
+  String get sourceFonts => 'Jenis huruf';
+
+  @override
+  String get sentenceAuthors => 'Penulis kalimat';
+
+  @override
+  String get sentenceAuthorsIntro =>
+      'Orang-orang ini menulis atau menerjemahkan kalimat kursus ini di Tatoeba.';
+
+  @override
+  String get softwareLicences => 'Lisensi perangkat lunak';
+
+  @override
+  String courseFullName(String course) {
+    String _temp0 = intl.Intl.selectLogic(course, {
+      'tr_en': 'Bahasa Turki untuk penutur bahasa Inggris',
+      'other': '$course',
+    });
+    return '$_temp0';
+  }
 }

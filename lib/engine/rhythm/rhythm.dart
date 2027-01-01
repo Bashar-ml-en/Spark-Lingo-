@@ -111,6 +111,8 @@ Rhythm weeklyRhythm({
 
   int targetFor(LocalDate weekStartDay) {
     if (changes.isEmpty) return defaultWeeklyTarget;
+    // This week always has the newest target, even one dated ahead by a wrong clock.
+    if (weekStartDay == thisWeek) return changes.last.weeklyTarget;
     // The target in force when the week ends; weeks before the first change
     // use the first target set.
     final weekEnd = weekStartDay.addDays(6);

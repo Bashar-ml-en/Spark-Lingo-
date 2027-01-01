@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 
 import '../../engine/lesson/lesson.dart';
 import '../../engine/review/review.dart';
 import '../content/course.dart';
+import '../record_id.dart';
 
 /// Where a lesson or review stands for the card on screen.
 enum LessonStage {
@@ -118,7 +117,7 @@ class LessonFlow extends ChangeNotifier {
     String Function()? newId,
   }) : _clock = clock ?? (() => DateTime.now().toUtc()),
        _offset = utcOffsetMinutes ?? ((at) => at.toLocal().timeZoneOffset.inMinutes),
-       _newId = newId ?? _randomId {
+       _newId = newId ?? newRecordId {
     if (cards.isEmpty) {
       _stage = LessonStage.done;
     } else {
@@ -334,8 +333,6 @@ class LessonFlow extends ChangeNotifier {
     );
   }
 
-  static final _random = Random.secure();
 
   /// 128 random bits as hex: unique across devices for union sync (spec 7).
-  static String _randomId() => [for (var i = 0; i < 16; i++) _random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
 }

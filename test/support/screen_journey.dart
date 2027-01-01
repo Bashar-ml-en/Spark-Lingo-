@@ -103,12 +103,20 @@ Future<void> screenJourney(WidgetTester tester, {List<Override> overrides = cons
   await _waitFor(tester, find.text('1 of 4'));
   await _waitFor(tester, find.text('Sentences started: 5 of 20'));
 
+  // On You the learner chooses five days a week; Today follows at once.
+  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('You')));
+  await _waitFor(tester, _id('you-target-5'));
+  await _tap(tester, 'you-target-5');
+  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Today')));
+  await _waitFor(tester, find.text('1 of 5'));
+
   // The app is closed, and opened again eleven minutes later.
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpWidget(app(const Duration(minutes: 11)));
   await _waitFor(tester, _id('today-review'));
   expect(find.text('Sentences started: 5 of 20'), findsOneWidget);
+  expect(find.text('1 of 5'), findsOneWidget);
   expect(_reviewOn(tester), isTrue);
 
   await _tap(tester, 'today-review');

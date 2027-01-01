@@ -300,5 +300,108 @@
   "loading": "Loading",
   "@loading": {
     "description": "Screen-reader label of a loading indicator."
+  },
+  "practiceTitle": "Practice",
+  "@practiceTitle": {
+    "description": "Heading on You: the learner's practice settings."
+  },
+  "courseLabel": "Course",
+  "@courseLabel": {
+    "description": "Row on You: the course being learned."
+  },
+  "targetLabel": "Practice days a week",
+  "@targetLabel": {
+    "description": "Row on You: how many days a week the learner wants to practise."
+  },
+  "targetChoice": "{count, plural, one{{count} day a week} other{{count} days a week}}",
+  "@targetChoice": {
+    "description": "Screen-reader label of one choice, 3 to 7.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newADayLabel": "New sentences a day",
+  "@newADayLabel": {
+    "description": "Row on You: how many new sentences to start a day."
+  },
+  "newADayCount": "{count, plural, one{{count} new sentence a day} other{{count} new sentences a day}}",
+  "@newADayCount": {
+    "description": "Read by a screen reader with the number of new sentences a day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fewerNew": "Fewer new sentences",
+  "@fewerNew": {
+    "description": "Button that lowers the number of new sentences a day."
+  },
+  "moreNew": "More new sentences",
+  "@moreNew": {
+    "description": "Button that raises the number of new sentences a day."
+  },
+  "reduceMotion": "Reduce motion",
+  "@reduceMotion": {
+    "description": "Switch on You that stops animations."
+  },
+  "choiceSaveError": "Your choice could not be saved. Please try again.",
+  "@choiceSaveError": {
+    "description": "Shown when a choice on You could not be saved."
+  },
+  "aboutTitle": "About",
+  "@aboutTitle": {
+    "description": "Heading on You: about the app."
+  },
+  "licencesTitle": "Sources and licences",
+  "@licencesTitle": {
+    "description": "Row on You, and the title of the page it opens: where the content comes from."
+  },
+  "versionLabel": "Version",
+  "@versionLabel": {
+    "description": "Row on You: the app's version."
+  },
+  "licencesIntro": "Volunteers wrote and translated the sentences in this app. They are shown unchanged.",
+  "@licencesIntro": {
+    "description": "First lines of the sources page."
+  },
+  "sourceSentences": "Sentences and translations",
+  "@sourceSentences": {
+    "description": "What Tatoeba gives the course."
+  },
+  "sourceGlosses": "Word meanings: a selection, wording unchanged",
+  "@sourceGlosses": {
+    "description": "What Wiktionary gives the course. The licence asks us to say what was changed."
+  },
+  "sourceTiming": "Review timing",
+  "@sourceTiming": {
+    "description": "What py-fsrs gives the app: when a review comes back."
+  },
+  "sourceFonts": "Typefaces",
+  "@sourceFonts": {
+    "description": "What the two fonts are."
+  },
+  "sentenceAuthors": "Sentence authors",
+  "@sentenceAuthors": {
+    "description": "Row and page title: the people who wrote or translated the sentences."
+  },
+  "sentenceAuthorsIntro": "These people wrote or translated the sentences of this course on Tatoeba.",
+  "@sentenceAuthorsIntro": {
+    "description": "First line of the authors page."
+  },
+  "softwareLicences": "Software licences",
+  "@softwareLicences": {
+    "description": "Row that opens the licences of the software used."
+  },
+  "courseFullName": "{course, select, tr_en{Turkish for English speakers} other{{course}}}",
+  "@courseFullName": {
+    "description": "The course on You: the language learned and the language it is taught in.",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
   }
 }

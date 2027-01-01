@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
 
-**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** the You and Licences screens with backup. The phone run with trial-4 waits for the owner's test key.
+**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** backup on the You screen (waits for the owner's answer about the file package), then Welcome, course picker and rhythm setup. The phone run with trial-4 waits for the owner's test key.
 
 | Mark | Means |
 |---|---|
@@ -22,7 +22,7 @@ Each sprint is one milestone of the [plan](FLUTTER_PLAN.md), M1 to M5. One is ac
 flowchart TB
   S1["✔ M1 Trust<br/>one lesson and one review work"] -->|"Gate: the owner does both on their phone"| S2
   S2["Ⅱ M2 One good course<br/>20 goals approved, 0 of 500 sentences checked"] -->|"Paused by the owner: the app comes first"| S3
-  S3["▶ M3 Whole app<br/>4 of 15 screens built"] -->|"Gate: all 15 screens work on the phone, then every sentence community-checked"| S4
+  S3["▶ M3 Whole app<br/>6 of 15 screens built"] -->|"Gate: all 15 screens work on the phone, then every sentence community-checked"| S4
   S4["○ M4 Twenty courses<br/>19 more, in batches"] -->|"Gate: every course passes the M2 gate"| S5
   S5["○ M5 Release<br/>on Google Play"]
   classDef now fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
@@ -50,14 +50,16 @@ flowchart LR
   T -.-> K["⚪ Can-do check"]
   T --- Rd["⚪ Read"] --> Re["⚪ Reader"]
   T --- P["⚪ Progress"]
-  T --- Y["⚪ You"] --> Li["⚪ Licences"]
+  T --- Y["🔵 You"] --> Li["🔵 Licences"]
   classDef green fill:#dcf3e0,stroke:#2e7d46,color:#0f3319
+  classDef blue fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
   classDef none fill:#f4f4f4,stroke:#9a9a9a,color:#333
   class L,E,T,R green
-  class W,C,S,Rh,Co,K,Rd,Re,P,Y,Li none
+  class Y,Li blue
+  class W,C,S,Rh,Co,K,Rd,Re,P none
 ```
 
-Today the app opens straight on Today with the Turkish course. The path that works is Today → Lesson → Lesson end → Today → Review. 4 of the 15 screens exist.
+Today the app opens straight on Today with the Turkish course. The path that works is Today → Lesson → Lesson end → Today → Review. 6 of the 15 screens exist; You has no backup yet.
 
 ## Screens
 
@@ -69,8 +71,10 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Lesson end | 🟢 Proven on phone | trial-2, 2027-01-01; Same tests as Lesson |
 | Welcome, Course picker, Sign in, Rhythm setup, Consent | ⚪ Not built | M3 |
 | Can-do check | ⚪ Not built | M3. The course already holds its 5 unseen sentences per unit |
-| Read, Progress, You | ⚪ Not built | M3. Their tabs open and say so |
-| Reader, Licences | ⚪ Not built | M3 |
+| You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day and reduce motion work. Missing: backup, and the controls for parts not built yet (reminder, sound, consent, sign-in) |
+| Licences | 🔵 Passes tests | Same tests. Names and licences come from the course files. Missing: the word-meaning file download |
+| Read, Progress | ⚪ Not built | M3. Their tabs open and say so |
+| Reader | ⚪ Not built | M3 |
 
 ## Under the screens
 
@@ -79,11 +83,11 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Answers saved on the phone, kept after closing the app | 🟢 Proven on phone | trial-2, 2027-01-01; `test/journey/learner_journey_test.dart` closes and reopens the database on disk. The Android emulator runs it in a compiled build too |
 | A first wrong answer kept if the app closes before the retry | 🔵 Passes tests | `test/journey/learner_journey_test.dart` |
 | Review dates (FSRS-6) | 🔵 Passes tests | `test/engine/fsrs/`, against py-fsrs's own results |
-| Days practised this week, weekly target | 🔵 Passes tests | `test/engine/rhythm/`. The target cannot be changed yet |
+| Days practised this week, weekly target | 🔵 Passes tests | `test/engine/rhythm/`. The target can be changed on You; past weeks keep the old one |
 | Interface in 11 languages | 🔵 Passes tests | `test/app/l10n_test.dart` checks they are complete, not that they read well |
 | Web version | 🔵 Passes tests | `scripts/open_flutter_web.mjs` starts a lesson in Chrome |
 | Accuracy and known-word numbers | 🟡 Built, not reachable | `lib/engine/measures/`; needs Progress |
-| Backup file, export and restore | 🟡 Built, not reachable | `lib/engine/backup/`; needs You |
+| Backup file, export and restore | 🟡 Built, not reachable | `lib/engine/backup/`; You needs a way to save and open files, which waits for the owner |
 | Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; needs Reader, and corrections (below) |
 | Error log on the phone | 🟡 Built, not reachable | Written by `lib/platform/error_log.dart`; no screen shows it |
 | Server tables for synced progress | 🟡 Built, not reachable | `supabase/migrations/`. Only its text is checked: never run in a test. Whether a live project has it is not known |
@@ -120,9 +124,10 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Waiting for the owner
 
-1. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
-2. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-3. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
+1. May the app use the `file_picker` package to save and open backup files?
+2. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
+3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
+4. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
 
 ## Lessons learned
 

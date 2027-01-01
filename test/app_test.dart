@@ -8,11 +8,12 @@ import 'package:spark_lingo/design/seed_packet.dart';
 import 'package:spark_lingo/main.dart';
 
 import 'support/today_fake.dart';
+import 'support/you_fake.dart';
 
 Widget app({String lang = 'en'}) => ProviderScope(
       overrides: [
         uiLanguageProvider.overrideWithValue(lang),
-        todayProvider.overrideWith((ref) async => fakeToday()),
+        todayProvider.overrideWith((ref) async => fakeToday()), youProvider.overrideWith(FakeYou.new),
       ],
       child: const SparkLingoApp(),
     );

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
@@ -27,12 +28,16 @@ class BandedPage extends StatelessWidget {
     required this.title,
     this.overline,
     this.subtitle,
+    this.onBack,
     required this.children,
   });
 
   final String title;
   final String? overline;
   final String? subtitle;
+
+  /// Shows a back arrow above the title, for a page opened from another.
+  final VoidCallback? onBack;
   final List<Widget> children;
 
   @override
@@ -56,28 +61,46 @@ class BandedPage extends StatelessWidget {
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 24),
+                        padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 24, 24),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // The arrow itself lines up with the title; its 48 px target reaches past it.
+                            if (onBack case final onBack?)
+                              IconButton(
+                                onPressed: onBack,
+                                color: onPine,
+                                icon: const BackButtonIcon(),
+                                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                              ),
                             if (overline case final overline?)
                               Padding(
-                                padding: const EdgeInsetsDirectional.only(bottom: 12),
+                                padding: const EdgeInsetsDirectional.only(start: 12, bottom: 12),
                                 child: Text(
                                   overline,
                                   style: onBand(theme.textTheme.titleMedium),
                                 ),
                               ),
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: onBand(theme.textTheme.headlineLarge),
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 12),
+                              child: Semantics(
+                                header: true,
+                                // Says the new page's name when it opens, as AppBar does.
+                                namesRoute: onBack == null
+                                    ? null
+                                    : switch (defaultTargetPlatform) {
+                                        TargetPlatform.iOS || TargetPlatform.macOS => null,
+                                        _ => true,
+                                      },
+                                child: Text(
+                                  title,
+                                  style: onBand(theme.textTheme.headlineLarge),
+                                ),
                               ),
                             ),
                             if (subtitle case final subtitle?)
                               Padding(
-                                padding: const EdgeInsetsDirectional.only(top: 4),
+                                padding: const EdgeInsetsDirectional.only(start: 12, top: 4),
                                 child: Text(
                                   subtitle,
                                   style: onBand(theme.textTheme.bodyLarge),

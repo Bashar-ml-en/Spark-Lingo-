@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../design/banded_page.dart';
+import '../../design/paper_card.dart';
 import '../../design/seed_packet.dart';
 import '../../l10n/app_localizations.dart';
+import '../shell/load_error.dart';
 
 /// Today (spec 8, Stitch draft A chosen 2026-12-23): this week's rhythm, the
 /// reviews due, and what comes next in the course. Every number is one the
@@ -90,7 +92,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final m = MaterialLocalizations.of(context);
-    final theme = Theme.of(context);
     final today = ref.watch(todayProvider);
     ref.listen(todayProvider, (_, next) {
       if (next case AsyncData(:final value, isLoading: false)) _scheduleRefresh(value.nextReviewAt);
@@ -109,20 +110,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
         ],
         error: (error, _) => [
-          Semantics(
-            header: true,
-            child: Text(loadErrorText(t, error), style: theme.textTheme.titleLarge),
-          ),
-          const SizedBox(height: 24),
-          Semantics(
+          LoadError(
+            error: error,
             identifier: 'today-retry',
-            child: FilledButton(
-              onPressed: () {
-                openAgain(ref);
-                _refresh();
-              },
-              child: Text(t.tryAgain),
-            ),
+            onRetry: () {
+              openAgain(ref);
+              _refresh();
+            },
           ),
         ],
         data: (v) => [
@@ -132,41 +126,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           const SizedBox(height: 16),
           _CourseCard(view: v, onLesson: () => _open('/lesson')),
         ],
-      ),
-    );
-  }
-}
-
-/// A Today card: paper on the sage ground with a hairline edge.
-class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              container: true,
-              header: true,
-              child: Text(title, style: theme.textTheme.titleLarge),
-            ),
-            const SizedBox(height: 8),
-            ...children,
-          ],
-        ),
       ),
     );
   }
@@ -182,7 +141,7 @@ class _WeekCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final still = view.reduceMotion || MediaQuery.disableAnimationsOf(context);
-    return _Card(
+    return PaperCard(
       title: t.thisWeek,
       children: [
         // "Days practised this week: 2 of 4", read as one sentence.
@@ -417,7 +376,7 @@ class _ReviewsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return _Card(
+    return PaperCard(
       title: t.reviewsTitle,
       children: [
         Text(
@@ -453,7 +412,7 @@ class _CourseCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final unit = view.unit;
-    return _Card(
+    return PaperCard(
       title: t.nextInCourse,
       children: [
         if (unit == null)

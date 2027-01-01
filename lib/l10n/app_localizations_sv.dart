@@ -234,4 +234,94 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get loading => 'Laddar';
+
+  @override
+  String get practiceTitle => 'Övning';
+
+  @override
+  String get courseLabel => 'Kurs';
+
+  @override
+  String get targetLabel => 'Övningsdagar i veckan';
+
+  @override
+  String targetChoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagar i veckan',
+      one: '$count dag i veckan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newADayLabel => 'Nya meningar om dagen';
+
+  @override
+  String newADayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nya meningar om dagen',
+      one: '$count ny mening om dagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fewerNew => 'Färre nya meningar';
+
+  @override
+  String get moreNew => 'Fler nya meningar';
+
+  @override
+  String get reduceMotion => 'Minska rörelse';
+
+  @override
+  String get choiceSaveError => 'Ditt val kunde inte sparas. Försök igen.';
+
+  @override
+  String get aboutTitle => 'Om appen';
+
+  @override
+  String get licencesTitle => 'Källor och licenser';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get licencesIntro =>
+      'Volontärer har skrivit och översatt meningarna i den här appen. De visas oförändrade.';
+
+  @override
+  String get sourceSentences => 'Meningar och översättningar';
+
+  @override
+  String get sourceGlosses => 'Ordens betydelser: ett urval, texten oförändrad';
+
+  @override
+  String get sourceTiming => 'Tidpunkt för repetition';
+
+  @override
+  String get sourceFonts => 'Typsnitt';
+
+  @override
+  String get sentenceAuthors => 'Meningarnas författare';
+
+  @override
+  String get sentenceAuthorsIntro =>
+      'De här personerna har skrivit eller översatt kursens meningar på Tatoeba.';
+
+  @override
+  String get softwareLicences => 'Programvarulicenser';
+
+  @override
+  String courseFullName(String course) {
+    String _temp0 = intl.Intl.selectLogic(course, {
+      'tr_en': 'Turkiska för engelsktalande',
+      'other': '$course',
+    });
+    return '$_temp0';
+  }
 }

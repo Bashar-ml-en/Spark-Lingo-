@@ -228,4 +228,95 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loading => 'Yükleniyor';
+
+  @override
+  String get practiceTitle => 'Çalışma';
+
+  @override
+  String get courseLabel => 'Kurs';
+
+  @override
+  String get targetLabel => 'Haftalık çalışma günü';
+
+  @override
+  String targetChoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Haftada $count gün',
+      one: 'Haftada $count gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newADayLabel => 'Günlük yeni cümle';
+
+  @override
+  String newADayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Günde $count yeni cümle',
+      one: 'Günde $count yeni cümle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fewerNew => 'Daha az yeni cümle';
+
+  @override
+  String get moreNew => 'Daha çok yeni cümle';
+
+  @override
+  String get reduceMotion => 'Hareketi azalt';
+
+  @override
+  String get choiceSaveError => 'Seçimin kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get aboutTitle => 'Hakkında';
+
+  @override
+  String get licencesTitle => 'Kaynaklar ve lisanslar';
+
+  @override
+  String get versionLabel => 'Sürüm';
+
+  @override
+  String get licencesIntro =>
+      'Bu uygulamadaki cümleleri gönüllüler yazdı ve çevirdi. Cümleler değiştirilmeden gösterilir.';
+
+  @override
+  String get sourceSentences => 'Cümleler ve çeviriler';
+
+  @override
+  String get sourceGlosses =>
+      'Kelime anlamları: bir seçki, metin değiştirilmedi';
+
+  @override
+  String get sourceTiming => 'Tekrar zamanları';
+
+  @override
+  String get sourceFonts => 'Yazı tipleri';
+
+  @override
+  String get sentenceAuthors => 'Cümlelerin yazarları';
+
+  @override
+  String get sentenceAuthorsIntro =>
+      'Bu kursun cümlelerini Tatoeba’da bu kişiler yazdı veya çevirdi.';
+
+  @override
+  String get softwareLicences => 'Yazılım lisansları';
+
+  @override
+  String courseFullName(String course) {
+    String _temp0 = intl.Intl.selectLogic(course, {
+      'tr_en': 'İngilizce bilenler için Türkçe',
+      'other': '$course',
+    });
+    return '$_temp0';
+  }
 }

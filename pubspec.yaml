@@ -44,6 +44,10 @@ flutter:
   # Course files built by tool/content, checked against SHA256SUMS on first open.
   assets:
     - assets/content/
+    # Licence texts shown in the app (lib/app/software_licences.dart).
+    - assets/fonts/OFL-Bitter.txt
+    - assets/fonts/OFL-GolosText.txt
+    - lib/engine/fsrs/LICENSE-py-fsrs.txt
   # Spec 10: Bitter for titles, Golos Text for the rest (SIL OFL 1.1,
   # assets/fonts/OFL-*.txt; from github.com/google/fonts, 2026-12-22).
   fonts:

@@ -233,4 +233,96 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get loading => 'Carregando';
+
+  @override
+  String get practiceTitle => 'Prática';
+
+  @override
+  String get courseLabel => 'Curso';
+
+  @override
+  String get targetLabel => 'Dias de prática por semana';
+
+  @override
+  String targetChoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias por semana',
+      one: '$count dia por semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newADayLabel => 'Frases novas por dia';
+
+  @override
+  String newADayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frases novas por dia',
+      one: '$count frase nova por dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fewerNew => 'Menos frases novas';
+
+  @override
+  String get moreNew => 'Mais frases novas';
+
+  @override
+  String get reduceMotion => 'Reduzir movimento';
+
+  @override
+  String get choiceSaveError =>
+      'Não foi possível salvar sua escolha. Tente de novo.';
+
+  @override
+  String get aboutTitle => 'Sobre';
+
+  @override
+  String get licencesTitle => 'Fontes e licenças';
+
+  @override
+  String get versionLabel => 'Versão';
+
+  @override
+  String get licencesIntro =>
+      'Voluntários escreveram e traduziram as frases deste aplicativo. Elas são mostradas sem alterações.';
+
+  @override
+  String get sourceSentences => 'Frases e traduções';
+
+  @override
+  String get sourceGlosses =>
+      'Significados das palavras: uma seleção, texto sem alterações';
+
+  @override
+  String get sourceTiming => 'Momento das revisões';
+
+  @override
+  String get sourceFonts => 'Fontes tipográficas';
+
+  @override
+  String get sentenceAuthors => 'Autores das frases';
+
+  @override
+  String get sentenceAuthorsIntro =>
+      'Estas pessoas escreveram ou traduziram as frases deste curso no Tatoeba.';
+
+  @override
+  String get softwareLicences => 'Licenças de software';
+
+  @override
+  String courseFullName(String course) {
+    String _temp0 = intl.Intl.selectLogic(course, {
+      'tr_en': 'Turco para falantes de inglês',
+      'other': '$course',
+    });
+    return '$_temp0';
+  }
 }

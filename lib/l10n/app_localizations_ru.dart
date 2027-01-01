@@ -242,4 +242,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loading => 'Загрузка';
+
+  @override
+  String get practiceTitle => 'Занятия';
+
+  @override
+  String get courseLabel => 'Курс';
+
+  @override
+  String get targetLabel => 'Дней занятий в неделю';
+
+  @override
+  String targetChoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня в неделю',
+      many: '$count дней в неделю',
+      few: '$count дня в неделю',
+      one: '$count день в неделю',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newADayLabel => 'Новых предложений в день';
+
+  @override
+  String newADayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count нового предложения в день',
+      many: '$count новых предложений в день',
+      few: '$count новых предложения в день',
+      one: '$count новое предложение в день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fewerNew => 'Меньше новых предложений';
+
+  @override
+  String get moreNew => 'Больше новых предложений';
+
+  @override
+  String get reduceMotion => 'Меньше движения';
+
+  @override
+  String get choiceSaveError =>
+      'Не удалось сохранить ваш выбор. Попробуйте ещё раз.';
+
+  @override
+  String get aboutTitle => 'О приложении';
+
+  @override
+  String get licencesTitle => 'Источники и лицензии';
+
+  @override
+  String get versionLabel => 'Версия';
+
+  @override
+  String get licencesIntro =>
+      'Предложения в этом приложении написали и перевели волонтёры. Они показаны без изменений.';
+
+  @override
+  String get sourceSentences => 'Предложения и переводы';
+
+  @override
+  String get sourceGlosses => 'Значения слов: выборка, текст без изменений';
+
+  @override
+  String get sourceTiming => 'Время повторений';
+
+  @override
+  String get sourceFonts => 'Шрифты';
+
+  @override
+  String get sentenceAuthors => 'Авторы предложений';
+
+  @override
+  String get sentenceAuthorsIntro =>
+      'Эти люди написали или перевели предложения этого курса на Tatoeba.';
+
+  @override
+  String get softwareLicences => 'Лицензии программ';
+
+  @override
+  String courseFullName(String course) {
+    String _temp0 = intl.Intl.selectLogic(course, {
+      'tr_en': 'Турецкий для говорящих по-английски',
+      'other': '$course',
+    });
+    return '$_temp0';
+  }
 }
