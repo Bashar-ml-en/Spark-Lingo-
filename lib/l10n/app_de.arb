@@ -77,5 +77,20 @@
   "sentenceAuthors": "Autoren der Sätze",
   "sentenceAuthorsIntro": "Diese Menschen haben die Sätze dieses Kurses auf Tatoeba geschrieben oder übersetzt.",
   "softwareLicences": "Softwarelizenzen",
-  "courseFullName": "{course, select, tr_en{Türkisch für Englischsprachige} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Türkisch für Englischsprachige} other{{course}}}",
+  "yourProgress": "Dein Fortschritt",
+  "backupIntro": "Deine Antworten sind auf diesem Gerät gespeichert. Bewahre eine Sicherungsdatei auf, falls du das Gerät verlierst oder die App deinstallierst.",
+  "backupSave": "Sicherung speichern",
+  "backupRestore": "Sicherung wiederherstellen",
+  "backupSaved": "Sicherung gespeichert.",
+  "backupDownloading": "Dein Browser lädt die Sicherung herunter. Sieh in deinen Downloads nach.",
+  "backupSkipped": "{count, plural, one{{count} beschädigter Eintrag konnte nicht aufgenommen werden.} other{{count} beschädigte Einträge konnten nicht aufgenommen werden.}}",
+  "backupSaveError": "Die Sicherung konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
+  "backupNotReadable": "Diese Datei ist keine Sicherung, die diese Version von Spark Lingo lesen kann. Es wurde nichts geändert.",
+  "restoreQuestion": "Diese Sicherung wiederherstellen?",
+  "restoreAnswers": "{count, plural, one{Die Datei enthält {count} Antwort.} other{Die Datei enthält {count} Antworten.}}",
+  "restoreExplain": "Die Sicherung wird zu dem hinzugefügt, was hier gespeichert ist. Keine Antwort wird gelöscht. Neuere Einstellungen in der Datei ersetzen die hiesigen.",
+  "restoreNow": "Wiederherstellen",
+  "backupRestored": "Sicherung wiederhergestellt.",
+  "restoreError": "Die Sicherung konnte nicht wiederhergestellt werden. Es wurde nichts geändert."
 }

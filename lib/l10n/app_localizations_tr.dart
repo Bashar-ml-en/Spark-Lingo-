@@ -319,4 +319,70 @@ class AppLocalizationsTr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'İlerlemen';
+
+  @override
+  String get backupIntro =>
+      'Cevapların bu cihazda kayıtlı. Cihazı kaybedersen veya uygulamayı kaldırırsan diye bir yedek dosyası sakla.';
+
+  @override
+  String get backupSave => 'Yedek kaydet';
+
+  @override
+  String get backupRestore => 'Yedeği geri yükle';
+
+  @override
+  String get backupSaved => 'Yedek kaydedildi.';
+
+  @override
+  String get backupDownloading =>
+      'Tarayıcın yedeği indiriyor. İndirilenler klasörüne bak.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bozuk kayıt eklenemedi.',
+      one: '$count bozuk kayıt eklenemedi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError => 'Yedek kaydedilemedi. Lütfen tekrar dene.';
+
+  @override
+  String get backupNotReadable =>
+      'Bu dosya, Spark Lingo’nun bu sürümünün okuyabileceği bir yedek değil. Hiçbir şey değiştirilmedi.';
+
+  @override
+  String get restoreQuestion => 'Bu yedek geri yüklensin mi?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dosyada $count cevap var.',
+      one: 'Dosyada $count cevap var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'Yedek, burada kayıtlı olanlara eklenir. Hiçbir cevap silinmez. Dosyadaki daha yeni ayarlar buradakilerin yerine geçer.';
+
+  @override
+  String get restoreNow => 'Geri yükle';
+
+  @override
+  String get backupRestored => 'Yedek geri yüklendi.';
+
+  @override
+  String get restoreError =>
+      'Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.';
 }

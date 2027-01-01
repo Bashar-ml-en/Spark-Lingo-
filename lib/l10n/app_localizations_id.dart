@@ -319,4 +319,68 @@ class AppLocalizationsId extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Kemajuanmu';
+
+  @override
+  String get backupIntro =>
+      'Jawabanmu disimpan di perangkat ini. Simpan berkas cadangan untuk berjaga-jaga jika perangkat hilang atau aplikasi dihapus.';
+
+  @override
+  String get backupSave => 'Simpan cadangan';
+
+  @override
+  String get backupRestore => 'Pulihkan cadangan';
+
+  @override
+  String get backupSaved => 'Cadangan disimpan.';
+
+  @override
+  String get backupDownloading =>
+      'Peramban sedang mengunduh cadangan. Periksa unduhanmu.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan rusak tidak dapat disertakan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError => 'Cadangan tidak dapat disimpan. Coba lagi.';
+
+  @override
+  String get backupNotReadable =>
+      'Berkas ini bukan cadangan yang dapat dibaca versi Spark Lingo ini. Tidak ada yang diubah.';
+
+  @override
+  String get restoreQuestion => 'Pulihkan cadangan ini?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Berkas ini berisi $count jawaban.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'Cadangan ditambahkan ke yang tersimpan di sini. Tidak ada jawaban yang dihapus. Pengaturan yang lebih baru di berkas menggantikan yang ada di sini.';
+
+  @override
+  String get restoreNow => 'Pulihkan';
+
+  @override
+  String get backupRestored => 'Cadangan dipulihkan.';
+
+  @override
+  String get restoreError =>
+      'Cadangan tidak dapat dipulihkan. Tidak ada yang diubah.';
 }

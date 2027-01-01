@@ -77,5 +77,20 @@
   "sentenceAuthors": "Cümlelerin yazarları",
   "sentenceAuthorsIntro": "Bu kursun cümlelerini Tatoeba’da bu kişiler yazdı veya çevirdi.",
   "softwareLicences": "Yazılım lisansları",
-  "courseFullName": "{course, select, tr_en{İngilizce bilenler için Türkçe} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{İngilizce bilenler için Türkçe} other{{course}}}",
+  "yourProgress": "İlerlemen",
+  "backupIntro": "Cevapların bu cihazda kayıtlı. Cihazı kaybedersen veya uygulamayı kaldırırsan diye bir yedek dosyası sakla.",
+  "backupSave": "Yedek kaydet",
+  "backupRestore": "Yedeği geri yükle",
+  "backupSaved": "Yedek kaydedildi.",
+  "backupDownloading": "Tarayıcın yedeği indiriyor. İndirilenler klasörüne bak.",
+  "backupSkipped": "{count, plural, one{{count} bozuk kayıt eklenemedi.} other{{count} bozuk kayıt eklenemedi.}}",
+  "backupSaveError": "Yedek kaydedilemedi. Lütfen tekrar dene.",
+  "backupNotReadable": "Bu dosya, Spark Lingo’nun bu sürümünün okuyabileceği bir yedek değil. Hiçbir şey değiştirilmedi.",
+  "restoreQuestion": "Bu yedek geri yüklensin mi?",
+  "restoreAnswers": "{count, plural, one{Dosyada {count} cevap var.} other{Dosyada {count} cevap var.}}",
+  "restoreExplain": "Yedek, burada kayıtlı olanlara eklenir. Hiçbir cevap silinmez. Dosyadaki daha yeni ayarlar buradakilerin yerine geçer.",
+  "restoreNow": "Geri yükle",
+  "backupRestored": "Yedek geri yüklendi.",
+  "restoreError": "Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi."
 }

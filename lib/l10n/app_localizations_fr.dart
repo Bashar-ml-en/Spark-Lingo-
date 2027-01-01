@@ -329,4 +329,71 @@ class AppLocalizationsFr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Vos progrès';
+
+  @override
+  String get backupIntro =>
+      'Vos réponses sont enregistrées sur cet appareil. Gardez un fichier de sauvegarde au cas où vous perdriez l’appareil ou désinstalleriez l’application.';
+
+  @override
+  String get backupSave => 'Enregistrer une sauvegarde';
+
+  @override
+  String get backupRestore => 'Restaurer une sauvegarde';
+
+  @override
+  String get backupSaved => 'Sauvegarde enregistrée.';
+
+  @override
+  String get backupDownloading =>
+      'Votre navigateur télécharge la sauvegarde. Regardez dans vos téléchargements.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments endommagés n’ont pas pu être inclus.',
+      one: '$count élément endommagé n’a pas pu être inclus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'La sauvegarde n’a pas pu être enregistrée. Veuillez réessayer.';
+
+  @override
+  String get backupNotReadable =>
+      'Ce fichier n’est pas une sauvegarde que cette version de Spark Lingo peut lire. Rien n’a été modifié.';
+
+  @override
+  String get restoreQuestion => 'Restaurer cette sauvegarde ?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le fichier contient $count réponses.',
+      one: 'Le fichier contient $count réponse.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'La sauvegarde s’ajoute à ce qui est enregistré ici. Aucune réponse n’est supprimée. Les réglages plus récents du fichier remplacent ceux d’ici.';
+
+  @override
+  String get restoreNow => 'Restaurer';
+
+  @override
+  String get backupRestored => 'Sauvegarde restaurée.';
+
+  @override
+  String get restoreError =>
+      'La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié.';
 }

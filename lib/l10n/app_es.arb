@@ -77,5 +77,20 @@
   "sentenceAuthors": "Autores de las frases",
   "sentenceAuthorsIntro": "Estas personas escribieron o tradujeron las frases de este curso en Tatoeba.",
   "softwareLicences": "Licencias de software",
-  "courseFullName": "{course, select, tr_en{Turco para angloparlantes} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Turco para angloparlantes} other{{course}}}",
+  "yourProgress": "Tu progreso",
+  "backupIntro": "Tus respuestas están guardadas en este dispositivo. Guarda una copia de seguridad por si pierdes el dispositivo o desinstalas la aplicación.",
+  "backupSave": "Guardar una copia",
+  "backupRestore": "Restaurar una copia",
+  "backupSaved": "Copia guardada.",
+  "backupDownloading": "Tu navegador está descargando la copia. Mira en tus descargas.",
+  "backupSkipped": "{count, plural, one{No se pudo incluir {count} registro dañado.} other{No se pudieron incluir {count} registros dañados.}}",
+  "backupSaveError": "No se pudo guardar la copia. Inténtalo de nuevo.",
+  "backupNotReadable": "Este archivo no es una copia que esta versión de Spark Lingo pueda leer. No se ha cambiado nada.",
+  "restoreQuestion": "¿Restaurar esta copia?",
+  "restoreAnswers": "{count, plural, one{El archivo contiene {count} respuesta.} other{El archivo contiene {count} respuestas.}}",
+  "restoreExplain": "La copia se añade a lo que está guardado aquí. No se borra ninguna respuesta. Los ajustes más recientes del archivo sustituyen a los de aquí.",
+  "restoreNow": "Restaurar",
+  "backupRestored": "Copia restaurada.",
+  "restoreError": "No se pudo restaurar la copia. No se ha cambiado nada."
 }

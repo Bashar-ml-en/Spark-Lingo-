@@ -324,4 +324,71 @@ class AppLocalizationsSv extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Dina framsteg';
+
+  @override
+  String get backupIntro =>
+      'Dina svar sparas på den här enheten. Spara en säkerhetskopia ifall du tappar bort enheten eller avinstallerar appen.';
+
+  @override
+  String get backupSave => 'Spara en säkerhetskopia';
+
+  @override
+  String get backupRestore => 'Återställ en säkerhetskopia';
+
+  @override
+  String get backupSaved => 'Säkerhetskopian är sparad.';
+
+  @override
+  String get backupDownloading =>
+      'Webbläsaren laddar ner säkerhetskopian. Titta bland dina nedladdningar.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skadade poster kunde inte tas med.',
+      one: '$count skadad post kunde inte tas med.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'Säkerhetskopian kunde inte sparas. Försök igen.';
+
+  @override
+  String get backupNotReadable =>
+      'Filen är inte en säkerhetskopia som den här versionen av Spark Lingo kan läsa. Inget har ändrats.';
+
+  @override
+  String get restoreQuestion => 'Återställa den här säkerhetskopian?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filen innehåller $count svar.',
+      one: 'Filen innehåller $count svar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'Säkerhetskopian läggs till det som är sparat här. Inga svar tas bort. Nyare inställningar i filen ersätter dem som finns här.';
+
+  @override
+  String get restoreNow => 'Återställ';
+
+  @override
+  String get backupRestored => 'Säkerhetskopian är återställd.';
+
+  @override
+  String get restoreError =>
+      'Säkerhetskopian kunde inte återställas. Inget har ändrats.';
 }

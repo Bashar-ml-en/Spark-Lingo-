@@ -403,5 +403,75 @@
         "type": "String"
       }
     }
+  },
+  "yourProgress": "Your progress",
+  "@yourProgress": {
+    "description": "Heading on You: the card about the learner's saved progress and its backup."
+  },
+  "backupIntro": "Your answers are saved on this device. Keep a backup file in case you lose the device or uninstall the app.",
+  "@backupIntro": {
+    "description": "What a backup is for."
+  },
+  "backupSave": "Save a backup",
+  "@backupSave": {
+    "description": "Button: saves a backup file."
+  },
+  "backupRestore": "Restore a backup",
+  "@backupRestore": {
+    "description": "Button: opens a backup file."
+  },
+  "backupSaved": "Backup saved.",
+  "@backupSaved": {
+    "description": "Shown after the file was saved."
+  },
+  "backupDownloading": "Your browser is downloading the backup. Check your downloads.",
+  "@backupDownloading": {
+    "description": "On the web only: the browser took the file as a download and the app cannot know more."
+  },
+  "backupSkipped": "{count, plural, one{{count} damaged record could not be included.} other{{count} damaged records could not be included.}}",
+  "@backupSkipped": {
+    "description": "Added after a backup was saved: records too damaged to read were left out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSaveError": "The backup could not be saved. Please try again.",
+  "@backupSaveError": {
+    "description": "Shown when the file could not be saved."
+  },
+  "backupNotReadable": "This file is not a backup that this version of Spark Lingo can read. Nothing was changed.",
+  "@backupNotReadable": {
+    "description": "Shown when the chosen file is not a backup or comes from a newer version."
+  },
+  "restoreQuestion": "Restore this backup?",
+  "@restoreQuestion": {
+    "description": "Title of the question before restoring."
+  },
+  "restoreAnswers": "{count, plural, one{The file holds {count} answer.} other{The file holds {count} answers.}}",
+  "@restoreAnswers": {
+    "description": "In that question: how many answers the file holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreExplain": "The backup is added to what is saved here. No answers are deleted. Newer choices in the file replace those here.",
+  "@restoreExplain": {
+    "description": "In that question: restoring merges; answers are kept, and newer settings in the file win."
+  },
+  "restoreNow": "Restore",
+  "@restoreNow": {
+    "description": "Button that restores the chosen backup."
+  },
+  "backupRestored": "Backup restored.",
+  "@backupRestored": {
+    "description": "Shown after restoring."
+  },
+  "restoreError": "The backup could not be restored. Nothing was changed.",
+  "@restoreError": {
+    "description": "Shown when restoring failed; it is all or nothing."
   }
 }

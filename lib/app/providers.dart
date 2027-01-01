@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+import 'dart:convert' show utf8;
 import 'dart:ui' show Locale;
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -8,6 +10,7 @@ import '../core/content/course.dart';
 import '../core/lesson/lesson_flow.dart';
 import '../core/record_id.dart';
 import '../core/today/today_view.dart';
+import '../core/you/picked_backup.dart';
 import '../core/you/you_view.dart';
 import '../data/repositories/content_repository.dart';
 import '../data/repositories/learner_repository.dart';
@@ -16,6 +19,7 @@ import '../data/services/content_files.dart';
 import '../data/services/gloss_database.dart';
 import '../data/services/learner_database.dart';
 import '../engine/backup/backup.dart' show LearnerData;
+import '../engine/backup/backup.dart' as backup show importBackup;
 import '../engine/model/settings.dart';
 import '../engine/review/review.dart';
 import '../engine/rhythm/rhythm.dart';
@@ -24,13 +28,16 @@ import '../engine/session/session_builder.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/error_log.dart';
 import '../platform/app_environment.dart';
+import '../platform/backup_files.dart';
 import 'locales.dart';
 import 'week_start.dart';
 
 export '../core/lesson/lesson_flow.dart';
 export '../core/today/today_view.dart';
+export '../core/you/picked_backup.dart';
 export '../core/you/you_view.dart';
 export '../platform/app_environment.dart' show AppEnvironment;
+export '../platform/backup_files.dart' show FileSave;
 export 'version.dart' show appVersionLabel;
 
 /// What this build can do (haptics, reminders, web). Tests override it.
@@ -181,6 +188,9 @@ final todayProvider = FutureProvider.autoDispose<TodayView>((ref) async {
   );
 });
 
+/// The phone's own screens for saving and opening a file.
+final backupFilesProvider = Provider<BackupFiles>((ref) => const BackupFiles());
+
 /// The learner's choices on You, saved as they are made.
 final youProvider = AsyncNotifierProvider<YouNotifier, YouView>(YouNotifier.new);
 
@@ -272,6 +282,50 @@ class YouNotifier extends AsyncNotifier<YouView> {
       }
       return saved;
     });
+  }
+
+  /// Saves everything as one file where the learner chooses. [skipped] counts
+  /// records too damaged to read.
+  Future<({FileSave result, int skipped})> saveBackup() => _logged(() async {
+    await _saving;
+    final export = await ref.read(learnerRepositoryProvider).exportBackupFile();
+    final day = ref.read(clockProvider)().toIso8601String().substring(0, 10);
+    final result = await ref
+        .read(backupFilesProvider)
+        .save('spark-lingo-backup-$day.json', utf8.encode(export.file));
+    return (result: result, skipped: export.skipped);
+  });
+
+  /// Lets the learner choose a backup and checks it. Null when they cancelled;
+  /// [NotABackup] for any other file. Nothing is changed yet.
+  Future<PickedBackup?> pickBackup() => _logged(() async {
+    try {
+      final bytes = await ref.read(backupFilesProvider).open();
+      if (bytes == null) return null;
+      final file = utf8.decode(bytes);
+      final answers = backup.importBackup(file).reviewLogs.where((l) => !l.skipped).length;
+      return PickedBackup(file: file, answers: answers);
+    } on FormatException catch (e, stack) {
+      Error.throwWithStackTrace(NotABackup(e), stack);
+    }
+  });
+
+  /// Adds a checked backup to what is saved: all of it, or nothing.
+  Future<void> restoreBackup(PickedBackup picked) => _logged(() async {
+    await _saving;
+    await ref.read(learnerRepositoryProvider).importBackup(picked.file);
+    ref
+      ..invalidateSelf()
+      ..invalidate(todayProvider);
+  });
+
+  Future<T> _logged<T>(Future<T> Function() work) async {
+    try {
+      return await work();
+    } on Object catch (e, stack) {
+      unawaited(ref.read(errorLogProvider).record(e, stack));
+      rethrow;
+    }
   }
 
   /// Now, but always after [last], the newest saved record of the same kind: a

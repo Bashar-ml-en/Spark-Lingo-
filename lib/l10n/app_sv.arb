@@ -77,5 +77,20 @@
   "sentenceAuthors": "Meningarnas författare",
   "sentenceAuthorsIntro": "De här personerna har skrivit eller översatt kursens meningar på Tatoeba.",
   "softwareLicences": "Programvarulicenser",
-  "courseFullName": "{course, select, tr_en{Turkiska för engelsktalande} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Turkiska för engelsktalande} other{{course}}}",
+  "yourProgress": "Dina framsteg",
+  "backupIntro": "Dina svar sparas på den här enheten. Spara en säkerhetskopia ifall du tappar bort enheten eller avinstallerar appen.",
+  "backupSave": "Spara en säkerhetskopia",
+  "backupRestore": "Återställ en säkerhetskopia",
+  "backupSaved": "Säkerhetskopian är sparad.",
+  "backupDownloading": "Webbläsaren laddar ner säkerhetskopian. Titta bland dina nedladdningar.",
+  "backupSkipped": "{count, plural, one{{count} skadad post kunde inte tas med.} other{{count} skadade poster kunde inte tas med.}}",
+  "backupSaveError": "Säkerhetskopian kunde inte sparas. Försök igen.",
+  "backupNotReadable": "Filen är inte en säkerhetskopia som den här versionen av Spark Lingo kan läsa. Inget har ändrats.",
+  "restoreQuestion": "Återställa den här säkerhetskopian?",
+  "restoreAnswers": "{count, plural, one{Filen innehåller {count} svar.} other{Filen innehåller {count} svar.}}",
+  "restoreExplain": "Säkerhetskopian läggs till det som är sparat här. Inga svar tas bort. Nyare inställningar i filen ersätter dem som finns här.",
+  "restoreNow": "Återställ",
+  "backupRestored": "Säkerhetskopian är återställd.",
+  "restoreError": "Säkerhetskopian kunde inte återställas. Inget har ändrats."
 }

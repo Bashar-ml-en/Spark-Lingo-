@@ -15,9 +15,10 @@ This run was the gate between M1 and M2 (`docs/STATUS.md`), and is repeated with
 | 9 | Lock the phone and wait at least 11 minutes. Do not change the clock | |
 | 10 | Open the app | *Review* can be pressed, with 5 sentences to review |
 | 11 | Do the review, then at once close the app fully and open it once more | "Nothing to review right now." is there. About ten minutes later the sentence you got wrong comes back: that is right |
-| 12 | Turn airplane mode off. Write *pass*, or the step that failed | |
+| 12 | Only if You has *Save a backup*. Press it and save the file in Downloads. Open Files: the file is there and is not empty (0 B). Then erase the app's progress: Settings > Apps > Spark Lingo > Storage > Clear data. Open the app: it starts from zero. Press *Restore a backup*, choose the file, *Restore* | *Backup saved.*, then *Backup restored.* Today says 1 of 4 and 5 of 20 again. If the file is missing or empty, stop **before** you clear the data |
+| 13 | Turn airplane mode off. Write *pass*, or the step that failed | |
 
-**Known before you start, so not a failure:** in trial-2 only, *Merhaba*, *Selam* and *Günaydın* show a single tile, which gives the answer away. From trial-3 on they show four; a single tile is then a failure. The Read, Progress and You tabs say they are not built yet. There is no sound.
+**Known before you start, so not a failure:** in trial-2 only, *Merhaba*, *Selam* and *Günaydın* show a single tile, which gives the answer away. From trial-3 on they show four; a single tile is then a failure. The Read and Progress tabs say they are not built yet. There is no sound.
 
 **What a pass proves:** this build works on this phone. It does not prove that it works on every Android phone, or that a new learner finds it clear. For that, three to five people with different phones try it later.
 

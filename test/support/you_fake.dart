@@ -24,4 +24,20 @@ class FakeYou extends YouNotifier {
   Future<bool> setDailyNewLimit(int limit) => _set(state.requireValue.copyWith(dailyNewLimit: limit));
   @override
   Future<bool> setReduceMotion(bool on) => _set(state.requireValue.copyWith(reduceMotion: on));
+
+  /// What the backup steps do; a test sets them.
+  Future<({FileSave result, int skipped})> Function() onSave = () async => (result: FileSave.saved, skipped: 0);
+  Future<PickedBackup?> Function() onPick = () async => const PickedBackup(file: '{}', answers: 12);
+  Future<void> Function() onRestore = () async {};
+  var restored = 0;
+
+  @override
+  Future<({FileSave result, int skipped})> saveBackup() => onSave();
+  @override
+  Future<PickedBackup?> pickBackup() => onPick();
+  @override
+  Future<void> restoreBackup(PickedBackup picked) async {
+    await onRestore();
+    restored++;
+  }
 }

@@ -77,5 +77,20 @@
   "sentenceAuthors": "Auteurs des phrases",
   "sentenceAuthorsIntro": "Ces personnes ont écrit ou traduit les phrases de ce cours sur Tatoeba.",
   "softwareLicences": "Licences des logiciels",
-  "courseFullName": "{course, select, tr_en{Turc pour anglophones} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Turc pour anglophones} other{{course}}}",
+  "yourProgress": "Vos progrès",
+  "backupIntro": "Vos réponses sont enregistrées sur cet appareil. Gardez un fichier de sauvegarde au cas où vous perdriez l’appareil ou désinstalleriez l’application.",
+  "backupSave": "Enregistrer une sauvegarde",
+  "backupRestore": "Restaurer une sauvegarde",
+  "backupSaved": "Sauvegarde enregistrée.",
+  "backupDownloading": "Votre navigateur télécharge la sauvegarde. Regardez dans vos téléchargements.",
+  "backupSkipped": "{count, plural, one{{count} élément endommagé n’a pas pu être inclus.} other{{count} éléments endommagés n’ont pas pu être inclus.}}",
+  "backupSaveError": "La sauvegarde n’a pas pu être enregistrée. Veuillez réessayer.",
+  "backupNotReadable": "Ce fichier n’est pas une sauvegarde que cette version de Spark Lingo peut lire. Rien n’a été modifié.",
+  "restoreQuestion": "Restaurer cette sauvegarde ?",
+  "restoreAnswers": "{count, plural, one{Le fichier contient {count} réponse.} other{Le fichier contient {count} réponses.}}",
+  "restoreExplain": "La sauvegarde s’ajoute à ce qui est enregistré ici. Aucune réponse n’est supprimée. Les réglages plus récents du fichier remplacent ceux d’ici.",
+  "restoreNow": "Restaurer",
+  "backupRestored": "Sauvegarde restaurée.",
+  "restoreError": "La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié."
 }

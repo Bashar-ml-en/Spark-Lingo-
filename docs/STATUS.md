@@ -2,7 +2,7 @@
 
 The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
 
-**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** backup on the You screen (waits for the owner's answer about the file package), then Welcome, course picker and rhythm setup. The phone run with trial-4 waits for the owner's test key.
+**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** Welcome, course picker and rhythm setup. Backup must still be tried on a phone: the tests cannot press the phone's own file screens. The phone run with trial-4 waits for the owner's test key.
 
 | Mark | Means |
 |---|---|
@@ -59,7 +59,7 @@ flowchart LR
   class W,C,S,Rh,Co,K,Rd,Re,P none
 ```
 
-Today the app opens straight on Today with the Turkish course. The path that works is Today → Lesson → Lesson end → Today → Review. 6 of the 15 screens exist; You has no backup yet.
+Today the app opens straight on Today with the Turkish course. The path that works is Today → Lesson → Lesson end → Today → Review. 6 of the 15 screens exist.
 
 ## Screens
 
@@ -71,7 +71,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Lesson end | 🟢 Proven on phone | trial-2, 2027-01-01; Same tests as Lesson |
 | Welcome, Course picker, Sign in, Rhythm setup, Consent | ⚪ Not built | M3 |
 | Can-do check | ⚪ Not built | M3. The course already holds its 5 unseen sentences per unit |
-| You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day and reduce motion work. Missing: backup, and the controls for parts not built yet (reminder, sound, consent, sign-in) |
+| You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day, reduce motion and backup work. Missing: the controls for parts not built yet (reminder, sound, consent, sign-in) |
 | Licences | 🔵 Passes tests | Same tests. Names and licences come from the course files. Missing: the word-meaning file download |
 | Read, Progress | ⚪ Not built | M3. Their tabs open and say so |
 | Reader | ⚪ Not built | M3 |
@@ -87,7 +87,7 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | Interface in 11 languages | 🔵 Passes tests | `test/app/l10n_test.dart` checks they are complete, not that they read well |
 | Web version | 🔵 Passes tests | `scripts/open_flutter_web.mjs` starts a lesson in Chrome |
 | Accuracy and known-word numbers | 🟡 Built, not reachable | `lib/engine/measures/`; needs Progress |
-| Backup file, export and restore | 🟡 Built, not reachable | `lib/engine/backup/`; You needs a way to save and open files, which waits for the owner |
+| Backup file, export and restore | 🔵 Passes tests | `test/app/backup_providers_test.dart` saves on one phone and restores on a new one, with the real database; the phone's file screens are replaced in tests. Files go through the `file_picker` package (owner, 2027-01-01) |
 | Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; needs Reader, and corrections (below) |
 | Error log on the phone | 🟡 Built, not reachable | Written by `lib/platform/error_log.dart`; no screen shows it |
 | Server tables for synced progress | 🟡 Built, not reachable | `supabase/migrations/`. Only its text is checked: never run in a test. Whether a live project has it is not known |
@@ -113,10 +113,10 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 | 🔴 In trial-2, the cards on the tab pages scroll under the phone's clock and icons (seen on the owner's phone) | Fixed in the code on 2026-12-31; reaches a phone with trial-4 |
 | 🔴 In trial-2, on a phone in light mode, the clock is dark on dark green (found in review, not yet seen on a phone) | Fixed in the code on 2026-12-31; reaches a phone with trial-4 |
 | 🔴 With a keyboard, moving backwards can select a button that is off screen, without scrolling to it | M3 |
-| 🔴 One saved answer that cannot be read stops the whole app, with a message | M3, with the export button |
+| 🔴 One saved answer that cannot be read stops lessons and reviews, with a message. A backup can still be saved on You, without the damaged record, but the app cannot repair itself yet: the way out is to uninstall, install and restore | M3 |
 | 🔴 Answers saved while the phone's clock was wrong can come back at the wrong time | M3 |
 | 🔴 If the weekly target was changed while the phone's clock was days ahead, a finished week can be judged by an older target, so a run of weeks could drop. No screen shows runs yet | M3, before Progress |
-| 🔴 On the web, with the app open in two tabs, You in one tab shows a choice made in the other only after the next change there. Restoring a backup and sync must refresh You too, once they exist | M3, with backup |
+| 🔴 On the web, with the app open in two tabs, You in one tab shows a choice made in the other only after the next change there. Sync must refresh You too, once it exists | M3, with sync |
 | 🔴 *Reduce motion* stops page changes and the app's own animations, but not the small ones inside Flutter's controls (the switch itself, the tab marker); the phone's own setting stops those too | M3 |
 | 🔴 A course update cannot yet mark a merged or withdrawn sentence: it just leaves the course (answers to it stay saved, and it is never due) | M4, before the first course update |
 | 🔴 Some word meanings are wrong or crude: *adım* (my name) is read as "step", *yedi* (seven) as "to eat", and a few entries list insulting or sexual senses. No screen shows meanings yet | M3, before Reader |
@@ -127,10 +127,9 @@ Today the app opens straight on Today with the Turkish course. The path that wor
 
 ## Waiting for the owner
 
-1. May the app use the `file_picker` package to save and open backup files?
-2. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
-3. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
-4. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
+1. Make the permanent test key and save its two GitHub secrets. Then repeat the [phone run](TRIAL.md) with trial-4. Skip trial-3: GitHub had no key, so it was signed with a throwaway one.
+2. Should *Start lesson* wait while reviews are due? The spec says due reviews come first; today both buttons work.
+3. After M3: ask the community to check the sentences, starting with one or two of the [20 sheets](review/tr-en/README.md): read each Reddit community's rules and ask its moderators first. The first moderators asked said yes (reported by the owner, 2027-01-01), so sheet 1 can be posted there. All 500 sentences need at least three readers each, so at least 1,500 answers. Posts use the name Spark Lingo (owner, 2027-01-01); the name itself still waits for a trademark lawyer.
 
 ## Lessons learned
 

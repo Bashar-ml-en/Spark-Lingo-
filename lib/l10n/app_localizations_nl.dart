@@ -329,4 +329,71 @@ class AppLocalizationsNl extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Je voortgang';
+
+  @override
+  String get backupIntro =>
+      'Je antwoorden staan op dit apparaat. Bewaar een back-upbestand voor het geval je het apparaat kwijtraakt of de app verwijdert.';
+
+  @override
+  String get backupSave => 'Back-up opslaan';
+
+  @override
+  String get backupRestore => 'Back-up terugzetten';
+
+  @override
+  String get backupSaved => 'Back-up opgeslagen.';
+
+  @override
+  String get backupDownloading =>
+      'Je browser downloadt de back-up. Kijk bij je downloads.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count beschadigde gegevens konden niet worden opgenomen.',
+      one: '$count beschadigd gegeven kon niet worden opgenomen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'De back-up kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get backupNotReadable =>
+      'Dit bestand is geen back-up die deze versie van Spark Lingo kan lezen. Er is niets gewijzigd.';
+
+  @override
+  String get restoreQuestion => 'Deze back-up terugzetten?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Het bestand bevat $count antwoorden.',
+      one: 'Het bestand bevat $count antwoord.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'De back-up wordt toegevoegd aan wat hier is opgeslagen. Er worden geen antwoorden verwijderd. Nieuwere instellingen in het bestand vervangen die van hier.';
+
+  @override
+  String get restoreNow => 'Terugzetten';
+
+  @override
+  String get backupRestored => 'Back-up teruggezet.';
+
+  @override
+  String get restoreError =>
+      'De back-up kon niet worden teruggezet. Er is niets gewijzigd.';
 }

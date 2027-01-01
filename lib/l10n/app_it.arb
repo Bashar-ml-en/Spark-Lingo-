@@ -77,5 +77,20 @@
   "sentenceAuthors": "Autori delle frasi",
   "sentenceAuthorsIntro": "Queste persone hanno scritto o tradotto le frasi di questo corso su Tatoeba.",
   "softwareLicences": "Licenze del software",
-  "courseFullName": "{course, select, tr_en{Turco per chi parla inglese} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Turco per chi parla inglese} other{{course}}}",
+  "yourProgress": "I tuoi progressi",
+  "backupIntro": "Le tue risposte sono salvate su questo dispositivo. Conserva un file di backup nel caso perdessi il dispositivo o disinstallassi l’app.",
+  "backupSave": "Salva un backup",
+  "backupRestore": "Ripristina un backup",
+  "backupSaved": "Backup salvato.",
+  "backupDownloading": "Il browser sta scaricando il backup. Controlla i download.",
+  "backupSkipped": "{count, plural, one{Non è stato possibile includere {count} dato danneggiato.} other{Non è stato possibile includere {count} dati danneggiati.}}",
+  "backupSaveError": "Non è stato possibile salvare il backup. Riprova.",
+  "backupNotReadable": "Questo file non è un backup leggibile da questa versione di Spark Lingo. Non è stato modificato nulla.",
+  "restoreQuestion": "Ripristinare questo backup?",
+  "restoreAnswers": "{count, plural, one{Il file contiene {count} risposta.} other{Il file contiene {count} risposte.}}",
+  "restoreExplain": "Il backup viene aggiunto a ciò che è salvato qui. Nessuna risposta viene eliminata. Le impostazioni più recenti nel file sostituiscono quelle presenti qui.",
+  "restoreNow": "Ripristina",
+  "backupRestored": "Backup ripristinato.",
+  "restoreError": "Non è stato possibile ripristinare il backup. Non è stato modificato nulla."
 }

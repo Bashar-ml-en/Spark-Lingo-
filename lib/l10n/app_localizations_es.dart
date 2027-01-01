@@ -326,4 +326,71 @@ class AppLocalizationsEs extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Tu progreso';
+
+  @override
+  String get backupIntro =>
+      'Tus respuestas están guardadas en este dispositivo. Guarda una copia de seguridad por si pierdes el dispositivo o desinstalas la aplicación.';
+
+  @override
+  String get backupSave => 'Guardar una copia';
+
+  @override
+  String get backupRestore => 'Restaurar una copia';
+
+  @override
+  String get backupSaved => 'Copia guardada.';
+
+  @override
+  String get backupDownloading =>
+      'Tu navegador está descargando la copia. Mira en tus descargas.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron incluir $count registros dañados.',
+      one: 'No se pudo incluir $count registro dañado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'No se pudo guardar la copia. Inténtalo de nuevo.';
+
+  @override
+  String get backupNotReadable =>
+      'Este archivo no es una copia que esta versión de Spark Lingo pueda leer. No se ha cambiado nada.';
+
+  @override
+  String get restoreQuestion => '¿Restaurar esta copia?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'El archivo contiene $count respuestas.',
+      one: 'El archivo contiene $count respuesta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'La copia se añade a lo que está guardado aquí. No se borra ninguna respuesta. Los ajustes más recientes del archivo sustituyen a los de aquí.';
+
+  @override
+  String get restoreNow => 'Restaurar';
+
+  @override
+  String get backupRestored => 'Copia restaurada.';
+
+  @override
+  String get restoreError =>
+      'No se pudo restaurar la copia. No se ha cambiado nada.';
 }

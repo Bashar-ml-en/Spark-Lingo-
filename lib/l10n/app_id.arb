@@ -77,5 +77,20 @@
   "sentenceAuthors": "Penulis kalimat",
   "sentenceAuthorsIntro": "Orang-orang ini menulis atau menerjemahkan kalimat kursus ini di Tatoeba.",
   "softwareLicences": "Lisensi perangkat lunak",
-  "courseFullName": "{course, select, tr_en{Bahasa Turki untuk penutur bahasa Inggris} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Bahasa Turki untuk penutur bahasa Inggris} other{{course}}}",
+  "yourProgress": "Kemajuanmu",
+  "backupIntro": "Jawabanmu disimpan di perangkat ini. Simpan berkas cadangan untuk berjaga-jaga jika perangkat hilang atau aplikasi dihapus.",
+  "backupSave": "Simpan cadangan",
+  "backupRestore": "Pulihkan cadangan",
+  "backupSaved": "Cadangan disimpan.",
+  "backupDownloading": "Peramban sedang mengunduh cadangan. Periksa unduhanmu.",
+  "backupSkipped": "{count, plural, other{{count} catatan rusak tidak dapat disertakan.}}",
+  "backupSaveError": "Cadangan tidak dapat disimpan. Coba lagi.",
+  "backupNotReadable": "Berkas ini bukan cadangan yang dapat dibaca versi Spark Lingo ini. Tidak ada yang diubah.",
+  "restoreQuestion": "Pulihkan cadangan ini?",
+  "restoreAnswers": "{count, plural, other{Berkas ini berisi {count} jawaban.}}",
+  "restoreExplain": "Cadangan ditambahkan ke yang tersimpan di sini. Tidak ada jawaban yang dihapus. Pengaturan yang lebih baru di berkas menggantikan yang ada di sini.",
+  "restoreNow": "Pulihkan",
+  "backupRestored": "Cadangan dipulihkan.",
+  "restoreError": "Cadangan tidak dapat dipulihkan. Tidak ada yang diubah."
 }

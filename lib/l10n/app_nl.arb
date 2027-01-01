@@ -77,5 +77,20 @@
   "sentenceAuthors": "Auteurs van de zinnen",
   "sentenceAuthorsIntro": "Deze mensen hebben de zinnen van deze cursus op Tatoeba geschreven of vertaald.",
   "softwareLicences": "Softwarelicenties",
-  "courseFullName": "{course, select, tr_en{Turks voor Engelstaligen} other{{course}}}"
+  "courseFullName": "{course, select, tr_en{Turks voor Engelstaligen} other{{course}}}",
+  "yourProgress": "Je voortgang",
+  "backupIntro": "Je antwoorden staan op dit apparaat. Bewaar een back-upbestand voor het geval je het apparaat kwijtraakt of de app verwijdert.",
+  "backupSave": "Back-up opslaan",
+  "backupRestore": "Back-up terugzetten",
+  "backupSaved": "Back-up opgeslagen.",
+  "backupDownloading": "Je browser downloadt de back-up. Kijk bij je downloads.",
+  "backupSkipped": "{count, plural, one{{count} beschadigd gegeven kon niet worden opgenomen.} other{{count} beschadigde gegevens konden niet worden opgenomen.}}",
+  "backupSaveError": "De back-up kon niet worden opgeslagen. Probeer het opnieuw.",
+  "backupNotReadable": "Dit bestand is geen back-up die deze versie van Spark Lingo kan lezen. Er is niets gewijzigd.",
+  "restoreQuestion": "Deze back-up terugzetten?",
+  "restoreAnswers": "{count, plural, one{Het bestand bevat {count} antwoord.} other{Het bestand bevat {count} antwoorden.}}",
+  "restoreExplain": "De back-up wordt toegevoegd aan wat hier is opgeslagen. Er worden geen antwoorden verwijderd. Nieuwere instellingen in het bestand vervangen die van hier.",
+  "restoreNow": "Terugzetten",
+  "backupRestored": "Back-up teruggezet.",
+  "restoreError": "De back-up kon niet worden teruggezet. Er is niets gewijzigd."
 }

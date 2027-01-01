@@ -40,6 +40,10 @@ class YouScreen extends ConsumerWidget {
           data: (v) => [_PracticeCard(view: v)],
         ),
         const SizedBox(height: 16),
+        // Outside the choices above: when saved progress cannot be read, a
+        // backup of what can be is needed most.
+        const _BackupCard(),
+        const SizedBox(height: 16),
         // Credits stay within reach whatever else fails (spec 11).
         PaperCard(
           title: t.aboutTitle,
@@ -174,6 +178,141 @@ class _PracticeCard extends ConsumerWidget {
             value: view.reduceMotion,
             onChanged: (on) => unawaited(change(you.setReduceMotion(on))),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Saving and restoring everything as one file (spec 6, 7).
+class _BackupCard extends ConsumerStatefulWidget {
+  const _BackupCard();
+
+  @override
+  ConsumerState<_BackupCard> createState() => _BackupCardState();
+}
+
+class _BackupCardState extends ConsumerState<_BackupCard> {
+  bool _busy = false;
+  final _resultKey = GlobalKey();
+
+  /// How the last save or restore ended; it stays until the next one.
+  String? _result;
+
+  Future<void> _run(Future<String?> Function(YouNotifier you, AppLocalizations t) work) async {
+    if (_busy) return;
+    final t = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _result = null;
+    });
+    final result = await work(ref.read(youProvider.notifier), t);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _result = result;
+    });
+    if (result == null) return;
+    // The result sits below the buttons: bring it into view, so a backup
+    // that failed is never missed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final said = _resultKey.currentContext;
+      if (said == null || !said.mounted) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          said,
+          duration: MediaQuery.disableAnimationsOf(said) ? Duration.zero : const Duration(milliseconds: 200),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ),
+      );
+    });
+  }
+
+  Future<String?> _save(YouNotifier you, AppLocalizations t) async {
+    try {
+      final (:result, :skipped) = await you.saveBackup();
+      final said = switch (result) {
+        FileSave.cancelled => null,
+        FileSave.saved => t.backupSaved,
+        FileSave.handedToBrowser => t.backupDownloading,
+      };
+      return said == null || skipped == 0 ? said : '$said ${t.backupSkipped(skipped)}';
+    } on Object catch (_) {
+      return t.backupSaveError;
+    }
+  }
+
+  Future<String?> _restore(YouNotifier you, AppLocalizations t) async {
+    try {
+      final picked = await you.pickBackup();
+      if (picked == null || !mounted) return null;
+      final yes = await showDialog<bool>(
+        context: context,
+        animationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(t.restoreQuestion),
+          content: Text('${t.restoreAnswers(picked.answers)} ${t.restoreExplain}'),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(64, 48), visualDensity: VisualDensity.standard),
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            Semantics(
+              identifier: 'you-restore-confirm',
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(t.restoreNow),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (yes != true) return null;
+      await you.restoreBackup(picked);
+      return t.backupRestored;
+    } on NotABackup catch (_) {
+      return t.backupNotReadable;
+    } on Object catch (_) {
+      return t.restoreError;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return PaperCard(
+      title: t.yourProgress,
+      children: [
+        Text(t.backupIntro, style: theme.textTheme.bodyLarge),
+        const SizedBox(height: 16),
+        Semantics(
+          identifier: 'you-backup-save',
+          child: FilledButton(
+            // Never disabled, so the keyboard's focus stays; _run ignores a second tap.
+            onPressed: () => unawaited(_run(_save)),
+            child: Text(t.backupSave),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          identifier: 'you-backup-restore',
+          child: OutlinedButton(
+            onPressed: () => unawaited(_run(_restore)),
+            child: Text(t.backupRestore),
+          ),
+        ),
+        Semantics(
+          liveRegion: true,
+          child: _result == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  key: _resultKey,
+                  padding: const EdgeInsetsDirectional.only(top: 16),
+                  child: Text(_result!, style: theme.textTheme.bodyLarge),
+                ),
         ),
       ],
     );

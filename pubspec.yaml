@@ -27,6 +27,9 @@ dependencies:
     sdk: flutter
   # Version set by flutter_localizations; used by the generated strings.
   intl: any
+  # Saves and opens backup files (lib/platform/backup_files.dart; owner,
+  # 2027-01-01). Exact version: it handles the learner's answers.
+  file_picker: 13.6.3
 
 dev_dependencies:
   flutter_test:

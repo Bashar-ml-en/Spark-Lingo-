@@ -328,4 +328,71 @@ class AppLocalizationsDe extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Dein Fortschritt';
+
+  @override
+  String get backupIntro =>
+      'Deine Antworten sind auf diesem Gerät gespeichert. Bewahre eine Sicherungsdatei auf, falls du das Gerät verlierst oder die App deinstallierst.';
+
+  @override
+  String get backupSave => 'Sicherung speichern';
+
+  @override
+  String get backupRestore => 'Sicherung wiederherstellen';
+
+  @override
+  String get backupSaved => 'Sicherung gespeichert.';
+
+  @override
+  String get backupDownloading =>
+      'Dein Browser lädt die Sicherung herunter. Sieh in deinen Downloads nach.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count beschädigte Einträge konnten nicht aufgenommen werden.',
+      one: '$count beschädigter Eintrag konnte nicht aufgenommen werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'Die Sicherung konnte nicht gespeichert werden. Bitte versuch es noch einmal.';
+
+  @override
+  String get backupNotReadable =>
+      'Diese Datei ist keine Sicherung, die diese Version von Spark Lingo lesen kann. Es wurde nichts geändert.';
+
+  @override
+  String get restoreQuestion => 'Diese Sicherung wiederherstellen?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die Datei enthält $count Antworten.',
+      one: 'Die Datei enthält $count Antwort.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'Die Sicherung wird zu dem hinzugefügt, was hier gespeichert ist. Keine Antwort wird gelöscht. Neuere Einstellungen in der Datei ersetzen die hiesigen.';
+
+  @override
+  String get restoreNow => 'Wiederherstellen';
+
+  @override
+  String get backupRestored => 'Sicherung wiederhergestellt.';
+
+  @override
+  String get restoreError =>
+      'Die Sicherung konnte nicht wiederhergestellt werden. Es wurde nichts geändert.';
 }

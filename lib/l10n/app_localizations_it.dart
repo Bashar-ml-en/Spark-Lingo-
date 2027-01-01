@@ -326,4 +326,71 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'I tuoi progressi';
+
+  @override
+  String get backupIntro =>
+      'Le tue risposte sono salvate su questo dispositivo. Conserva un file di backup nel caso perdessi il dispositivo o disinstallassi l’app.';
+
+  @override
+  String get backupSave => 'Salva un backup';
+
+  @override
+  String get backupRestore => 'Ripristina un backup';
+
+  @override
+  String get backupSaved => 'Backup salvato.';
+
+  @override
+  String get backupDownloading =>
+      'Il browser sta scaricando il backup. Controlla i download.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Non è stato possibile includere $count dati danneggiati.',
+      one: 'Non è stato possibile includere $count dato danneggiato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'Non è stato possibile salvare il backup. Riprova.';
+
+  @override
+  String get backupNotReadable =>
+      'Questo file non è un backup leggibile da questa versione di Spark Lingo. Non è stato modificato nulla.';
+
+  @override
+  String get restoreQuestion => 'Ripristinare questo backup?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il file contiene $count risposte.',
+      one: 'Il file contiene $count risposta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'Il backup viene aggiunto a ciò che è salvato qui. Nessuna risposta viene eliminata. Le impostazioni più recenti nel file sostituiscono quelle presenti qui.';
+
+  @override
+  String get restoreNow => 'Ripristina';
+
+  @override
+  String get backupRestored => 'Backup ripristinato.';
+
+  @override
+  String get restoreError =>
+      'Non è stato possibile ripristinare il backup. Non è stato modificato nulla.';
 }

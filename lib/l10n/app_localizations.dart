@@ -580,6 +580,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{course, select, tr_en{Turkish for English speakers} other{{course}}}'**
   String courseFullName(String course);
+
+  /// Heading on You: the card about the learner's saved progress and its backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get yourProgress;
+
+  /// What a backup is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers are saved on this device. Keep a backup file in case you lose the device or uninstall the app.'**
+  String get backupIntro;
+
+  /// Button: saves a backup file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get backupSave;
+
+  /// Button: opens a backup file.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get backupRestore;
+
+  /// Shown after the file was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get backupSaved;
+
+  /// On the web only: the browser took the file as a download and the app cannot know more.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser is downloading the backup. Check your downloads.'**
+  String get backupDownloading;
+
+  /// Added after a backup was saved: records too damaged to read were left out.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} damaged record could not be included.} other{{count} damaged records could not be included.}}'**
+  String backupSkipped(int count);
+
+  /// Shown when the file could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved. Please try again.'**
+  String get backupSaveError;
+
+  /// Shown when the chosen file is not a backup or comes from a newer version.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a backup that this version of Spark Lingo can read. Nothing was changed.'**
+  String get backupNotReadable;
+
+  /// Title of the question before restoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreQuestion;
+
+  /// In that question: how many answers the file holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{The file holds {count} answer.} other{The file holds {count} answers.}}'**
+  String restoreAnswers(int count);
+
+  /// In that question: restoring merges; answers are kept, and newer settings in the file win.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is added to what is saved here. No answers are deleted. Newer choices in the file replace those here.'**
+  String get restoreExplain;
+
+  /// Button that restores the chosen backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreNow;
+
+  /// Shown after restoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored.'**
+  String get backupRestored;
+
+  /// Shown when restoring failed; it is all or nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be restored. Nothing was changed.'**
+  String get restoreError;
 }
 
 class _AppLocalizationsDelegate

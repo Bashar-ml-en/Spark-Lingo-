@@ -108,6 +108,80 @@ void main() {
     expect(find.text('Your saved progress could not be opened.'), findsOneWidget);
     expect(_id('you-retry'), findsOneWidget);
     expect(_id('you-licences'), findsOneWidget);
+    expect(_id('you-backup-save'), findsOneWidget);
+  });
+
+  testWidgets('saving a backup says how it ended, and only what is known', (tester) async {
+    final you = FakeYou();
+    await _openYou(tester, you: () => you);
+    Future<void> save(FileSave result, {int skipped = 0}) async {
+      you.onSave = () async => (result: result, skipped: skipped);
+      await tester.tap(_id('you-backup-save'));
+      await tester.pumpAndSettle();
+    }
+
+    await save(FileSave.saved);
+    expect(find.text('Backup saved.'), findsOneWidget);
+    await save(FileSave.cancelled);
+    expect(find.textContaining('Backup saved'), findsNothing);
+    await save(FileSave.saved, skipped: 2);
+    expect(find.text('Backup saved. 2 damaged records could not be included.'), findsOneWidget);
+    await save(FileSave.handedToBrowser);
+    expect(find.textContaining('Your browser is downloading'), findsOneWidget);
+    you.onSave = () async => throw StateError('full');
+    await tester.tap(_id('you-backup-save'));
+    await tester.pumpAndSettle();
+    expect(find.text('The backup could not be saved. Please try again.'), findsOneWidget);
+  });
+
+  testWidgets('a failed backup is seen on a small phone with large text, and focus stays', (tester) async {
+    final you = FakeYou()..onSave = () async => throw StateError('full');
+    await _openYou(tester, you: () => you, size: const Size(320, 568), text: 2);
+    final button = find.descendant(of: _id('you-backup-save'), matching: find.byType(FilledButton));
+    await tester.scrollUntilVisible(button, 100, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    Focus.of(tester.element(find.descendant(of: button, matching: find.byType(Text)))).requestFocus();
+    await tester.pumpAndSettle();
+    final focused = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    final said = find.text('The backup could not be saved. Please try again.');
+    expect(tester.getRect(said).bottom, lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top));
+    expect(FocusManager.instance.primaryFocus, focused);
+  });
+
+  testWidgets('restoring asks first, and Cancel restores nothing', (tester) async {
+    final you = FakeYou();
+    await _openYou(tester, you: () => you);
+    await tester.tap(_id('you-backup-restore'));
+    await tester.pumpAndSettle();
+    expect(find.text('The file holds 12 answers. The backup is added to what is saved here. No answers are deleted. '
+        'Newer choices in the file replace those here.'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect((you.restored, find.text('Backup restored.').evaluate().length), (0, 0));
+    await tester.tap(_id('you-backup-restore'));
+    await tester.pumpAndSettle();
+    await tester.tap(_id('you-restore-confirm'));
+    await tester.pumpAndSettle();
+    expect(you.restored, 1);
+    expect(find.text('Backup restored.'), findsOneWidget);
+  });
+
+  testWidgets('a wrong file and a failed restore say that nothing changed', (tester) async {
+    final you = FakeYou()..onPick = () async => throw const NotABackup('x');
+    await _openYou(tester, you: () => you);
+    await tester.tap(_id('you-backup-restore'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('This file is not a backup'), findsOneWidget);
+    you
+      ..onPick = (() async => const PickedBackup(file: '', answers: 1))
+      ..onRestore = () async => throw StateError('full');
+    await tester.tap(_id('you-backup-restore'));
+    await tester.pumpAndSettle();
+    await tester.tap(_id('you-restore-confirm'));
+    await tester.pumpAndSettle();
+    expect(find.text('The backup could not be restored. Nothing was changed.'), findsOneWidget);
   });
 
   testWidgets('sources, authors and software licences open, and lead back', (tester) async {
@@ -156,6 +230,14 @@ void main() {
       for (final (size, text) in [(const Size(320, 800), 2.0), (const Size(1000, 700), 1.0)]) {
         await _openYou(tester, lang: lang, size: size, text: text);
         expect(tester.takeException(), isNull, reason: '$lang $size');
+        await tester.scrollUntilVisible(_id('you-backup-restore'), 200, scrollable: find.byType(Scrollable).last);
+        await tester.pumpAndSettle();
+        await tester.tap(_id('you-backup-restore'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$lang $size restore question');
+        await tester.ensureVisible(_id('you-restore-confirm'));
+        await tester.tap(_id('you-restore-confirm'));
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(_id('you-licences'), 200, scrollable: find.byType(Scrollable).last);
         await tester.pumpAndSettle();
         await tester.tap(_id('you-licences'));

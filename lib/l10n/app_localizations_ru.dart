@@ -337,4 +337,75 @@ class AppLocalizationsRu extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Ваш прогресс';
+
+  @override
+  String get backupIntro =>
+      'Ваши ответы хранятся на этом устройстве. Сохраните резервную копию на случай, если вы потеряете устройство или удалите приложение.';
+
+  @override
+  String get backupSave => 'Сохранить копию';
+
+  @override
+  String get backupRestore => 'Восстановить из копии';
+
+  @override
+  String get backupSaved => 'Копия сохранена.';
+
+  @override
+  String get backupDownloading =>
+      'Браузер скачивает копию. Проверьте загрузки.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count повреждённой записи не вошло в копию.',
+      many: '$count повреждённых записей не вошли в копию.',
+      few: '$count повреждённые записи не вошли в копию.',
+      one: '$count повреждённая запись не вошла в копию.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'Не удалось сохранить копию. Попробуйте ещё раз.';
+
+  @override
+  String get backupNotReadable =>
+      'Этот файл не является копией, которую может прочитать эта версия Spark Lingo. Ничего не изменилось.';
+
+  @override
+  String get restoreQuestion => 'Восстановить из этой копии?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В файле $count ответа.',
+      many: 'В файле $count ответов.',
+      few: 'В файле $count ответа.',
+      one: 'В файле $count ответ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'Копия добавится к тому, что сохранено здесь. Ответы не удаляются. Более новые настройки из файла заменят здешние.';
+
+  @override
+  String get restoreNow => 'Восстановить';
+
+  @override
+  String get backupRestored => 'Данные восстановлены.';
+
+  @override
+  String get restoreError =>
+      'Не удалось восстановить данные. Ничего не изменилось.';
 }

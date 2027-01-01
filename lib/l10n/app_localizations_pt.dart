@@ -325,4 +325,71 @@ class AppLocalizationsPt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Seu progresso';
+
+  @override
+  String get backupIntro =>
+      'Suas respostas estão salvas neste dispositivo. Guarde um arquivo de backup caso perca o dispositivo ou desinstale o aplicativo.';
+
+  @override
+  String get backupSave => 'Salvar um backup';
+
+  @override
+  String get backupRestore => 'Restaurar um backup';
+
+  @override
+  String get backupSaved => 'Backup salvo.';
+
+  @override
+  String get backupDownloading =>
+      'Seu navegador está baixando o backup. Confira seus downloads.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível incluir $count registros danificados.',
+      one: 'Não foi possível incluir $count registro danificado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'Não foi possível salvar o backup. Tente de novo.';
+
+  @override
+  String get backupNotReadable =>
+      'Este arquivo não é um backup que esta versão do Spark Lingo consiga ler. Nada foi alterado.';
+
+  @override
+  String get restoreQuestion => 'Restaurar este backup?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'O arquivo contém $count respostas.',
+      one: 'O arquivo contém $count resposta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'O backup é somado ao que está salvo aqui. Nenhuma resposta é apagada. As configurações mais recentes do arquivo substituem as daqui.';
+
+  @override
+  String get restoreNow => 'Restaurar';
+
+  @override
+  String get backupRestored => 'Backup restaurado.';
+
+  @override
+  String get restoreError =>
+      'Não foi possível restaurar o backup. Nada foi alterado.';
 }

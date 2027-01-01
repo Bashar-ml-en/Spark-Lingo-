@@ -324,4 +324,71 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get yourProgress => 'Your progress';
+
+  @override
+  String get backupIntro =>
+      'Your answers are saved on this device. Keep a backup file in case you lose the device or uninstall the app.';
+
+  @override
+  String get backupSave => 'Save a backup';
+
+  @override
+  String get backupRestore => 'Restore a backup';
+
+  @override
+  String get backupSaved => 'Backup saved.';
+
+  @override
+  String get backupDownloading =>
+      'Your browser is downloading the backup. Check your downloads.';
+
+  @override
+  String backupSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count damaged records could not be included.',
+      one: '$count damaged record could not be included.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSaveError =>
+      'The backup could not be saved. Please try again.';
+
+  @override
+  String get backupNotReadable =>
+      'This file is not a backup that this version of Spark Lingo can read. Nothing was changed.';
+
+  @override
+  String get restoreQuestion => 'Restore this backup?';
+
+  @override
+  String restoreAnswers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The file holds $count answers.',
+      one: 'The file holds $count answer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreExplain =>
+      'The backup is added to what is saved here. No answers are deleted. Newer choices in the file replace those here.';
+
+  @override
+  String get restoreNow => 'Restore';
+
+  @override
+  String get backupRestored => 'Backup restored.';
+
+  @override
+  String get restoreError =>
+      'The backup could not be restored. Nothing was changed.';
 }
