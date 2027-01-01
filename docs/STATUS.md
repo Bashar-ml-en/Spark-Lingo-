@@ -80,10 +80,10 @@ A new learner goes Welcome → Course picker → first lesson → weekly rhythm 
 | Can-do check | ⚪ Not built | M3. The course already holds its 5 unseen sentences per unit |
 | You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day, reduce motion and backup work. Missing: changing the course, and the controls for parts not built yet (reminder, sound, consent, sign-in) |
 | Licences | 🔵 Passes tests | Same tests. Names and licences come from the course files. Missing: the word-meaning file download |
-| Read | 🔵 Passes tests | `test/features/read_screens_test.dart`, `test/app/read_providers_test.dart`. Draft A (owner, 2027-01-02). The shipped course has no shelves, so today it only says that |
+| Read | 🔵 Passes tests | `test/features/read_screens_test.dart`, `test/app/read_providers_test.dart`. Draft A (owner, 2027-01-01). The shipped course has no shelves, so today it only says that |
 | Reader | 🟡 Built, not reachable | Same tests, with made-up shelves. Opens when the course has a shelf and the learner knows 95% of its words. Missing: sound, because the course has no audio. *Show meaning* also gives both Tatoeba sentence numbers; the lesson credits do not yet, although spec 11 asks for them |
 | Progress | ⚪ Not built | M3. Its tab opens and says so |
-| Reading shelves (content) | ⚪ Not built | The course file (version 2) has a place for shelves but holds none, and the spec has no rule for choosing their sentences. Measured with a scratch script on 2027-01-01, nothing built: using only words and endings already taught, 19 of 20 themes fill a shelf of about 100 words; greetings does not. Some of those sentences are off-theme or oddly translated, so a person must read them |
+| Reading shelves (content) | ⚪ Not built | The course file (version 2) has a place for shelves but holds none (before they ship, the community check sheets must include their sentences: today they list units only), and the spec has no rule for choosing their sentences. Measured with a scratch script on 2027-01-01, nothing built: using only words and endings already taught, 19 of 20 themes fill a shelf of about 100 words; greetings does not. Some of those sentences are off-theme or oddly translated, so a person must read them |
 
 ## Under the screens
 

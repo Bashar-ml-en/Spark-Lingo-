@@ -105,14 +105,17 @@ def gloss_words(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf], 
 
 
 def check_shelves(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> None:
-    """Refuses a shelf too short for a percentage, or one that stays shut when everything taught is known (spec 5.6)."""
+    """Refuses a shelf with a sentence a reviewer turned down, too few words for a percentage, or that stays shut when everything taught is known (spec 5.6)."""
 
     def needs(sid: int) -> list[set[object]]:
         c = candidates[sid]
         return [{key(w), *(tag for _, tag in t.affixes if affixes.level(tag) == affixes.LEVEL_A1)} for t, w in zip(c.tokens, c.words, strict=True) if order.counted(w)]
 
     taught = {n for u in made for sid in u.taught for word in needs(sid) for n in word}
+    rejected = {sid for u in made for sid in u.goal.rejected}
     for s in shelves:
+        if turned_down := sorted(rejected.intersection(s.items)):
+            raise ValueError(f"shelf {s.id} holds sentences a reviewer turned down: {turned_down}")
         words = [word for sid in s.items for word in needs(sid)]
         if len(words) < SHELF_WORDS:
             raise ValueError(f"shelf {s.id} has {len(words)} words, fewer than {SHELF_WORDS}")

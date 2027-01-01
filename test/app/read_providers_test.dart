@@ -18,6 +18,7 @@ import 'package:spark_lingo/engine/review/review.dart';
 
 import '../support/course_fake.dart';
 import '../support/shelf_sql.dart';
+import '../support/shipped_course.dart';
 import '../support/temp_dir.dart';
 
 void main() {
@@ -157,6 +158,13 @@ void main() {
     await tester.pump();
     final shelves = await tester.runAsync(() => app.read(readProvider.future));
     expect(shelves!.single.id, 'long');
+  });
+
+  test('Read lists every shelf of the course the app ships, closed to a new learner', () async {
+    content = await openShippedCourse(tempDir(), addTearDown);
+    final onRead = await container.read(readProvider.future);
+    expect([for (final s in onRead) s.id], [for (final s in await content.shelves()) s.id]);
+    expect(onRead.where((s) => s.isOpen), isEmpty);
   });
 
   test('a word comes with its dictionary', () async {
