@@ -55,7 +55,12 @@ class _StepPageState extends State<StepPage> {
       body: Column(
         children: [
           Expanded(
-            child: BandedPage(title: widget.title, onBack: widget.onBack, namesPage: true, children: widget.children),
+            // Continue below already stays clear of the phone's own buttons.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: BandedPage(title: widget.title, onBack: widget.onBack, namesPage: true, children: widget.children),
+            ),
           ),
           SafeArea(
             top: false,

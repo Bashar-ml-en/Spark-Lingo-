@@ -422,4 +422,76 @@ class AppLocalizationsSv extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Du kan ändra det senare under ”$tab”.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Korta texter av riktiga meningar. En hylla öppnas när du kan $percentString av orden.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meningar',
+      one: '$count mening',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString av orden är kända';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Öppnas vid $percentString';
+  }
+
+  @override
+  String get easyRead => 'Lättläst';
+
+  @override
+  String get shelfNote =>
+      'Andel av orden på hyllan som du kan, inte en läsnivå.';
+
+  @override
+  String get knownWordNote =>
+      'Du kan ett ord när du har kommit ihåg det, med dess ändelser, mer än ett dygn efter att du först mötte det och troligen fortfarande minns det.';
+
+  @override
+  String get shelvesEmpty => 'Den här kursen har inga läshyllor än.';
+
+  @override
+  String get shelfClosed => 'Den här hyllan är inte öppen.';
+
+  @override
+  String get showMeaning => 'Visa betydelse';
+
+  @override
+  String get hideMeaning => 'Dölj betydelse';
+
+  @override
+  String get wordHint => 'Visar betydelsen';
+
+  @override
+  String get wordNoMeaning => 'Ordboken har ingen betydelse för det här ordet.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Betydelse från $source';
+  }
 }

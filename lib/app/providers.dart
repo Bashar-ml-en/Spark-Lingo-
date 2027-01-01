@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/content/course.dart';
 import '../core/content/courses.dart';
 import '../core/lesson/lesson_flow.dart';
+import '../core/read/read_view.dart';
 import '../core/record_id.dart';
 import '../core/today/today_view.dart';
 import '../core/you/picked_backup.dart';
@@ -21,6 +22,7 @@ import '../data/services/gloss_database.dart';
 import '../data/services/learner_database.dart';
 import '../engine/backup/backup.dart' show LearnerData;
 import '../engine/backup/backup.dart' as backup show importBackup;
+import '../engine/measures/known_words.dart';
 import '../engine/model/enrolment.dart';
 import '../engine/model/settings.dart';
 import '../engine/review/review.dart';
@@ -36,6 +38,7 @@ import 'week_start.dart';
 
 export '../core/content/courses.dart';
 export '../core/lesson/lesson_flow.dart';
+export '../core/read/read_view.dart';
 export '../core/today/today_view.dart';
 export '../core/you/picked_backup.dart';
 export '../core/you/you_view.dart';
@@ -252,6 +255,65 @@ final todayProvider = FutureProvider.autoDispose<TodayView>((ref) async {
     lessonReady: b.session.lessons.isNotEmpty,
   );
 });
+
+/// The course's reading shelves with the share of words known now (5.6).
+final readProvider = FutureProvider.autoDispose<List<ShelfView>>((ref) async => [
+  for (final (view, _) in await _shelves(await _buildSession(ref))) view,
+]);
+
+/// A shelf to read. Null when the course has no such shelf or it is still
+/// closed: a link must not open what Read keeps shut.
+final readerProvider = FutureProvider.autoDispose.family<ReaderView?, String>((ref, shelfId) async {
+  final b = await _buildSession(ref);
+  for (final (view, shelf) in await _shelves(b)) {
+    if (view.id != shelfId || !view.isOpen) continue;
+    return ReaderView(
+      title: view.title,
+      language: b.courseId.split('-').first,
+      baseLanguage: b.courseId.split('-').last,
+      items: await _items(b.content, shelf.itemIds),
+    );
+  }
+  return null;
+});
+
+/// A tapped word, and the dictionary its meanings come from. Null when the
+/// course does not list the word.
+final wordProvider = FutureProvider.autoDispose.family<({CourseWord word, String source})?, String>((ref, wordId) async {
+  final content = await ref.watch(contentRepositoryProvider.future);
+  final word = await content.word(wordId);
+  final source = (await content.glossCredits())['source'];
+  return word == null || source == null ? null : (word: word, source: source);
+});
+
+Future<List<(ShelfView, CourseShelf)>> _shelves(_Built b) async {
+  final known = knownWords(
+    b.data.reviewLogs,
+    replayed: b.replayed,
+    lemmasByItem: await b.content.lemmasByItem(),
+    courseId: b.courseId,
+    now: b.now,
+  );
+  final out = <(ShelfView, CourseShelf)>[];
+  for (final s in await b.content.shelves()) {
+    final share = coverage(s.words, known);
+    // Under 100 words a percentage says too little (5.6); the course tool
+    // never builds such a shelf.
+    if (!share.shown) continue;
+    out.add((
+      ShelfView(
+        id: s.id,
+        title: s.title,
+        language: b.courseId.split('-').last,
+        sentences: s.itemIds.length,
+        knownWords: share.numerator,
+        words: share.denominator,
+      ),
+      s,
+    ));
+  }
+  return out;
+}
 
 /// The phone's own screens for saving and opening a file.
 final backupFilesProvider = Provider<BackupFiles>((ref) => const BackupFiles());
@@ -484,15 +546,25 @@ final reviewFlowProvider = FutureProvider.autoDispose<LessonFlow>((ref) async {
   return flow;
 });
 
-/// The taught sentences of each unit that holds one of [ids], by sentence.
+/// The taught sentences of each unit that holds one of [ids], by sentence. A
+/// learned sentence that a newer course moved out of its unit gets the first
+/// unit's, so a one-word sentence never stands alone among its tiles.
 Future<Map<String, List<CourseItem>>> _unitPeers(ContentRepository content, List<String> ids) async {
   final peers = <String, List<CourseItem>>{};
   if (ids.isEmpty) return peers;
-  for (final unit in await content.units()) {
+  final units = await content.units();
+  for (final unit in units) {
     if (!unit.taught.any(ids.contains)) continue;
     final unitItems = await _items(content, unit.taught);
     for (final id in unit.taught) {
       peers[id] = unitItems;
+    }
+  }
+  final moved = ids.where((id) => !peers.containsKey(id)).toList();
+  if (moved.isNotEmpty && units.isNotEmpty) {
+    final others = await _items(content, units.first.taught);
+    for (final id in moved) {
+      peers[id] = others;
     }
   }
   return peers;

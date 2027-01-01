@@ -94,6 +94,28 @@ class UnitItems extends Table {
   Set<Column> get primaryKey => {unitId, role, n};
 }
 
+@DataClassName('ShelfRow')
+class Shelves extends Table {
+  @override
+  String get tableName => 'shelf';
+  TextColumn get id => text()();
+  IntColumn get n => integer()();
+  TextColumn get title => text()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('ShelfItemRow')
+class ShelfItems extends Table {
+  @override
+  String get tableName => 'shelf_item';
+  TextColumn get shelfId => text()();
+  IntColumn get n => integer()();
+  IntColumn get itemId => integer()();
+  @override
+  Set<Column> get primaryKey => {shelfId, n};
+}
+
 @DataClassName('AliasRow')
 class Aliases extends Table {
   @override
@@ -123,7 +145,7 @@ MigrationStrategy readOnlyContent(String name) => MigrationStrategy(
   ),
 );
 
-/// One course's sentences, words and units.
+/// One course's sentences, words, units and reading shelves.
 @DriftDatabase(
   tables: [
     CourseMeta,
@@ -133,6 +155,8 @@ MigrationStrategy readOnlyContent(String name) => MigrationStrategy(
     Units,
     Statements,
     UnitItems,
+    Shelves,
+    ShelfItems,
     Aliases,
   ],
 )
@@ -140,7 +164,7 @@ class CourseDatabase extends _$CourseDatabase {
   CourseDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => readOnlyContent('course');

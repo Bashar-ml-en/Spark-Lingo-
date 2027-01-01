@@ -423,4 +423,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'You can change this later on “$tab”.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Short reads made of real sentences. A shelf opens when you know $percentString of its words.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sentences',
+      one: '$count sentence',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString of words known';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Opens at $percentString';
+  }
+
+  @override
+  String get easyRead => 'Easy read';
+
+  @override
+  String get shelfNote =>
+      'Share of this shelf’s words you know, not a reading level.';
+
+  @override
+  String get knownWordNote =>
+      'You know a word when you have remembered it, with its endings, more than a day after you first met it, and are still likely to remember it now.';
+
+  @override
+  String get shelvesEmpty => 'This course has no reading shelves yet.';
+
+  @override
+  String get shelfClosed => 'This shelf is not open.';
+
+  @override
+  String get showMeaning => 'Show meaning';
+
+  @override
+  String get hideMeaning => 'Hide meaning';
+
+  @override
+  String get wordHint => 'Shows its meaning';
+
+  @override
+  String get wordNoMeaning => 'The dictionary has no meaning for this word.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Meaning from $source';
+  }
 }

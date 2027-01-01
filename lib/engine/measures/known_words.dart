@@ -60,6 +60,7 @@ Set<String> knownWords(
 }
 
 /// Shelf coverage (5.6): known word tokens ÷ all word tokens, as of now.
-/// [shelfLemmas] lists the lemma of every word token on the shelf.
-Ratio coverage(List<String> shelfLemmas, Set<String> known) =>
-    Ratio(shelfLemmas.where(known.contains).length, shelfLemmas.length, minSample: minShelfTokens);
+/// [shelfWords] lists, for every word token on the shelf, all that must be
+/// known for it: its lemma and the endings on it (spec 4).
+Ratio coverage(List<Set<String>> shelfWords, Set<String> known) =>
+    Ratio(shelfWords.where(known.containsAll).length, shelfWords.length, minSample: minShelfTokens);

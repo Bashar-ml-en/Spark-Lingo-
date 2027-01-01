@@ -40,16 +40,20 @@ AttributedString courseLabel(String text, String language) => AttributedString(
   ],
 );
 
-/// The Tatoeba credit both authors are owed (spec 11).
+/// The Tatoeba credit both authors are owed (spec 11), with the sentence
+/// numbers where the learner has asked for it.
 class CreditLine extends StatelessWidget {
-  const CreditLine({super.key, required this.item});
+  const CreditLine({super.key, required this.item, this.showIds = false});
 
   final CourseItem item;
+  final bool showIds;
+
+  String _name(CreditedText t) => showIds ? '${t.author} (#${t.sentenceId})' : t.author;
 
   @override
   Widget build(BuildContext context) => Text(
     AppLocalizations.of(context)
-        .credit(item.sentence.author, item.translation.author),
+        .credit(_name(item.sentence), _name(item.translation)),
     style: Theme.of(context).textTheme.bodySmall,
   );
 }

@@ -101,5 +101,19 @@
   "rhythmTitle": "Deine Woche",
   "rhythmQuestion": "An wie vielen Tagen pro Woche möchtest du üben?",
   "rhythmAnyDays": "Welche Tage, entscheidest du. Ruhetage gehören dazu.",
-  "rhythmLater": "Du kannst das später unter „{tab}“ ändern."
+  "rhythmLater": "Du kannst das später unter „{tab}“ ändern.",
+  "readIntro": "Kurze Lesestücke aus echten Sätzen. Ein Regal öffnet sich, wenn du {percent} seiner Wörter kennst.",
+  "shelfSentences": "{count, plural, one{{count} Satz} other{{count} Sätze}}",
+  "shelfWordsKnown": "{percent} der Wörter bekannt",
+  "shelfOpensAt": "Öffnet sich bei {percent}",
+  "easyRead": "Leicht zu lesen",
+  "shelfNote": "Anteil der Wörter in diesem Regal, die du kennst, kein Leseniveau.",
+  "knownWordNote": "Du kennst ein Wort, wenn du es mit seinen Endungen mehr als einen Tag nach der ersten Begegnung noch wusstest und es wahrscheinlich auch jetzt noch weißt.",
+  "shelvesEmpty": "Dieser Kurs hat noch keine Leseregale.",
+  "shelfClosed": "Dieses Regal ist nicht offen.",
+  "showMeaning": "Bedeutung zeigen",
+  "hideMeaning": "Bedeutung ausblenden",
+  "wordHint": "Zeigt die Bedeutung",
+  "wordNoMeaning": "Das Wörterbuch hat keine Bedeutung für dieses Wort.",
+  "meaningFrom": "Bedeutung aus {source}"
 }

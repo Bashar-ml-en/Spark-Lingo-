@@ -514,5 +514,89 @@
         "type": "String"
       }
     }
+  },
+  "readIntro": "Short reads made of real sentences. A shelf opens when you know {percent} of its words.",
+  "@readIntro": {
+    "description": "Under the title of Read. {percent} is the share that opens a shelf.",
+    "placeholders": {
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "shelfSentences": "{count, plural, one{{count} sentence} other{{count} sentences}}",
+  "@shelfSentences": {
+    "description": "How many sentences stand on a shelf.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shelfWordsKnown": "{percent} of words known",
+  "@shelfWordsKnown": {
+    "description": "On a shelf: the share of its words the learner knows now.",
+    "placeholders": {
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "shelfOpensAt": "Opens at {percent}",
+  "@shelfOpensAt": {
+    "description": "On a closed shelf: the share of known words that opens it.",
+    "placeholders": {
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "easyRead": "Easy read",
+  "@easyRead": {
+    "description": "On a shelf whose words are almost all known."
+  },
+  "shelfNote": "Share of this shelf’s words you know, not a reading level.",
+  "@shelfNote": {
+    "description": "Under the shelves: what the percentage is, and is not."
+  },
+  "knownWordNote": "You know a word when you have remembered it, with its endings, more than a day after you first met it, and are still likely to remember it now.",
+  "@knownWordNote": {
+    "description": "Under the shelves: when a word counts as known."
+  },
+  "shelvesEmpty": "This course has no reading shelves yet.",
+  "@shelvesEmpty": {
+    "description": "Read, when the course has no shelves."
+  },
+  "shelfClosed": "This shelf is not open.",
+  "@shelfClosed": {
+    "description": "When a link leads to a shelf that is closed or does not exist, so without \"yet\"."
+  },
+  "showMeaning": "Show meaning",
+  "@showMeaning": {
+    "description": "Button under a sentence: shows its translation."
+  },
+  "hideMeaning": "Hide meaning",
+  "@hideMeaning": {
+    "description": "Button under a sentence: hides its translation again."
+  },
+  "wordHint": "Shows its meaning",
+  "@wordHint": {
+    "description": "Screen-reader hint on a word of a sentence."
+  },
+  "wordNoMeaning": "The dictionary has no meaning for this word.",
+  "@wordNoMeaning": {
+    "description": "After tapping a word the dictionary does not explain."
+  },
+  "meaningFrom": "Meaning from {source}",
+  "@meaningFrom": {
+    "description": "Under a word's meaning. {source} is the dictionary's name.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
   }
 }

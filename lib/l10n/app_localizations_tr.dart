@@ -417,4 +417,76 @@ class AppLocalizationsTr extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Bunu daha sonra “$tab” sekmesinde değiştirebilirsin.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Gerçek cümlelerden kısa okumalar. Bir raf, içindeki kelimelerden bildiklerinin oranı en az $percentString olduğunda açılır.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cümle',
+      one: '$count cümle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Bilinen kelimeler: $percentString';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Açılma sınırı: $percentString';
+  }
+
+  @override
+  String get easyRead => 'Kolay okuma';
+
+  @override
+  String get shelfNote =>
+      'Bu raftaki kelimelerden bildiklerinin payı, okuma seviyesi değil.';
+
+  @override
+  String get knownWordNote =>
+      'Bir kelimeyi, ilk karşılaşmandan bir günden fazla sonra ekleriyle birlikte hatırladıysan ve şimdi de büyük olasılıkla hatırlıyorsan biliyorsun demektir.';
+
+  @override
+  String get shelvesEmpty => 'Bu kursun henüz okuma rafı yok.';
+
+  @override
+  String get shelfClosed => 'Bu raf açık değil.';
+
+  @override
+  String get showMeaning => 'Anlamını göster';
+
+  @override
+  String get hideMeaning => 'Anlamını gizle';
+
+  @override
+  String get wordHint => 'Anlamını gösterir';
+
+  @override
+  String get wordNoMeaning => 'Sözlükte bu kelime için anlam yok.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Anlamın kaynağı: $source';
+  }
 }

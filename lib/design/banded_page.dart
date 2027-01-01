@@ -33,6 +33,7 @@ class BandedPage extends StatelessWidget {
   const BandedPage({
     super.key,
     required this.title,
+    this.titleLanguage,
     this.overline,
     this.subtitle,
     this.onBack,
@@ -41,6 +42,10 @@ class BandedPage extends StatelessWidget {
   }) : namesPage = namesPage ?? onBack != null;
 
   final String title;
+
+  /// The title's own language when it is not the interface's, so a screen
+  /// reader reads it with that voice.
+  final Locale? titleLanguage;
   final String? overline;
   final String? subtitle;
 
@@ -98,8 +103,8 @@ class BandedPage extends StatelessWidget {
                               child: Semantics(
                                 header: true,
                                 namesRoute: namesPage ? titleNamesRoute : null,
-                                child: Text(
-                                  title,
+                                child: Text.rich(
+                                  TextSpan(text: title, locale: titleLanguage),
                                   style: onBand(theme.textTheme.headlineLarge),
                                 ),
                               ),
@@ -127,7 +132,8 @@ class BandedPage extends StatelessWidget {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 640),
                         child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 24),
+                          // Clear of the phone's own buttons when nothing stands below the page.
+                          padding: EdgeInsetsDirectional.fromSTEB(16, 20, 16, 24 + MediaQuery.paddingOf(context).bottom),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: children,

@@ -1,8 +1,9 @@
 """Write one course as a read-only SQLite file (docs/SPEC.md sections 4, 7 and 11).
 
 The file holds only what the course uses: its sentences with both authors and
-licences, their words, and the units. Sentence text is stored exactly as
+licences, their words, the units and the reading shelves. Sentence text is stored exactly as
 Tatoeba exported it; a word is a position in that text, never a copy of it.
+A reading shelf has sentences of its own: none of them is in a unit.
 
 - An item's id is its Tatoeba sentence id, so a learner's answers stay valid
   when the course is built again.
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from .affixes import level
@@ -22,7 +24,7 @@ from .lemmas import Token, lemma_id
 from .order import Ranking, counted, key
 from .units import Candidate, Unit
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 ACCEPTED_LICENCES = ("CC BY 2.0 FR", "CC0 1.0")
 
 _SCHEMA = """
@@ -48,8 +50,21 @@ CREATE TABLE unit_item (
   item_id INTEGER NOT NULL UNIQUE REFERENCES item(id),
   PRIMARY KEY (unit_id, role, n)
 ) WITHOUT ROWID;
+CREATE TABLE shelf (id TEXT PRIMARY KEY, n INTEGER NOT NULL UNIQUE, title TEXT NOT NULL) WITHOUT ROWID;
+CREATE TABLE shelf_item (
+  shelf_id TEXT NOT NULL REFERENCES shelf(id), n INTEGER NOT NULL,
+  item_id INTEGER NOT NULL UNIQUE REFERENCES item(id),
+  PRIMARY KEY (shelf_id, n)
+) WITHOUT ROWID;
 CREATE TABLE alias (old_id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES item(id));
 """
+
+
+@dataclass(frozen=True)
+class Shelf:
+    id: str
+    title: str  # in the learner's language
+    items: tuple[int, ...]  # Tatoeba ids, in reading order
 
 
 class Misaligned(Exception):
@@ -96,14 +111,30 @@ def write(
     ranking: Ranking,
     meta: Mapping[str, str],
     english_is_target: bool = False,
+    shelves: Sequence[Shelf] = (),
 ) -> dict[str, int]:
-    """Writes the units that have sentences; returns the row counts and the file size."""
+    """Writes the units that have sentences, and the shelves; returns the row counts and the file size."""
     items: list[tuple[object, ...]] = []
     words: dict[str, tuple[object, ...]] = {}
     tokens: list[tuple[object, ...]] = []
     unit_rows: list[tuple[object, ...]] = []
     statements: list[tuple[object, ...]] = []
     unit_items: list[tuple[object, ...]] = []
+
+    def add(sid: int) -> None:
+        p, c = pairs[sid], candidates[sid]
+        a, b = (p.english, p.target) if english_is_target else (p.target, p.english)
+        a_licence, b_licence = (p.english_licence, p.target_licence) if english_is_target else (p.target_licence, p.english_licence)
+        if not a.owner or not b.owner or a_licence not in ACCEPTED_LICENCES or b_licence not in ACCEPTED_LICENCES:
+            raise ValueError(f"sentence {sid} lacks an author or an accepted licence")
+        items.append((a.id, a.text, a.owner, a_licence, b.id, b.text, b.owner, b_licence, 0))
+        for i, ((start, length), t, w) in enumerate(zip(positions(a.text, c.tokens), c.tokens, c.words, strict=True)):
+            wid = None
+            if counted(w):
+                wid = lemma_id(lang, w.lemma, w.upos)
+                words[wid] = (wid, w.lemma, w.upos, ranking.rank[key(w)])
+            tokens.append((sid, i, start, length, wid, " ".join(tag for _, tag in t.affixes if level(tag) == "A1")))
+
     for u in units:
         if not u.taught:
             continue
@@ -112,18 +143,10 @@ def write(
         for role, ids in (("teach", u.taught), ("task", u.tasks)):
             for n, sid in enumerate(ids):
                 unit_items.append((u.goal.id, role, n, sid))
-                p, c = pairs[sid], candidates[sid]
-                a, b = (p.english, p.target) if english_is_target else (p.target, p.english)
-                a_licence, b_licence = (p.english_licence, p.target_licence) if english_is_target else (p.target_licence, p.english_licence)
-                if not a.owner or not b.owner or a_licence not in ACCEPTED_LICENCES or b_licence not in ACCEPTED_LICENCES:
-                    raise ValueError(f"sentence {sid} lacks an author or an accepted licence")
-                items.append((a.id, a.text, a.owner, a_licence, b.id, b.text, b.owner, b_licence, 0))
-                for i, ((start, length), t, w) in enumerate(zip(positions(a.text, c.tokens), c.tokens, c.words, strict=True)):
-                    wid = None
-                    if counted(w):
-                        wid = lemma_id(lang, w.lemma, w.upos)
-                        words[wid] = (wid, w.lemma, w.upos, ranking.rank[key(w)])
-                    tokens.append((sid, i, start, length, wid, " ".join(tag for _, tag in t.affixes if level(tag) == "A1")))
+                add(sid)
+    for s in shelves:
+        for sid in s.items:
+            add(sid)
     tmp = path.with_suffix(path.suffix + ".part")
     tmp.unlink(missing_ok=True)
     db = sqlite3.connect(tmp)
@@ -143,6 +166,8 @@ def write(
         insert("unit", unit_rows, 4)
         insert("statement", statements, 3)
         insert("unit_item", unit_items, 4)
+        insert("shelf", ((s.id, n, s.title) for n, s in enumerate(shelves, 1)), 3)
+        insert("shelf_item", ((s.id, n, sid) for s in shelves for n, sid in enumerate(s.items)), 3)
         db.commit()
         db.execute("VACUUM")
         if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
@@ -150,4 +175,4 @@ def write(
     finally:
         db.close()
     tmp.replace(path)
-    return {"units": len(unit_rows), "items": len(items), "words": len(words), "tokens": len(tokens), "bytes": path.stat().st_size}
+    return {"units": len(unit_rows), "shelves": len(shelves), "items": len(items), "words": len(words), "tokens": len(tokens), "bytes": path.stat().st_size}

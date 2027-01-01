@@ -424,4 +424,77 @@ class AppLocalizationsPt extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Você pode mudar isso depois em “$tab”.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Leituras curtas feitas de frases reais. Uma prateleira abre quando você conhece $percentString das palavras dela.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frases',
+      one: '$count frase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString de palavras conhecidas';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Abre com $percentString';
+  }
+
+  @override
+  String get easyRead => 'Leitura fácil';
+
+  @override
+  String get shelfNote =>
+      'Parte das palavras desta prateleira que você conhece, não um nível de leitura.';
+
+  @override
+  String get knownWordNote =>
+      'Você conhece uma palavra quando se lembrou dela, com suas terminações, mais de um dia depois de vê-la pela primeira vez e provavelmente ainda se lembra dela.';
+
+  @override
+  String get shelvesEmpty => 'Este curso ainda não tem prateleiras de leitura.';
+
+  @override
+  String get shelfClosed => 'Esta prateleira não está aberta.';
+
+  @override
+  String get showMeaning => 'Mostrar significado';
+
+  @override
+  String get hideMeaning => 'Ocultar significado';
+
+  @override
+  String get wordHint => 'Mostra o significado';
+
+  @override
+  String get wordNoMeaning =>
+      'O dicionário não tem um significado para esta palavra.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Significado extraído de $source';
+  }
 }

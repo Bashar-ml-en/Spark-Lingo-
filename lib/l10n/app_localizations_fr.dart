@@ -429,4 +429,77 @@ class AppLocalizationsFr extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Vous pourrez changer ce choix plus tard dans « $tab ».';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'De courtes lectures faites de vraies phrases. Une étagère s’ouvre quand vous connaissez $percentString de ses mots.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phrases',
+      one: '$count phrase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString de mots connus';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'S’ouvre à $percentString';
+  }
+
+  @override
+  String get easyRead => 'Lecture facile';
+
+  @override
+  String get shelfNote =>
+      'Part des mots de cette étagère que vous connaissez, pas un niveau de lecture.';
+
+  @override
+  String get knownWordNote =>
+      'Vous connaissez un mot quand vous l’avez retenu, avec ses terminaisons, plus d’un jour après l’avoir découvert, et que vous vous en souvenez probablement encore.';
+
+  @override
+  String get shelvesEmpty => 'Ce cours n’a pas encore d’étagères de lecture.';
+
+  @override
+  String get shelfClosed => 'Cette étagère n’est pas ouverte.';
+
+  @override
+  String get showMeaning => 'Afficher le sens';
+
+  @override
+  String get hideMeaning => 'Masquer le sens';
+
+  @override
+  String get wordHint => 'Affiche son sens';
+
+  @override
+  String get wordNoMeaning =>
+      'Le dictionnaire ne donne pas de sens pour ce mot.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Sens tiré de $source';
+  }
 }

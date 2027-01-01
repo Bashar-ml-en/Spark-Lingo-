@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/lesson/lesson_screen.dart';
+import '../features/read/read_screen.dart';
+import '../features/read/reader_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/start/course_picker_screen.dart';
 import '../features/start/rhythm_screen.dart';
@@ -9,8 +11,8 @@ import '../features/today/today_screen.dart';
 import '../features/you/licences_screen.dart';
 import '../features/you/you_screen.dart';
 
-/// The four tabs (docs/SPEC.md, section 8), with a lesson and the reviews
-/// opening full screen above them. Read and Progress are still to come (M3).
+/// The four tabs (docs/SPEC.md, section 8), with a lesson, the reviews and
+/// the reader opening full screen above them. Progress is still to come (M3).
 ///
 /// A new learner ([firstRun]) goes through Welcome and the course picker first
 /// (section 3), whatever address they opened; anyone else never sees them.
@@ -50,7 +52,7 @@ GoRouter buildRouter({required bool Function() firstRun}) => GoRouter(
           routes: [
             GoRoute(
               path: '/read',
-              builder: (context, state) => NotBuiltTab(title: (t) => t.tabRead),
+              builder: (context, state) => const ReadScreen(),
             ),
           ],
         ),
@@ -76,6 +78,10 @@ GoRouter buildRouter({required bool Function() firstRun}) => GoRouter(
     GoRoute(
       path: '/lesson',
       builder: (context, state) => const LessonScreen(review: false),
+    ),
+    GoRoute(
+      path: '/read/:shelf',
+      builder: (context, state) => ReaderScreen(shelfId: state.pathParameters['shelf']!),
     ),
     GoRoute(
       path: '/licences',

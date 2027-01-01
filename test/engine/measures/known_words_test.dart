@@ -136,12 +136,23 @@ void main() {
 
   test('coverage counts tokens, so a repeated word counts each time; shown from 100 tokens', () {
     final shelf = [
-      for (var i = 0; i < 60; i++) 'el',
-      for (var i = 0; i < 30; i++) 'gato',
-      for (var i = 0; i < 10; i++) 'luna',
+      for (var i = 0; i < 60; i++) {'el'},
+      for (var i = 0; i < 30; i++) {'gato'},
+      for (var i = 0; i < 10; i++) {'luna'},
     ];
     final c = coverage(shelf, {'el', 'gato'});
     expect((c.numerator, c.denominator, c.shown), (90, 100, true));
     expect(coverage(shelf.take(99).toList(), {'el'}).shown, isFalse);
+  });
+
+  test('a word with an ending counts only when the ending is known too (spec 4)', () {
+    final shelf = [
+      {'ev'},
+      {'ev', 'affix:Loc'},
+      {'ev', 'affix:Loc', 'affix:P1sg'},
+    ];
+    expect(coverage(shelf, {'ev'}).numerator, 1);
+    expect(coverage(shelf, {'ev', 'affix:Loc'}).numerator, 2);
+    expect(coverage(shelf, {'affix:Loc', 'affix:P1sg'}).numerator, 0);
   });
 }

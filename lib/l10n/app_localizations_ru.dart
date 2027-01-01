@@ -439,4 +439,78 @@ class AppLocalizationsRu extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Это можно изменить позже на вкладке «$tab».';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Короткое чтение из настоящих предложений. Полка открывается, когда вы знаете $percentString её слов.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count предложения',
+      many: '$count предложений',
+      few: '$count предложения',
+      one: '$count предложение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Знакомых слов: $percentString';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Откроется при $percentString';
+  }
+
+  @override
+  String get easyRead => 'Легко читать';
+
+  @override
+  String get shelfNote =>
+      'Доля слов этой полки, которые вы знаете, а не уровень чтения.';
+
+  @override
+  String get knownWordNote =>
+      'Слово считается знакомым, если вы вспомнили его вместе с окончаниями больше чем через день после первой встречи и, скорее всего, помните его сейчас.';
+
+  @override
+  String get shelvesEmpty => 'В этом курсе пока нет полок для чтения.';
+
+  @override
+  String get shelfClosed => 'Эта полка закрыта.';
+
+  @override
+  String get showMeaning => 'Показать значение';
+
+  @override
+  String get hideMeaning => 'Скрыть значение';
+
+  @override
+  String get wordHint => 'Показывает значение';
+
+  @override
+  String get wordNoMeaning => 'В словаре нет значения этого слова.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Значение из $source';
+  }
 }

@@ -415,4 +415,75 @@ class AppLocalizationsId extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Kamu bisa mengubahnya nanti di “$tab”.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Bacaan pendek dari kalimat nyata. Rak terbuka saat kamu mengenal $percentString kata di dalamnya.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kalimat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString kata dikenal';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Terbuka pada $percentString';
+  }
+
+  @override
+  String get easyRead => 'Mudah dibaca';
+
+  @override
+  String get shelfNote =>
+      'Bagian kata di rak ini yang kamu kenal, bukan tingkat membaca.';
+
+  @override
+  String get knownWordNote =>
+      'Kamu mengenal sebuah kata jika kamu mengingatnya, beserta imbuhannya, lebih dari sehari setelah pertama kali bertemu dan kemungkinan besar masih mengingatnya sekarang.';
+
+  @override
+  String get shelvesEmpty => 'Kursus ini belum punya rak bacaan.';
+
+  @override
+  String get shelfClosed => 'Rak ini tidak terbuka.';
+
+  @override
+  String get showMeaning => 'Tampilkan arti';
+
+  @override
+  String get hideMeaning => 'Sembunyikan arti';
+
+  @override
+  String get wordHint => 'Menampilkan artinya';
+
+  @override
+  String get wordNoMeaning => 'Kamus tidak punya arti untuk kata ini.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Sumber arti: $source';
+  }
 }

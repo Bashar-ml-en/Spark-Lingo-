@@ -101,5 +101,19 @@
   "rhythmTitle": "La tua settimana",
   "rhythmQuestion": "Quanti giorni a settimana vuoi esercitarti?",
   "rhythmAnyDays": "I giorni che preferisci. I giorni di riposo fanno parte del piano.",
-  "rhythmLater": "Puoi cambiarlo più avanti in “{tab}”."
+  "rhythmLater": "Puoi cambiarlo più avanti in “{tab}”.",
+  "readIntro": "Letture brevi fatte di frasi vere. Uno scaffale si apre quando conosci il {percent} delle sue parole.",
+  "shelfSentences": "{count, plural, one{{count} frase} other{{count} frasi}}",
+  "shelfWordsKnown": "{percent} di parole conosciute",
+  "shelfOpensAt": "Si apre al {percent}",
+  "easyRead": "Lettura facile",
+  "shelfNote": "Quota delle parole di questo scaffale che conosci, non un livello di lettura.",
+  "knownWordNote": "Conosci una parola quando l’hai ricordata, con le sue desinenze, più di un giorno dopo averla incontrata e probabilmente la ricordi ancora.",
+  "shelvesEmpty": "Questo corso non ha ancora scaffali di lettura.",
+  "shelfClosed": "Questo scaffale non è aperto.",
+  "showMeaning": "Mostra il significato",
+  "hideMeaning": "Nascondi il significato",
+  "wordHint": "Mostra il suo significato",
+  "wordNoMeaning": "Il dizionario non ha un significato per questa parola.",
+  "meaningFrom": "Significato da {source}"
 }

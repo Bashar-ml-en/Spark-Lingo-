@@ -1,23 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Paper on the sage ground with a hairline edge (spec 10), under an optional
-/// heading.
+/// heading. With [onTap] the whole card is a button; a [quiet] card has no
+/// paper of its own.
 class PaperCard extends StatelessWidget {
-  const PaperCard({super.key, this.title, required this.children});
+  const PaperCard({super.key, this.title, this.onTap, this.quiet = false, required this.children});
 
   final String? title;
+  final VoidCallback? onTap;
+  final bool quiet;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surfaceContainerLowest,
+      color: quiet ? theme.colorScheme.surface : theme.colorScheme.surfaceContainerLowest,
+      clipBehavior: onTap == null ? Clip.none : Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
-      child: Padding(
+      child: _tappable(Padding(
         padding: const EdgeInsetsDirectional.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,9 +37,11 @@ class PaperCard extends StatelessWidget {
             ...children,
           ],
         ),
-      ),
+      )),
     );
   }
+
+  Widget _tappable(Widget child) => onTap == null ? child : InkWell(onTap: onTap, child: child);
 }
 
 /// A row in a card that opens another page.

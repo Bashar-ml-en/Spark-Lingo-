@@ -428,4 +428,77 @@ class AppLocalizationsDe extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Du kannst das später unter „$tab“ ändern.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Kurze Lesestücke aus echten Sätzen. Ein Regal öffnet sich, wenn du $percentString seiner Wörter kennst.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sätze',
+      one: '$count Satz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString der Wörter bekannt';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Öffnet sich bei $percentString';
+  }
+
+  @override
+  String get easyRead => 'Leicht zu lesen';
+
+  @override
+  String get shelfNote =>
+      'Anteil der Wörter in diesem Regal, die du kennst, kein Leseniveau.';
+
+  @override
+  String get knownWordNote =>
+      'Du kennst ein Wort, wenn du es mit seinen Endungen mehr als einen Tag nach der ersten Begegnung noch wusstest und es wahrscheinlich auch jetzt noch weißt.';
+
+  @override
+  String get shelvesEmpty => 'Dieser Kurs hat noch keine Leseregale.';
+
+  @override
+  String get shelfClosed => 'Dieses Regal ist nicht offen.';
+
+  @override
+  String get showMeaning => 'Bedeutung zeigen';
+
+  @override
+  String get hideMeaning => 'Bedeutung ausblenden';
+
+  @override
+  String get wordHint => 'Zeigt die Bedeutung';
+
+  @override
+  String get wordNoMeaning =>
+      'Das Wörterbuch hat keine Bedeutung für dieses Wort.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Bedeutung aus $source';
+  }
 }

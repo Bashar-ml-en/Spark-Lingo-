@@ -101,5 +101,19 @@
   "rhythmTitle": "Votre semaine",
   "rhythmQuestion": "Combien de jours par semaine voulez-vous pratiquer ?",
   "rhythmAnyDays": "Les jours que vous voulez. Les jours de repos font partie du programme.",
-  "rhythmLater": "Vous pourrez changer ce choix plus tard dans « {tab} »."
+  "rhythmLater": "Vous pourrez changer ce choix plus tard dans « {tab} ».",
+  "readIntro": "De courtes lectures faites de vraies phrases. Une étagère s’ouvre quand vous connaissez {percent} de ses mots.",
+  "shelfSentences": "{count, plural, one{{count} phrase} other{{count} phrases}}",
+  "shelfWordsKnown": "{percent} de mots connus",
+  "shelfOpensAt": "S’ouvre à {percent}",
+  "easyRead": "Lecture facile",
+  "shelfNote": "Part des mots de cette étagère que vous connaissez, pas un niveau de lecture.",
+  "knownWordNote": "Vous connaissez un mot quand vous l’avez retenu, avec ses terminaisons, plus d’un jour après l’avoir découvert, et que vous vous en souvenez probablement encore.",
+  "shelvesEmpty": "Ce cours n’a pas encore d’étagères de lecture.",
+  "shelfClosed": "Cette étagère n’est pas ouverte.",
+  "showMeaning": "Afficher le sens",
+  "hideMeaning": "Masquer le sens",
+  "wordHint": "Affiche son sens",
+  "wordNoMeaning": "Le dictionnaire ne donne pas de sens pour ce mot.",
+  "meaningFrom": "Sens tiré de {source}"
 }

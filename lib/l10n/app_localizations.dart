@@ -724,6 +724,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can change this later on “{tab}”.'**
   String rhythmLater(String tab);
+
+  /// Under the title of Read. {percent} is the share that opens a shelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Short reads made of real sentences. A shelf opens when you know {percent} of its words.'**
+  String readIntro(double percent);
+
+  /// How many sentences stand on a shelf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} sentence} other{{count} sentences}}'**
+  String shelfSentences(int count);
+
+  /// On a shelf: the share of its words the learner knows now.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of words known'**
+  String shelfWordsKnown(double percent);
+
+  /// On a closed shelf: the share of known words that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {percent}'**
+  String shelfOpensAt(double percent);
+
+  /// On a shelf whose words are almost all known.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy read'**
+  String get easyRead;
+
+  /// Under the shelves: what the percentage is, and is not.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of this shelf’s words you know, not a reading level.'**
+  String get shelfNote;
+
+  /// Under the shelves: when a word counts as known.
+  ///
+  /// In en, this message translates to:
+  /// **'You know a word when you have remembered it, with its endings, more than a day after you first met it, and are still likely to remember it now.'**
+  String get knownWordNote;
+
+  /// Read, when the course has no shelves.
+  ///
+  /// In en, this message translates to:
+  /// **'This course has no reading shelves yet.'**
+  String get shelvesEmpty;
+
+  /// When a link leads to a shelf that is closed or does not exist, so without "yet".
+  ///
+  /// In en, this message translates to:
+  /// **'This shelf is not open.'**
+  String get shelfClosed;
+
+  /// Button under a sentence: shows its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show meaning'**
+  String get showMeaning;
+
+  /// Button under a sentence: hides its translation again.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide meaning'**
+  String get hideMeaning;
+
+  /// Screen-reader hint on a word of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows its meaning'**
+  String get wordHint;
+
+  /// After tapping a word the dictionary does not explain.
+  ///
+  /// In en, this message translates to:
+  /// **'The dictionary has no meaning for this word.'**
+  String get wordNoMeaning;
+
+  /// Under a word's meaning. {source} is the dictionary's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning from {source}'**
+  String meaningFrom(String source);
 }
 
 class _AppLocalizationsDelegate

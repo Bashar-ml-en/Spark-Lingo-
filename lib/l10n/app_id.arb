@@ -101,5 +101,19 @@
   "rhythmTitle": "Minggumu",
   "rhythmQuestion": "Berapa hari seminggu kamu ingin berlatih?",
   "rhythmAnyDays": "Hari apa saja boleh. Hari istirahat adalah bagian dari rencana.",
-  "rhythmLater": "Kamu bisa mengubahnya nanti di “{tab}”."
+  "rhythmLater": "Kamu bisa mengubahnya nanti di “{tab}”.",
+  "readIntro": "Bacaan pendek dari kalimat nyata. Rak terbuka saat kamu mengenal {percent} kata di dalamnya.",
+  "shelfSentences": "{count, plural, other{{count} kalimat}}",
+  "shelfWordsKnown": "{percent} kata dikenal",
+  "shelfOpensAt": "Terbuka pada {percent}",
+  "easyRead": "Mudah dibaca",
+  "shelfNote": "Bagian kata di rak ini yang kamu kenal, bukan tingkat membaca.",
+  "knownWordNote": "Kamu mengenal sebuah kata jika kamu mengingatnya, beserta imbuhannya, lebih dari sehari setelah pertama kali bertemu dan kemungkinan besar masih mengingatnya sekarang.",
+  "shelvesEmpty": "Kursus ini belum punya rak bacaan.",
+  "shelfClosed": "Rak ini tidak terbuka.",
+  "showMeaning": "Tampilkan arti",
+  "hideMeaning": "Sembunyikan arti",
+  "wordHint": "Menampilkan artinya",
+  "wordNoMeaning": "Kamus tidak punya arti untuk kata ini.",
+  "meaningFrom": "Sumber arti: {source}"
 }

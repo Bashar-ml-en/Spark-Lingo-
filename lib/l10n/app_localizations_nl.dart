@@ -428,4 +428,77 @@ class AppLocalizationsNl extends AppLocalizations {
   String rhythmLater(String tab) {
     return 'Je kunt dit later wijzigen bij ‘$tab’.';
   }
+
+  @override
+  String readIntro(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Korte leesstukken van echte zinnen. Een plank gaat open als je $percentString van de woorden kent.';
+  }
+
+  @override
+  String shelfSentences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinnen',
+      one: '$count zin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfWordsKnown(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString van de woorden bekend';
+  }
+
+  @override
+  String shelfOpensAt(double percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'Gaat open bij $percentString';
+  }
+
+  @override
+  String get easyRead => 'Makkelijk te lezen';
+
+  @override
+  String get shelfNote =>
+      'Deel van de woorden op deze plank dat je kent, geen leesniveau.';
+
+  @override
+  String get knownWordNote =>
+      'Je kent een woord als je het, met zijn uitgangen, meer dan een dag na de eerste keer nog wist en het nu waarschijnlijk nog steeds weet.';
+
+  @override
+  String get shelvesEmpty => 'Deze cursus heeft nog geen leesplanken.';
+
+  @override
+  String get shelfClosed => 'Deze plank is niet open.';
+
+  @override
+  String get showMeaning => 'Betekenis tonen';
+
+  @override
+  String get hideMeaning => 'Betekenis verbergen';
+
+  @override
+  String get wordHint => 'Toont de betekenis';
+
+  @override
+  String get wordNoMeaning =>
+      'Het woordenboek heeft geen betekenis voor dit woord.';
+
+  @override
+  String meaningFrom(String source) {
+    return 'Betekenis uit $source';
+  }
 }

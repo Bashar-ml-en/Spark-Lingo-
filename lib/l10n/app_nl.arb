@@ -101,5 +101,19 @@
   "rhythmTitle": "Jouw week",
   "rhythmQuestion": "Hoeveel dagen per week wil je oefenen?",
   "rhythmAnyDays": "Welke dagen je maar wilt. Rustdagen horen erbij.",
-  "rhythmLater": "Je kunt dit later wijzigen bij ‘{tab}’."
+  "rhythmLater": "Je kunt dit later wijzigen bij ‘{tab}’.",
+  "readIntro": "Korte leesstukken van echte zinnen. Een plank gaat open als je {percent} van de woorden kent.",
+  "shelfSentences": "{count, plural, one{{count} zin} other{{count} zinnen}}",
+  "shelfWordsKnown": "{percent} van de woorden bekend",
+  "shelfOpensAt": "Gaat open bij {percent}",
+  "easyRead": "Makkelijk te lezen",
+  "shelfNote": "Deel van de woorden op deze plank dat je kent, geen leesniveau.",
+  "knownWordNote": "Je kent een woord als je het, met zijn uitgangen, meer dan een dag na de eerste keer nog wist en het nu waarschijnlijk nog steeds weet.",
+  "shelvesEmpty": "Deze cursus heeft nog geen leesplanken.",
+  "shelfClosed": "Deze plank is niet open.",
+  "showMeaning": "Betekenis tonen",
+  "hideMeaning": "Betekenis verbergen",
+  "wordHint": "Toont de betekenis",
+  "wordNoMeaning": "Het woordenboek heeft geen betekenis voor dit woord.",
+  "meaningFrom": "Betekenis uit {source}"
 }

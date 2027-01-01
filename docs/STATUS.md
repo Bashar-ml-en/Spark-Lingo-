@@ -1,8 +1,8 @@
 # What works today
 
-The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-01.
+The only place that says how far Spark Lingo is. Updated with every change; last on 2027-01-02.
 
-**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** Read and Reader. Backup and the first run (Welcome, course picker, weekly rhythm) must still be tried on a phone: the tests cannot press the phone's own file screens. The phone run with trial-4 waits for the owner's test key.
+**Now:** M3 Whole app. The owner put it before the rest of M2 on 2027-01-01: the app is finished first, then the community checks the sentences. **Next step:** sentences for the reading shelves, which wait for the owner's yes, and then Progress. Backup and the first run (Welcome, course picker, weekly rhythm) must still be tried on a phone: the tests cannot press the phone's own file screens. The phone run with trial-4 waits for the owner's test key.
 
 | Mark | Means |
 |---|---|
@@ -50,18 +50,20 @@ flowchart LR
   T --> L
   T --> R["🟢 Review"] --> E
   T -.-> K["⚪ Can-do check"]
-  T --- Rd["⚪ Read"] --> Re["⚪ Reader"]
+  T --- Rd["🔵 Read"] --> Re["🟡 Reader"]
   T --- P["⚪ Progress"]
   T --- Y["🔵 You"] --> Li["🔵 Licences"]
   classDef green fill:#dcf3e0,stroke:#2e7d46,color:#0f3319
   classDef blue fill:#dbe9ff,stroke:#2f5fb3,color:#10233f
+  classDef yellow fill:#fff3cf,stroke:#a77a00,color:#3d2c00
   classDef none fill:#f4f4f4,stroke:#9a9a9a,color:#333
   class L,E,T,R green
-  class Y,Li,W,C,Rh blue
-  class S,Co,K,Rd,Re,P none
+  class Y,Li,W,C,Rh,Rd blue
+  class S,Co,K,P none
+  class Re yellow
 ```
 
-A new learner goes Welcome → Course picker → first lesson → weekly rhythm → Today. Everyone else opens on Today. 9 of the 15 screens exist. Dotted lines are steps still to come.
+A new learner goes Welcome → Course picker → first lesson → weekly rhythm → Today. Everyone else opens on Today. 11 of the 15 screens exist; the Reader cannot be reached until the course has shelves. Dotted lines are steps still to come.
 
 ## Screens
 
@@ -78,9 +80,10 @@ A new learner goes Welcome → Course picker → first lesson → weekly rhythm 
 | Can-do check | ⚪ Not built | M3. The course already holds its 5 unseen sentences per unit |
 | You | 🔵 Passes tests | `test/features/you_screen_test.dart`, `test/app/you_providers_test.dart`. Weekly target, new sentences a day, reduce motion and backup work. Missing: changing the course, and the controls for parts not built yet (reminder, sound, consent, sign-in) |
 | Licences | 🔵 Passes tests | Same tests. Names and licences come from the course files. Missing: the word-meaning file download |
-| Read, Progress | ⚪ Not built | M3. Their tabs open and say so |
-| Reader | ⚪ Not built | M3 |
-| Reading shelves (content) | ⚪ Not built | The course file holds no shelves and the spec has no rule for choosing their sentences. Measured with a scratch script on 2027-01-01, nothing built: using only words and endings already taught, 19 of 20 themes fill a shelf of about 100 words; greetings does not. Some of those sentences are off-theme or oddly translated, so a person must read them |
+| Read | 🔵 Passes tests | `test/features/read_screens_test.dart`, `test/app/read_providers_test.dart`. Draft A (owner, 2027-01-02). The shipped course has no shelves, so today it only says that |
+| Reader | 🟡 Built, not reachable | Same tests, with made-up shelves. Opens when the course has a shelf and the learner knows 95% of its words. Missing: sound, because the course has no audio. *Show meaning* also gives both Tatoeba sentence numbers; the lesson credits do not yet, although spec 11 asks for them |
+| Progress | ⚪ Not built | M3. Its tab opens and says so |
+| Reading shelves (content) | ⚪ Not built | The course file (version 2) has a place for shelves but holds none, and the spec has no rule for choosing their sentences. Measured with a scratch script on 2027-01-01, nothing built: using only words and endings already taught, 19 of 20 themes fill a shelf of about 100 words; greetings does not. Some of those sentences are off-theme or oddly translated, so a person must read them |
 
 ## Under the screens
 
@@ -92,9 +95,9 @@ A new learner goes Welcome → Course picker → first lesson → weekly rhythm 
 | Days practised this week, weekly target | 🔵 Passes tests | `test/engine/rhythm/`. The target can be changed on You; past weeks keep the old one |
 | Interface in 11 languages | 🔵 Passes tests | `test/app/l10n_test.dart` checks they are complete, not that they read well |
 | Web version | 🔵 Passes tests | `scripts/open_flutter_web.mjs` goes through the first run in Chrome, starts a lesson and uses Back |
-| Accuracy and known-word numbers | 🟡 Built, not reachable | `lib/engine/measures/`; needs Progress |
+| Accuracy and known-word numbers | 🟡 Built, not reachable | `lib/engine/measures/`; needs Progress. Read uses the known words |
 | Backup file, export and restore | 🔵 Passes tests | `test/app/backup_providers_test.dart` saves on one phone and restores on a new one, with the real database; the phone's file screens are replaced in tests. Files go through the `file_picker` package (owner, 2027-01-01) |
-| Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; needs Reader, and corrections (below) |
+| Word meanings | 🟡 Built, not reachable | `assets/content/tr-en-glosses.db`; shown by the Reader; needs corrections (below) before a shelf opens |
 | Error log on the phone | 🟡 Built, not reachable | Written by `lib/platform/error_log.dart`; no screen shows it |
 | Server tables for synced progress | 🟡 Built, not reachable | `supabase/migrations/`. Only its text is checked: never run in a test. Whether a live project has it is not known |
 | Account deletion | 🟡 Built, not reachable | `supabase/functions/delete-account/`; needs sign-in |
@@ -152,6 +155,7 @@ A mistake counts as learned only when something now stops it from coming back. W
 | The first answer counter could call a sentence checked when it was not (found in review, before any real answer) | It trusted its file, counted every sentence a reader did not name as OK, and its first repair could drop a reported problem while correcting another answer | Only named sentences have an answer, a correction touches nothing else, damaged lines are refused or listed, and `test_review.py` covers these cases |
 | trial-2 would not install over trial-1, and Android gave no reason | Each trial is signed with a new throwaway key | The phone run now explains the message. It ends only with one permanent test key, which the owner makes before trial-4 |
 | trial-3 was published without the test key, although it was built to carry it | A missing key was only a warning | The build now stops when a key or its password is missing or wrong (`.github/workflows/trial-apk.yml`) |
+| The known share of a shelf would have counted Turkish words whose endings the learner did not know (found before any screen used it) | The code compared only the word, although the spec asks for its endings too | `known_words_test.dart` covers a word with one and two endings |
 | On a new phone, choosing the weekly rhythm and then restoring a backup lost the daily limit and *Reduce motion* (found in review, before any trial) | Saving one choice also saved defaults for the others, newer than the backup's | `chosen_course_test.dart` restores after the rhythm |
 | The cards slid under the phone's clock | The tests ran without a status bar | `banded_page_test.dart` has one |
 | The emulator journey broke when the course changed | *Merhaba.* is one tile, so the test could not make its mistake; neither can a learner | `shipped_course_test.dart` fails if any sentence of the course can answer itself, and `learner_journey_test.dart` if the app's own lesson or review shows one |

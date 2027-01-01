@@ -25,12 +25,14 @@ def _pair(sid: int = 7, eid: int = 70, licence: str = "CC BY 2.0 FR") -> Pair:
     return Pair(Sentence(sid, "tur", TEXT, "ali"), Sentence(eid, "eng", "There is water at home.", "john"), licence, "CC0 1.0")
 
 
-def _write(path: Path, pair: Pair) -> dict[str, int]:
+def _write(path: Path, pair: Pair, shelf: bool = False, shelf_sentence: int = 8) -> dict[str, int]:
     c = units.Candidate(7, "ali", TOKENS, tuple(t.word for t in TOKENS))
+    other = units.Candidate(8, "ali", TOKENS, c.words)
     ranking = order.rank_lemmas([order.Analysed(7, "ali", c.words)], 1.0)
     unit = units.Unit(units.Goal("home", "A1", "Goal", ("One", "Two"), ("ev",)), [7], [])
     empty = units.Unit(units.Goal("none", "A1", "Goal", ("One",), ("x",)))
-    return course_db.write(path, "tr", [empty, unit], {7: c}, {7: pair}, ranking, {"course_id": "tr-en"})
+    shelves = [course_db.Shelf("home", "At home", (shelf_sentence,))] if shelf else []
+    return course_db.write(path, "tr", [empty, unit], {7: c, 8: other}, {7: pair, 8: _pair(8, 80)}, ranking, {"course_id": "tr-en"}, shelves=shelves)
 
 
 def test_positions_count_utf16_units_like_dart() -> None:
@@ -62,6 +64,22 @@ def test_the_file_keeps_text_credits_and_words(tmp_path: Path) -> None:
         assert db.execute("SELECT role, n, item_id FROM unit_item").fetchall() == [("teach", 0, 7)]
         assert db.execute("PRAGMA journal_mode").fetchone() == ("delete",)
         assert db.execute("PRAGMA user_version").fetchone() == (course_db.SCHEMA_VERSION,)
+
+
+def test_a_shelf_keeps_its_order_credits_and_words(tmp_path: Path) -> None:
+    out = tmp_path / "tr-en.db"
+    counts = _write(out, _pair(), shelf=True)
+    assert (counts["shelves"], counts["items"]) == (1, 2)
+    with sqlite3.connect(out) as db:
+        assert db.execute("SELECT * FROM shelf").fetchall() == [("home", 1, "At home")]
+        assert db.execute("SELECT * FROM shelf_item").fetchall() == [("home", 0, 8)]
+        assert db.execute("SELECT author, translation_author FROM item WHERE id = 8").fetchall() == [("ali", "john")]
+        assert db.execute("SELECT count(*) FROM token WHERE item_id = 8").fetchone() == (4,)
+
+
+def test_a_sentence_of_a_unit_cannot_stand_on_a_shelf_too(tmp_path: Path) -> None:
+    with pytest.raises(sqlite3.IntegrityError):
+        _write(tmp_path / "x.db", _pair(), shelf=True, shelf_sentence=7)
 
 
 def test_the_same_input_gives_the_same_bytes(tmp_path: Path) -> None:

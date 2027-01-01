@@ -6,8 +6,10 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spark_lingo/core/content/course.dart';
 import 'package:spark_lingo/core/lesson/lesson_flow.dart';
+import 'package:spark_lingo/core/read/read_view.dart';
 import 'package:spark_lingo/data/repositories/content_repository.dart';
 import 'package:spark_lingo/engine/lesson/lesson.dart';
+import 'package:spark_lingo/engine/measures/known_words.dart';
 import 'package:spark_lingo/engine/review/review.dart';
 
 import '../support/shipped_course.dart';
@@ -55,6 +57,18 @@ void main() {
       }
     }
     expect(problems, isEmpty);
+  });
+
+  test('every shelf has 100 words, sentences of its own, and opens once the units are known', () async {
+    final needs = await content.lemmasByItem();
+    final taught = {for (final id in await content.teachingOrder()) ...?needs[id]};
+    final inUnits = {for (final u in await content.units()) ...[...u.taught, ...u.tasks]};
+    for (final shelf in await content.shelves()) {
+      final share = coverage(shelf.words, taught);
+      expect(share.shown, isTrue, reason: shelf.id);
+      expect(share.numerator * 100, greaterThanOrEqualTo(share.denominator * shelfOpensAt), reason: shelf.id);
+      expect(shelf.itemIds.toSet().intersection(inUnits), isEmpty, reason: shelf.id);
+    }
   });
 
   test('no sentence answers itself: a one-word sentence has three wrong tiles, in a lesson and in a review', () async {

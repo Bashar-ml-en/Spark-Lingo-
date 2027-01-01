@@ -11,6 +11,8 @@ import 'package:spark_lingo/data/repositories/content_repository.dart';
 import 'package:spark_lingo/data/services/content_database.dart';
 import 'package:spark_lingo/data/services/gloss_database.dart';
 
+import '../support/shelf_sql.dart';
+
 const _course = 'test/data/fixtures/tr-en.db';
 const _glosses = 'test/data/fixtures/tr-en-glosses.db';
 
@@ -175,6 +177,12 @@ void main() {
     expect(await repo.item('not a number'), isNull);
   });
 
+  test('an old answer to a merged sentence still counts for the words of the new one', () async {
+    final id = (await (await _repo()).teachingOrder()).first;
+    final needs = await (await _repo(change: 'INSERT INTO alias VALUES (1, $id)')).lemmasByItem();
+    expect(needs['1'], needs[id]);
+  });
+
   test(
     'a retired sentence is not taught but old answers still find it',
     () async {
@@ -212,7 +220,7 @@ void main() {
       throwsA(isA<UnreadableContent>()),
     );
     await expectLater(
-      _repo(change: 'PRAGMA user_version = 2'),
+      _repo(change: 'PRAGMA user_version = 1'),
       throwsA(isA<UnreadableContent>()),
     );
     final dir = Directory.systemTemp.createTempSync('spark_content');
@@ -248,6 +256,36 @@ void main() {
     final most = [for (final w in id) (await repo.glosses(w)).length];
     // The word now has at least four meanings in the file.
     expect(most.reduce((a, b) => a > b ? a : b), 3);
+  });
+
+  test('shelves come in order, each word with the endings that must be known', () async {
+    expect(await (await _repo()).shelves(), isEmpty, reason: 'the fixture has none');
+    final order = await (await _repo()).teachingOrder();
+    final repo = await _repo(change: shelfSql(order.take(3).toList()));
+    final shelf = (await repo.shelves()).single;
+    expect((shelf.id, shelf.title), ('test', 'Test shelf'));
+    expect(shelf.itemIds, order.take(3));
+    final item = (await repo.item(order.first))!;
+    final counted = [for (final t in item.tokens) if (t.wordId != null) t];
+    expect(shelf.words.take(counted.length), [
+      for (final t in counted) {t.wordId, for (final a in t.affixes) 'affix:$a'},
+    ]);
+  });
+
+  test('a retired sentence leaves its shelf', () async {
+    final ids = (await (await _repo()).teachingOrder()).take(2).toList();
+    final repo = await _repo(change: '${shelfSql(ids)}; UPDATE item SET retired = 1 WHERE id = ${ids.first}');
+    expect((await repo.shelves()).single.itemIds, [ids.last]);
+  });
+
+  test('a word is shown as the dictionary lists it', () async {
+    final repo = await _repo();
+    final item = (await repo.item((await repo.teachingOrder()).first))!;
+    final id = item.tokens.firstWhere((t) => t.wordId != null).wordId!;
+    final word = (await repo.word(id))!;
+    expect(word.lemma, isNotEmpty);
+    expect(word.meanings, await repo.glosses(id));
+    expect(await repo.word('none'), isNull);
   });
 
   test('a gloss file of another course is an error', () async {

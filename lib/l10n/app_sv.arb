@@ -101,5 +101,19 @@
   "rhythmTitle": "Din vecka",
   "rhythmQuestion": "Hur många dagar i veckan vill du öva?",
   "rhythmAnyDays": "Vilka dagar du vill. Vilodagar ingår i planen.",
-  "rhythmLater": "Du kan ändra det senare under ”{tab}”."
+  "rhythmLater": "Du kan ändra det senare under ”{tab}”.",
+  "readIntro": "Korta texter av riktiga meningar. En hylla öppnas när du kan {percent} av orden.",
+  "shelfSentences": "{count, plural, one{{count} mening} other{{count} meningar}}",
+  "shelfWordsKnown": "{percent} av orden är kända",
+  "shelfOpensAt": "Öppnas vid {percent}",
+  "easyRead": "Lättläst",
+  "shelfNote": "Andel av orden på hyllan som du kan, inte en läsnivå.",
+  "knownWordNote": "Du kan ett ord när du har kommit ihåg det, med dess ändelser, mer än ett dygn efter att du först mötte det och troligen fortfarande minns det.",
+  "shelvesEmpty": "Den här kursen har inga läshyllor än.",
+  "shelfClosed": "Den här hyllan är inte öppen.",
+  "showMeaning": "Visa betydelse",
+  "hideMeaning": "Dölj betydelse",
+  "wordHint": "Visar betydelsen",
+  "wordNoMeaning": "Ordboken har ingen betydelse för det här ordet.",
+  "meaningFrom": "Betydelse från {source}"
 }

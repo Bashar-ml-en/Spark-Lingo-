@@ -101,5 +101,19 @@
   "rhythmTitle": "Haftan",
   "rhythmQuestion": "Haftada kaç gün çalışmak istiyorsun?",
   "rhythmAnyDays": "İstediğin günler. Dinlenme günleri planın parçası.",
-  "rhythmLater": "Bunu daha sonra “{tab}” sekmesinde değiştirebilirsin."
+  "rhythmLater": "Bunu daha sonra “{tab}” sekmesinde değiştirebilirsin.",
+  "readIntro": "Gerçek cümlelerden kısa okumalar. Bir raf, içindeki kelimelerden bildiklerinin oranı en az {percent} olduğunda açılır.",
+  "shelfSentences": "{count, plural, one{{count} cümle} other{{count} cümle}}",
+  "shelfWordsKnown": "Bilinen kelimeler: {percent}",
+  "shelfOpensAt": "Açılma sınırı: {percent}",
+  "easyRead": "Kolay okuma",
+  "shelfNote": "Bu raftaki kelimelerden bildiklerinin payı, okuma seviyesi değil.",
+  "knownWordNote": "Bir kelimeyi, ilk karşılaşmandan bir günden fazla sonra ekleriyle birlikte hatırladıysan ve şimdi de büyük olasılıkla hatırlıyorsan biliyorsun demektir.",
+  "shelvesEmpty": "Bu kursun henüz okuma rafı yok.",
+  "shelfClosed": "Bu raf açık değil.",
+  "showMeaning": "Anlamını göster",
+  "hideMeaning": "Anlamını gizle",
+  "wordHint": "Anlamını gösterir",
+  "wordNoMeaning": "Sözlükte bu kelime için anlam yok.",
+  "meaningFrom": "Anlamın kaynağı: {source}"
 }

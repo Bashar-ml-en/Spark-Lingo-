@@ -191,14 +191,55 @@ class ContentRepository {
   Future<Map<String, Set<String>>> lemmasByItem() async {
     final out = <String, Set<String>>{};
     for (final t in await _course.select(_course.tokens).get()) {
-      final id = t.wordId;
-      if (id == null) continue;
-      (out['${t.itemId}'] ??= {}).addAll([
-        id,
-        for (final a in _tags(t.affixes)) 'affix:$a',
-      ]);
+      if (_needs(t) case final needs?) (out['${t.itemId}'] ??= {}).addAll(needs);
+    }
+    // Answers given before a merge keep the old id.
+    for (final a in await _course.select(_course.aliases).get()) {
+      if (out['${a.itemId}'] case final needs?) out['${a.oldId}'] = needs;
     }
     return out;
+  }
+
+  /// What must be known for one word in a sentence; null for a name, a number
+  /// or a mark.
+  static Set<String>? _needs(TokenRow t) => switch (t.wordId) {
+    null => null,
+    final id => {id, for (final a in _tags(t.affixes)) 'affix:$a'},
+  };
+
+  /// The reading shelves in order, without retired sentences (spec 5.6).
+  Future<List<CourseShelf>> shelves() async {
+    final shelves = await (_course.select(_course.shelves)..orderBy([(t) => OrderingTerm(expression: t.n)])).get();
+    final rows =
+        await (_course.select(_course.shelfItems).join([
+                innerJoin(_course.items, _course.items.id.equalsExp(_course.shelfItems.itemId)),
+                innerJoin(_course.tokens, _course.tokens.itemId.equalsExp(_course.shelfItems.itemId)),
+              ])
+              ..where(_course.items.retired.equals(false))
+              ..orderBy([OrderingTerm(expression: _course.shelfItems.n), OrderingTerm(expression: _course.tokens.n)]))
+            .get();
+    final ids = <String, Set<String>>{};
+    final words = <String, List<Set<String>>>{};
+    for (final r in rows) {
+      final on = r.readTable(_course.shelfItems);
+      (ids[on.shelfId] ??= {}).add('${on.itemId}');
+      if (_needs(r.readTable(_course.tokens)) case final needs?) (words[on.shelfId] ??= []).add(needs);
+    }
+    return List.unmodifiable([
+      for (final s in shelves)
+        CourseShelf(
+          id: s.id,
+          title: s.title,
+          itemIds: List.unmodifiable(ids[s.id] ?? const <String>{}),
+          words: List.unmodifiable(words[s.id] ?? const <Set<String>>[]),
+        ),
+    ]);
+  }
+
+  /// A word and its meanings; null when the course has no such word.
+  Future<CourseWord?> word(String wordId) async {
+    final row = await (_course.select(_course.words)..where((t) => t.id.equals(wordId))).getSingleOrNull();
+    return row == null ? null : CourseWord(lemma: row.lemma, meanings: await glosses(wordId));
   }
 
   /// Up to three meanings of a word, in dictionary order; empty when the

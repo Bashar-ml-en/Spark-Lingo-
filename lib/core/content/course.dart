@@ -52,6 +52,29 @@ class CourseItem {
   String surface(SentenceToken t) => sentence.text.substring(t.start, t.end);
 }
 
+/// A reading shelf (spec 5.6): sentences on one theme, in reading order.
+class CourseShelf {
+  const CourseShelf({required this.id, required this.title, required this.itemIds, required this.words});
+
+  final String id;
+  final String title;
+  final List<String> itemIds;
+
+  /// For every word on the shelf, all that must be known for it: the word and
+  /// the endings on it.
+  final List<Set<String>> words;
+}
+
+/// A word as the dictionary lists it.
+class CourseWord {
+  const CourseWord({required this.lemma, required this.meanings});
+
+  final String lemma;
+
+  /// Up to three, in dictionary order; empty when the dictionary has none.
+  final List<String> meanings;
+}
+
 /// A unit: one can-do goal, its teaching order and its unseen task sentences.
 class CourseUnit {
   const CourseUnit({

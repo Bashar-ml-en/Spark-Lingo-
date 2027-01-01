@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import tomllib
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -20,6 +20,9 @@ from .filters import Pair
 from .fold import fold
 from .lemmas import versions
 from .order import Word, key
+
+SHELF_WORDS = 100  # words a shelf needs before its percentage says anything
+SHELF_OPENS_AT = 95  # percent of its words known
 
 
 @dataclass(frozen=True)
@@ -95,9 +98,41 @@ def template(p: Prepared, topics: Sequence[units.Goal], note: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def build(p: Prepared, goals: Sequence[units.Goal], dictionary: glosses.Dictionary, source: glosses.Source, out: Path, export_date: str) -> dict[str, object]:
+def gloss_words(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> Counter[Word]:
+    """Every word a learner can meet, in a unit or on a shelf."""
+    ids = [sid for u in made for sid in [*u.taught, *u.tasks]] + [sid for s in shelves for sid in s.items]
+    return Counter(w for sid in ids for w in candidates[sid].counted_words)
+
+
+def check_shelves(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> None:
+    """Refuses a shelf too short for a percentage, or one that stays shut when everything taught is known (spec 5.6)."""
+
+    def needs(sid: int) -> list[set[object]]:
+        c = candidates[sid]
+        return [{key(w), *(tag for _, tag in t.affixes if affixes.level(tag) == affixes.LEVEL_A1)} for t, w in zip(c.tokens, c.words, strict=True) if order.counted(w)]
+
+    taught = {n for u in made for sid in u.taught for word in needs(sid) for n in word}
+    for s in shelves:
+        words = [word for sid in s.items for word in needs(sid)]
+        if len(words) < SHELF_WORDS:
+            raise ValueError(f"shelf {s.id} has {len(words)} words, fewer than {SHELF_WORDS}")
+        known = sum(word <= taught for word in words)
+        if known * 100 < len(words) * SHELF_OPENS_AT:
+            raise ValueError(f"shelf {s.id} can never open: the units teach {known} of its {len(words)} words")
+
+
+def build(
+    p: Prepared,
+    goals: Sequence[units.Goal],
+    dictionary: glosses.Dictionary,
+    source: glosses.Source,
+    out: Path,
+    export_date: str,
+    shelves: Sequence[course_db.Shelf] = (),
+) -> dict[str, object]:
     """Writes <course>.db and <course>-glosses.db into `out` and reports on both."""
     made, report = fill(p, goals)
+    check_shelves(made, shelves, p.candidates)
     course_id = f"{dictionary.lang}-en"
     out.mkdir(parents=True, exist_ok=True)
     meta = {
@@ -109,8 +144,7 @@ def build(p: Prepared, goals: Sequence[units.Goal], dictionary: glosses.Dictiona
         "contributor_cap": str(analysis.CAP),
         "source": "Tatoeba (tatoeba.org)",
     }
-    report["files"] = {"course": course_db.write(out / f"{course_id}.db", dictionary.lang, made, p.candidates, p.pairs, p.ranking, meta)}
-    words: Counter[Word] = Counter(w for u in made for sid in [*u.taught, *u.tasks] for w in p.candidates[sid].counted_words)
-    report["glosses"] = glosses.write_db(out / f"{course_id}-glosses.db", dictionary.lang, "en", words, dictionary, source)
+    report["files"] = {"course": course_db.write(out / f"{course_id}.db", dictionary.lang, made, p.candidates, p.pairs, p.ranking, meta, shelves=shelves)}
+    report["glosses"] = glosses.write_db(out / f"{course_id}-glosses.db", dictionary.lang, "en", gloss_words(made, shelves, p.candidates), dictionary, source)
     report["left_out"] = dict(p.left_out)
     return report
