@@ -6,7 +6,6 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spark_lingo/core/content/course.dart';
 import 'package:spark_lingo/core/lesson/lesson_flow.dart';
-import 'package:spark_lingo/core/read/read_view.dart';
 import 'package:spark_lingo/data/repositories/content_repository.dart';
 import 'package:spark_lingo/engine/lesson/lesson.dart';
 import 'package:spark_lingo/engine/measures/known_words.dart';
@@ -59,15 +58,24 @@ void main() {
     expect(problems, isEmpty);
   });
 
-  test('every shelf has 100 words, sentences of its own, and opens once the units are known', () async {
+  test('each of the six shelves has 100 words, sentences of its own, and opens once its unit and those before are known', () async {
     final needs = await content.lemmasByItem();
-    final taught = {for (final id in await content.teachingOrder()) ...?needs[id]};
-    final inUnits = {for (final u in await content.units()) ...[...u.taught, ...u.tasks]};
-    for (final shelf in await content.shelves()) {
-      final share = coverage(shelf.words, taught);
+    final units = await content.units();
+    final shelves = await content.shelves();
+    expect(shelves.length, 6, reason: 'owner, 2027-01-02');
+    final used = {for (final u in units) ...[...u.taught, ...u.tasks]};
+    for (final shelf in shelves) {
+      final known = <String>{};
+      for (final u in units) {
+        known.addAll([for (final id in u.taught) ...?needs[id]]);
+        if (u.id == shelf.id) break;
+      }
+      final share = coverage(shelf.words, known);
       expect(share.shown, isTrue, reason: shelf.id);
-      expect(share.numerator * 100, greaterThanOrEqualTo(share.denominator * shelfOpensAt), reason: shelf.id);
-      expect(shelf.itemIds.toSet().intersection(inUnits), isEmpty, reason: shelf.id);
+      expect(share.numerator, share.denominator, reason: '${shelf.id} holds a word or ending not taught yet');
+      for (final id in shelf.itemIds) {
+        expect(used.add(id), isTrue, reason: '${shelf.id}: $id is elsewhere in the course');
+      }
     }
   });
 

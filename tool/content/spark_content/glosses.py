@@ -1,7 +1,7 @@
 """Word glosses from Wiktionary, read from Kaikki's extracts (docs/SPEC.md section 11).
 
-Glosses are copied, never written: the app shows up to three senses in the
-dictionary's own order. They ship in their own CC BY-SA file, apart from the
+Glosses are copied, never written: the app shows up to three senses, in the
+dictionary's own order unless a person chose among them (`corrections`). They ship in their own CC BY-SA file, apart from the
 course file. A word without a usable entry is listed as missing, not guessed.
 
 - `read` streams an extract (plain or gzip) and refuses a cut-off file.
@@ -24,7 +24,7 @@ from typing import Any, cast
 
 from .fold import fold
 from .lemmas import LEXICAL_DERIVATIONS, ZEYREK_UPOS, Token, lemma_id
-from .order import Word, counted
+from .order import Word, counted, key
 
 SCHEMA_VERSION = 1
 MAX_GLOSSES = 3
@@ -71,6 +71,7 @@ class Dictionary:
     # folded word -> UPOS -> glosses, in file order
     senses: dict[str, dict[str, list[str]]] = field(default_factory=dict[str, dict[str, list[str]]])
     forms: dict[str, list[str]] = field(default_factory=dict[str, list[str]])  # folded form -> headwords
+    listed: dict[str, list[str]] = field(default_factory=dict[str, list[str]])  # folded word -> every text, for corrections to choose from
     drops: Counter[str] = field(default_factory=Counter[str])
     entries: int = 0
 
@@ -133,6 +134,8 @@ def _add(d: Dictionary, entry: dict[str, Any]) -> None:
     if entry.get("lang_code") != d.lang:
         d.drops["other_language"] += 1
         return
+    for sense in cast(list[dict[str, Any]], entry.get("senses", [])):
+        d.listed.setdefault(fold(str(entry["word"]), d.lang), []).extend(cast(list[str], sense.get("glosses", []))[-1:])
     upos = KAIKKI_UPOS.get(str(entry.get("pos")))
     if upos is None:
         d.drops[f"pos:{entry.get('pos')}"] += 1
@@ -208,9 +211,19 @@ class Source:
     sha256: str
 
 
-def write_db(path: Path, lang: str, gloss_lang: str, words: Mapping[Word, int], dictionary: Dictionary, source: Source) -> dict[str, object]:
-    """Writes the gloss file for `words` (word -> how often it occurs) and reports coverage."""
-    found = {w: dictionary.look_up(w) for w in words}
+def write_db(
+    path: Path,
+    lang: str,
+    gloss_lang: str,
+    words: Mapping[Word, int],
+    dictionary: Dictionary,
+    source: Source,
+    chosen: Mapping[tuple[str, str], tuple[str, ...]] | None = None,
+) -> dict[str, object]:
+    """Writes the gloss file for `words` (word -> how often it occurs) and reports coverage.
+    `chosen` holds the meanings a person picked from the dictionary (see `corrections`)."""
+    picked = chosen or {}
+    found = {w: Found(picked[key(w)], "chosen") if key(w) in picked else dictionary.look_up(w) for w in words}
     rows = sorted((lemma_id(lang, w.lemma, w.upos), w.lemma, w.upos, f.glosses) for w, f in found.items() if f.glosses)
     tmp = path.with_suffix(path.suffix + ".part")
     tmp.unlink(missing_ok=True)
@@ -230,7 +243,9 @@ def write_db(path: Path, lang: str, gloss_lang: str, words: Mapping[Word, int], 
             "source_sha256": source.sha256,
             "licence": LICENCE,
             "licence_url": LICENCE_URL,
-            "changes": f"Selected: at most {MAX_GLOSSES} senses per word; senses marked {', '.join(DROPPED_TAGS)} left out. Wording unchanged.",
+            "changes": f"Selected: at most {MAX_GLOSSES} senses per word; senses marked {', '.join(DROPPED_TAGS)} left out."
+            + (f" For {len(picked.keys() & {key(w) for w in words})} words a person chose the senses and their order." if picked else "")
+            + " Wording unchanged.",
         }
         db.executemany("INSERT INTO meta VALUES (?, ?)", sorted(meta.items()))
         db.executemany("INSERT INTO word VALUES (?, ?, ?)", [r[:3] for r in rows])

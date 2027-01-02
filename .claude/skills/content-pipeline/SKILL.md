@@ -32,8 +32,8 @@ uv run spark-content lemmas 2026-12-12 tur eng   # analyse every filtered senten
 uv run spark-content affixes 2026-12-12        # Turkish affix inventory + 300-token check sample (after lemmas)
 uv run spark-content glosses 2026-12-12 2026-10-01 tur   # gloss coverage over the whole language (needs the Kaikki extract)
 uv run spark-content goals 2026-12-12 goals/tr-en.topics.toml goals/tr-en.toml   # template for the owner; never overwrites
-uv run spark-content course 2026-12-12 2026-10-01 goals/tr-en.toml   # course file + gloss file; stops while a goal is empty
-uv run spark-content review ../../assets/content/tr-en.db ../../docs/review/tr-en   # one numbered sheet per unit, for the community
+uv run spark-content course 2026-12-12 2026-10-01 goals/tr-en.toml   # course file + gloss file; stops while a goal is empty; also reads goals/tr-en.shelves.toml and goals/tr-en.words.toml
+uv run spark-content review ../../assets/content/tr-en.db ../../docs/review/tr-en   # one numbered sheet per unit and reading shelf (two build codes), for the community
 uv run spark-content answer ../../assets/content/tr-en.db answers/tr-en.tsv BUILD R01 native "1-25 ok; 7 problem: odd word order; 12 not sure"   # save one reply to one sheet
 uv run spark-content correct ...   # same words as answer: replaces what this reader said for the numbers named, nothing else
 uv run spark-content tally ../../assets/content/tr-en.db answers/tr-en.tsv   # checked, hold, remove, open
@@ -56,6 +56,6 @@ Read the gold and check TSVs with `csv.QUOTE_NONE`: tokens can be a bare `"`. Ar
 
 ## Before asking the owner to commit
 - `uv run pytest`, `pyright`, `flutter analyze`, `flutter test`. A course change also needs new review sheets and new `SHA256SUMS`.
-- Read every sentence the build chose, unit by unit: the rules match words, not meaning. Move misses to `off_topic`.
+- Read every sentence the build chose, unit by unit and shelf by shelf, with the word behind each token: the rules match words, not meaning. Move misses to `off_topic`, put misread words right in `goals/<course>.words.toml`, and remove corrections the build report lists as `corrections_unused` or `meanings_unused`.
 - Run the `content-pipeline-reviewer` agent.
 - Report measured numbers plainly, with the export date; never round up a yield.

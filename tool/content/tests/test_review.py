@@ -25,6 +25,7 @@ def _course(path: Path, changed: str | None = None, turned: bool = False, text4:
             "CREATE TABLE meta (key, value); CREATE TABLE unit (id, n, level, goal); CREATE TABLE statement (unit_id, n, text);"
             "CREATE TABLE item (id, text, author, translation_id, translation, translation_author);"
             "CREATE TABLE unit_item (unit_id, role, n, item_id);"
+            "CREATE TABLE shelf (id, n, title); CREATE TABLE shelf_item (shelf_id, n, item_id);"
         )
         db.executemany("INSERT INTO meta VALUES (?, ?)", [("course_id", "tr-en"), ("export_date", "2026-12-12")])
         db.executemany("INSERT INTO unit VALUES (?, ?, 'A1', ?)", [("greetings", 1, "Say hello"), ("travel", 2, "Travel")])
@@ -312,6 +313,41 @@ def test_the_commands_write_the_sheets_save_a_reply_and_count(course: Path, file
         assert text in out
     assert "remove 9019450 Merhaba. = Hi. (R01: odd; R02: rude)" in out
     assert "hold 373288 Hoş geldin! = Welcome! (R02: old)" in out
+
+
+def _with_shelf(course: Path, english: str = "I have a kid.") -> Path:
+    with sqlite3.connect(course) as db:
+        db.execute("INSERT INTO shelf VALUES ('travel', 0, 'Family')")
+        db.execute("INSERT INTO item VALUES (2489218, 'Bir çocuğum var.', 'duran', 2489217, ?, 'CK')", (english,))
+        db.execute("INSERT INTO shelf_item VALUES ('travel', 0, 2489218)")
+    return course
+
+
+def test_shelf_sheets_go_on_counting_and_leave_the_unit_sheets_as_they_were(course: Path, tmp_path: Path) -> None:
+    before, code = review.sheets(course), review.build_code(course)
+    _with_shelf(course)
+    after = review.sheets(course)
+    assert review.build_code(course) == code
+    assert {n: t for n, t in after.items() if n in before and n != "README.md"} == {n: t for n, t in before.items() if n != "README.md"}
+    shelf = after["03-read-travel.md"]
+    mine = review.build_code(course, "shelves")
+    assert f"Reading sheet 1 of 1, build `{mine}`" in shelf and "| 5 | Bir çocuğum var. | I have a kid. |" in shelf
+    assert mine != code and mine in after["README.md"]
+    assert mine != review.build_code(_with_shelf(_course(tmp_path / "other.db"), "I have a child."), "shelves")
+
+
+def test_a_reply_goes_to_the_part_its_code_names_and_each_part_has_its_count(course: Path, file: Path) -> None:
+    _with_shelf(course)
+    mine = review.build_code(course, "shelves")
+    for reader in ("R01", "R02", "R03"):
+        review.add(file, review.reply(course, mine, reader, "native", "5 ok"))
+    for code, said in ((mine, "1 ok"), (review.build_code(course), "5 ok")):
+        with pytest.raises(review.Unclear, match="the numbers go from"):
+            review.reply(course, code, "R04", "native", said)
+    said = review.report(course, file)
+    assert "0 of 4 sentences community-checked" in said
+    assert "1 of 1 reading sentences community-checked" in said
+    assert f"build {review.build_code(course)} and {mine}, export" in said
 
 
 def test_the_sheets_in_the_repository_belong_to_the_shipped_course() -> None:

@@ -1,0 +1,49 @@
+# Reading shelves of the Turkish course for English speakers (owner, 2027-01-02).
+#
+#   id         the unit the shelf follows: only words and endings taught up to it
+#   title      what the learner sees
+#   keywords   dictionary forms; every sentence holds at least one
+#   off_topic  sentence numbers that miss this theme, or got in only because a word
+#              was misread (4127503, 3107796, 2023943, 5389154); another shelf may use them
+#   rejected   sentence numbers nothing in the course may use (wrong, odd or unkind)
+#
+# Sentences are only selected, never written or edited. The rule is in
+# docs/SPEC.md section 11.
+
+rejected = [2630556, 4837408, 4020179, 4255986, 7960016, 1166479, 4594294, 4437132, 1271781, 5797369, 8334175, 4473518, 12500584, 11857896, 9943533, 3054363, 1276689, 4870117, 4870118, 2702725, 3648968, 8337739]
+
+[[shelf]]
+id = "family"
+title = "Family"
+keywords = ["anne", "baba", "kardeş", "aile", "çocuk", "kız", "oğul"]
+off_topic = [8337743, 4783799, 5456202, 4288313]
+
+[[shelf]]
+id = "home"
+title = "At home"
+keywords = ["ev", "oda", "kapı", "pencere", "mutfak", "masa", "yatak"]
+off_topic = [5389154, 4118747, 7908991, 1271756, 5620113]
+
+[[shelf]]
+id = "food-and-drink"
+title = "Food and drink"
+keywords = ["yemek", "su", "çay", "kahve", "ekmek", "içmek", "süt", "balık", "lezzetli", "restoran"]
+off_topic = [4303728, 6307769, 8562819, 5868906, 7114954, 4303729, 6364188, 5203386, 3704895, 2023943]
+
+[[shelf]]
+id = "daily-routine"
+title = "Daily routine"
+keywords = ["saat", "sabah", "akşam", "kalkmak", "uyumak", "yatmak", "kahvaltı", "duş", "okul", "gün", "gece", "çalışmak"]
+off_topic = [2050994, 4196054, 3337709, 6920115, 825592, 3316292, 8458168, 4038817, 4127503]
+
+[[shelf]]
+id = "asking-for-help"
+title = "Asking for help"
+keywords = ["yardım", "lazım", "gerek", "vermek", "ihtiyaç", "lütfen", "affedersiniz", "affetmek", "özür", "sorun"]
+off_topic = [5870061, 4347300, 4804395, 12077814, 2666495, 7678532, 7678534, 12056816]
+
+[[shelf]]
+id = "finding-places"
+title = "Finding places"
+keywords = ["nere", "sokak", "cadde", "yakın", "uzak", "yol", "otel", "istasyon", "hastane", "postane", "restoran", "banka", "tuvalet", "durak", "köşe", "çıkış", "sağ", "sol", "şehir", "havaalanı", "dükkân"]
+off_topic = [3107796, 12285289, 4787899, 6028194, 4034171, 4617326, 11651753, 4232987, 4689618, 4637486, 2726350, 3562102, 4448497, 13713297, 2725604, 4034185, 2023943, 1289477]

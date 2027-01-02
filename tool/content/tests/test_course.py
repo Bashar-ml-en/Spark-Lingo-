@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from spark_content import course, glosses, order, units
+from spark_content import corrections, course, glosses, order, shelves, units
 from spark_content.course_db import Shelf
 from spark_content.filters import Pair
 from spark_content.lemmas import Token
@@ -58,26 +58,43 @@ def test_a_sentence_a_reviewer_turned_down_cannot_come_back_on_a_shelf() -> None
         course.check_shelves([unit], [Shelf("s", "S", (2,))], {1: _candidate(1, EV), 2: _candidate(2, *[EV] * 100)})
 
 
-def test_a_build_checks_its_shelves_and_ships_them_with_their_meanings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_build_fills_its_shelves_corrects_words_and_ships_their_meanings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def pair(sid: int, *tokens: Token) -> Pair:
         return Pair(Sentence(sid, "tur", " ".join(t.surface for t in tokens), "ali"), Sentence(sid * 10, "eng", "x", "john"), "CC0 1.0", "CC0 1.0")
 
-    shelf_tokens = (*[EV] * 99, SU)
-    candidates = {1: _candidate(1, EV), 2: _candidate(2, *shelf_tokens)}
+    step = Token("adım", "adım", "NOUN")
+    shelf_tokens = (*[EV] * 99, step)
+    candidates = {1: _candidate(1, EV, step), 2: _candidate(2, *shelf_tokens), 3: _candidate(3, *shelf_tokens)}
     ranking = order.rank_lemmas([order.Analysed(sid, "ali", c.words) for sid, c in candidates.items()], 1.0)
-    prepared = course.Prepared("tur", "eng", candidates, {1: pair(1, EV), 2: pair(2, *shelf_tokens)}, {}, ranking, {}, Counter())
-    report: dict[str, object] = {}
+    pairs = {1: pair(1, EV, step), 2: pair(2, *shelf_tokens), 3: pair(3, *shelf_tokens)}
+    prepared = course.Prepared("tur", "eng", candidates, pairs, {1: "a", 2: "b", 3: "c"}, ranking, {1: 1, 2: 1, 3: 2}, Counter())
+    turned_down: list[frozenset[int]] = []
 
-    def made(_: object, __: object) -> tuple[list[units.Unit], dict[str, object]]:
-        return [_unit(1)], report
+    def made(_: object, goals: list[units.Goal]) -> tuple[list[units.Unit], dict[str, object]]:
+        turned_down.append(goals[0].rejected)
+        return [_unit(1)], {}
 
     monkeypatch.setattr(course, "fill", made)
-    dictionary = glosses.Dictionary("tr", senses={"ev": {"NOUN": ["house"]}, "su": {"NOUN": ["water"]}})
+    dictionary = glosses.Dictionary("tr", senses={"ev": {"NOUN": ["house"]}, "adım": {"NOUN": ["step"]}}, listed={"ad": ["name", "noun"]})
+    (tmp_path / "words.toml").write_text(
+        '[[word]]\nsurface = "adım"\nwas = ["adım", "NOUN"]\nnow = ["ad", "NOUN"]\naffixes = ["P1sg"]\n[[meaning]]\nword = ["ad", "NOUN"]\nkeep = ["name"]\n[[meaning]]\nword = ["gone", "NOUN"]\nentry = "ad"\nkeep = ["noun"]\n',
+        encoding="utf-8",
+    )
     source = glosses.Source("Test", "https://example.org", "2027-01-01", "0")
-    course.build(prepared, [], dictionary, source, tmp_path, "2027-01-01", [Shelf("s", "S", (2,))])
+    plan = shelves.Plan("home", "At home", ("ev",))
+    goal = units.Goal("home", "A1", "Goal", ("One",), ("ev",))
+    fixes = corrections.read(tmp_path / "words.toml", dictionary)
+    report = course.build(prepared, [goal], dictionary, source, tmp_path, "2027-01-01", [plan], frozenset({2}), fixes)
+    assert turned_down == [frozenset({2})]  # no unit may use it either
+    assert (report["corrections_unused"], report["meanings_unused"]) == ([], ["gone"])
+    assert report["shelves"] == [{"id": "home", "sentences": 1, "words": 100}]
     with sqlite3.connect(tmp_path / "tr-en.db") as db:
-        assert db.execute("SELECT item_id FROM shelf_item").fetchall() == [(2,)]
+        assert db.execute("SELECT item_id FROM shelf_item").fetchall() == [(3,)]
+        assert db.execute("SELECT text FROM item WHERE id = 3").fetchone()[0].endswith("adım")  # the sentence stays as written
+        assert db.execute("SELECT lemma FROM word ORDER BY lemma").fetchall() == [("ad",), ("ev",)]
+        assert db.execute("SELECT DISTINCT t.affixes FROM token t JOIN word w ON w.id = t.word_id WHERE w.lemma = 'ad'").fetchall() == [("P1sg",)]
     with sqlite3.connect(tmp_path / "tr-en-glosses.db") as db:
-        assert db.execute("SELECT text FROM gloss ORDER BY text").fetchall() == [("house",), ("water",)]
+        assert db.execute("SELECT text FROM gloss ORDER BY text").fetchall() == [("house",), ("name",)]
+        assert "For 1 words a person chose the senses" in db.execute("SELECT value FROM meta WHERE key = 'changes'").fetchone()[0]
     with pytest.raises(ValueError, match="fewer than"):
-        course.build(prepared, [], dictionary, source, tmp_path, "2027-01-01", [Shelf("s", "S", (1,))])
+        course.build(prepared, [goal], dictionary, source, tmp_path, "2027-01-01", [plan], frozenset({2, 3}), fixes)

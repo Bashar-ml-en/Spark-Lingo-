@@ -8,8 +8,9 @@
   affixes DATE            Turkish affix inventory and a 300-token check sample (after lemmas)
   glosses DATE DUMP LANG  gloss file and missing words for one side (tur or eng), after lemmas
   goals DATE TOPICS OUT   a goals file to finish by hand: each topic with its sentences (Turkish)
-  course DATE DUMP GOALS  the course file and its gloss file, from a finished goals file (Turkish)
-  review COURSE FOLDER    numbered sheets of a course file's sentences, one per unit, for people to check
+  course DATE DUMP GOALS  the course file and its gloss file, from a finished goals file and, next to it,
+                          X.shelves.toml (reading shelves) and X.words.toml (corrected words)  (Turkish)
+  review COURSE FOLDER    numbered sheets of a course file's sentences, one per unit and shelf, for people to check
   answer COURSE FILE BUILD READER native SAID   save one reply: "1-25 ok; 7 problem: odd word order; 12 not sure"
   correct ... (as answer)                       replace what this reader said for these numbers only
   tally COURSE FILE       how many sentences are community-checked, on hold, to remove or open
@@ -23,7 +24,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import affixes, analysis, audio, course, exports, filters, fold, glosses, review, units
+from . import affixes, analysis, audio, corrections, course, exports, filters, fold, glosses, review, shelves, units
 
 CACHE = Path(os.environ.get("SPARK_CONTENT_CACHE", Path.home() / ".cache" / "spark-lingo" / "content"))
 
@@ -135,15 +136,25 @@ def main(argv: list[str] | None = None) -> int:
         date, dump, goals_file = rest
         try:  # first: an unfinished file stops before the long work
             goals = units.read_goals(Path(goals_file))
+            shelves_file, words_file = (Path(goals_file).with_suffix(f".{kind}.toml") for kind in ("shelves", "words"))
+            plans, rejected = shelves.read(shelves_file, [g.id for g in goals]) if shelves_file.exists() else ([], frozenset[int]())
         except units.GoalsIncomplete as e:
             print(f"{goals_file} is not finished:\n  " + str(e).replace("; ", "\n  "))
+            return 1
+        except shelves.PlansUnclear as e:
+            print(f"the shelves are not clear: {e}")
             return 1
         file, url, code, _, name = GLOSS_SOURCES["tur"]
         extract = CACHE / "kaikki" / dump / file
         dictionary = glosses.read(extract, code)
+        try:
+            fixes = corrections.read(words_file, dictionary) if words_file.exists() else None
+        except corrections.CorrectionUnclear as e:
+            print(f"{words_file}: {e}")
+            return 1
         ready = course.prepare(_exports() / date, CACHE / "analysis" / date / f"analysis-{date}-tur.jsonl", "tur", dictionary)
         out = CACHE / "courses" / date
-        result = course.build(ready, goals, dictionary, glosses.Source(name, url, dump, exports.sha256_of(extract)), out, date)
+        result = course.build(ready, goals, dictionary, glosses.Source(name, url, dump, exports.sha256_of(extract)), out, date, plans, rejected, fixes)
         print(out)
         print(_report(f"course-{date}-{code}-en.json", result))
     elif command == "review":

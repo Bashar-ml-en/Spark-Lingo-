@@ -11,18 +11,15 @@ import json
 import tomllib
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
-from . import affixes, analysis, course_db, exports, filters, glosses, order, units
+from . import affixes, analysis, corrections, course_db, exports, filters, glosses, order, shelves, units
 from .filters import Pair
 from .fold import fold
 from .lemmas import versions
 from .order import Word, key
-
-SHELF_WORDS = 100  # words a shelf needs before its percentage says anything
-SHELF_OPENS_AT = 95  # percent of its words known
 
 
 @dataclass(frozen=True)
@@ -98,13 +95,13 @@ def template(p: Prepared, topics: Sequence[units.Goal], note: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def gloss_words(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> Counter[Word]:
+def gloss_words(made: Sequence[units.Unit], on: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> Counter[Word]:
     """Every word a learner can meet, in a unit or on a shelf."""
-    ids = [sid for u in made for sid in [*u.taught, *u.tasks]] + [sid for s in shelves for sid in s.items]
+    ids = [sid for u in made for sid in [*u.taught, *u.tasks]] + [sid for s in on for sid in s.items]
     return Counter(w for sid in ids for w in candidates[sid].counted_words)
 
 
-def check_shelves(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> None:
+def check_shelves(made: Sequence[units.Unit], filled: Sequence[course_db.Shelf], candidates: Mapping[int, units.Candidate]) -> None:
     """Refuses a shelf with a sentence a reviewer turned down, too few words for a percentage, or that stays shut when everything taught is known (spec 5.6)."""
 
     def needs(sid: int) -> list[set[object]]:
@@ -113,14 +110,14 @@ def check_shelves(made: Sequence[units.Unit], shelves: Sequence[course_db.Shelf]
 
     taught = {n for u in made for sid in u.taught for word in needs(sid) for n in word}
     rejected = {sid for u in made for sid in u.goal.rejected}
-    for s in shelves:
+    for s in filled:
         if turned_down := sorted(rejected.intersection(s.items)):
             raise ValueError(f"shelf {s.id} holds sentences a reviewer turned down: {turned_down}")
         words = [word for sid in s.items for word in needs(sid)]
-        if len(words) < SHELF_WORDS:
-            raise ValueError(f"shelf {s.id} has {len(words)} words, fewer than {SHELF_WORDS}")
+        if len(words) < shelves.WORDS:
+            raise ValueError(f"shelf {s.id} has {len(words)} words, fewer than {shelves.WORDS}")
         known = sum(word <= taught for word in words)
-        if known * 100 < len(words) * SHELF_OPENS_AT:
+        if known * 100 < len(words) * shelves.OPENS_AT:
             raise ValueError(f"shelf {s.id} can never open: the units teach {known} of its {len(words)} words")
 
 
@@ -131,11 +128,22 @@ def build(
     source: glosses.Source,
     out: Path,
     export_date: str,
-    shelves: Sequence[course_db.Shelf] = (),
+    plans: Sequence[shelves.Plan] = (),
+    rejected: frozenset[int] = frozenset(),
+    fixes: corrections.Corrections | None = None,
 ) -> dict[str, object]:
     """Writes <course>.db and <course>-glosses.db into `out` and reports on both."""
+    # What a person turned down while reading the shelves, no unit may use either.
+    goals = [replace(g, rejected=g.rejected | rejected) for g in goals]
     made, report = fill(p, goals)
-    check_shelves(made, shelves, p.candidates)
+    # Put right after the units are chosen, so a correction never changes which sentences are taught.
+    fixes = fixes or corrections.none(dictionary.lang)
+    candidates = {sid: fixes.apply(c) for sid, c in p.candidates.items()}
+    ranking = replace(p.ranking, rank=fixes.ranks(p.ranking.rank))
+    filled = shelves.fill(plans, made, candidates, p.rank_of, p.cues, p.code, rejected)
+    check_shelves(made, filled, candidates)
+    report["shelves"] = [{"id": s.id, "sentences": len(s.items), "words": sum(len(candidates[sid].counted_words) for sid in s.items)} for s in filled]
+    report["corrections_unused"] = fixes.unused(p.candidates[sid] for sid in [*(i for u in made for i in (*u.taught, *u.tasks)), *(i for s in filled for i in s.items)])
     course_id = f"{dictionary.lang}-en"
     out.mkdir(parents=True, exist_ok=True)
     meta = {
@@ -147,7 +155,9 @@ def build(
         "contributor_cap": str(analysis.CAP),
         "source": "Tatoeba (tatoeba.org)",
     }
-    report["files"] = {"course": course_db.write(out / f"{course_id}.db", dictionary.lang, made, p.candidates, p.pairs, p.ranking, meta, shelves=shelves)}
-    report["glosses"] = glosses.write_db(out / f"{course_id}-glosses.db", dictionary.lang, "en", gloss_words(made, shelves, p.candidates), dictionary, source)
+    report["files"] = {"course": course_db.write(out / f"{course_id}.db", dictionary.lang, made, candidates, p.pairs, ranking, meta, shelves=filled)}
+    words = gloss_words(made, filled, candidates)
+    report["meanings_unused"] = sorted(lemma for lemma, _ in fixes.meanings.keys() - {key(w) for w in words})
+    report["glosses"] = glosses.write_db(out / f"{course_id}-glosses.db", dictionary.lang, "en", words, dictionary, source, fixes.meanings)
     report["left_out"] = dict(p.left_out)
     return report

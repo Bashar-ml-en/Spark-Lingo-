@@ -31,5 +31,19 @@ least two say OK. One problem with a reason puts it on hold; a second removes it
 | [yesterday](19-yesterday.md) | 451-475 | Say what you did yesterday or last week |
 | [plans](20-plans.md) | 476-500 | Make plans and say what you will do |
 
+## Reading shelves
+
+Build `72406b`: 194 more sentences on 6 sheets, for reading only. They are
+counted apart from the sentences above, by the same rule.
+
+| Sheet | Sentences | Shelf |
+|---|---|---|
+| [Family](21-read-family.md) | 501-533 | Family |
+| [At home](22-read-home.md) | 534-563 | At home |
+| [Food and drink](23-read-food-and-drink.md) | 564-595 | Food and drink |
+| [Daily routine](24-read-daily-routine.md) | 596-628 | Daily routine |
+| [Asking for help](25-read-asking-for-help.md) | 629-661 | Asking for help |
+| [Finding places](26-read-finding-places.md) | 662-694 | Finding places |
+
 Sentences and translations: [Tatoeba](https://tatoeba.org) volunteers, CC BY 2.0 FR
 or CC0 1.0, unedited. Goals: drafted by AI.

@@ -1,0 +1,605 @@
+# Corrections to the words behind the Turkish course, made by reading every word
+# of it beside its sentence (Claude, 2027-01-02; no Turkish speaker has checked
+# this file). No sentence is changed here. Left as it is: *o* before a verb is
+# read as "that", not "he, she, it"; the dictionary gives both meanings for both.
+#
+#   word      the analyser read this written word as another word
+#     surface    the word as written, in any case
+#     was, now   dictionary form and part of speech
+#     affixes    the endings written in it (tags: docs/SPEC.md section 4)
+#     sentences  Tatoeba numbers, where the same letters can be either word
+#   meaning   which of the dictionary's own meanings to show, in this order
+#     entry      the dictionary word they stand under, when it is another one
+#     keep       copied letter by letter: the build stops when the dictionary
+#                does not say exactly this
+
+[[word]]
+surface = "adım"
+was = ["adım", "NOUN"]
+now = ["ad", "NOUN"]
+affixes = ["P1sg"]
+sentences = [2005821, 4216824]
+
+[[word]]
+surface = "akşamlar"
+was = ["akşamlamak", "VERB"]
+now = ["akşam", "NOUN"]
+affixes = ["A3pl"]
+
+[[word]]
+surface = "Almanca"
+was = ["almak", "VERB"]
+now = ["Almanca", "ADJ"]
+
+[[word]]
+surface = "aç"
+was = ["aç", "ADV"]
+now = ["aç", "ADJ"]
+
+[[word]]
+surface = "doktora"
+was = ["doktora", "NOUN"]
+now = ["doktor", "NOUN"]
+affixes = ["Dat"]
+sentences = [7456127]
+
+[[word]]
+surface = "hakkında"
+was = ["hak", "NOUN"]
+now = ["hakkında", "ADP"]
+
+[[word]]
+surface = "hoşça"
+was = ["hoş", "ADJ"]
+now = ["hoşça kal", "INTJ"]
+
+[[word]]
+surface = "karın"
+was = ["karın", "NOUN"]
+now = ["karı", "NOUN"]
+affixes = ["P2sg"]
+sentences = [3647425]
+
+[[word]]
+surface = "kaçta"
+was = ["kaçta", "ADV"]
+now = ["kaç", "ADJ"]
+affixes = ["Loc"]
+
+[[word]]
+surface = "kışın"
+was = ["kışın", "ADV"]
+now = ["kış", "NOUN"]
+
+[[word]]
+surface = "kızdırma"
+was = ["kızmak", "VERB"]
+now = ["kızdırmak", "VERB"]
+affixes = ["Neg"]
+
+[[word]]
+surface = "memnuniyetle"
+was = ["memnuniyet", "NOUN"]
+now = ["memnuniyetle", "ADV"]
+
+[[word]]
+surface = "ne"
+was = ["ne", "CCONJ"]
+now = ["ne", "ADJ"]
+sentences = [8214572]
+
+[[word]]
+surface = "sandığımdan"
+was = ["sandık", "NOUN"]
+now = ["sanmak", "VERB"]
+affixes = ["PastPart", "P1sg", "Abl"]
+sentences = [4555744]
+
+[[word]]
+surface = "satın"
+was = ["satı", "NOUN"]
+now = ["satın almak", "VERB"]
+
+[[word]]
+surface = "sonraki"
+was = ["sonra", "NOUN"]
+now = ["sonra", "ADV"]
+affixes = ["Rel"]
+
+[[word]]
+surface = "yedi"
+was = ["yemek", "VERB"]
+now = ["yedi", "NUM"]
+sentences = [2050019]
+
+[[word]]
+surface = "yedin"
+was = ["yedmek", "VERB"]
+now = ["yemek", "VERB"]
+affixes = ["Past", "A2sg"]
+
+[[word]]
+surface = "zorunda"
+was = ["zor", "NOUN"]
+now = ["zorunda", "ADJ"]
+
+[[word]]
+surface = "öyleyse"
+was = ["öyle", "ADV"]
+now = ["öyleyse", "ADV"]
+
+[[word]]
+surface = "şimdiden"
+was = ["şimdiden", "ADV"]
+now = ["şimdi", "ADV"]
+affixes = ["Abl"]
+
+[[word]]
+surface = "hepiniz"
+was = ["hep", "PRON"]
+now = ["hepsi", "PRON"]
+affixes = ["P2pl"]
+
+[[word]]
+surface = "hepinizden"
+was = ["hep", "PRON"]
+now = ["hepsi", "PRON"]
+affixes = ["P2pl", "Abl"]
+
+[[word]]
+surface = "Tomlara"
+was = ["Tomlara", "PROPN"]
+now = ["Tom", "PROPN"]
+affixes = ["A3pl", "Dat"]
+
+[[word]]
+surface = "affedersiniz"
+was = ["affetmek", "VERB"]
+now = ["affedersiniz", "INTJ"]
+
+[[word]]
+surface = "anahtar"
+was = ["anahtar", "ADJ"]
+now = ["anahtar", "NOUN"]
+
+[[word]]
+surface = "çıkar"
+was = ["çıkmak", "VERB"]
+now = ["çıkarmak", "VERB"]
+sentences = [5826713, 3655391]
+
+[[word]]
+surface = "güven"
+was = ["güven", "NOUN"]
+now = ["güvenmek", "VERB"]
+sentences = [5074746]
+
+[[word]]
+surface = "güzel"
+was = ["güzel", "ADV"]
+now = ["güzel", "ADJ"]
+sentences = [2532341]
+
+[[word]]
+surface = "için"
+was = ["için", "ADP"]
+now = ["içmek", "VERB"]
+affixes = ["A2pl"]
+sentences = [5574015]
+
+[[word]]
+surface = "meşgulüm"
+was = ["meşgul", "NOUN"]
+now = ["meşgul", "ADJ"]
+affixes = ["A1sg"]
+
+[[word]]
+surface = "onda"
+was = ["o", "PRON"]
+now = ["on", "NUM"]
+affixes = ["Loc"]
+sentences = [2011996]
+
+[[word]]
+surface = "soğuk"
+was = ["soğuk", "ADV"]
+now = ["soğuk", "ADJ"]
+
+[[word]]
+surface = "şimdi"
+was = ["şimdi", "NOUN"]
+now = ["şimdi", "ADV"]
+sentences = [4068421]
+
+[[word]]
+surface = "uzun"
+was = ["uzun", "ADV"]
+now = ["uzun", "ADJ"]
+sentences = [3900978]
+
+# The right word with the wrong ending: "your" and "of" look alike in Turkish,
+# and so do "I am" and "my", "do not go" and "going". The translation decides.
+
+[[word]]
+surface = "kızın"
+was = ["kız", "NOUN"]
+now = ["kız", "NOUN"]
+affixes = ["P2sg"]
+sentences = [2768543]
+
+[[word]]
+surface = "kardeşin"
+was = ["kardeş", "NOUN"]
+now = ["kardeş", "NOUN"]
+affixes = ["P2sg"]
+sentences = [8153960, 4304075, 1487386, 6705004, 5251572]
+
+[[word]]
+surface = "oğlun"
+was = ["oğul", "NOUN"]
+now = ["oğul", "NOUN"]
+affixes = ["P2sg"]
+sentences = [2776067]
+
+[[word]]
+surface = "babanın"
+was = ["baba", "NOUN"]
+now = ["baba", "NOUN"]
+affixes = ["P2sg", "Gen"]
+sentences = [2730177]
+
+[[word]]
+surface = "oğlunun"
+was = ["oğul", "NOUN"]
+now = ["oğul", "NOUN"]
+affixes = ["P2sg", "Gen"]
+sentences = [4103972]
+
+[[word]]
+surface = "evin"
+was = ["ev", "NOUN"]
+now = ["ev", "NOUN"]
+affixes = ["P2sg"]
+sentences = [3599489, 9161474]
+
+[[word]]
+surface = "saatin"
+was = ["saat", "NOUN"]
+now = ["saat", "NOUN"]
+affixes = ["P2sg"]
+sentences = [2726015]
+
+[[word]]
+surface = "ihtiyacın"
+was = ["ihtiyaç", "NOUN"]
+now = ["ihtiyaç", "NOUN"]
+affixes = ["P2sg"]
+sentences = [3154515]
+
+[[word]]
+surface = "yardımına"
+was = ["yardım", "NOUN"]
+now = ["yardım", "NOUN"]
+affixes = ["P2sg", "Dat"]
+sentences = [1461808]
+
+[[word]]
+surface = "solunda"
+was = ["sol", "NOUN"]
+now = ["sol", "NOUN"]
+affixes = ["P2sg", "Loc"]
+sentences = [4135372]
+
+[[word]]
+surface = "geldiğinde"
+was = ["gelmek", "VERB"]
+now = ["gelmek", "VERB"]
+affixes = ["PastPart", "P2sg", "Loc"]
+sentences = [4577657]
+
+[[word]]
+surface = "çocuğum"
+was = ["çocuk", "NOUN"]
+now = ["çocuk", "NOUN"]
+affixes = ["A1sg"]
+sentences = [3313509]
+
+[[word]]
+surface = "kızım"
+was = ["kız", "NOUN"]
+now = ["kız", "NOUN"]
+affixes = ["A1sg"]
+sentences = [3654521]
+
+[[word]]
+surface = "gitme"
+was = ["gitmek", "VERB"]
+now = ["gitmek", "VERB"]
+affixes = ["Neg"]
+sentences = [5855306]
+
+[[word]]
+surface = "açma"
+was = ["açmak", "VERB"]
+now = ["açmak", "VERB"]
+affixes = ["Neg"]
+sentences = [13590082]
+
+[[word]]
+surface = "adresin"
+was = ["adres", "NOUN"]
+now = ["adres", "NOUN"]
+affixes = ["P2sg"]
+sentences = [2838437]
+
+[[word]]
+surface = "ayakkabılarını"
+was = ["ayakkabı", "NOUN"]
+now = ["ayakkabı", "NOUN"]
+affixes = ["A3pl", "P2sg", "Acc"]
+sentences = [3655391]
+
+[[word]]
+surface = "botlarını"
+was = ["bot", "NOUN"]
+now = ["bot", "NOUN"]
+affixes = ["A3pl", "P2sg", "Acc"]
+sentences = [5826713]
+
+[[word]]
+surface = "ceketini"
+was = ["ceket", "NOUN"]
+now = ["ceket", "NOUN"]
+affixes = ["P2sg", "Acc"]
+sentences = [2230498]
+
+[[word]]
+surface = "dilini"
+was = ["dil", "NOUN"]
+now = ["dil", "NOUN"]
+affixes = ["P2sg", "Acc"]
+sentences = [2307519]
+
+[[word]]
+surface = "doktorum"
+was = ["doktor", "NOUN"]
+now = ["doktor", "NOUN"]
+affixes = ["A1sg"]
+sentences = [5074746]
+
+[[word]]
+surface = "ebeveynlerin"
+was = ["ebeveyn", "NOUN"]
+now = ["ebeveyn", "NOUN"]
+affixes = ["A3pl", "P2sg"]
+sentences = [6298564]
+
+[[word]]
+surface = "gözleri"
+was = ["göz", "NOUN"]
+now = ["göz", "NOUN"]
+affixes = ["A3pl", "Acc"]
+sentences = [4788938]
+
+[[word]]
+surface = "gözlerin"
+was = ["göz", "NOUN"]
+now = ["göz", "NOUN"]
+affixes = ["A3pl", "P2sg"]
+sentences = [7906793]
+
+[[word]]
+surface = "işin"
+was = ["iş", "NOUN"]
+now = ["iş", "NOUN"]
+affixes = ["P2sg"]
+sentences = [12067099]
+
+[[word]]
+surface = "kedileri"
+was = ["kedi", "NOUN"]
+now = ["kedi", "NOUN"]
+affixes = ["A3pl", "Acc"]
+sentences = [9590335]
+
+[[word]]
+surface = "köpeğin"
+was = ["köpek", "NOUN"]
+now = ["köpek", "NOUN"]
+affixes = ["P2sg"]
+sentences = [6798842, 2024536]
+
+[[word]]
+surface = "müziği"
+was = ["müzik", "NOUN"]
+now = ["müzik", "NOUN"]
+affixes = ["Acc"]
+sentences = [3139211]
+
+[[word]]
+surface = "öğretmenim"
+was = ["öğretmen", "NOUN"]
+now = ["öğretmen", "NOUN"]
+affixes = ["A1sg"]
+sentences = [3142991, 2935817]
+
+[[word]]
+surface = "sözlerini"
+was = ["söz", "NOUN"]
+now = ["söz", "NOUN"]
+affixes = ["A3pl", "P2sg", "Acc"]
+sentences = [5150551]
+
+[[word]]
+surface = "yaptığına"
+was = ["yapmak", "VERB"]
+now = ["yapmak", "VERB"]
+affixes = ["PastPart", "P2sg", "Dat"]
+sentences = [5013577]
+
+[[word]]
+surface = "yardımın"
+was = ["yardım", "NOUN"]
+now = ["yardım", "NOUN"]
+affixes = ["P2sg"]
+sentences = [9937120]
+
+# Missing: the dictionary lists these under a slightly different entry.
+
+[[meaning]]
+word = ["Almanca", "ADJ"]
+keep = ["German language"]
+
+[[meaning]]
+word = ["Fransızca", "ADJ"]
+keep = ["French (language)"]
+
+[[meaning]]
+word = ["evlât", "NOUN"]
+entry = "evlat"
+keep = ["offspring"]
+
+[[meaning]]
+word = ["klâsik", "NOUN"]
+entry = "klasik"
+keep = ["classical"]
+
+[[meaning]]
+word = ["hoşça kal", "INTJ"]
+keep = ["goodbye; said by the one who leaves."]
+
+[[meaning]]
+word = ["kızdırmak", "VERB"]
+keep = ["causative of kızmak: to anger; to annoy; to bug"]
+
+# The meaning these sentences use comes first.
+
+[[meaning]]
+word = ["acımak", "VERB"]
+keep = ["to ache, to be in pain, to hurt", "to pity, feel pity and compassion for"]
+
+[[meaning]]
+word = ["ağır", "ADV"]
+keep = ["serious, tough", "heavy", "slow"]
+
+[[meaning]]
+word = ["binmek", "VERB"]
+keep = ["to board, to get on (a vehicle)", "to ride", "to mount"]
+
+[[meaning]]
+word = ["kalkmak", "VERB"]
+keep = ["to get up, wake up, get out of bed", "to stand up, rise to one's feet, get up", "to leave, depart, take off"]
+
+[[meaning]]
+word = ["kızgın", "ADJ"]
+keep = ["angry, furious, enraged", "very hot, red-hot, heated"]
+
+[[meaning]]
+word = ["misafir", "NOUN"]
+keep = ["synonym of konuk (“guest”)"]
+
+[[meaning]]
+word = ["müthiş", "ADJ"]
+keep = ["terrific", "terrifying"]
+
+[[meaning]]
+word = ["çay", "NOUN"]
+keep = ["tea (the drink made by infusing these dried leaves or buds in hot water)", "tea (plant)"]
+
+# Left out: crude, insulting or far from anything a beginner meets.
+
+[[meaning]]
+word = ["baba", "NOUN"]
+keep = ["father"]
+
+[[meaning]]
+word = ["dükkân", "NOUN"]
+keep = ["shop"]
+
+[[meaning]]
+word = ["hasta", "ADJ"]
+keep = ["ill, sick"]
+
+[[meaning]]
+word = ["hayvan", "NOUN"]
+keep = ["animal (organism; organism other than human)", "livestock"]
+
+[[meaning]]
+word = ["inek", "NOUN"]
+keep = ["cow"]
+
+[[meaning]]
+word = ["karı", "NOUN"]
+keep = ["wife"]
+
+[[meaning]]
+word = ["kedi", "NOUN"]
+keep = ["cat"]
+
+[[meaning]]
+word = ["kutu", "NOUN"]
+keep = ["box"]
+
+[[meaning]]
+word = ["kuş", "NOUN"]
+keep = ["bird, fowl"]
+
+[[meaning]]
+word = ["köpek", "NOUN"]
+keep = ["dog"]
+
+[[meaning]]
+word = ["numara", "NOUN"]
+keep = ["number"]
+
+[[meaning]]
+word = ["pencere", "NOUN"]
+keep = ["window, an opening which allows light and air from the outside to enter a building"]
+
+[[meaning]]
+word = ["sol", "NOUN"]
+keep = ["left (side)"]
+
+[[meaning]]
+word = ["tek", "ADJ"]
+keep = ["single, sole, only", "none, no"]
+
+[[meaning]]
+word = ["tuvalet", "NOUN"]
+keep = ["toilet, lavatory, privy, w.c., a (bath)room containing a toilet"]
+
+[[meaning]]
+word = ["vermek", "VERB"]
+keep = ["to give", "to give out, to donate"]
+
+[[meaning]]
+word = ["yatmak", "VERB"]
+keep = ["to lie down", "to go to bed, to go to sleep"]
+
+[[meaning]]
+word = ["yavru", "NOUN"]
+keep = ["baby, cub (young animal)", "A child"]
+
+[[meaning]]
+word = ["çocuk", "NOUN"]
+keep = ["child"]
+
+[[meaning]]
+word = ["şey", "NOUN"]
+keep = ["thing"]
+
+[[meaning]]
+word = ["hepsi", "PRON"]
+keep = ["all, all of it, the whole."]
+
+[[meaning]]
+word = ["lütfen", "ADV"]
+keep = ["please"]
+
+[[meaning]]
+word = ["oğul", "NOUN"]
+keep = ["son", "descendant"]
+
+[[meaning]]
+word = ["çok", "ADV"]
+keep = ["very, too", "much, many, plenty, a lot"]
